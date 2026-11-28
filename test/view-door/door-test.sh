@@ -24,4 +24,5 @@ nodes="$("$NM" -D --defined-only --with-symbol-versions "$LIB" 2>/dev/null | awk
 if [ "$nodes" = OMXDSP_VIEW_0 ]; then echo "ok   [view_door] every export is in the version node OMXDSP_VIEW_0"
 else echo "FAIL [view_door] the exports' version nodes are '$nodes', not OMXDSP_VIEW_0"; fail=1; fi
 "$BIN" "$LIB" "$VEC" || fail=1
-[ "$fail" = 0 ] && echo "view-door-test: green" || { echo "view-door-test: FAIL"; exit 1; }
+if [ "$fail" != 0 ]; then echo "view-door-test: FAIL"; exit 1; fi
+echo "view-door-test: green"

@@ -9,7 +9,8 @@
 #               negative arms, the perturbation arm, the N-thread byte-identity, the
 #               writable-data check, the doc check and the effect kernels' oracles and golden
 #               digests — pure C + -lm (+ -pthread), no node
-#   make install   headers, the three archives and their .pc files under PREFIX/LIBDIR/INCLUDEDIR,
+#   make install   headers, the three archives and their .pc files under PREFIX/LIBDIR/INCLUDEDIR, the meter view
+#               door libomxdsp-view.so.0 (docs/meter-view-door.md) under LIBDIR,
 #               and data/ as the package omx-dsp of PREFIX's own contract directory (DATADIR/omx-contract/contract.d), into DESTDIR
 #   make flavours  each archive carries its flavour, and a contracts consumer sees the compiled
 #               unit's contracts only through the contracts archive
@@ -1126,7 +1127,7 @@ rt-gate-sabotage: $(RT_GATE) $(RT_GATE_ARM) $(RT_GATE_FIXTURES)
 # The one list is TEST_TARGETS (make test's); CHECK_PACKAGE is derived from it: everything but PROVE_TESTS, with a
 # target that holds an oracle together with its sabotage (test-fx, test-analysis, ...) replaced by its oracle half.
 # tools/check-package-derived.sh (part of make checks) holds it to this shape.
-TEST_TARGETS = lib checks gen-once suite negative magnitude-sabotage eq-sabotage curve-sabotage curve-json-sabotage meter-view-sabotage rta-bands-sabotage geq-true-sabotage delay-taps-sabotage align-fdelay-sabotage pitch-rates-sabotage instance-rates-sabotage bandwidth-q-table bandwidth-q-sabotage eq-default-bands consumer perturb fdelay-sabotage doppler-sabotage onepole-sabotage note-map-sabotage threads threads-sabotage test-fx test-analysis test-engine-kernels test-mix flavours flavour-probe-sabotage fastmath fastmath-diff fastmath-sabotage fastmath-plain fastmath-partial rt-gate rt-gate-sabotage
+TEST_TARGETS = lib checks gen-once suite negative magnitude-sabotage eq-sabotage curve-sabotage curve-json-sabotage meter-view-sabotage rta-bands-sabotage geq-true-sabotage delay-taps-sabotage align-fdelay-sabotage pitch-rates-sabotage instance-rates-sabotage bandwidth-q-table bandwidth-q-sabotage eq-default-bands consumer perturb fdelay-sabotage doppler-sabotage onepole-sabotage note-map-sabotage threads threads-sabotage test-fx test-analysis test-engine-kernels test-mix flavours flavour-probe-sabotage fastmath fastmath-diff fastmath-sabotage fastmath-plain fastmath-partial rt-gate rt-gate-sabotage view-door-test view-door-sabotage
 PROVE_TESTS = checks gen-once fastmath-plain perturb $(filter %-sabotage,$(TEST_TARGETS))
 ORACLE_HALVES = test-fx=fx-oracles test-analysis=analysis-oracles test-engine-kernels=engine-kernels-golden test-mix=mix-golden
 CHECK_PACKAGE = $(foreach t,$(filter-out $(PROVE_TESTS),$(TEST_TARGETS)),$(or $(patsubst $(t)=%,%,$(filter $(t)=%,$(ORACLE_HALVES))),$(t)))
@@ -1178,6 +1179,34 @@ rta-read-gate: $(RT_GATE) $(RT_GATE_TAGS) $(RT_GATE_DIR)/graphs-release.stamp te
 	CC="$(CC)" TMPDIR="$(abspath $(BUILD))" bash test/rta-read/gate.sh $(abspath $(RT_GATE)) $(abspath $(RT_GATE_TABLES)) \
 	  $(abspath $(RT_GATE_GRAPHS)) $(abspath $(RT_GATE_TAGS)) "-I$(abspath include) -isystem $(CONTRACT_INC) $(FPFLAGS)"
 
+# ---- the meter view door (docs/meter-view-door.md): libomxdsp-view.so.0, the view law as four plain symbols
+#   make view-door           the shared object, from door/omxdsp_meter_view_door.c and its version script
+#   make view-door-test      loaded by its path as ctypes loads it: its soname, its four exports, and the law through it
+#                            against vectors/meter-view.json (test/view-door/door-test.sh)
+#   make view-door-sabotage  the test fails a door built wrong five ways (test/view-door/sabotage.sh)
+VIEW_DOOR_DIR    = $(BUILD)/view-door
+VIEW_DOOR        = $(VIEW_DOOR_DIR)/libomxdsp-view.so.0
+VIEW_DOOR_TEST   = $(VIEW_DOOR_DIR)/meter_view_door.test
+VIEW_DOOR_CFLAGS = $(CFLAGS_PLAIN) $(FPFLAGS) -fPIC -fvisibility=hidden $(INC)
+VIEW_DOOR_LINK   = -shared -Wl,-soname,libomxdsp-view.so.0 -Wl,--version-script=door/omxdsp-view.map -Wl,-z,defs
+
+$(VIEW_DOOR): door/omxdsp_meter_view_door.c door/omxdsp-view.map $(HEADERS) $(MIX_HEADERS) | $(BUILD)
+	@mkdir -p $(@D)
+	$(CC) $(VIEW_DOOR_CFLAGS) $(VIEW_DOOR_LINK) $(LDFLAGS) -o $@ $< -lm
+
+$(VIEW_DOOR_TEST): test/view-door/meter_view_door.test.c $(HEADERS) $(MIX_HEADERS) | $(BUILD)
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS_PLAIN) $(FPFLAGS) $(INC) -o $@ $< -lm -ldl
+
+.PHONY: view-door view-door-test view-door-sabotage
+view-door: $(VIEW_DOOR)
+
+view-door-test: $(VIEW_DOOR) $(VIEW_DOOR_TEST) test/view-door/door-test.sh vectors/meter-view.json
+	NM="$(NM)" bash test/view-door/door-test.sh $(VIEW_DOOR) $(VIEW_DOOR_TEST) vectors/meter-view.json
+
+view-door-sabotage: $(VIEW_DOOR_TEST) test/view-door/sabotage.sh test/view-door/door-test.sh door/omxdsp_meter_view_door.c door/omxdsp-view.map
+	CC="$(CC)" NM="$(NM)" bash test/view-door/sabotage.sh $(VIEW_DOOR_DIR)/sabotage $(VIEW_DOOR_TEST) "$(VIEW_DOOR_CFLAGS)" "$(VIEW_DOOR_LINK) $(LDFLAGS)"
+
 # ---- install ------------------------------------------------------------------------------------
 
 version:
@@ -1198,7 +1227,7 @@ $(BUILD)/omxdsp-tsan.pc: omxdsp.pc.in include/omxdsp/omxdsp.h Makefile packaging
 	sed $(PC_SED) -e 's|@NAME@|omxdsp-tsan|' -e 's|@FLAVOUR@|contracts compiled in, under ThreadSanitizer|' \
 	    -e 's|@CFLAGS@| $(TSAN_CFLAGS) $(MVEC_CFLAGS)|' -e 's|@LIBS@| $(TSAN_LIBS) $(MVEC_LIBS)|' $< | sed 's/ *$$//' > $@
 
-install: $(LIBS_ALL) $(PC_ALL) $(EXPORTS) install-rt-gate install-rta-read
+install: $(LIBS_ALL) $(PC_ALL) $(EXPORTS) $(VIEW_DOOR) install-rt-gate install-rta-read
 	install -d $(DESTDIR)$(INCLUDEDIR)/omxdsp/fx $(DESTDIR)$(INCLUDEDIR)/omxdsp/analysis $(DESTDIR)$(INCLUDEDIR)/omxdsp/mix $(DESTDIR)$(LIBDIR)/pkgconfig \
 	  $(DESTDIR)$(BINDIR) $(DESTDIR)$(DATADIR)/omxdsp $(DESTDIR)$(MANDIR)/man1
 	install -m 0644 include/omxdsp/*.h $(DESTDIR)$(INCLUDEDIR)/omxdsp/
@@ -1207,6 +1236,7 @@ install: $(LIBS_ALL) $(PC_ALL) $(EXPORTS) install-rt-gate install-rta-read
 	install -m 0644 include/omxdsp/mix/*.h $(DESTDIR)$(INCLUDEDIR)/omxdsp/mix/
 	install -m 0644 $(LIBS_ALL) $(DESTDIR)$(LIBDIR)/
 	install -m 0644 $(PC_ALL) $(DESTDIR)$(LIBDIR)/pkgconfig/
+	install -m 0755 $(VIEW_DOOR) $(DESTDIR)$(LIBDIR)/
 	@test -n "$(CONTRACTDIR)" && test -f "$(CONTRACT_INSTALLER)" || \
 	  { echo "install: the installed omx-contract names no contract directory or installer (contractdir and datadir of omx-contract.pc): data/ cannot be installed" >&2; exit 1; }
 	sh $(CONTRACT_INSTALLER) omx-dsp $(VERSION) data $(DESTDIR)$(CONTRACTDIR) data
