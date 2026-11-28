@@ -1186,15 +1186,15 @@ PC_SED = -e 's|@PREFIX@|$(PREFIX)|' -e 's|@LIBDIR@|$(LIBDIR)|' -e 's|@INCLUDEDIR
 	 -e 's|@VERSION@|$(VERSION)|' -e 's|@FPFLAGS@|$(FPFLAGS)|'
 
 $(BUILD)/omx-dsp.pc: omx-dsp.pc.in include/omx-dsp/all.h Makefile packaging/omx-dsp.spec | $(BUILD)
-	sed $(PC_SED) -e 's|@NAME@|omx-dsp|' -e 's|@FLAVOUR@|release, contracts compiled out|' \
+	sed $(PC_SED) -e 's|@NAME@|omx-dsp|' -e 's|@LIB@|omxdsp|' -e 's|@FLAVOUR@|release, contracts compiled out|' \
 	    -e 's|@CFLAGS@| $(MVEC_CFLAGS)|' -e 's|@LIBS@| $(MVEC_LIBS)|' $< | sed 's/ *$$//' > $@
 
 $(BUILD)/omx-dsp-contracts.pc: omx-dsp.pc.in include/omx-dsp/all.h Makefile packaging/omx-dsp.spec | $(BUILD)
-	sed $(PC_SED) -e 's|@NAME@|omx-dsp-contracts|' -e 's|@FLAVOUR@|contracts compiled in|' \
+	sed $(PC_SED) -e 's|@NAME@|omx-dsp-contracts|' -e 's|@LIB@|omxdsp-contracts|' -e 's|@FLAVOUR@|contracts compiled in|' \
 	    -e 's|@CFLAGS@| $(CONTRACTS_CFLAGS) $(MVEC_CFLAGS)|' -e 's|@LIBS@| $(MVEC_LIBS)|' $< | sed 's/ *$$//' > $@
 
 $(BUILD)/omx-dsp-tsan.pc: omx-dsp.pc.in include/omx-dsp/all.h Makefile packaging/omx-dsp.spec | $(BUILD)
-	sed $(PC_SED) -e 's|@NAME@|omx-dsp-tsan|' -e 's|@FLAVOUR@|contracts compiled in, under ThreadSanitizer|' \
+	sed $(PC_SED) -e 's|@NAME@|omx-dsp-tsan|' -e 's|@LIB@|omxdsp-tsan|' -e 's|@FLAVOUR@|contracts compiled in, under ThreadSanitizer|' \
 	    -e 's|@CFLAGS@| $(TSAN_CFLAGS) $(MVEC_CFLAGS)|' -e 's|@LIBS@| $(TSAN_LIBS) $(MVEC_LIBS)|' $< | sed 's/ *$$//' > $@
 
 install: $(LIBS_ALL) $(PC_ALL) $(EXPORTS) install-rt-gate install-rta-read
