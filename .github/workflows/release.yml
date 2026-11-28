@@ -29,7 +29,7 @@ on:
   workflow_dispatch:
     inputs:
       arm:
-        description: 'Build the arm64 DEBs too (a dispatched release needs them); the RPMs are fc45 x86_64 and aarch64 either way'
+        description: 'Build the arm64 DEBs too (a dispatched release needs them); the RPMs build x86_64 and aarch64 either way'
         type: boolean
         default: true
       staged:
@@ -58,7 +58,7 @@ on:
       arm:
         type: boolean
         default: true
-        description: "Build the arm64 DEBs too; the pull-request dry run passes false (arm builds run at release only); the RPMs are fc45 x86_64 and aarch64"
+        description: "Build the arm64 DEBs too; the pull-request dry run passes false (arm builds run at release only); the RPMs build x86_64 and aarch64 either way"
       staged:
         type: boolean
         default: false

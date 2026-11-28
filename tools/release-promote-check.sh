@@ -104,9 +104,10 @@ if [ "${1:-}" = --sabotage ]; then
   plant "quick by default" rel "        options: [quick, full]
         default: full" "        options: [quick, full]
         default: quick" "default is not full"
+  # the promote job's binary-names, anchored on the line after it (rpm-arch-matrix until #182 removed it, version now)
   plant "a binary only the deb builds" rel "      binary-names: omx-rt-gate
-      rpm-arch-matrix" "      binary-names: omx-rt-gate omx-dsp-contract
-      rpm-arch-matrix" 'not packages both builds list'
+      version:" "      binary-names: omx-rt-gate omx-dsp-contract
+      version:" 'not packages both builds list'
   plant "no on-main step" rel "git merge-base --is-ancestor" "git merge-base" 'commit to main'
   plant "no secrets" rel "      commit: \${{ inputs.commit || '' }}
     secrets: inherit" "      commit: \${{ inputs.commit || '' }}" 'inherit the secrets'
