@@ -10,7 +10,7 @@ include /usr/share/dpkg/architecture.mk
 	dh $@
 
 override_dh_auto_build:
-	dh_auto_build -- lib rt-gate-ship rta-read wasm
+	dh_auto_build -- lib rt-gate-ship rta-read wasm view-door
 
 # The deb builds the npm tree under the archive's Node, below ts/package.json's engines (>= 26; Debian ships no Node 26):
 # npm ci warns EBADENGINE and goes on, whatever an npmrc says. The RPM sets engine-strict on (packaging/omx-dsp.spec).
