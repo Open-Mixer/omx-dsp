@@ -37,17 +37,17 @@ CC="${CC:-cc}"
 CFLAGS="${CFLAGS:--Wall -Wextra -Werror -O2 -ffp-contract=off}"
 : "${CONTRACT_INC:?CONTRACT_INC is not set}"
 cd "$PKG"
-HDR=include/omxdsp/analysis/omx_hrp_lv2.h
-nrates="$(printf '#include <omxdsp/omxdsp_definitions.h>\nOMX_ORACLE_FULL_RATES_COUNT\n' |
+HDR=include/omx-dsp/analysis/hrp_lv2.h
+nrates="$(printf '#include <omx-dsp/definitions.h>\nOMX_ORACLE_FULL_RATES_COUNT\n' |
   $CC -E -P -Iinclude -isystem "$CONTRACT_INC" - | tail -1 | tr -d '() uU')"
 rm -rf "$OUT" && mkdir -p "$OUT"
 
 # sabotage <arm> <check text the arm must fail> <sed expression> [<header>]: the sed edits the shell's header, or the
-# named header of include/omxdsp/analysis (omx_live_shell.h, the code the two live shells share)
+# named header of include/omx-dsp/analysis (omx_live_shell.h, the code the two live shells share)
 sabotage() {
-  local arm="$1" want="$2" expr="$3" dir="$OUT/$1" HDR="include/omxdsp/analysis/${4:-omx_hrp_lv2.h}"
-  mkdir -p "$dir/omxdsp/analysis"
-  local copy="$dir/omxdsp/analysis/${4:-omx_hrp_lv2.h}"
+  local arm="$1" want="$2" expr="$3" dir="$OUT/$1" HDR="include/omx-dsp/analysis/${4:-omx_hrp_lv2.h}"
+  mkdir -p "$dir/omx-dsp/analysis"
+  local copy="$dir/omx-dsp/analysis/${4:-omx_hrp_lv2.h}"
   cp "$HDR" "$copy"
   sed -i "$expr" "$copy"
   if cmp -s "$HDR" "$copy"; then

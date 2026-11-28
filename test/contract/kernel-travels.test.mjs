@@ -17,7 +17,7 @@ import { renderJson } from './oc.mjs';
 import { UNION } from './helpers.mjs';
 
 const json = (dir = UNION) => JSON.parse(renderJson(resolveData(loadData(dir)), '0.0.0')[0].text);
-const header = (dir = UNION) => renderC(resolveData(loadData(dir))).find((f) => f.path === 'omxcontract/omx_contract_limits.h').text;
+const header = (dir = UNION) => renderC(resolveData(loadData(dir))).find((f) => f.path === 'omx_contract.h').text;
 
 /**
  * name -> [the file declaring it, the value the console engine uses]. The five fbs travels, FBS_DEFAULT_HOLD_SECONDS,
@@ -25,13 +25,13 @@ const header = (dir = UNION) => renderC(resolveData(loadData(dir))).find((f) => 
  * to the console's own declarations when the fbs and hrp files moved here.
  */
 const CONSUMER = {
-  // omx-dsp include/omxdsp/analysis/omx_hrp_pitch.h OMX_HRP_HARMONICS 12
+  // omx-dsp include/omx-dsp/analysis/hrp_pitch.h OMX_HRP_HARMONICS 12
   HRP_HARMONIC_COUNT: ['data/kernels/hrp.json', 12],
-  // omx-dsp include/omxdsp/omx_oversampler.h OMX_OVS_LATENCY_4X 72
+  // omx-dsp include/omx-dsp/oversampler.h OMX_OVS_LATENCY_4X 72
   DETECTOR_OVERSAMPLE_LATENCY_SAMPLES: ['data/kernels/comp.json', 72],
   DIVERGENCE_RANGE: ['data/kernels/balance.json', { min: 0, max: 1, step: 0, unit: 'none' }],
   OSCILLATOR_FREQ_RANGE: ['data/kernels/generator.json', { min: 20, max: 20000, step: 10, unit: 'Hz' }],
-  // omx-dsp include/omxdsp/omx_align.h OMX_ALIGN_MAX_MS 100
+  // omx-dsp include/omx-dsp/align.h OMX_ALIGN_MAX_MS 100
   INPUT_ALIGN_DELAY_RANGE: ['data/kernels/align.json', { min: 0, max: 100, step: 0.0001, unit: 'ms' }],
   OUTPUT_DELAY_RANGE: ['data/kernels/idelay.json', { min: 0, max: 1000, step: 1, unit: 'ms' }],
 };

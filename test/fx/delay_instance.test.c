@@ -26,7 +26,7 @@
 
 #define OMX_CONTRACT_STORAGE 1
 
-#include <omxdsp/fx/omx_delay_instance.h>
+#include <omx-dsp/fx/delay_instance.h>
 
 /* The colour's come-up values, the controls this oracle predates: free, a quarter, digital, no duck. */
 #define COLOR_IDLE                                                                                    \

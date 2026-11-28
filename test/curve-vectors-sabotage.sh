@@ -26,7 +26,7 @@ NODE="${NODE:-node}"
 CFLAGS="${CFLAGS:--Wall -Wextra -Werror -O2}"
 : "${CONTRACT_INC:=$(sh "$PKG/tools/contract-include.sh")}"
 
-build() { # $1 = include root holding omxdsp/, $2 = output binary
+build() { # $1 = include root holding omx-dsp/, $2 = output binary
   $CC $CFLAGS -ffp-contract=off -I"$1" -isystem "$CONTRACT_INC" -o "$2" "$PKG/tools/curve-json-cli.c" -lm
 }
 
@@ -37,12 +37,12 @@ build "$PKG/include" "$OUT/control"
 ( cd "$PKG" && "$NODE" test/curve-vectors.mjs --native "$OUT/control" ) >"$OUT/control.log" 2>&1 \
   || { echo "curve-vectors-sabotage: FAIL — the control (the real headers) is red"; cat "$OUT/control.log"; exit 1; }
 
-run() { # $1 = name, $2 = header under include/omxdsp, $3 = sed expression
+run() { # $1 = name, $2 = header under include/omx-dsp, $3 = sed expression
   local dir="$OUT/$1"
   rm -rf "$dir" && mkdir -p "$dir"
-  cp -r "$PKG/include/omxdsp" "$dir/"
-  sed -i "$3" "$dir/omxdsp/$2"
-  if cmp -s "$PKG/include/omxdsp/$2" "$dir/omxdsp/$2"; then
+  cp -r "$PKG/include/omx-dsp" "$dir/"
+  sed -i "$3" "$dir/omx-dsp/$2"
+  if cmp -s "$PKG/include/omx-dsp/$2" "$dir/omx-dsp/$2"; then
     echo "curve-vectors-sabotage: FAIL — the $1 sabotage matched nothing; the line it targets is gone"
     exit 1
   fi

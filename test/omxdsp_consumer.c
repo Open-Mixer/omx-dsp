@@ -24,12 +24,12 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/fx/omx_chorus.h>
-#include <omxdsp/fx/omx_flanger.h>
-#include <omxdsp/fx/omx_pitch.h>
-#include <omxdsp/fx/omx_rotary.h>
-#include <omxdsp/fx/omx_rotor.h>
-#include <omxdsp/omxdsp_definitions.h>
+#include <omx-dsp/fx/chorus.h>
+#include <omx-dsp/fx/flanger.h>
+#include <omx-dsp/fx/pitch.h>
+#include <omx-dsp/fx/rotary.h>
+#include <omx-dsp/fx/rotor.h>
+#include <omx-dsp/definitions.h>
 
 static int g_checks = 0, g_failed = 0;
 

@@ -92,7 +92,7 @@
     {
       "name": "GATE_KEY_SOURCES",
       "source": {
-        "origin": "omx-dsp e5267a4 include/omxdsp/omx_gate.h key_external; omx-plugins 3778732 plugins/omx-keyed-gate/omx-keyed-gate.decl.json key_external"
+        "origin": "omx-dsp e5267a4 include/omx-dsp/gate.h key_external; omx-plugins 3778732 plugins/omx-keyed-gate/omx-keyed-gate.decl.json key_external"
       },
       "value": [
         "self",
@@ -128,7 +128,7 @@
       "name": "GATE_KEY_LISTENS",
       "since": "3.0.0",
       "source": {
-        "origin": "first declared in omx-dsp data/kernels/gate.json at 5d7e9c614694, shipped in omx-dsp 0.27.0; implemented at include/omxdsp/fx/omx_gate_instance.h#listen_on"
+        "origin": "first declared in omx-dsp data/kernels/gate.json at 5d7e9c614694, shipped in omx-dsp 0.27.0; implemented at include/omx-dsp/fx/gate_instance.h#listen_on"
       },
       "value": [
         "off",
@@ -145,7 +145,7 @@
       "name": "GATE_KEY_TILT_DB_RANGE",
       "since": "3.0.0",
       "source": {
-        "origin": "first declared in omx-dsp data/kernels/gate.json at 5d7e9c614694, shipped in omx-dsp 0.27.0; implemented at include/omxdsp/fx/omx_gate_instance.h#tilt_slope"
+        "origin": "first declared in omx-dsp data/kernels/gate.json at 5d7e9c614694, shipped in omx-dsp 0.27.0; implemented at include/omx-dsp/fx/gate_instance.h#tilt_slope"
       },
       "value": {
         "min": -6,

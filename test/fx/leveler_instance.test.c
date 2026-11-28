@@ -18,7 +18,7 @@
 //   G  a slot engaged again (after an amount of 0, a bypass, or a direction that did not run it) starts
 //      from silence: a fresh instance on the same samples, bit for bit.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_leveler_instance.h>
+#include <omx-dsp/fx/leveler_instance.h>
 
 #include "instance_oracle.h"
 

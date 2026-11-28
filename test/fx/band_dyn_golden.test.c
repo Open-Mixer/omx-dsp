@@ -9,8 +9,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/omx_band_dyn.h>
-#include <omxdsp/omx_eq_design.h>
+#include <omx-dsp/band_dyn.h>
+#include <omx-dsp/eq_design.h>
 
 #include "golden.h"
 

@@ -15,9 +15,9 @@ CC="${CC:-cc}"
 CFLAGS="${CFLAGS:--Wall -Wextra -Werror -O2 -ffp-contract=off}"
 : "${CONTRACT_INC:=$(sh "$PKG/tools/contract-include.sh")}"   # make exports it
 rm -rf "$OUT" && mkdir -p "$OUT/omxdsp"
-cp "$PKG"/include/omxdsp/*.h "$OUT/omxdsp/"
-sed -i 's|^    \*cur = tgt;$|    *cur = d0;|' "$OUT/omxdsp/omx_idelay.h"
-if cmp -s "$PKG/include/omxdsp/omx_idelay.h" "$OUT/omxdsp/omx_idelay.h"; then
+cp "$PKG"/include/omx-dsp/*.h "$OUT/omx-dsp/"
+sed -i 's|^    \*cur = tgt;$|    *cur = d0;|' "$OUT/omx-dsp/idelay.h"
+if cmp -s "$PKG/include/omx-dsp/idelay.h" "$OUT/omx-dsp/idelay.h"; then
   echo "idelay-perturb: FAIL — the re-point sabotage matched nothing in omx_idelay.h"; exit 1
 fi
 # shellcheck disable=SC2086 # CFLAGS is a flag list

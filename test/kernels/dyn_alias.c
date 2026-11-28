@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-#include <omxdsp/omx_dyn.h>
-#include <omxdsp/omx_fft.h>
-#include <omxdsp/omx_oversampler.h>
+#include <omx-dsp/dyn.h>
+#include <omx-dsp/fft.h>
+#include <omx-dsp/oversampler.h>
 
 /* ---- dyn_alias: the comp's in-band alias on a two-tone, and the 4x path's transparency ---------
  * Moved from openmixer's tools/oversample-probe.c (its self-check (1) and its detector GATE), the

@@ -9,7 +9,7 @@
  */
 #include <stdint.h>
 
-#include <omxdsp/fx/omx_transient.h>
+#include <omx-dsp/fx/transient.h>
 
 #include "golden.h"
 

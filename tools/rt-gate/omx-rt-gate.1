@@ -72,7 +72,7 @@ Before judging anything the gate compiles a probe with a planted malloc behind
 a probe root, through the same compiler, tables and walk, and requires it to be
 read red. A gate that cannot see it judges nothing.
 .SH TABLES
-The tables are installed under \fI/usr/share/omxdsp/rt\-gate/tables\fR and are
+The tables are installed under \fI/usr/share/omx-dsp/rt\-gate/tables\fR and are
 the only ones read: one forbidden list, one class table and the ABIs' roles
 files. A tables directory holding any other list is refused.
 .TP
@@ -145,7 +145,7 @@ every tagged function (omx-dsp's own run).
 .BI \-\-write\-graphs " DIR"
 Compile each unit the way the gate reads one and leave its call graph,
 \fIDIR/<unit>.ci\fR, for a library to ship (omx-dsp's own under
-\fI/usr/share/omxdsp/rt\-gate/graphs\fR).
+\fI/usr/share/omx-dsp/rt\-gate/graphs\fR).
 .SH EXIT STATUS
 0 when every root was walked and nothing is red; 1 when something is red; 2
 when nothing was judged: a table refused at load, a unit that does not compile,
@@ -153,7 +153,7 @@ no root, a root missing from the graphs, the positive control blind. Never a
 pass in place of a judgement.
 .SH EXAMPLE
 .nf
-omx-rt-gate \-\-abi lv2 \-\- gcc $(pkg-config \-\-cflags omxdsp) \-Isrc src/plugin_lv2.c
+omx-rt-gate \-\-abi lv2 \-\- gcc $(pkg-config \-\-cflags omx-dsp) \-Isrc src/plugin_lv2.c
 .fi
 .SH SEE ALSO
 .BR omx-dsp-copy-check (1)

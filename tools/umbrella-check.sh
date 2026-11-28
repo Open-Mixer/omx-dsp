@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
-# umbrella-check.sh — every public header under include/omxdsp is reached from omxdsp.h, or is named in
+# umbrella-check.sh — every public header under include/omx-dsp is reached from omxdsp.h, or is named in
 # tools/umbrella-separate.txt as deliberately separate (FreeMixer/omx-dsp#74). A header that neither
 # the umbrella includes nor the list names is easy to miss, so a new one has to be put in one place.
 # Part of `make lint`.
@@ -10,7 +10,7 @@
 #   tools/umbrella-check.sh [INCLUDE_DIR [SEPARATE_LIST]]   the check
 #   tools/umbrella-check.sh --self-test                     a header left out of both must be named
 #
-# The list holds paths relative to include/omxdsp; a name ending in `/` stands for the whole directory.
+# The list holds paths relative to include/omx-dsp; a name ending in `/` stands for the whole directory.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 
@@ -18,7 +18,7 @@ HERE="$(cd "$(dirname "$0")/.." && pwd)"
 check() {
   local inc="$1" list="$2" q f d i c
   local -A seen=()
-  q=("omxdsp/omxdsp.h")
+  q=("omx-dsp/all.h")
   while [ "${#q[@]}" -gt 0 ]; do
     f="${q[0]}"; q=("${q[@]:1}")
     [ -z "${seen[$f]:-}" ] || continue
@@ -32,7 +32,7 @@ check() {
   done
   (cd "$inc" && find omxdsp -name '*.h' | sort) | while IFS= read -r f; do
     [ -z "${seen[$f]:-}" ] || continue
-    rel="${f#omxdsp/}"
+    rel="${f#omx-dsp/}"
     if grep -vE '^[[:space:]]*(#|$)' "$list" | awk -v r="$rel" '
         { n=$1; if (n == r || (substr(n, length(n)) == "/" && index(r, n) == 1)) found=1 }
         END { exit !found }'; then continue; fi
@@ -42,10 +42,10 @@ check() {
 
 if [ "${1:-}" = --self-test ]; then
   T="$(mktemp -d "${TMPDIR:-/tmp}/umbrella-check.XXXXXX")"; trap 'rm -rf "$T"' EXIT
-  mkdir -p "$T/omxdsp/fx"
-  printf '#include "omx_a.h"\n' > "$T/omxdsp/omxdsp.h"
-  printf '#include "omx_b.h"\n' > "$T/omxdsp/omx_a.h"   # b is reached through a, not named by the umbrella
-  : > "$T/omxdsp/omx_b.h"; : > "$T/omxdsp/fx/omx_sep.h"; : > "$T/omxdsp/omx_lost.h"
+  mkdir -p "$T/omx-dsp/fx"
+  printf '#include "omx_a.h"\n' > "$T/omx-dsp/all.h"
+  printf '#include "omx_b.h"\n' > "$T/omx-dsp/omx_a.h"   # b is reached through a, not named by the umbrella
+  : > "$T/omx-dsp/omx_b.h"; : > "$T/omx-dsp/fx/omx_sep.h"; : > "$T/omx-dsp/omx_lost.h"
   printf 'fx/\n' > "$T/list"
   got="$(check "$T" "$T/list")"
   fail=0

@@ -1,10 +1,10 @@
 Breaks the check of fuzz/fuzz_fx.c:329 (the compressor takes only the rates of the oracle grid).
 Caught by the seed input "comp-22050" of fuzz_fx.
 
-diff --git a/include/omxdsp/fx/omx_comp_instance.h b/include/omxdsp/fx/omx_comp_instance.h
+diff --git a/include/omx-dsp/fx/comp_instance.h b/include/omx-dsp/fx/comp_instance.h
 index 9db40dc..345c375 100644
---- a/include/omxdsp/fx/omx_comp_instance.h
-+++ b/include/omxdsp/fx/omx_comp_instance.h
+--- a/include/omx-dsp/fx/comp_instance.h
++++ b/include/omx-dsp/fx/comp_instance.h
 @@ -242,7 +242,7 @@ static inline void omx_comp_instance_resolve(OmxCompInstance *s, int bypass,
   * @thread control
   */

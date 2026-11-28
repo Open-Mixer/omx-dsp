@@ -6,7 +6,7 @@
       "kind": "travel",
       "global": "TRIM_RANGE",
       "source": {
-        "impl": "include/omxdsp/fx/omx_trim_instance.h#tgt"
+        "impl": "include/omx-dsp/fx/trim_instance.h#tgt"
       },
       "doc": "The digital input trim, in dB: the console's fine head gain, applied first in a channel's lane as a click-free ramp from the last block's gain to this one (the console's trim range, -24..+24 dB in 0.1 dB steps, spelled minDb/maxDb/stepDb there). It comes up at 0 dB, the trim a channel has when none is set. omx-dsp's trim face takes it as `trim_db`.",
       "travel": {

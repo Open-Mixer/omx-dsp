@@ -18,7 +18,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/omx_fastmath.h>
+#include <omx-dsp/fastmath.h>
 
 #define N 4096
 static int g_fail = 0, g_checks = 0;

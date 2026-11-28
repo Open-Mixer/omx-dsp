@@ -25,7 +25,7 @@
 //   H  a jump of the filter across 0 (low-pass to high-pass and back) starts the new side from silence:
 //      after the jump the output is the new side run from silence on the same samples, bit for bit.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_tone_instance.h>
+#include <omx-dsp/fx/tone_instance.h>
 
 #include "instance_oracle.h"
 

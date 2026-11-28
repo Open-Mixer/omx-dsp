@@ -12,7 +12,7 @@
 #include <math.h>
 #include <stdio.h>
 
-#include <omxdsp/analysis/omx_hrp_baseline.h>
+#include <omx-dsp/analysis/hrp_baseline.h>
 
 static int g_fail = 0;
 static int g_checks = 0;

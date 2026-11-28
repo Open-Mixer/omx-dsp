@@ -17,7 +17,7 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
-#include <omxdsp/fx/omx_reverb.h>
+#include <omx-dsp/fx/reverb.h>
 
 #include "child_run.h"
 #include "fx_rates.h"

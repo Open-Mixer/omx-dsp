@@ -41,8 +41,8 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <omxdsp/analysis/omx_hrp_attribute.h> /* for §11's window, which §30's must not collide with */
-#include <omxdsp/analysis/omx_hrp_correct.h>
+#include <omx-dsp/analysis/hrp_attribute.h> /* for §11's window, which §30's must not collide with */
+#include <omx-dsp/analysis/hrp_correct.h>
 #include "hrp_peaking_corpus.h"
 
 static int g_fail = 0;

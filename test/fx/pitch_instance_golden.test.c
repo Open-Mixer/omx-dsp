@@ -12,7 +12,7 @@
  */
 #include <stdint.h>
 
-#include <omxdsp/fx/omx_pitch_instance.h>
+#include <omx-dsp/fx/pitch_instance.h>
 
 #include "golden.h"
 

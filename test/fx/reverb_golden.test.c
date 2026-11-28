@@ -18,7 +18,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/fx/omx_reverb.h>
+#include <omx-dsp/fx/reverb.h>
 
 #include "golden.h"
 

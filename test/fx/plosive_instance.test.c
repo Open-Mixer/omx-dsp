@@ -28,7 +28,7 @@
 //   J  the band's top edge is held under PLOSIVE_BAND_EDGE_FRACTION of the rate: the section is the
 //      bandpass designed from the held edges, written out here.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_plosive_instance.h>
+#include <omx-dsp/fx/plosive_instance.h>
 
 #include "instance_oracle.h"
 

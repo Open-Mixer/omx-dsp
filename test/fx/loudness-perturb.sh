@@ -20,9 +20,9 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 sabotage() { # <name> <sed expression>
   local dir="$OUT/$1"
   mkdir -p "$dir/omxdsp"
-  cp "$PKG"/include/omxdsp/*.h "$dir/omxdsp/"
-  sed -i "$2" "$dir/omxdsp/omx_loudness.h"
-  if cmp -s "$PKG/include/omxdsp/omx_loudness.h" "$dir/omxdsp/omx_loudness.h"; then
+  cp "$PKG"/include/omx-dsp/*.h "$dir/omx-dsp/"
+  sed -i "$2" "$dir/omx-dsp/loudness.h"
+  if cmp -s "$PKG/include/omx-dsp/loudness.h" "$dir/omx-dsp/loudness.h"; then
     echo "loudness-perturb: FAIL — the $1 sabotage matched nothing in omx_loudness.h"; exit 1
   fi
   # shellcheck disable=SC2086 # CFLAGS is a flag list

@@ -19,7 +19,7 @@
  * 4 ULP: twice what was measured, and still a relative difference near 1e-15, far below anything the law
  * could get wrong and be noticed. A q of zero (a centre past Nyquist) must stay exactly zero.
  */
-#include <omxdsp/omxdsp.h>
+#include <omx-dsp/all.h>
 
 #include <math.h>
 #include <stdint.h>
@@ -49,7 +49,7 @@ static unsigned compute(row_t *rows) {
 
 static void print(const row_t *rows, unsigned n) {
   const char *sep = "";
-  printf("{\n  \"law\": \"omx_eq_bandwidth_q\",\n  \"source\": \"include/omxdsp/omx_eq_design.h\",\n");
+  printf("{\n  \"law\": \"omx_eq_bandwidth_q\",\n  \"source\": \"include/omx-dsp/eq_design.h\",\n");
   printf("  \"columns\": [\"sampleRate\", \"freqHz\", \"bwOct\", \"q\"],\n  \"rows\": [");
   for (unsigned i = 0; i < n; i++) {
     printf("%s\n    [%.17g, %.17g, %.17g, %.17g]", sep, rows[i].v[0], rows[i].v[1], rows[i].v[2], rows[i].v[3]);

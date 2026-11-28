@@ -10,7 +10,7 @@
     {
       "name": "INPUT_ALIGN_DELAY_RANGE",
       "source": {
-        "origin": "omx-dsp 0f23bed include/omxdsp/omx_align.h:41 OMX_ALIGN_MAX_MS 100; the console engine's INPUT_ALIGN_DELAY_RANGE"
+        "origin": "omx-dsp 0f23bed include/omx-dsp/align.h:41 OMX_ALIGN_MAX_MS 100; the console engine's INPUT_ALIGN_DELAY_RANGE"
       },
       "value": {
         "min": 0,

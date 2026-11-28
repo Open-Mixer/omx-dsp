@@ -3,7 +3,7 @@
 # One generic face from a kernel descriptor
 
 Every effect kernel used to reach a host through a hand-written instance face,
-`include/omxdsp/fx/omx_<k>_instance.h`: its own struct, its own `resolve()` taking the kernel's
+`include/omx-dsp/fx/omx_<k>_instance.h`: its own struct, its own `resolve()` taking the kernel's
 controls one argument each, its own `run()`, `latency()` and readouts. The faces repeat one pattern,
 and each one needs its name in hand lists (the Makefile, the spec, debian, face-conformance, the
 docs). This page specifies what replaces them: each kernel publishes a **descriptor**, and **one
@@ -11,9 +11,9 @@ face**, a single family of C functions, serves every kernel from it. No code is 
 
 ## The descriptor
 
-`struct omx_kernel_desc` (`include/omxdsp/omx_kernel_desc.h`) is data. A kernel's header returns
+`struct omx_kernel_desc` (`include/omx-dsp/kernel_desc.h`) is data. A kernel's header returns
 its own descriptor (`omx_trim_desc()`, `omx_width_desc()`, `omx_clipper_desc()`), and
-`include/omxdsp/fx/omx_fx_kernels.h` names every kernel the face serves, the one list there is.
+`include/omx-dsp/fx/kernels.h` names every kernel the face serves, the one list there is.
 
 | Field | What it holds | Where it comes from |
 |---|---|---|
@@ -22,7 +22,7 @@ its own descriptor (`omx_trim_desc()`, `omx_width_desc()`, `omx_clipper_desc()`)
 | `params[i].name` | the control's contract name, `pseudoMs` | `controls[i].name` |
 | `params[i].kind` | `OMX_PARAM_TRAVEL` or `OMX_PARAM_CHOICE` | `controls[i].kind` |
 | `params[i].min`, `max`, `def` | a travel's range and default in its user unit; a choice's first index (0), last index and default index | the render of the kernel file, `omxdsp_definitions.h` (`OMX_WIDTH_PSEUDO_MS_RANGE_MIN`, `OMX_WIDTH_PSEUDOS_COUNT`, `OMX_WIDTH_PSEUDOS_DEFAULT`) |
-| `params[i].unit` | the PARAM_UNITS id, `"percent"`; `"none"` for a choice | omx-contract's `OMX_PARAM_UNITS_*` (`omxcontract/omx_vocabulary.h`), the id whose symbol is the travel's `unit` |
+| `params[i].unit` | the PARAM_UNITS id, `"percent"`; `"none"` for a choice | omx-contract's `OMX_PARAM_UNITS_*` (`omx_vocabulary.h`), the id whose symbol is the travel's `unit` |
 | `meters[]`, `n_meters` | one row per readout: name, PARAM_UNITS id, range | the kernel file's `readouts` |
 | `state_size` | the bytes of the kernel's state, owned by the caller | `sizeof` the kernel's state struct |
 | `init` | binds the state to a rate; 1 when usable | the kernel |
@@ -40,7 +40,7 @@ a default moved, a unit changed) is named, and its `--self-test` plants each of 
 
 ## The face's five calls
 
-`include/omxdsp/fx/omx_fx_face.h`, over a `struct omx_fx_face` the caller owns and a kernel state the
+`include/omx-dsp/fx/face.h`, over a `struct omx_fx_face` the caller owns and a kernel state the
 caller owns (`state_size` bytes):
 
 | Call | Thread | What it does |

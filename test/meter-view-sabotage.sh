@@ -28,7 +28,7 @@ bash "$PKG/tools/kernels-gen.sh" "$OUT/gen" >/dev/null
 run() { # $1 = name, $2 = header under include/, $3 = sed expression
   local dir="$OUT/$1" h="$2"
   rm -rf "$dir" && mkdir -p "$dir"
-  cp -r "$PKG/include/omxdsp" "$dir/"
+  cp -r "$PKG/include/omx-dsp" "$dir/"
   sed -i "$3" "$dir/$h"
   if cmp -s "$PKG/include/$h" "$dir/$h"; then
     echo "meter-view-sabotage: FAIL — the $1 sabotage matched nothing; the line it targets is gone"
@@ -48,10 +48,10 @@ run() { # $1 = name, $2 = header under include/, $3 = sed expression
   echo "meter-view-sabotage: $1 — $(grep -cE '^FAIL \[mix_meter_view\]' "$log") meter view checks fail, as they must"
 }
 
-V=omxdsp/mix/omx_meter_view.h
-D=omxdsp/omxdsp_definitions.h
+V=omx-dsp/mix/meter_view.h
+D=omx-dsp/definitions.h
 run per-change "$V" 's|  v->elapsed_s += dt_s > 0.0 ? dt_s : 0.0;|  v->elapsed_s += (dt_s > 0.0 \&\& f != v->live) ? dt_s : 0.0;|'
-run gr-hold omxdsp/mix/omx_meter.h 's|    m->hold_left_s = OMX_METER_GR_HOLD_MS \* 0.001f;|    m->hold_left_s = 0.0f;|'
+run gr-hold omx-dsp/mix/meter.h 's|    m->hold_left_s = OMX_METER_GR_HOLD_MS \* 0.001f;|    m->hold_left_s = 0.0f;|'
 run fall "$D" 's|^#define OMX_METER_VIEW_FALL_DB_PER_SECOND 18$|#define OMX_METER_VIEW_FALL_DB_PER_SECOND 19|'
 run hysteresis "$V" 's|  if (prev >= 0 \&\& fabs(raw - (double)prev) <= 0.5 + hysteresis) return prev;|  if (prev >= 0 \&\& fabs(raw - (double)prev) <= 0.5 + 0.0 * hysteresis) return prev;|'
 run clip "$V" 's|  v->clip = v->clip \|\| clip;|  v->clip = clip;|'

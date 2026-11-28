@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-#include <omxdsp/mix/omx_rta_tap.h>
+#include <omx-dsp/mix/rta_tap.h>
 
 /* ---- one analyser tap's reading (mix/omx_rta_tap.h, FreeMixer/omx-dsp#98). At each of the nine
  * oracle rates, at the rate's own window: a bin-aligned 0.5 sine on both legs reads 0.5 in its bin;

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /* ---- the wet ducker (omx_duck.h) at the nine oracle rates ---------------------------------- */
-#include <omxdsp/omx_duck.h>
+#include <omx-dsp/duck.h>
 
 /* A one-pole's coefficient for a time constant, here so the arm reads no rate-checked word at 32, 64
  * and 128 kHz. */

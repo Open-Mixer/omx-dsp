@@ -5,7 +5,7 @@
 # contract-include-selftest.sh — holds tools/contract-include.sh (FreeMixer/omx-dsp#95, #107). It renders a
 # scratch omx-contract package at several versions and runs the script against each: whatever version is installed
 # is taken (no version is typed: owner ruling 2026-11-24, tools/no-floor-check.sh), and with nothing installed it
-# is refused naming the packages. The spec, debian/control and omxdsp.pc.in carry no ceiling, and no tracked file
+# is refused naming the packages. The spec, debian/control and omx-dsp.pc.in carry no ceiling, and no tracked file
 # may name a pins file again. No network is used.
 set -eu
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
@@ -17,23 +17,23 @@ fail() { echo "contract-include-selftest: FAIL — $*" >&2; bad=1; }
 missing() {  # tree: every place a ceiling on omx-contract has crept back in
   grep -nE '^(Build)?Requires: omx-contract-(devel|data) <[^=]' "$1/packaging/omx-dsp.spec" | sed 's/^/spec ceiling: /'
   grep -nE 'omx-contract(-data)?-?(dev)? \(<< ' "$1/debian/control" | sed 's/^/control ceiling: /'
-  grep -nE 'omx-contract *<' "$1/omxdsp.pc.in" | sed 's/^/omxdsp.pc.in ceiling: /'
+  grep -nE 'omx-contract *<' "$1/omx-dsp.pc.in" | sed 's/^/omx-dsp.pc.in ceiling: /'
 }
 [ -z "$(missing "$HERE")" ] || fail "a ceiling on omx-contract is back: $(missing "$HERE" | tr '\n' ';')"
 # Positive control: the scan sees a ceiling put back in each file.
 mkdir -p "$S/ceil/packaging" "$S/ceil/debian"
-cp "$HERE/packaging/omx-dsp.spec" "$S/ceil/packaging/"; cp "$HERE/debian/control" "$S/ceil/debian/"; cp "$HERE/omxdsp.pc.in" "$S/ceil/"
+cp "$HERE/packaging/omx-dsp.spec" "$S/ceil/packaging/"; cp "$HERE/debian/control" "$S/ceil/debian/"; cp "$HERE/omx-dsp.pc.in" "$S/ceil/"
 [ -z "$(missing "$S/ceil")" ] || fail "the scratch copy is not clean before the sabotage"
 echo 'Requires: omx-contract-data < 4' >> "$S/ceil/packaging/omx-dsp.spec"
 [ -n "$(missing "$S/ceil")" ] || fail "the scan does not see a spec ceiling put in; it would prove nothing"
 cp "$HERE/packaging/omx-dsp.spec" "$S/ceil/packaging/"; sed -i 's/libomx-contract-dev,/libomx-contract-dev (<< 4~),/' "$S/ceil/debian/control"
 [ -n "$(missing "$S/ceil")" ] || fail "the scan does not see a debian/control ceiling put in; it would prove nothing"
-cp "$HERE/debian/control" "$S/ceil/debian/"; sed -i 's/^Requires: omx-contract$/Requires: omx-contract < 4/' "$S/ceil/omxdsp.pc.in"
-[ -n "$(missing "$S/ceil")" ] || fail "the scan does not see an omxdsp.pc.in ceiling put in; it would prove nothing"
+cp "$HERE/debian/control" "$S/ceil/debian/"; sed -i 's/^Requires: omx-contract$/Requires: omx-contract < 4/' "$S/ceil/omx-dsp.pc.in"
+[ -n "$(missing "$S/ceil")" ] || fail "the scan does not see an omx-dsp.pc.in ceiling put in; it would prove nothing"
 
 # A scratch package. omx-contract.json carries one kernel, pretty-printed as the release ships it.
 mkdir -p "$S/lib/pkgconfig" "$S/include/omxcontract" "$S/share/omx-contract"
-: > "$S/include/omxcontract/omx_contract_limits.h"
+: > "$S/include/omx_contract.h"
 printf '%s\n' '{' '  "name": "x",' '  "kernels": {' '    "gate": {' '      "controls": [' '        {' '          "name": "keySource",' \
   '          "kind": "choice"' '        }' '      ]' '    }' '  }' '}' > "$S/share/omx-contract/omx-contract.json"
 render() {
@@ -94,4 +94,4 @@ got="$(isys "$S/Makefile.goals" copy-check build/omx_align_fit.o)"
 [ "$got" != "$S/include" ] || fail "the check does not see the contract lookup skipped beside copy-check; it would prove nothing"
 
 [ "$bad" = 0 ] || exit 1
-echo "contract-include-selftest: no version typed and no ceiling in the spec, debian/control and omxdsp.pc.in; every installed version taken, nothing installed refused naming the package; no download path, no pins file; the Makefile finds it beside a contract-free goal"
+echo "contract-include-selftest: no version typed and no ceiling in the spec, debian/control and omx-dsp.pc.in; every installed version taken, nothing installed refused naming the package; no download path, no pins file; the Makefile finds it beside a contract-free goal"

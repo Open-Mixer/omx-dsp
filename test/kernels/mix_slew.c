@@ -3,7 +3,7 @@
 
 #include <float.h>
 
-#include <omxdsp/mix/omx_slew.h>
+#include <omx-dsp/mix/slew.h>
 
 /* ---- a gain that crosses a declared time (mix/omx_slew.h). At each of the nine oracle rates:
  *   the step is 1000 / (ms x sr), in double within 1 ulp, and a time under one sample is a jump;

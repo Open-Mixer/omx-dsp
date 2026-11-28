@@ -18,7 +18,7 @@
 #include <math.h>
 #include <stdint.h>
 
-#include <omxdsp/omx_gate.h>
+#include <omx-dsp/gate.h>
 
 #include "golden.h"
 

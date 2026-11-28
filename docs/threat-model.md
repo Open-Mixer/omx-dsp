@@ -5,16 +5,16 @@
 ## What it is and where it runs
 
 omx-dsp is a C11 library (`-lm` only) of DSP primitives and effect kernels. It is not a daemon and
-opens no socket, file or device. It ships as headers under `include/omxdsp/` and three static
+opens no socket, file or device. It ships as headers under `include/omx-dsp/` and three static
 archives (`libomxdsp.a`, `libomxdsp-contracts.a`, `libomxdsp-tsan.a`, see `docs/overview.md`); most
 code is `static inline` in the headers, and `src/` holds the analysis units and the oversampler.
 Consumers link it at build time: the OpenMixer engine and the omx LV2/CLAP plugins (`README.md`).
 
 Most of the code runs on a host's audio thread. Functions carry a `@thread audio`, `control` or
 `worker` tag. The library does no allocation, takes no lock and makes no system call: every buffer
-and state is owned by the caller (`omx_instance_bind()` in `include/omxdsp/fx/omx_instance_io.h`,
+and state is owned by the caller (`omx_instance_bind()` in `include/omx-dsp/fx/instance_io.h`,
 "Allocates nothing"; the rings of `omx_fdelay.h` are "allocated on insert, never here"). The
-analysis shells (`include/omxdsp/analysis/omx_hrp_lv2.h`, `omx_fbs_lv2.h`) split their work so FFTs
+analysis shells (`include/omx-dsp/analysis/hrp_lv2.h`, `omx_fbs_lv2.h`) split their work so FFTs
 and detectors run in the host's worker, never in `run()`. A grep of `include/` and `src/` finds no
 `malloc`, `free`, `fopen` or `pthread_` call.
 
@@ -51,22 +51,22 @@ must describe memory it owns. Build-time data comes from this repository and the
 
 ## What the code assumes and enforces
 
-- Port words: `omx_clampf()` in `include/omxdsp/omx_param.h` maps NaN and -Inf to the floor and
+- Port words: `omx_clampf()` in `include/omx-dsp/param.h` maps NaN and -Inf to the floor and
   +Inf to the ceiling; `omx_clamp_or()` maps every non-finite word to the declared default.
-- Rates: `omx_instance_bind()` (`include/omxdsp/fx/omx_instance_io.h`) refuses a rate outside the
+- Rates: `omx_instance_bind()` (`include/omx-dsp/fx/instance_io.h`) refuses a rate outside the
   oracle set and leaves the face unready, so `run()` is the identity; `omx_instance_bind_positive()`
   refuses a non-positive or NaN rate. `omx_sweep_length()` (`src/omx_sweep.c`) returns 0 for a
   non-positive or over-large length.
 - Blocks: `omx_instance_block_ok()` refuses a NULL pointer or `n == 0`; in and out may alias.
-- MIDI: `omx_note_map` (`include/omxdsp/omx_note_map.h`) drops status bytes outside 0x80..0xEF and
+- MIDI: `omx_note_map` (`include/omx-dsp/note_map.h`) drops status bytes outside 0x80..0xEF and
   data bytes above 127, validates a leg (`omx_note_leg_valid()`, transpose within
   ±`OMX_NOTE_TRANSPOSE_MAX`), and bounds the held table to `OMX_NOTE_MAP_HELD_MAX` entries.
-- SRC: `omx_src_plan_of()` (`include/omxdsp/omx_src.h`) returns -1 for a zero rate, a NULL plan, or
+- SRC: `omx_src_plan_of()` (`include/omx-dsp/src.h`) returns -1 for a zero rate, a NULL plan, or
   an interpolation factor above `OMX_SRC_MAX_L` (1024), before anything is sized.
-- Delay: `omx_fdelay_init()` (`include/omxdsp/omx_fdelay.h`) returns `OMX_FDELAY_BAD_ORDER` or `OMX_FDELAY_RING_TOO_SMALL`
+- Delay: `omx_fdelay_init()` (`include/omx-dsp/fdelay.h`) returns `OMX_FDELAY_BAD_ORDER` or `OMX_FDELAY_RING_TOO_SMALL`
   and leaves the line unarmed; an unarmed line leaves the block untouched.
-- EQ design: Q is held in [`OMX_EQ_Q_MIN`, `OMX_EQ_Q_MAX`] (`include/omxdsp/omx_eq_design.h`).
-- Contracts: every function states `OMX_PRE`/`OMX_POST` laws (`include/omxdsp/omx_contract.h`). They
+- EQ design: Q is held in [`OMX_EQ_Q_MIN`, `OMX_EQ_Q_MAX`] (`include/omx-dsp/eq_design.h`).
+- Contracts: every function states `OMX_PRE`/`OMX_POST` laws (`include/omx-dsp/laws.h`). They
   are compiled in only with `-DOMX_CONTRACTS`; in a release build they are `((void)0)` and
   not enforced. A release caller that breaks a PRE gets no check.
 - Real time: `omx-rt-gate` checks a consumer's audio roots for allocation, locks, blocking calls
@@ -79,7 +79,7 @@ for 60 s (`.github/workflows/ci.yml`, job `fuzz`).
 
 | untrusted input | harness |
 |---|---|
-| Port words, sample blocks (finite and hostile) and rates of all 31 instance faces in `include/omxdsp/fx/*_instance.h` | `fuzz/fuzz_fx.c` |
+| Port words, sample blocks (finite and hostile) and rates of all 31 instance faces in `include/omx-dsp/fx/*_instance.h` | `fuzz/fuzz_fx.c` |
 | Port words through the scalar laws (clamps, dB/linear, pan, balance, fader, ramp, slew, wet/dry, one-pole) | `fuzz/fuzz_laws.c` |
 | EQ bank (up to 24 bands), design rate, blocks through the cascade | `fuzz/fuzz_eq.c` |
 | SRC rate pair, polyphase table, blocks | `fuzz/fuzz_src.c` |
@@ -89,9 +89,9 @@ for 60 s (`.github/workflows/ci.yml`, job `fuzz`).
 ### Gaps
 
 - The analysis code is not fuzzed: `src/omx_room.c`, `src/omx_sweep.c`, `src/omx_align_fit.c`,
-  `src/omx_fbs_detect.c`, `src/omx_fbs_place.c`, `src/omx_hrp_place.c`, and the headers under `include/omxdsp/analysis/`
+  `src/omx_fbs_detect.c`, `src/omx_fbs_place.c`, `src/omx_hrp_place.c`, and the headers under `include/omx-dsp/analysis/`
   (HRP, FBS and RTA shells, `omx_live_shell.h`). These take audio from the graph.
-- `src/omx_oversampler.c` and most of `include/omxdsp/mix/` (bus stage and sum, meter, route gain,
+- `src/omx_oversampler.c` and most of `include/omx-dsp/mix/` (bus stage and sum, meter, route gain,
   mix coefficients, pan law, key) have no harness of their own; some are reached only through the
   instance faces.
 - `omx_mixmatrix_sparse()` checks entry indices against `n_strips`/`n_out` only under

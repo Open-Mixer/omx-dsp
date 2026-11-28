@@ -34,9 +34,9 @@
 #include <string.h>
 #include <time.h>
 
-#include <omxdsp/analysis/omx_rta.h>
-#include <omxdsp/analysis/omx_rta_bands.h>
-#include <omxdsp/mix/omx_rta_tap.h>
+#include <omx-dsp/analysis/rta.h>
+#include <omx-dsp/analysis/rta_bands.h>
+#include <omx-dsp/mix/rta_tap.h>
 
 enum { EXIT_TERM = 0, EXIT_USAGE = 2, EXIT_STDOUT = 3, EXIT_PORT_GONE = 4, EXIT_SERVER_GONE = 5, EXIT_REFUSED = 6 };
 enum { TAP_POST, TAP_PRE, TAPS };

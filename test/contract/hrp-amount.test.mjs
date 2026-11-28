@@ -5,7 +5,7 @@
  * continuous, coming up at 0.5 from the desk (decided 2026-10-13: the default lives in the contract and every
  * consumer derives from it). The readers take it by name, never as a number of their own:
  *
- * - omx-dsp (0f23bed) include/omxdsp/analysis/omx_hrp_correct.h:103 defines OMX_HRP_DEFAULT_AMOUNT as
+ * - omx-dsp (0f23bed) include/omx-dsp/analysis/hrp_correct.h:103 defines OMX_HRP_DEFAULT_AMOUNT as
  *   OMX_HRP_AMOUNT_RANGE_DEFAULT, and the LV2 face comes up there (omx_hrp_lv2.h:219);
  * - the console engine re-exports the ts render's HRP_AMOUNT_RANGE and seeds a fresh channel, and the clamp's
  *   fallback, from its `default` (0.5 today, the value its literal held before it read the travel).

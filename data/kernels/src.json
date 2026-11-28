@@ -8,7 +8,7 @@
           "link": "pipewire-native/src/mix_src.h#OMX_SRC_TAPS",
           "at": "openmixer@6ee8a9bde1017b118f9d7ce67758698423ff8ef3"
         },
-        "impl": "include/omxdsp/omx_src.h#omx_src_plan_of"
+        "impl": "include/omx-dsp/src.h#omx_src_plan_of"
       },
       "doc": "Taps per phase. 64 puts the design's transition band comfortably inside what a Kaiser of this beta can hold at every standard rate pair, and costs 64 multiply-adds per output sample — about 12 M flops per track-minute at 48 kHz, which is nothing offline.",
       "unit": "none",
@@ -53,7 +53,7 @@
           "link": "pipewire-native/src/mix_src.h#OMX_SRC_MAX_L",
           "at": "openmixer@6ee8a9bde1017b118f9d7ce67758698423ff8ef3"
         },
-        "impl": "include/omxdsp/omx_src.h#omx_src_plan_of"
+        "impl": "include/omx-dsp/src.h#omx_src_plan_of"
       },
       "doc": "The largest interpolation factor a plan may carry. 44.1 kHz -> 192 kHz is 640/147, the widest pair the console's standard rates produce; the cap refuses an exotic pair before it allocates a table nobody budgeted for, rather than discovering it as a bad_alloc.",
       "unit": "none",

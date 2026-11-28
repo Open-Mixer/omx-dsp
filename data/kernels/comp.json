@@ -96,7 +96,7 @@
       "name": "kind",
       "kind": "choice",
       "source": {
-        "impl": "include/omxdsp/fx/omx_comp_instance.h#detect"
+        "impl": "include/omx-dsp/fx/comp_instance.h#detect"
       },
       "doc": "The compressor's character, which picks its detector: `comp` runs the RMS detector, `limiter` the peak detector. The console's comp row carries it (`CompState.kind`, `COMP_KINDS`) and comes up as `comp`.",
       "ids": [
@@ -114,7 +114,7 @@
       "kind": "choice",
       "global": "DETECTOR_OVERSAMPLINGS",
       "source": {
-        "impl": "include/omxdsp/fx/omx_comp_instance.h#ovs_mode"
+        "impl": "include/omx-dsp/fx/comp_instance.h#ovs_mode"
       },
       "doc": "The compressor's detector oversampling: `auto` runs the control path at 4x only while the attack is faster than DETECTOR_OVERSAMPLE_AUTO_MS, `off` never, `4x` always (omx-dsp's OMX_DYN_OVS_AUTO, _OFF and _X4, in that order, so the index mapping holds). The ids are the console's wire vocabulary (`CompState.detectorOversampling`, what the dynamics row's OPTIONS publishes and a session stores), so the console re-exports this set; it comes up `auto`.",
       "ids": [
@@ -134,7 +134,7 @@
       "kind": "choice",
       "global": "DETECTOR_TOPOLOGY",
       "source": {
-        "impl": "include/omxdsp/fx/omx_comp_instance.h#topology"
+        "impl": "include/omx-dsp/fx/comp_instance.h#topology"
       },
       "doc": "Where the compressor's detector listens: `feedforward` hears the slot's input (or its key), `feedback` hears the slot's own pre-make-up output DYN_FB_LOOP_DELAY_SAMPLES late, through one envelope stage, and a keyed slot stays feed-forward (omx-dsp's OMX_DYN_TOPOLOGY_FEEDFORWARD 0 and _FEEDBACK 1, in that order; the set is named for its control, so C spells them OMX_DETECTOR_TOPOLOGY_*). The console's comp row carries it (`detectorTopology`) and comes up `feedforward`, so a zeroed atom is the compressor every slot runs.",
       "ids": [
@@ -151,7 +151,7 @@
       "name": "keySource",
       "kind": "choice",
       "source": {
-        "impl": "include/omxdsp/fx/omx_comp_instance.h#key_src"
+        "impl": "include/omx-dsp/fx/comp_instance.h#key_src"
       },
       "doc": "Where the compressor's detector listens: its own input (self), or the key handed to its sidechain port (sidechain), in the order of the integer the key port carries; the gate's keySource ids. Which strip or bus feeds the sidechain is console routing. It comes up self.",
       "ids": [
@@ -168,7 +168,7 @@
       "name": "keyHpHz",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_comp_instance.h#hp"
+        "impl": "include/omx-dsp/fx/comp_instance.h#hp"
       },
       "doc": "The key filter's high-pass corner, Hz: the gate's key filter (one Butterworth section, in double), on what the detector hears and never on the audio. 0 is out, the come-up value, and the compressor is the one without it, bit for bit.",
       "travel": {
@@ -184,7 +184,7 @@
       "name": "keyLpHz",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_comp_instance.h#lp"
+        "impl": "include/omx-dsp/fx/comp_instance.h#lp"
       },
       "doc": "The key filter's low-pass corner, Hz, after the high-pass. 0 is out, the come-up value.",
       "travel": {
@@ -200,7 +200,7 @@
       "name": "keyTiltDb",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_comp_instance.h#tilt_slope"
+        "impl": "include/omx-dsp/fx/comp_instance.h#tilt_slope"
       },
       "doc": "The key's tilt, in dB per octave at KEY_TILT_PIVOT_HZ: positive brightens what the detector hears, negative darkens it (omx_tilt, a first-order shelf pair about the pivot, after the key filter). 0 is flat, the come-up value, bit for bit.",
       "travel": {
@@ -216,7 +216,7 @@
       "name": "keyListen",
       "kind": "choice",
       "source": {
-        "impl": "include/omxdsp/fx/omx_comp_instance.h#lis"
+        "impl": "include/omx-dsp/fx/comp_instance.h#lis"
       },
       "doc": "While on, the output is what the detector hears, the key after its filter and tilt, folded as detectLink folds it: linked the two legs, mid the mid on both, side the side on both, max the mid on the left and the side on the right. The compressor keeps running underneath. It comes up off.",
       "ids": [
@@ -233,7 +233,7 @@
       "name": "holdMs",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_comp_instance.h#hold"
+        "impl": "include/omx-dsp/fx/comp_instance.h#hold"
       },
       "doc": "The hold, ms: the detector is frozen this long after its level last rose, so the reduction holds before the release runs. 0 is no hold, the come-up value.",
       "travel": {
@@ -249,7 +249,7 @@
       "name": "detectLink",
       "kind": "choice",
       "source": {
-        "impl": "include/omxdsp/fx/omx_comp_instance.h#link_fold"
+        "impl": "include/omx-dsp/fx/comp_instance.h#link_fold"
       },
       "doc": "How the detector folds the key's two legs into one level, in the order of the integer the kernel reads: linked, the louder leg (the compressor's own detection, the come-up value); mid, the mid (L + R)/2; side, the side (L - R)/2; max, the louder of the mid and the side. One gain serves both legs whatever the fold.",
       "ids": [
@@ -270,7 +270,7 @@
       "name": "duck",
       "kind": "choice",
       "source": {
-        "impl": "include/omxdsp/fx/omx_comp_instance.h#duck_on"
+        "impl": "include/omx-dsp/fx/comp_instance.h#duck_on"
       },
       "doc": "The ducker: on, the reduction the key's level asks for is held to rangeDb, so the programme gain is max(rangeDb, the compressor's law at the key's level). It comes up off.",
       "ids": [
@@ -287,7 +287,7 @@
       "name": "rangeDb",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_comp_instance.h#duck_range"
+        "impl": "include/omx-dsp/fx/comp_instance.h#duck_range"
       },
       "doc": "The ducker's depth, dB: the deepest the programme goes while the key is above the threshold. 0 ducks nothing. Read only while duck is on.",
       "travel": {
@@ -303,7 +303,7 @@
       "name": "releaseMode",
       "kind": "choice",
       "source": {
-        "impl": "include/omxdsp/fx/omx_comp_instance.h#rel_mode"
+        "impl": "include/omx-dsp/fx/comp_instance.h#rel_mode"
       },
       "doc": "How the compressor releases, in the order of the integer the kernel reads: `fixed`, the detector's release at releaseMs, the compressor that shipped bit for bit and the come-up value; `opto`, the program-dependent release of PROGRAM_RELEASE_PROFILES.opto (an LA-2A's two-stage recovery, slower the longer the cell was driven); `auto`, the same word with PROGRAM_RELEASE_PROFILES.auto (a bus compressor's AUTO position). In opto and auto the detector releases at its attack pole and releaseMs is inert, kept for when fixed returns (omx_env_program_release on the gain, after the gain computer).",
       "ids": [
@@ -371,7 +371,7 @@
           "link": "core/src/strip-dynamics-limits.ts#COMP_LIMITS",
           "at": "openmixer@964a798356925f6bc3774459d9904362b9d3f986"
         },
-        "impl": "include/omxdsp/fx/omx_comp_instance.h#omx_comp_instance_resolve"
+        "impl": "include/omx-dsp/fx/comp_instance.h#omx_comp_instance_resolve"
       },
       "doc": "The legal range of each compressor field (engineering units). The widget clamps drags to these, `normalizeComp` enforces them, the row's codec refuses by them and the travel sheet publishes them. `default`/`defaultFrom` are the come-up values `defaultCompState` seeds a fresh strip with, read BACK from here rather than restated there."
     }
@@ -384,9 +384,9 @@
           "link": "core/src/strip-dynamics-limits.ts#PROGRAM_RELEASE",
           "at": "openmixer@964a798356925f6bc3774459d9904362b9d3f986"
         },
-        "impl": "include/omxdsp/omx_envelope.h#charge_pole"
+        "impl": "include/omx-dsp/envelope.h#charge_pole"
       },
-      "doc": "The program-dependent release's model constants — the LA-2A's opto cell as DATA. `chargeMs`/`dischargeMs` are the word's memory constants, shared by every profile; each profile's `fastMs`, `slowMinMs`, `slowMaxMs` and `share` fit the unit's published two-stage recovery (opto); `auto` spans a bus compressor's fixed release detents, 100 ms to 1.2 s, half fast and half slow. Not operator controls: rendered into `omxdsp/omxdsp_definitions.h` as `OMX_PROGRAM_RELEASE_*`, which libomxdsp's `omx_env_program_release` reads.",
+      "doc": "The program-dependent release's model constants — the LA-2A's opto cell as DATA. `chargeMs`/`dischargeMs` are the word's memory constants, shared by every profile; each profile's `fastMs`, `slowMinMs`, `slowMaxMs` and `share` fit the unit's published two-stage recovery (opto); `auto` spans a bus compressor's fixed release detents, 100 ms to 1.2 s, half fast and half slow. Not operator controls: rendered into `omx-dsp/definitions.h` as `OMX_PROGRAM_RELEASE_*`, which libomxdsp's `omx_env_program_release` reads.",
       "value": {
         "chargeMs": 1000,
         "dischargeMs": 5000,
@@ -409,7 +409,7 @@
     "DETECTOR_OVERSAMPLE_LATENCY_SAMPLES": {
       "kind": "scalar",
       "source": {
-        "impl": "include/omxdsp/omx_oversampler.h#OMX_OVS_LATENCY_4X"
+        "impl": "include/omx-dsp/oversampler.h#OMX_OVS_LATENCY_4X"
       },
       "doc": "What the 4x detector oversampling costs the strip it is engaged on, in samples: the causal linear-phase half-band's reach, by which the audio is delayed so the gain still lands on the sample it was computed from. A sample count, not a time: the same at every rate. omx-dsp's oversampler declares the same number as OMX_OVS_LATENCY_4X, and its comp and gate faces report it while 4x is engaged.",
       "unit": "none",
@@ -418,7 +418,7 @@
     "KEY_TILT_PIVOT_HZ": {
       "kind": "scalar",
       "source": {
-        "impl": "include/omxdsp/fx/omx_comp_instance.h#OMX_COMP_INSTANCE_TILT_PIVOT_HZ"
+        "impl": "include/omx-dsp/fx/comp_instance.h#OMX_COMP_INSTANCE_TILT_PIVOT_HZ"
       },
       "doc": "Where a key's tilt pivots, Hz: the frequency a tilt leaves at unity while it brightens or darkens what the detector hears. One pivot for every key that tilts.",
       "unit": "Hz",

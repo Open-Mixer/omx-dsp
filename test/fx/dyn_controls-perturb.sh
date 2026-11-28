@@ -22,9 +22,9 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 sabotage() { # <arm> <header> <sed expression>
   local arm="$1" hdr="$2" expr="$3" dir="$OUT/$1"
   mkdir -p "$dir/omxdsp"
-  cp "$PKG"/include/omxdsp/*.h "$dir/omxdsp/"
-  sed -i "$expr" "$dir/omxdsp/$hdr"
-  if cmp -s "$PKG/include/omxdsp/$hdr" "$dir/omxdsp/$hdr"; then
+  cp "$PKG"/include/omx-dsp/*.h "$dir/omx-dsp/"
+  sed -i "$expr" "$dir/omx-dsp/$hdr"
+  if cmp -s "$PKG/include/omx-dsp/$hdr" "$dir/omx-dsp/$hdr"; then
     echo "dyn_controls-perturb: FAIL — the $arm sabotage matched nothing in $hdr"; exit 1
   fi
   # shellcheck disable=SC2086 # CFLAGS is a flag list

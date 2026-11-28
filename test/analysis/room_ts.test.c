@@ -23,10 +23,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/omxdsp_definitions.h>
-#include <omxdsp/analysis/omx_align_fit.h>
-#include <omxdsp/analysis/omx_room.h>
-#include <omxdsp/analysis/omx_sweep.h>
+#include <omx-dsp/definitions.h>
+#include <omx-dsp/analysis/align_fit.h>
+#include <omx-dsp/analysis/room.h>
+#include <omx-dsp/analysis/sweep.h>
 
 #include "fixtures/room_ts.h"
 

@@ -15,7 +15,7 @@
 #include <stdint.h>
 #include <string.h>
 
-#include <omxdsp/fx/omx_rotor.h>
+#include <omx-dsp/fx/rotor.h>
 
 #include "golden.h"
 

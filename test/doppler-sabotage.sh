@@ -25,10 +25,10 @@ bash "$PKG/tools/kernels-gen.sh" "$OUT" >/dev/null
 
 sabotage() { # name sed-expression
   local name=$1 expr=$2 d="$OUT/$1" rc=0
-  mkdir -p "$d/omxdsp"
-  cp -r "$PKG"/include/omxdsp/. "$d/omxdsp/"
-  sed -i "$expr" "$d/omxdsp/omx_doppler.h"
-  if cmp -s "$PKG/include/omxdsp/omx_doppler.h" "$d/omxdsp/omx_doppler.h"; then
+  mkdir -p "$d/omx-dsp"
+  cp -r "$PKG"/include/omx-dsp/. "$d/omx-dsp/"
+  sed -i "$expr" "$d/omx-dsp/doppler.h"
+  if cmp -s "$PKG/include/omx-dsp/doppler.h" "$d/omx-dsp/doppler.h"; then
     echo "doppler-sabotage.sh: FAIL — sabotage '$name' changed nothing; the line it targets is gone"
     return 1
   fi

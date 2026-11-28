@@ -1,0 +1,194 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
+ *
+ * omx_flanger_instance.h — the native flanger as a plugin instance: the shell's core, with no
+ * format in it. The same shape as omx-plugins' omx_delay_instance.h (one C core, N shells): the core is
+ * `omx_flanger.h`'s `omx_flanger_process`, THE SAME INLINE the console's flanger stage runs, and
+ * this file adds no DSP to it. It adds what a host's port model needs and the atom does not carry:
+ *
+ *   1. RINGS. `struct omx_flanger_state` reads two rings; the instance OWNS them, inline, sized for
+ *      the deepest sweep at the highest rate the kernel admits (OMX_FLANGER_CAP per leg), and arms
+ *      the kernel over the first omx_flanger_instance_cap_for(sr) floats of each. Nothing is
+ *      allocated, at init or after; a rate the console does not declare is refused at init.
+ *   2. RESOLVE. omx_flanger_instance_resolve() takes the kernel's contract controls in their
+ *      declared order and user units (Hz, ms, a signed feedback, percent) and turns them into the
+ *      atom, the same conversions resolve_fx_flanger (mixer_rt.c)
+ *      makes, with every knob clamped through omx_param into the declared travel
+ *      (FLANGER_*_RANGE, omxdsp_definitions.h): a foreign host's port is not the console's codec,
+ *      and a non-finite word reads as the declared default.
+ *   3. IN -> OUT. The kernel works IN PLACE; run() copies in to out where they differ (they may
+ *      alias) and runs the kernel on out. Identity when bypassed or not ready.
+ *
+ * Re-engaging from bypass CLEARS the rings and the feedback words and restarts the oscillator, so
+ * a re-enabled flanger does not replay a tail buffered before the bypass. LATENCY IS ZERO: the
+ * dry path is frame-aligned with the input.
+ *
+ * No mutable globals: every word of state is in the caller's {@link OmxFlangerInstance}. The state
+ * points into the instance's own rings, so an instance is initialised where it lives and is never
+ * copied after init.
+ */
+/**
+ * @file omx_flanger_instance.h
+ * @brief the native flanger as a plugin instance: the shell's core, with no format in it. The same shape as omx-plugins' omx_delay_instance.h (one C core, N shells): the core is `omx_flanger.h`'s `omx_flanger_process`, THE SAME INLINE the console's flanger stage runs, and this file adds no DSP to it.
+ */
+#ifndef OMX_DSP_FX_FLANGER_INSTANCE_H
+#define OMX_DSP_FX_FLANGER_INSTANCE_H
+
+#include <stdint.h>
+#include <string.h>
+
+#include <omx-dsp/fx/flanger.h>
+#include <omx-dsp/fx/instance_io.h>
+#include <omx-dsp/param.h>
+
+/** @brief Audio legs in and out: TWO, a stereo pair. */
+#define OMX_FLANGER_INSTANCE_CHANNELS 2
+/** @brief The latency the instance reports to its host, frames: none. */
+#define OMX_FLANGER_INSTANCE_LATENCY_FRAMES 0.0f
+
+/** Port defaults: the declaration's (FLANGER_*_RANGE.default). */
+#define OMX_FLANGER_INSTANCE_DEPTH_MS_DEFAULT ((float)OMX_FLANGER_DEPTH_RANGE_DEFAULT)
+/** @brief The rate port's default, Hz (FLANGER_RATE_RANGE.default). */
+#define OMX_FLANGER_INSTANCE_RATE_HZ_DEFAULT ((float)OMX_FLANGER_RATE_RANGE_DEFAULT)
+/** @brief The feedback port's default, signed (FLANGER_FEEDBACK_RANGE.default). */
+#define OMX_FLANGER_INSTANCE_FEEDBACK_DEFAULT ((float)OMX_FLANGER_FEEDBACK_RANGE_DEFAULT)
+/** @brief The mix port's default, percent (FLANGER_MIX_RANGE.default). */
+#define OMX_FLANGER_INSTANCE_MIX_PCT_DEFAULT ((float)OMX_FLANGER_MIX_RANGE_DEFAULT)
+
+/** One instance. It owns its rings; the kernel is armed over the first `cap` floats of each. */
+typedef struct {
+  /** The sample rate init bound the instance to, Hz. */
+  float sr;
+  /** The kernel's controls as resolve() last resolved them; run() hands them to the kernel's process. */
+  struct omx_flanger atom;
+  /** The kernel's running state, carried from block to block and handed to its process with the atom. */
+  struct omx_flanger_state state;
+  /** The left leg's ring, inline; the kernel's left line is armed over its first `cap` floats. */
+  float ring_l[OMX_FLANGER_CAP];
+  /** The right leg's ring, inline; the kernel's right line is armed over its first `cap` floats. */
+  float ring_r[OMX_FLANGER_CAP];
+  /** The floats of each ring the kernel uses, omx_flanger_instance_cap_for() at `sr`, set by init. */
+  uint32_t cap;
+  /** The previous cycle's engaged flag, so a bypass->engaged edge can clear the rings. */
+  int was_engaged;
+  /** Non-zero once init bound the instance to a usable rate; while zero, resolve() does nothing and run() leaves the output as the input. */
+  int ready;
+} OmxFlangerInstance;
+
+/** The ring, per leg, the deepest sweep needs at `sr`: the floats of each inline ring the kernel uses.
+ * @param sr The sample rate, Hz.
+ * @return The line's capacity, floats, for a delay of OMX_FLANGER_BASE_MS plus OMX_FLANGER_MAX_DEPTH_MS at `sr`.
+ * @thread audio */
+static inline uint32_t omx_flanger_instance_cap_for(float sr) {
+  return omx_fdelay_cap_for((OMX_FLANGER_BASE_MS + OMX_FLANGER_MAX_DEPTH_MS) * 0.001f * sr,
+                            OMX_FLANGER_ORDER);
+}
+
+/**
+ * Bind an instance to its rate, over its own rings. Returns 1 when usable, 0 when not (a refused
+ * init leaves `ready` clear and run() is the identity). A rate that is not declared, or whose
+ * sweep the inline rings cannot hold, is refused. Allocates nothing.
+ * @param s The instance; every word of it is written.
+ * @param sr The sample rate, Hz, one of the oracle set.
+ * @return 1 when usable, 0 when not: a rate the console does not declare (the oracle set, 32 to 192 kHz) is refused, `ready` stays clear and run() is the identity, as is a rate whose sweep the inline rings cannot hold or a line that cannot be armed.
+ * @thread control
+ */
+static inline int omx_flanger_instance_init(OmxFlangerInstance *s, float sr) {
+  if (!omx_instance_bind(s, sizeof(*s), sr)) return 0;
+  const uint32_t cap = omx_flanger_instance_cap_for(sr);
+  if (cap > OMX_FLANGER_CAP) return 0;
+  s->sr = sr;
+  s->cap = cap;
+  s->ready = omx_flanger_state_init(&s->state, s->ring_l, s->ring_r, cap) == OMX_FDELAY_OK;
+  return s->ready;
+}
+
+#define OMX_CONTRACT_STAGE "flanger/instance-clear"
+/** Clear the rings and restart the oscillator — the re-enable recipe. A bounded memset over the
+ * instance's own rings, no allocation.
+ * @param s The instance; null or not ready is ignored.
+ * @post `cleared-ring-is-silent`: both rings read 0 at their ends, the oscillator's phase and both feedback words are
+ *       back at 0.
+ * @thread audio */
+static inline void omx_flanger_instance_clear(OmxFlangerInstance *s) {
+  if (!s || !s->ready) return;
+  omx_instance_rings_clear(s->ring_l, s->ring_r, s->cap);
+  (void)omx_flanger_state_init(&s->state, s->ring_l, s->ring_r, s->cap);
+  OMX_POST(s->ring_l[0] == 0.0f && s->ring_r[s->cap - 1u] == 0.0f && s->state.lfo.phase == 0.0f &&
+               s->state.fb_l == 0.0f && s->state.fb_r == 0.0f,
+           "cleared-ring-is-silent");
+}
+#undef OMX_CONTRACT_STAGE
+
+#define OMX_CONTRACT_STAGE "flanger/instance-resolve"
+/**
+ * Resolve the host's control-port values into the kernel's atom for one cycle. `bypass` non-zero
+ * disables the atom. The arguments are the kernel's contract controls, in their declared order and
+ * user units: `rate` (Hz), `depth` (ms), `feedback` (signed) and `mix` (percent), each clamped
+ * into its declared travel, a non-finite word reading as the declared default; the kernel's own
+ * feedback clamp stays the last line before the recursion.
+ * @param s The instance; null or not ready leaves it as it is.
+ * @param bypass Non-zero makes run() the identity.
+ * @param rate rate, 0.05 to 5 Hz, default 0.25: The flanger's jet sweep.
+ * @param depth depth, 0 to 5 ms, default 2: The flanger's peak-to-peak excursion above its declared 0.5 ms base.
+ * @param feedback feedback, -0.95 to 0.95, default 0.6: The flanger's SIGNED resonance.
+ * @param mix mix, 0 to 100 \%, default 50: The flanger's wet/dry, as an instance of DRIVE_MIX_RANGE: 50 \%, equal dry
+ *        and wet, where the comb is deepest.
+ * @post `atom-meets-the-kernel-preconditions`: the mix inside [0, 1], the feedback inside ±OMX_FLANGER_FB_MAX, the
+ *       depth not negative, the oscillator's increment inside [0, 1), and the base plus the depth inside the line's
+ *       longest delay.
+ * @thread audio
+ */
+static inline void omx_flanger_instance_resolve(OmxFlangerInstance *s, int bypass, float rate,
+                                                float depth, float feedback, float mix) {
+  if (!s || !s->ready) return;
+  /* CONTRACT (omx_contract.h). The atom this leaves behind satisfies every PRE
+   * omx_flanger_process states, whatever the host's ports held. */
+  const int engaged = bypass ? 0 : 1;
+  if (engaged && !s->was_engaged) omx_flanger_instance_clear(s);
+  s->was_engaged = engaged;
+  struct omx_flanger *o = &s->atom;
+  o->enabled = engaged;
+  o->base_samples = OMX_FLANGER_BASE_MS * 0.001f * s->sr;
+  o->depth_samples = omx_clamp_or(depth, (float)OMX_FLANGER_DEPTH_RANGE_MIN,
+                                  (float)OMX_FLANGER_DEPTH_RANGE_MAX,
+                                  OMX_FLANGER_INSTANCE_DEPTH_MS_DEFAULT) *
+                     0.001f * s->sr;
+  o->lfo_inc = omx_lfo_inc(omx_clamp_or(rate, (float)OMX_FLANGER_RATE_RANGE_MIN,
+                                        (float)OMX_FLANGER_RATE_RANGE_MAX,
+                                        OMX_FLANGER_INSTANCE_RATE_HZ_DEFAULT),
+                           s->sr);
+  o->feedback = omx_flanger_clamp_fb(omx_clamp_or(feedback, OMX_FLANGER_FEEDBACK_RANGE_MIN,
+                                                  OMX_FLANGER_FEEDBACK_RANGE_MAX,
+                                                  OMX_FLANGER_INSTANCE_FEEDBACK_DEFAULT));
+  o->mix = 0.01f * omx_clamp_or(mix, (float)OMX_FLANGER_MIX_RANGE_MIN,
+                                (float)OMX_FLANGER_MIX_RANGE_MAX, OMX_FLANGER_INSTANCE_MIX_PCT_DEFAULT);
+  OMX_POST(o->mix >= 0.0f && o->mix <= 1.0f && o->feedback >= -OMX_FLANGER_FB_MAX &&
+               o->feedback <= OMX_FLANGER_FB_MAX && o->depth_samples >= 0.0f &&
+               o->lfo_inc >= 0.0f && o->lfo_inc < 1.0f &&
+               o->base_samples + o->depth_samples <=
+                   omx_fdelay_max_delay(s->state.line_l.cap, s->state.line_l.order),
+           "atom-meets-the-kernel-preconditions");
+}
+#undef OMX_CONTRACT_STAGE
+
+#define OMX_CONTRACT_STAGE "flanger/instance-run"
+/**
+ * THE AUDIO CALLBACK'S WHOLE SHARE: copy in to out where they differ, run the console's kernel
+ * in place on out. `in_*` and `out_*` may alias. Not ready, or bypassed, is the identity.
+ * @param s The instance; null, not ready or bypassed leaves `out_*` holding `in_*`.
+ * @param in_l The left input, `n` frames.
+ * @param in_r The right input, `n` frames.
+ * @param out_l The left output, `n` frames, may be `in_l`.
+ * @param out_r The right output, `n` frames, may be `in_r`.
+ * @param n The block length, frames; a null port or 0 touches nothing.
+ * @thread audio
+ */
+static inline void omx_flanger_instance_run(OmxFlangerInstance *s, const float *in_l,
+                                           const float *in_r, float *out_l, float *out_r,
+                                           uint32_t n) {
+  OMX_INSTANCE_RUN_IN_PLACE(s, in_l, in_r, out_l, out_r, n, omx_flanger_process(out_l, out_r, n, &s->atom, &s->state));
+}
+#undef OMX_CONTRACT_STAGE
+
+#endif /* OMX_DSP_FX_FLANGER_INSTANCE_H */

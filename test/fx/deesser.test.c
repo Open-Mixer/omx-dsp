@@ -75,7 +75,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/fx/omx_deesser.h>
+#include <omx-dsp/fx/deesser.h>
 
 #include "fx_rates.h"
 

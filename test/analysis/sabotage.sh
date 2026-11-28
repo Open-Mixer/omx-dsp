@@ -28,8 +28,8 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 # sabotage <engine> <file> <sed expression>
 sabotage() {
   local engine="$1" file="$2" expr="$3" dir="$OUT/$1"
-  mkdir -p "$dir/omxdsp/analysis"
-  local copy="$dir/omxdsp/analysis/$(basename "$file")"
+  mkdir -p "$dir/omx-dsp/analysis"
+  local copy="$dir/omx-dsp/analysis/$(basename "$file")"
   [ "${file#src/}" != "$file" ] && copy="$dir/$(basename "$file")"
   cp "$file" "$copy"
   sed -i "$expr" "$copy"
@@ -57,9 +57,9 @@ sabotage() {
 
 sabotage fbs src/omx_fbs_detect.c \
   's|^  c.level_db = to_db(m\[bin\]);$|  c.level_db = to_db(m[bin]) + 0.5;|'
-sabotage rta include/omxdsp/analysis/omx_rta.h \
+sabotage rta include/omx-dsp/analysis/rta.h \
   's|^  const float scale = 4.0f / (float)n;$|  const float scale = 2.0f / (float)n;|'
-sabotage render include/omxdsp/analysis/omx_hrp_render.h \
+sabotage render include/omx-dsp/analysis/hrp_render.h \
   's|^      if (deviation > r->cfg.baseline.step_db) {$|      if (deviation > 0.0f) {|'
-sabotage live include/omxdsp/analysis/omx_hrp_lv2.h \
+sabotage live include/omx-dsp/analysis/hrp_lv2.h \
   's|^        cand\[n\].freq_hz = f0 \* (float)(k + 1u);$|        cand[n].freq_hz = f0 * (float)(k + 1u) * 1.01f;|'

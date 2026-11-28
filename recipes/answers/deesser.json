@@ -132,7 +132,7 @@
     {
       "name": "DEESS_MODES",
       "source": {
-        "origin": "omx-dsp e5267a4 include/omxdsp/fx/omx_deesser.h enum omx_deess_mode; the console engine's de-esser mode list"
+        "origin": "omx-dsp e5267a4 include/omx-dsp/fx/deesser.h enum omx_deess_mode; the console engine's de-esser mode list"
       },
       "value": [
         "split",
@@ -146,7 +146,7 @@
       "name": "DEESS_NYQUIST_FRACTION",
       "since": "3.0.0",
       "source": {
-        "origin": "first declared in omx-dsp data/kernels/deesser.json at 3e737d58be65, shipped in omx-dsp 0.27.0; implemented at include/omxdsp/fx/omx_deesser_instance.h#OMX_DEESSER_INSTANCE_NYQUIST_FRACTION"
+        "origin": "first declared in omx-dsp data/kernels/deesser.json at 3e737d58be65, shipped in omx-dsp 0.27.0; implemented at include/omx-dsp/fx/deesser_instance.h#OMX_DEESSER_INSTANCE_NYQUIST_FRACTION"
       },
       "value": 0.91,
       "unit": "none",

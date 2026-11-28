@@ -17,7 +17,7 @@
 #      (ARM --sabotage-jack, an allocation beside jack_port_get_buffer on the process thread), SKIPPED and named
 #      where the arm has no JACK;
 #   5. the self-run (with FLAGS, the library's include and build flags): a header under a scratch
-#      include/omxdsp with a function tagged `@thread audio` that allocates must read RT-ALLOC through
+#      include/omx-dsp with a function tagged `@thread audio` that allocates must read RT-ALLOC through
 #      the generated unit, and one without its tag must stop the tag check (TAG-MISSING).
 # The self-test runs green over the shipped tables first, or nothing is judged (exit 2).
 # Exit 0 when every sabotage was caught, 1 otherwise.
@@ -100,17 +100,17 @@ fi
 # 5. the self-run sees a planted allocation in a tagged function, and the tag check an untagged one
 if [ -n "$FLAGS" ]; then
   P="$SCRATCH/planted"
-  mkdir -p "$P/include/omxdsp"
-  cat > "$P/include/omxdsp/omx_planted.h" <<'EOF'
+  mkdir -p "$P/include/omx-dsp"
+  cat > "$P/include/omx-dsp/omx_planted.h" <<'EOF'
 #include <stdlib.h>
 /** @brief A planted allocation behind an audio tag. @thread audio */
 static inline void omx_planted_grow(unsigned n) { void *p = malloc(n); free(p); }
 /** @brief A planted function with no tag. */
 static inline void omx_planted_untagged(void) {}
 EOF
-  echo '#include <omxdsp/omx_planted.h>' > "$P/headers.c"
+  echo '#include <omx-dsp/omx_planted.h>' > "$P/headers.c"
   # shellcheck disable=SC2086 # FLAGS is a flag list
-  (cd "$P" && "$GATE" --thread-tags "$P/planted.tags" --selfrun "$P/selfrun.c" --under include/omxdsp --work "$P/w1" \
+  (cd "$P" && "$GATE" --thread-tags "$P/planted.tags" --selfrun "$P/selfrun.c" --under include/omx-dsp --work "$P/w1" \
     -- "$CC" -Iinclude $FLAGS headers.c) > "$P/tags.out" 2>&1
   rc=$?
   if [ "$rc" = 1 ] && grep -q '^TAG-MISSING omx_planted_untagged ' "$P/tags.out"; then
@@ -122,7 +122,7 @@ EOF
   (cd "$P" && "$GATE" --tables "$TABLES" --abi omxdsp --tags "$P/planted.tags" --work "$P/w2" \
     -- "$CC" -Iinclude $FLAGS selfrun.c) > "$P/run.out" 2>&1
   rc=$?
-  if [ "$rc" = 1 ] && grep -q '^RT-ALLOC malloc at include/omxdsp/omx_planted.h:3:.* via omx_planted_grow\[audio\]$' "$P/run.out"; then
+  if [ "$rc" = 1 ] && grep -q '^RT-ALLOC malloc at include/omx-dsp/omx_planted.h:3:.* via omx_planted_grow\[audio\]$' "$P/run.out"; then
     echo "sabotage: ok   the self-run reads the planted allocation in a tagged audio function"
   else
     echo "sabotage: FAIL the self-run did not read the planted allocation (exit $rc)"

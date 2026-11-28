@@ -33,7 +33,7 @@ mkdir -p "$OUT/gen"
   echo "#define OMXDSP_ARM_COUNT ((int)(sizeof(OMXDSP_ARMS) / sizeof(OMXDSP_ARMS[0])))"
 } > "$OUT/gen/kernels-suite.inc.c"
 
-build() { # $1 = dir (its omxdsp/ copy goes ahead of include/)
+build() { # $1 = dir (its omx-dsp/ copy goes ahead of include/)
   # the mix arms alone leave the harness's helpers for other arms unused
   $CC $CFLAGS -Wno-unused-function -ffp-contract=off -I"$1" -I"$PKG/include" -isystem "$CONTRACT_INC" -DOMX_CONTRACTS -I"$OUT/gen" \
     -o "$1/suite" "$PKG/test/omxdsp_suite.c" "$LIBC" -lm
@@ -55,10 +55,10 @@ fi
 "$ctl/golden" "$PKG/test/golden/mix.sha256"
 echo "mix-sabotage: control — $(grep -oE '^omxdsp_suite: [0-9]+ checks, 0 failed' "$ctl/suite.log") in the mix arms"
 
-run() { # $1 = kernel (its digest name), $2 = arm, $3 = header under omxdsp/mix/, $4 = sed expression
-  local dir="$OUT/$1" h="omxdsp/mix/$3"
+run() { # $1 = kernel (its digest name), $2 = arm, $3 = header under omx-dsp/mix/, $4 = sed expression
+  local dir="$OUT/$1" h="omx-dsp/mix/$3"
   rm -rf "$dir" && mkdir -p "$dir"
-  cp -r "$PKG/include/omxdsp" "$dir/"
+  cp -r "$PKG/include/omx-dsp" "$dir/"
   sed -i "$4" "$dir/$h"
   if cmp -s "$PKG/include/$h" "$dir/$h"; then
     echo "mix-sabotage: FAIL — the $1 sabotage matched nothing in $h; the line it targets is gone"
@@ -79,10 +79,10 @@ run() { # $1 = kernel (its digest name), $2 = arm, $3 = header under omxdsp/mix/
 }
 
 # a guard that moves no finite digest (a heal of a non-finite input): only the arm must fail
-run_arm() { # $1 = label, $2 = arm, $3 = header under omxdsp/mix/, $4 = sed expression
-  local dir="$OUT/$1" h="omxdsp/mix/$3"
+run_arm() { # $1 = label, $2 = arm, $3 = header under omx-dsp/mix/, $4 = sed expression
+  local dir="$OUT/$1" h="omx-dsp/mix/$3"
   rm -rf "$dir" && mkdir -p "$dir"
-  cp -r "$PKG/include/omxdsp" "$dir/"
+  cp -r "$PKG/include/omx-dsp" "$dir/"
   sed -i "$4" "$dir/$h"
   if cmp -s "$PKG/include/$h" "$dir/$h"; then
     echo "mix-sabotage: FAIL — the $1 sabotage matched nothing in $h; the line it targets is gone"
@@ -114,7 +114,7 @@ run_arm bus_sum_heal mix_bus_sum omx_bus_sum.h 's|  const float g1 = isfinite(e-
 run_arm bus_sum_heal_prev mix_bus_sum omx_bus_sum.h 's|  const float g0 = isfinite(e->g_prev) ? e->g_prev : 0.0f;|  const float g0 = e->g_prev;|'
 # a contract check that only a broken body can trip: the sabotage breaks the body, and the arm must
 # fail with the ledger naming the check (the arm prints what it got)
-run_token() { # $1 = label, $2 = arm, $3 = header under omxdsp/mix/, $4 = sed expression, $5 = "stage kind token"
+run_token() { # $1 = label, $2 = arm, $3 = header under omx-dsp/mix/, $4 = sed expression, $5 = "stage kind token"
   run_arm "$1" "$2" "$3" "$4"
   if ! grep -qF "got [${5%% *}] ${5#* }" "$OUT/$1/suite.log"; then
     echo "mix-sabotage: FAIL — the $1 sabotage did not trip $5"

@@ -9,8 +9,8 @@
 #
 # data/ is installed as omx-dsp beside the checkout's own data/ as omx-contract (the way `make install` installs it),
 # and `omx-contract render --target c --package omx-dsp` renders omx-dsp's items alone: the header its files' render
-# word names (include/omxdsp/omxdsp_definitions.h) and the vocabulary header of its words items
-# (include/omxdsp/omx_dsp_vocabulary.h). --check writes nothing and fails when a committed header differs from the render;
+# word names (include/omx-dsp/definitions.h) and the vocabulary header of its words items
+# (include/omx-dsp/vocabulary.h). --check writes nothing and fails when a committed header differs from the render;
 # without it the headers are written. A release build never runs this (R-056: no node): it ships the committed header.
 # Exit 0 rendered or equal; 1 the committed header differs; 2 usage or environment (no node, no checkout, a tool
 # that cannot render one package), never a pass.
@@ -37,11 +37,11 @@ for d in "$OC"/contract.d/*/; do
   sh "$OC/tools/install-contract-dir.sh" --domain "${d%/}" "$dir" omx-contract >/dev/null
 done
 sh "$OC/tools/install-contract-dir.sh" omx-dsp "$version" "$HERE/data" "$dir" data >/dev/null
-header=omxdsp/omxdsp_definitions.h
-vocabulary=omxdsp/omx_dsp_vocabulary.h
+header=omx-dsp/definitions.h
+vocabulary=omx-dsp/vocabulary.h
 [ -z "$check" ] || { [ -f "$HERE/include/$header" ] && [ -f "$HERE/include/$vocabulary" ]; } || { echo "definitions-render: no committed include/$header or include/$vocabulary to check" >&2; exit 2; }
-# the render lands in a scratch directory: the vocabulary header (<package>_vocabulary.h) is written at its root, and
-# is installed with the others under include/omxdsp/
+# the render lands in a scratch directory, each header at its include path (omx-contract's docs/naming.md): both under
+# omx-dsp/, as they are committed under include/omx-dsp/
 work="$out/render"
 rm -rf "$work"; mkdir -p "$work"
 rc=0
@@ -49,9 +49,9 @@ got="$(cd "$OC" && node bin/omx-contract.mjs render --target c --package omx-dsp
 printf '%s\n' "$got"
 [ "$rc" = 0 ] || exit "$rc"
 # a render of no file is no render: the files' render word must name the header
-grep -Eq ' [1-9][0-9]* files? ' <<<"$got" && [ -f "$work/$header" ] && [ -f "$work/omx_dsp_vocabulary.h" ] || { echo "definitions-render: the render wrote no $header or omx_dsp_vocabulary.h" >&2; exit 2; }
+grep -Eq ' [1-9][0-9]* files? ' <<<"$got" && [ -f "$work/$header" ] && [ -f "$work/$vocabulary" ] || { echo "definitions-render: the render wrote no $header or $vocabulary" >&2; exit 2; }
 differs=0
-for pair in "$header:$header" "omx_dsp_vocabulary.h:$vocabulary"; do
+for pair in "$header:$header" "$vocabulary:$vocabulary"; do
   from="$work/${pair%%:*}" to="$HERE/include/${pair#*:}"
   if [ -n "$check" ]; then
     cmp -s "$from" "$to" || { echo "omx-contract render --check: $to differs" >&2; differs=1; }

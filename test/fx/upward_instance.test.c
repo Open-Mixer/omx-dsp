@@ -13,7 +13,7 @@
 //   E  the readout is the block's rise in dB;
 //   F  hostile words land inside the travels, the ledger is clean, nothing allocates.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_upward_instance.h>
+#include <omx-dsp/fx/upward_instance.h>
 
 #include "instance_oracle.h"
 #include "instance_no_alloc.h"

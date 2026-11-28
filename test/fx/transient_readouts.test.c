@@ -14,7 +14,7 @@
 //      bit, and each readout lies inside its declared range (TRANSIENT_LIMITS' attackDb and sustainDb);
 //   D  a refused instance reads 0; the ledger is clean.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_transient_instance.h>
+#include <omx-dsp/fx/transient_instance.h>
 
 #include "instance_oracle.h"
 

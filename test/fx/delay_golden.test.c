@@ -10,7 +10,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 
-#include <omxdsp/fx/omx_delay.h>
+#include <omx-dsp/fx/delay.h>
 
 #include "golden.h"
 

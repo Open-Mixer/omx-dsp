@@ -19,12 +19,12 @@ CC="${CC:-cc}"
 CFLAGS="${CFLAGS:--Wall -Wextra -Werror -O2}"
 : "${CONTRACT_INC:=$(sh "$PKG/tools/contract-include.sh")}"   # make exports it
 bash "$PKG/tools/kernels-gen.sh" "$OUT/gen" >/dev/null
-H=omxdsp/omx_magnitude.h
+H=omx-dsp/magnitude.h
 
 run() { # $1 = name, $2 = sed expression
   local dir="$OUT/$1"
   rm -rf "$dir" && mkdir -p "$dir"
-  cp -r "$PKG/include/omxdsp" "$dir/"
+  cp -r "$PKG/include/omx-dsp" "$dir/"
   sed -i "$2" "$dir/$H"
   if cmp -s "$PKG/include/$H" "$dir/$H"; then
     echo "magnitude-sabotage: FAIL — the $1 sabotage matched nothing; the line it targets is gone"

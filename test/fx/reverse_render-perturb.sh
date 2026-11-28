@@ -15,10 +15,10 @@ OUT="${1:?scratch dir}"
 CC="${CC:-cc}"
 CFLAGS="${CFLAGS:--Wall -Wextra -Werror -O2 -ffp-contract=off}"
 : "${CONTRACT_INC:=$(sh "$PKG/tools/contract-include.sh")}"   # make exports it
-rm -rf "$OUT" && mkdir -p "$OUT/omxdsp/fx"
-cp "$PKG/include/omxdsp/fx/omx_reverse_render.h" "$OUT/omxdsp/fx/"
-sed -i 's|for (int64_t start = -(int64_t)h; start < (int64_t)n; start += (int64_t)h) {|for (int64_t start = 0; start < (int64_t)n; start += (int64_t)h) {|' "$OUT/omxdsp/fx/omx_reverse_render.h"
-if cmp -s "$PKG/include/omxdsp/fx/omx_reverse_render.h" "$OUT/omxdsp/fx/omx_reverse_render.h"; then
+rm -rf "$OUT" && mkdir -p "$OUT/omx-dsp/fx"
+cp "$PKG/include/omx-dsp/fx/reverse_render.h" "$OUT/omx-dsp/fx/"
+sed -i 's|for (int64_t start = -(int64_t)h; start < (int64_t)n; start += (int64_t)h) {|for (int64_t start = 0; start < (int64_t)n; start += (int64_t)h) {|' "$OUT/omx-dsp/fx/reverse_render.h"
+if cmp -s "$PKG/include/omx-dsp/fx/reverse_render.h" "$OUT/omx-dsp/fx/reverse_render.h"; then
   echo "reverse_render-perturb: FAIL — the leading-block sabotage matched nothing in fx/omx_reverse_render.h"; exit 1
 fi
 # shellcheck disable=SC2086 # CFLAGS is a flag list

@@ -23,9 +23,9 @@ sabotage() { # name sed-expression arm...
   local name=$1 expr=$2 d="$OUT/$1"
   shift 2
   mkdir -p "$d/omxdsp"
-  cp "$PKG"/include/omxdsp/*.h "$d/omxdsp/"
-  sed -i "$expr" "$d/omxdsp/omx_gate.h"
-  if cmp -s "$PKG/include/omxdsp/omx_gate.h" "$d/omxdsp/omx_gate.h"; then
+  cp "$PKG"/include/omx-dsp/*.h "$d/omx-dsp/"
+  sed -i "$expr" "$d/omx-dsp/gate.h"
+  if cmp -s "$PKG/include/omx-dsp/gate.h" "$d/omx-dsp/gate.h"; then
     echo "gate_keyfilter-perturb: FAIL — sabotage '$name' matched nothing in omx_gate.h"; exit 1
   fi
   # shellcheck disable=SC2086 # CFLAGS is a flag list

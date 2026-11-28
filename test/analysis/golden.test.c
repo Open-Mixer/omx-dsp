@@ -49,16 +49,16 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/analysis/omx_fbs_detect.h>
-#include <omxdsp/analysis/omx_hrp_attribute.h>
-#include <omxdsp/analysis/omx_hrp_baseline.h>
-#include <omxdsp/analysis/omx_hrp_correct.h>
-#include <omxdsp/analysis/omx_hrp_lv2.h>
-#include <omxdsp/analysis/omx_hrp_pitch.h>
-#include <omxdsp/analysis/omx_hrp_render.h>
-#include <omxdsp/analysis/omx_hrp_track.h>
-#include <omxdsp/analysis/omx_rta.h>
-#include <omxdsp/omx_units.h>
+#include <omx-dsp/analysis/fbs_detect.h>
+#include <omx-dsp/analysis/hrp_attribute.h>
+#include <omx-dsp/analysis/hrp_baseline.h>
+#include <omx-dsp/analysis/hrp_correct.h>
+#include <omx-dsp/analysis/hrp_lv2.h>
+#include <omx-dsp/analysis/hrp_pitch.h>
+#include <omx-dsp/analysis/hrp_render.h>
+#include <omx-dsp/analysis/hrp_track.h>
+#include <omx-dsp/analysis/rta.h>
+#include <omx-dsp/units.h>
 
 #include "../support/log10f_cr.h"
 #include "analysis_rates.h"

@@ -26,7 +26,7 @@
 //   H  hostile control words are clamped into their declared travels and the choices read their
 //      defaults, the ledger is clean, and init, resolve and run_keyed allocate nothing.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_comp_instance.h>
+#include <omx-dsp/fx/comp_instance.h>
 
 #include "instance_oracle.h"
 

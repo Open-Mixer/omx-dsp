@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * sweep.test.c — the Farina sweep and its deconvolution (<omxdsp/analysis/omx_sweep.h>) against
+ * sweep.test.c — the Farina sweep and its deconvolution (<omx-dsp/analysis/sweep.h>) against
  * closed forms, at the nine oracle rates, with core's default fade fraction from the parity table.
  * A half-second sweep from 40 Hz to 0.45 of the rate at every rate:
  *
@@ -29,7 +29,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <omxdsp/analysis/omx_sweep.h>
+#include <omx-dsp/analysis/sweep.h>
 
 #include "analysis_rates.h"
 #include "fixtures/room_ts.h"

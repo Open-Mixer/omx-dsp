@@ -123,7 +123,7 @@ function compiledRead(dspData) {
     '--out', join(dir, 'include')], { cwd: OC, stdio: ['ignore', 'ignore', 'inherit'] });
   const src = join(dir, 'read.c');
   writeFileSync(src, `#include <stdio.h>
-#include <omxdsp/omxdsp_definitions.h>
+#include <omx-dsp/definitions.h>
 #include "fixtures/fdelay_read_l1.h"
 int main(void) {
   printf("%d %.9g %.9g\\n", OMX_FDELAY_MOD_READ_ORDER, OMX_FDELAY_READ_L1_NORM_DOUBLE, omx_test_fdelay_read_l1(OMX_FDELAY_MOD_READ_ORDER));

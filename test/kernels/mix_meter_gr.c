@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-#include <omxdsp/mix/omx_meter.h>
+#include <omx-dsp/mix/meter.h>
 
 /* ---- the gain-reduction reading's hold and recovery (mix/omx_meter.h, FreeMixer/omx-dsp#98). At
  * each of the nine oracle rates, in 10 ms blocks with a 500 ms release pole: a deeper block shows at

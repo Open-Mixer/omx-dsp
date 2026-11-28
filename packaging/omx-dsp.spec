@@ -113,8 +113,8 @@ Its documentation is on openmixer.org.
 
 %description devel
 Everything you need to build against libomxdsp: the headers under
-include/omxdsp and the static library in three flavours, each with its
-pkg-config file: libomxdsp.a (omxdsp), libomxdsp-contracts.a
+include/omx-dsp and the static library in three flavours, each with its
+pkg-config file: libomxdsp.a (omx-dsp), libomxdsp-contracts.a
 (omxdsp-contracts, contracts compiled in) and libomxdsp-tsan.a (omxdsp-tsan,
 contracts and ThreadSanitizer). Programs link the library statically; no shared
 library exists.
@@ -139,19 +139,19 @@ npm_config_engine_strict=true %make_install PREFIX=%{_prefix} LIBDIR=%{_libdir} 
 %files devel
 %license LICENSE
 %doc README.md
-%{_includedir}/omxdsp/
+%{_includedir}/omx-dsp/
 %{_libdir}/libomxdsp.a
 %{_libdir}/libomxdsp-contracts.a
 %{_libdir}/libomxdsp-tsan.a
-%{_libdir}/pkgconfig/omxdsp.pc
-%{_libdir}/pkgconfig/omxdsp-contracts.pc
-%{_libdir}/pkgconfig/omxdsp-tsan.pc
+%{_libdir}/pkgconfig/omx-dsp.pc
+%{_libdir}/pkgconfig/omx-dsp-contracts.pc
+%{_libdir}/pkgconfig/omx-dsp-tsan.pc
 %{_bindir}/omx-dsp-copy-check
 %{_mandir}/man1/omx-dsp-copy-check.1*
-%{_datadir}/omxdsp/
+%{_datadir}/omx-dsp/
 %exclude %{_bindir}/omx-rt-gate
 %exclude %{_mandir}/man1/omx-rt-gate.1*
-%exclude %{_datadir}/omxdsp/rt-gate/
+%exclude %{_datadir}/omx-dsp/rt-gate/
 %exclude %{_bindir}/omx-rta-read
 %exclude %{_mandir}/man1/omx-rta-read.1*
 
@@ -159,7 +159,7 @@ npm_config_engine_strict=true %make_install PREFIX=%{_prefix} LIBDIR=%{_libdir} 
 %license LICENSE
 %{_bindir}/omx-rt-gate
 %{_mandir}/man1/omx-rt-gate.1*
-%{_datadir}/omxdsp/rt-gate/
+%{_datadir}/omx-dsp/rt-gate/
 
 %files -n omx-rta-read
 %license LICENSE

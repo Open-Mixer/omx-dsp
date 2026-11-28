@@ -20,8 +20,8 @@
  *
  * Usage: gate-cost-bench [quantum=128] [blocks=2000]
  */
-#include <omxdsp/omxdsp.h>
-#include <omxdsp/omx_dyn.h>
+#include <omx-dsp/all.h>
+#include <omx-dsp/dyn.h>
 
 #include <stdio.h>
 #include <stdlib.h>

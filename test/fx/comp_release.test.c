@@ -19,7 +19,7 @@
 //   E  no gain is added: the applied gain never passes the make-up;
 //   F  a release mode outside the set is fixed, bit for bit; the ledger is clean.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_comp_instance.h>
+#include <omx-dsp/fx/comp_instance.h>
 
 #include "instance_oracle.h"
 

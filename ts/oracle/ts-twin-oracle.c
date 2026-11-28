@@ -25,21 +25,21 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/analysis/omx_align_fit.h>
-#include <omxdsp/analysis/omx_hrp_correct.h>
-#include <omxdsp/analysis/omx_hrp_track.h>
-#include <omxdsp/analysis/omx_room.h>
-#include <omxdsp/analysis/omx_rta.h>
-#include <omxdsp/fx/omx_eq_instance.h>
-#include <omxdsp/mix/omx_meter_view.h>
-#include <omxdsp/mix/omx_pan_law.h>
-#include <omxdsp/omx_balance_law.h>
-#include <omxdsp/omx_contract.h>
-#include <omxdsp/omx_curve.h>
-#include <omxdsp/omx_dyn.h>
-#include <omxdsp/omx_eq_design.h>
-#include <omxdsp/omx_magnitude.h>
-#include <omxdsp/omx_units.h>
+#include <omx-dsp/analysis/align_fit.h>
+#include <omx-dsp/analysis/hrp_correct.h>
+#include <omx-dsp/analysis/hrp_track.h>
+#include <omx-dsp/analysis/room.h>
+#include <omx-dsp/analysis/rta.h>
+#include <omx-dsp/fx/eq_instance.h>
+#include <omx-dsp/mix/meter_view.h>
+#include <omx-dsp/mix/pan_law.h>
+#include <omx-dsp/balance_law.h>
+#include <omx-dsp/laws.h>
+#include <omx-dsp/curve.h>
+#include <omx-dsp/dyn.h>
+#include <omx-dsp/eq_design.h>
+#include <omx-dsp/magnitude.h>
+#include <omx-dsp/units.h>
 
 #define MAXV 4096
 #define MAXOUT 8192

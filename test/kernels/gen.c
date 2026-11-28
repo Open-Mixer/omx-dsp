@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-#include <omxdsp/analysis/omx_rta.h>
+#include <omx-dsp/analysis/rta.h>
 
 #include "../fx/fx_rates.h"
 

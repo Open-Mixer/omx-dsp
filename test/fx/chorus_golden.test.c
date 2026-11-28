@@ -9,7 +9,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 
-#include <omxdsp/fx/omx_chorus.h>
+#include <omx-dsp/fx/chorus.h>
 
 #include "golden.h"
 

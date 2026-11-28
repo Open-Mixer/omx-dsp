@@ -48,8 +48,8 @@
 #include <string.h>
 #include <time.h>
 
-#include <omxdsp/fx/omx_drive.h>
-#include <omxdsp/omx_matched_pair.h>
+#include <omx-dsp/fx/drive.h>
+#include <omx-dsp/matched_pair.h>
 
 #include "fx_rates.h"
 

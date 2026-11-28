@@ -27,12 +27,12 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 # the arm list into the scratch dir, never build/: a parallel make builds the suite from build/'s
 bash "$PKG/tools/kernels-gen.sh" "$OUT" >/dev/null
 
-sabotage() { # name header (relative to include/omxdsp) sed-expression
+sabotage() { # name header (relative to include/omx-dsp) sed-expression
   local name=$1 hdr=$2 expr=$3 d="$OUT/$1" rc=0
   mkdir -p "$d"
-  cp -r "$PKG/include/omxdsp" "$d/"
-  sed -i "$expr" "$d/omxdsp/$hdr"
-  if cmp -s "$PKG/include/omxdsp/$hdr" "$d/omxdsp/$hdr"; then
+  cp -r "$PKG/include/omx-dsp" "$d/"
+  sed -i "$expr" "$d/omx-dsp/$hdr"
+  if cmp -s "$PKG/include/omx-dsp/$hdr" "$d/omx-dsp/$hdr"; then
     echo "onepole-sabotage.sh: FAIL — sabotage '$name' changed nothing; the line it targets is gone"
     return 1
   fi

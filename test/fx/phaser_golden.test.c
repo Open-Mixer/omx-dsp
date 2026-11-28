@@ -9,7 +9,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 
-#include <omxdsp/fx/omx_phaser.h>
+#include <omx-dsp/fx/phaser.h>
 
 #include "golden.h"
 

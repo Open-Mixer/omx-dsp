@@ -395,7 +395,7 @@
       "name": "FBS_WATCH_HZ",
       "since": "3.0.0",
       "source": {
-        "origin": "the console engine's FEEDBACK_HZ (feedback-watcher.ts); implemented at include/omxdsp/analysis/omx_fbs_lv2.h#omx_fbs_lv2_init_block"
+        "origin": "the console engine's FEEDBACK_HZ (feedback-watcher.ts); implemented at include/omx-dsp/analysis/fbs_lv2.h#omx_fbs_lv2_init_block"
       },
       "value": 10,
       "doc": "The detector's frame rate, in Hz: the cadence the detector gates were tuned at. The live shell's hop is the rate over this.",
@@ -475,7 +475,7 @@
       "name": "FBS_MODES",
       "since": "3.0.0",
       "source": {
-        "origin": "first declared in omx-dsp data/kernels/fbs.json; implemented at include/omxdsp/analysis/omx_fbs_lv2.h#omx_fbs_lv2_set_mode"
+        "origin": "first declared in omx-dsp data/kernels/fbs.json; implemented at include/omx-dsp/analysis/fbs_lv2.h#omx_fbs_lv2_set_mode"
       },
       "default": "cut",
       "doc": "cut runs the planted bands on the audio; report keeps the audio bit-exact while the detector and the placement run and the report carries what cut would plant. It comes up at cut: a host with no controller gets the corrector. The integer the shell reads is the id's position.",
@@ -488,7 +488,7 @@
       "name": "FBS_POOLS",
       "since": "3.0.0",
       "source": {
-        "origin": "first declared in omx-dsp data/kernels/fbs.json; implemented at include/omxdsp/analysis/omx_fbs_lv2.h#omx_fbs_lv2_ask_of"
+        "origin": "first declared in omx-dsp data/kernels/fbs.json; implemented at include/omx-dsp/analysis/fbs_lv2.h#omx_fbs_lv2_ask_of"
       },
       "default": "live",
       "doc": "Which pool the finds go to: fixed (ring-out: a true notch that never lifts) or live (a rampable bell with the staged release). The integer the shell reads is the id's position, OmxFbsPool's.",

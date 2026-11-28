@@ -23,7 +23,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <omxdsp/analysis/omx_hrp_track.h>
+#include <omx-dsp/analysis/hrp_track.h>
 
 #include "child_run.h"
 

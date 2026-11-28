@@ -11,7 +11,7 @@
  */
 #include <stdint.h>
 
-#include <omxdsp/fx/omx_eq_instance.h>
+#include <omx-dsp/fx/eq_instance.h>
 
 #include "golden.h"
 

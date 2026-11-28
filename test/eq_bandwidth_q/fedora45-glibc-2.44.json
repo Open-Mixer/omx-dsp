@@ -1,6 +1,6 @@
 {
   "law": "omx_eq_bandwidth_q",
-  "source": "include/omxdsp/omx_eq_design.h",
+  "source": "include/omx-dsp/eq_design.h",
   "columns": ["sampleRate", "freqHz", "bwOct", "q"],
   "rows": [
     [32000, 0.5, 0.10000000000000001, 14.424062607584247],

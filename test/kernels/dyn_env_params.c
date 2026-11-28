@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-#include <omxdsp/omx_dyn.h>
+#include <omx-dsp/dyn.h>
 
 /* ---- the dynamics atom's detector parameters: moved unchanged
  * from openmixer's mix_dsp.h. At every declared rate, for the band-dyn's and the de-esser's own

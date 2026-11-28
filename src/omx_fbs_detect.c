@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * omx_fbs_detect.c — the FBS detector (<omxdsp/analysis/omx_fbs_detect.h>), moved unchanged from
+ * omx_fbs_detect.c — the FBS detector (<omx-dsp/analysis/fbs_detect.h>), moved unchanged from
  * the OpenMixer engine's fbs_detect.c (omx-dsp#15).
  *
  * Every reading is in double and in the order core's TS detector computed it, because the
  * identity record holds this file to that detector's decisions bit for bit.
  */
-#include <omxdsp/analysis/omx_fbs_detect.h>
+#include <omx-dsp/analysis/fbs_detect.h>
 
 #include <math.h>
-#include <omxdsp/omx_units.h>
+#include <omx-dsp/units.h>
 #include <string.h>
 
 static double to_db(double mag) { return omx_lin_to_db_d(mag, OMX_FBS_FLOOR_LIN_DOUBLE); }

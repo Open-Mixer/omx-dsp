@@ -14,7 +14,7 @@
  * below.
  */
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omxdsp.h>
+#include <omx-dsp/all.h>
 
 #include <math.h>
 #include <stdio.h>

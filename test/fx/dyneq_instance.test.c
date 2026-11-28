@@ -21,7 +21,7 @@
 //   F  mix 0 % is the input bit for bit; 50 % is the convex blend of the input and the 100 % output;
 //   H  init, resolve and run allocate nothing (malloc, calloc, realloc, free wrapped and counted).
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_dyneq_instance.h>
+#include <omx-dsp/fx/dyneq_instance.h>
 
 #include "instance_oracle.h"
 

@@ -13,9 +13,9 @@
  * length) within the bound a sum of eight combs leaves; the onset must be the predelay's. The sheet the twin draws
  * from is held to the kernel's own tunings, so the picture and the tail cannot drift apart. */
 
-#include <omxdsp/fx/omx_delay_instance.h>
-#include <omxdsp/fx/omx_reverb_instance.h>
-#include <omxdsp/omx_curve.h>
+#include <omx-dsp/fx/delay_instance.h>
+#include <omx-dsp/fx/reverb_instance.h>
+#include <omx-dsp/curve.h>
 
 #define CTM_RATE 48000.0
 #define CTM_TERM(role, value, unit) \

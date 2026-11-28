@@ -29,12 +29,12 @@ sudo apt update && sudo apt install libomxdsp-dev
 ## Start
 
 ```c
-#include <omxdsp/fx/omx_delay.h>
+#include <omx-dsp/fx/delay.h>
 ```
 
 ```
-cc $(pkg-config --cflags omxdsp) -c my_plugin.c
-cc -shared -o my_plugin.so my_plugin.o $(pkg-config --libs omxdsp)
+cc $(pkg-config --cflags omx-dsp) -c my_plugin.c
+cc -shared -o my_plugin.so my_plugin.o $(pkg-config --libs omx-dsp)
 ```
 
 Test builds use `omxdsp-contracts` (or `omxdsp-tsan`) in place of `omxdsp`.

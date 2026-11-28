@@ -28,7 +28,7 @@ for (const [name, set, copy] of [['CURVE_UNITS', CURVE, 'standard'], ['METER_UNI
 }
 
 test('omx_curve.h reads the CURVE_UNITS ids, in their order: OMX_CURVE_UNIT_WORDS is no other spelling', () => {
-  const h = readFileSync(join(HERE, 'include/omxdsp/omx_curve.h'), 'utf8');
+  const h = readFileSync(join(HERE, 'include/omx-dsp/curve.h'), 'utf8');
   const m = h.match(/OMX_CURVE_UNIT_WORDS\[OMX_CURVE_UNITS_COUNT\] = \{([^}]*)\};/);
   assert.ok(m, 'no OMX_CURVE_UNIT_WORDS table in omx_curve.h');
   assert.deepEqual(JSON.parse(`[${m[1]}]`), CURVE.ids);

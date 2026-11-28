@@ -27,7 +27,7 @@ Description: audio toolbox of the OpenMixer console, a real-time-safe C library
  sample rate.
  .
  This package holds the headers and the static library in three flavours,
- each with its pkg-config file: libomxdsp.a (omxdsp), libomxdsp-contracts.a
+ each with its pkg-config file: libomxdsp.a (omx-dsp), libomxdsp-contracts.a
  (omxdsp-contracts, contracts compiled in) and libomxdsp-tsan.a (omxdsp-tsan,
  contracts and ThreadSanitizer). Programs link the library statically; no
  shared library exists.

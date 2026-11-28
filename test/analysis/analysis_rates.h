@@ -12,7 +12,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include <omxdsp/omxdsp_definitions.h>
+#include <omx-dsp/definitions.h>
 
 #define OMX_ANALYSIS_RATE_COUNT ((int)OMX_ORACLE_FULL_RATES_COUNT)
 

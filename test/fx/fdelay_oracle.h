@@ -21,7 +21,7 @@
 #include <complex.h>
 #include <math.h>
 
-#include <omxdsp/omx_fdelay.h>
+#include <omx-dsp/fdelay.h>
 
 /**
  * The line's response to `e^{jwn}` at a delay of `d` samples: the taps of an order-N interpolator

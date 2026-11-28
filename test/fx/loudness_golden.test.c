@@ -22,7 +22,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/omx_loudness.h>
+#include <omx-dsp/loudness.h>
 
 #include "golden.h"
 

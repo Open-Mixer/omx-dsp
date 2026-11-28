@@ -5,7 +5,7 @@
       "name": "bandOn",
       "kind": "choice",
       "source": {
-        "impl": "include/omxdsp/fx/omx_dyneq_instance.h#sw"
+        "impl": "include/omx-dsp/fx/dyneq_instance.h#sw"
       },
       "doc": "A band's switch. Off, the band is not in the EQ's bank and its dynamics do not run; on, its static section runs, parked at 0 dB as an EQ band is, and its dynamics run as its dynMode says. A band comes up off, as an EQ band does: the ids and the come-up value are EQ_BAND_ONS's, the EQ's own band switch, and the face holds the two equal at compile time.",
       "ids": [
@@ -23,7 +23,7 @@
       "name": "bandType",
       "kind": "choice",
       "source": {
-        "impl": "include/omxdsp/fx/omx_dyneq_instance.h#type"
+        "impl": "include/omx-dsp/fx/dyneq_instance.h#type"
       },
       "doc": "The band's shape, in the order of the integer the kernel reads, which is the order of the first three EQ_BAND_TYPES: a bell, a low shelf, a high shelf. A bell's dynamics act through the cookbook bandpass at its centre, a shelf's through half of the first-order allpass at its corner (omx_band_dyn_design).",
       "ids": [
@@ -43,7 +43,7 @@
       "name": "freq",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_dyneq_instance.h#fc"
+        "impl": "include/omx-dsp/fx/dyneq_instance.h#fc"
       },
       "doc": "The band's centre or corner, the EQ band's travel by reference. The come-up centres are the EQ's default rule for six bands (omx_eq_default_centres), so the bands start spread across the audio band.",
       "travel": {
@@ -64,7 +64,7 @@
       "name": "gain",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_dyneq_instance.h#g"
+        "impl": "include/omx-dsp/fx/dyneq_instance.h#g"
       },
       "doc": "The band's static gain, the EQ band's travel by reference: the curve the band draws with its dynamics at rest. 0 dB parks the static section, as on the EQ, and the dynamics still act.",
       "travel": {
@@ -87,7 +87,7 @@
       "name": "q",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_dyneq_instance.h#bq"
+        "impl": "include/omx-dsp/fx/dyneq_instance.h#bq"
       },
       "doc": "The bell's Q, the EQ band's travel by reference; the dynamics' bandpass takes the same Q. A shelf reads it as the EQ's shelf does.",
       "travel": {
@@ -110,7 +110,7 @@
       "name": "dynMode",
       "kind": "choice",
       "source": {
-        "impl": "include/omxdsp/fx/omx_dyneq_instance.h#dyn_mode_i"
+        "impl": "include/omx-dsp/fx/dyneq_instance.h#dyn_mode_i"
       },
       "doc": "Whether and when the band's dynamics act, in the order of the integer the kernel reads: off, the band is its static section alone; down, it acts above its threshold, when the band is loud (band_dyn's above); up, it acts below its threshold, when the band is quiet (band_dyn's below). The range's sign says whether it cuts or boosts. A band comes up off, so a fresh dynamic EQ is an EQ.",
       "ids": [
@@ -130,7 +130,7 @@
       "name": "threshold",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_dyneq_instance.h#thr"
+        "impl": "include/omx-dsp/fx/dyneq_instance.h#thr"
       },
       "doc": "Where the band's dynamics start, in dB of the band's own level after its static section: band_dyn's threshold travel by reference.",
       "travel": {
@@ -155,7 +155,7 @@
       "name": "ratio",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_dyneq_instance.h#rat"
+        "impl": "include/omx-dsp/fx/dyneq_instance.h#rat"
       },
       "doc": "How hard the band is held past its threshold: band_dyn's ratio travel by reference.",
       "travel": {
@@ -178,7 +178,7 @@
       "name": "range",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_dyneq_instance.h#rng"
+        "impl": "include/omx-dsp/fx/dyneq_instance.h#rng"
       },
       "doc": "The most the dynamics add to the band's static gain, signed: below zero the deepest cut, above zero the largest boost. band_dyn's range travel by reference.",
       "travel": {
@@ -199,7 +199,7 @@
       "name": "attack",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_dyneq_instance.h#att"
+        "impl": "include/omx-dsp/fx/dyneq_instance.h#att"
       },
       "doc": "The band detector's attack, in ms: band_dyn's attack travel by reference, which stops at the oversampling floor; a step reaches 56.65 % at the attack time (the 4-stage cascade).",
       "travel": {
@@ -222,7 +222,7 @@
       "name": "release",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_dyneq_instance.h#rel"
+        "impl": "include/omx-dsp/fx/dyneq_instance.h#rel"
       },
       "doc": "The band detector's release, in ms: band_dyn's release travel by reference; a step falls to 43.35 % at the release time (the 4-stage cascade).",
       "travel": {
@@ -245,7 +245,7 @@
       "name": "listen",
       "kind": "choice",
       "source": {
-        "impl": "include/omxdsp/fx/omx_dyneq_instance.h#lis"
+        "impl": "include/omx-dsp/fx/dyneq_instance.h#lis"
       },
       "doc": "While on, the output is what the band's detector hears, its section B over the signal reaching the band, in place of the EQ's output; with more than one band listening, their sum. It comes up off.",
       "ids": [
@@ -263,7 +263,7 @@
       "name": "mixPct",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_dyneq_instance.h#mix_share"
+        "impl": "include/omx-dsp/fx/dyneq_instance.h#mix_share"
       },
       "doc": "The share of the processed output, in percent: 100 is the dynamic EQ alone, bit for bit, 0 the input.",
       "travel": {
@@ -372,7 +372,7 @@
     "DYNEQ_BANDS": {
       "kind": "scalar",
       "source": {
-        "impl": "include/omxdsp/fx/omx_dyneq_instance.h#OMX_DYNEQ_INSTANCE_BANDS"
+        "impl": "include/omx-dsp/fx/dyneq_instance.h#OMX_DYNEQ_INSTANCE_BANDS"
       },
       "doc": "How many bands the dynamic EQ carries, each a static EQ section and its dynamics: six, the floating bands of the reference desks' dynamic EQs. Its state holds this many band-dynamics states.",
       "unit": "none",

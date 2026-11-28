@@ -8,9 +8,9 @@
           "link": "core/src/spectrum-bands.ts#RTA_TARGET_BIN_HZ",
           "at": "openmixer@121319166e6a82ffb189fb6ad1c8b71cd6527459"
         },
-        "impl": "include/omxdsp/analysis/omx_rta.h#omx_rta_fft_size_for"
+        "impl": "include/omx-dsp/analysis/rta.h#omx_rta_fft_size_for"
       },
-      "doc": "The RTA's target bin resolution — rendered into `omxdsp/omxdsp_definitions.h` as `OMX_RTA_TARGET_BIN_HZ`, which `mix_dsp.h` reads; the engine's conformance test reads it back from the header.",
+      "doc": "The RTA's target bin resolution — rendered into `omx-dsp/definitions.h` as `OMX_RTA_TARGET_BIN_HZ`, which `mix_dsp.h` reads; the engine's conformance test reads it back from the header.",
       "unit": "Hz",
       "value": 5.9
     },
@@ -21,9 +21,9 @@
           "link": "core/src/spectrum-bands.ts#RTA_FFT_SIZE_MAX",
           "at": "openmixer@121319166e6a82ffb189fb6ad1c8b71cd6527459"
         },
-        "impl": "include/omxdsp/analysis/omx_rta.h#omx_rta_fft_size_for"
+        "impl": "include/omx-dsp/analysis/rta.h#omx_rta_fft_size_for"
       },
-      "doc": "The largest RTA FFT the native ring holds — rendered into `omxdsp/omxdsp_definitions.h` as `OMX_RTA_FFT_SIZE_MAX`.",
+      "doc": "The largest RTA FFT the native ring holds — rendered into `omx-dsp/definitions.h` as `OMX_RTA_FFT_SIZE_MAX`.",
       "unit": "none",
       "value": 32768
     },
@@ -34,7 +34,7 @@
           "link": "core/src/spectrum-bands.ts#BAND_F_MIN",
           "at": "openmixer@caaa59d8f5e9532407bb135a6f05ca918798a0ba"
         },
-        "impl": "include/omxdsp/analysis/omx_rta_bands.h#omx_rta_bands"
+        "impl": "include/omx-dsp/analysis/rta_bands.h#omx_rta_bands"
       },
       "doc": "The lowest frequency any spectrum band covers; below it is infrasonic and not drawn.",
       "unit": "Hz",
@@ -47,7 +47,7 @@
           "link": "core/src/spectrum-bands.ts#BAND_F_MAX_CAP",
           "at": "openmixer@caaa59d8f5e9532407bb135a6f05ca918798a0ba"
         },
-        "impl": "include/omxdsp/analysis/omx_rta_bands.h#omx_rta_band_f_max"
+        "impl": "include/omx-dsp/analysis/rta_bands.h#omx_rta_band_f_max"
       },
       "doc": "The highest frequency any spectrum band covers, before the Nyquist clamp (omx_rta_band_f_max).",
       "unit": "Hz",
@@ -60,7 +60,7 @@
           "link": "core/src/spectrum-bands.ts#TIER_CROSSOVER_HZ",
           "at": "openmixer@caaa59d8f5e9532407bb135a6f05ca918798a0ba"
         },
-        "impl": "include/omxdsp/analysis/omx_rta_bands.h#omx_rta_bands"
+        "impl": "include/omx-dsp/analysis/rta_bands.h#omx_rta_bands"
       },
       "doc": "A band centred below this samples the LOW (decimated) tier when the reading carries one; at or above it, the HIGH tier. Where the high tier's ~5.86 Hz bins still give ~51 bins per octave, above the finest panel's density.",
       "unit": "Hz",
@@ -73,7 +73,7 @@
           "link": "core/src/spectrum-bands.ts#BAND_GATE_DB",
           "at": "openmixer@caaa59d8f5e9532407bb135a6f05ca918798a0ba"
         },
-        "impl": "include/omxdsp/analysis/omx_rta_bands.h#omx_rta_bands"
+        "impl": "include/omx-dsp/analysis/rta_bands.h#omx_rta_bands"
       },
       "doc": "Quiet gate of the band reduction: when no band rises above this, every band reads as silence, so a rig's idle floor never draws as a flat block. Keyed on the loudest band, not per band.",
       "unit": "dB",
@@ -203,7 +203,7 @@
           "link": "web-ui/app/utils/eqCurveGeom.ts#DELTA_DEADBAND",
           "at": "openmixer@caaa59d8f5e9532407bb135a6f05ca918798a0ba"
         },
-        "impl": "include/omxdsp/analysis/omx_rta_bands.h#omx_rta_band_delta"
+        "impl": "include/omx-dsp/analysis/rta_bands.h#omx_rta_band_delta"
       },
       "doc": "The smallest difference between two taps of a spectrum, POST - PRE in dB, that draws a wedge: a pair of neighbouring bands is a wedge when either band's difference reaches it. The console's overlay held it as 0.004 of its 100 dB span.",
       "unit": "dB",

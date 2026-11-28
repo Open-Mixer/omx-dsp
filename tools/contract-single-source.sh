@@ -14,15 +14,15 @@
 # (`#ifndef`, `#ifdef`, `#if [!]defined(...)`) is the staged form of the same copy, written for a
 # contract that did not declare the name yet: once the installed release declares it, the guard is a
 # copy waiting to drift, and is named too. So is an `#undef`, the first half of a redefinition. The names
-# this library owns are defined once, in include/omxdsp/omxdsp_definitions.h, rendered from data/ by
+# this library owns are defined once, in include/omx-dsp/definitions.h, rendered from data/ by
 # omx-contract's tool (make definitions): that header is the one second definer allowed, and every other line
 # that defines, undefines or guards one of its names is named as for a name of the installed omx-contract.
 # Part of `make lint`, `make checks` and so of `make test`.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 : "${CONTRACT_INC:=$(sh "$HERE/tools/contract-include.sh")}"
-H="$CONTRACT_INC/omxcontract/omx_contract_limits.h"
-OWN=include/omxdsp/omxdsp_definitions.h
+H="$CONTRACT_INC/omx_contract.h"
+OWN=include/omx-dsp/definitions.h
 
 names() { grep -oE '^#[[:space:]]*define[[:space:]]+OMX_[A-Z0-9_]+' "$1" | awk '{print $2}' | sort -u; }
 
@@ -51,11 +51,11 @@ cat <(names "$H") <(names "$HERE/$OWN") | sort -u > "$scratch/theirs"
 if [ "${1:-}" = --self-test ]; then
   # the edits land on copies under the scratch directory; the tracked tree is never touched, so a
   # parallel `make -j test` cannot compile a half-edited header
-  mkdir -p "$scratch/tree/include/omxdsp/fx" "$scratch/tree/test"
-  cp "$HERE/include/omxdsp/fx/omx_chorus.h" "$scratch/tree/include/omxdsp/fx/omx_chorus.h"
-  cp "$HERE/include/omxdsp/fx/omx_delay.h" "$scratch/tree/include/omxdsp/fx/omx_delay.h"
-  printf '#define OMX_CHORUS_BASE_MS 10.0f\n' >> "$scratch/tree/include/omxdsp/fx/omx_chorus.h"
-  printf '#if !defined(OMX_FX_DELAY_TIME_RANGE_MAX)\n#endif\n' >> "$scratch/tree/include/omxdsp/fx/omx_delay.h"
+  mkdir -p "$scratch/tree/include/omx-dsp/fx" "$scratch/tree/test"
+  cp "$HERE/include/omx-dsp/fx/chorus.h" "$scratch/tree/include/omx-dsp/fx/chorus.h"
+  cp "$HERE/include/omx-dsp/fx/delay.h" "$scratch/tree/include/omx-dsp/fx/delay.h"
+  printf '#define OMX_CHORUS_BASE_MS 10.0f\n' >> "$scratch/tree/include/omx-dsp/fx/chorus.h"
+  printf '#if !defined(OMX_FX_DELAY_TIME_RANGE_MAX)\n#endif\n' >> "$scratch/tree/include/omx-dsp/fx/delay.h"
   printf '#undef OMX_RT_HARD_TARGET_RATE\n' > "$scratch/tree/test/staged.c"
   # the rendered header defines every name it holds, and is the one place allowed to
   cp "$HERE/$OWN" "$scratch/tree/$OWN"

@@ -14,7 +14,7 @@
 //   C  the ledger is clean.
 // ABOVE and BELOW slots are the kernel that shipped: the dynamics, comp and gate goldens hold them.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omx_dyn.h>
+#include <omx-dsp/dyn.h>
 
 #include "instance_oracle.h"
 

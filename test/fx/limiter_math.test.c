@@ -12,9 +12,9 @@
  *   make test-fx
  */
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omx_contract.h>
+#include <omx-dsp/laws.h>
 
-#include <omxdsp/fx/omx_limiter.h>
+#include <omx-dsp/fx/limiter.h>
 
 #include "contracts_battery.h"
 

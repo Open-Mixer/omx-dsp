@@ -21,7 +21,7 @@
 //      in Haas's ring does not come back after off, a bypass, a live word without pseudo-stereo, a
 //      shorter delay or the comb.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_width_instance.h>
+#include <omx-dsp/fx/width_instance.h>
 
 #include "instance_oracle.h"
 

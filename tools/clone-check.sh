@@ -8,7 +8,7 @@
 #   tools/clone-check.sh --self-test   a planted copy and a function defined twice must each be named,
 #                                      and the library as it stands must be green
 #
-# tools/clone-check.c lists every file pair of include/omxdsp and src that shares a run of 30 tokens or more
+# tools/clone-check.c lists every file pair of include/omx-dsp and src that shares a run of 30 tokens or more
 # (omxdsp_definitions.h is generated and left out) and every function name two files define. The library
 # keeps one copy of each body: shared code lives in one header and the others call it, so the list is empty
 # and any line in it is a copy.
@@ -20,7 +20,7 @@ trap 'rm -rf "$scratch"' EXIT
 $CC -std=c11 -O2 -Wall -Wextra -Werror -o "$scratch/clone-check" "$HERE/tools/clone-check.c"
 
 scan() { # <tree>: relative paths, so a checkout's location is no part of the result
-  (cd "$1" && find include/omxdsp src \( -name '*.h' -o -name '*.c' \) ! -name omxdsp_definitions.h | LC_ALL=C sort |
+  (cd "$1" && find include/omx-dsp src \( -name '*.h' -o -name '*.c' \) ! -name omxdsp_definitions.h | LC_ALL=C sort |
     xargs "$scratch/clone-check")
 }
 
@@ -41,10 +41,10 @@ case "${1:-}" in
     }
     fresh
     check "$t" >/dev/null || { echo "clone-check: FAIL: the library as it stands is red" >&2; exit 1; }
-    { sed -n '/^static inline OmxMatchedPair omx_matched_pair/,/^}/p' "$HERE/include/omxdsp/omx_matched_pair.h" | sed 's/omx_matched_pair/omx_planted_pair/'; } > "$t/include/omxdsp/omx_planted.h"
-    red "a body copied under another name" 'copy: clone include/omxdsp/omx_matched_pair.h include/omxdsp/omx_planted.h'
+    { sed -n '/^static inline OmxMatchedPair omx_matched_pair/,/^}/p' "$HERE/include/omx-dsp/matched_pair.h" | sed 's/omx_matched_pair/omx_planted_pair/'; } > "$t/include/omx-dsp/omx_planted.h"
+    red "a body copied under another name" 'copy: clone include/omx-dsp/matched_pair.h include/omx-dsp/omx_planted.h'
     fresh
-    echo 'static inline float omx_clampf(float a) { return a; }' > "$t/include/omxdsp/omx_planted.h"
+    echo 'static inline float omx_clampf(float a) { return a; }' > "$t/include/omx-dsp/omx_planted.h"
     red "a function two files define" 'copy: def omx_clampf 2'
     echo "clone-check: self-test: a planted copy and a function defined twice were each named"
     ;;

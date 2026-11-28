@@ -21,7 +21,7 @@
 //      sample within a derived bound, 10 dB over the threshold; 20 dB under it the wet is itself, bit for bit;
 //   F  hostile words land inside the declared travels, the ledger is clean, nothing allocates.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_reverb_instance.h>
+#include <omx-dsp/fx/reverb_instance.h>
 
 #include "instance_oracle.h"
 

@@ -23,7 +23,7 @@
 //   G  hostile words land inside the declared travels and choices, the ledger is clean, and nothing
 //      allocates.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_delay_instance.h>
+#include <omx-dsp/fx/delay_instance.h>
 
 #define TAPS_IDLE (float)OMX_FX_DELAY_TAPS_RANGE_DEFAULT, 1.0f, 0.0f, (int)OMX_DELAY_TAP1_FACTORS_DEFAULT, 0.7f, -0.5f, (int)OMX_DELAY_TAP2_FACTORS_DEFAULT, 0.5f, 0.5f, (int)OMX_DELAY_TAP3_FACTORS_DEFAULT, 0.35f, 0.0f
 

@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/mix/omx_meter_view.h>
+#include <omx-dsp/mix/meter_view.h>
 
 #include "fixtures/meter_view_scenarios.h"
 

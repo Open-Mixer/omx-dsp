@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * rta.test.c — the RTA capture ring and spectrum (<omxdsp/analysis/omx_rta.h>), the oracles that
+ * rta.test.c — the RTA capture ring and spectrum (<omx-dsp/analysis/rta.h>), the oracles that
  * came with them from the engine's mix_dsp.test.c:
  *
  *   1. the ring reads back what was written, oldest first, across a wrap and an oversized write;
@@ -17,7 +17,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/analysis/omx_rta.h>
+#include <omx-dsp/analysis/rta.h>
 
 static int g_fail = 0;
 static int g_checks = 0;

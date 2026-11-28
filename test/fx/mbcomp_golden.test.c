@@ -10,8 +10,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/fx/omx_mbcomp.h>
-#include <omxdsp/omx_onepole.h>
+#include <omx-dsp/fx/mbcomp.h>
+#include <omx-dsp/onepole.h>
 
 #define OMX_FX_GOLDEN_ORACLE_RATES
 #include "golden.h"

@@ -8,7 +8,7 @@
  * with a copy of itself.
  */
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omx_contract.h>
+#include <omx-dsp/laws.h>
 
 #include <complex.h>
 #include <float.h>
@@ -19,7 +19,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/fx/omx_phaser.h>
+#include <omx-dsp/fx/phaser.h>
 
 #include "fx_rates.h"
 

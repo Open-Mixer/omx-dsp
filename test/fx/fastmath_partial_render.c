@@ -8,8 +8,8 @@
 #include <stdint.h>
 #include <string.h>
 
-#include <omxdsp/fx/omx_drive.h>
-#include <omxdsp/omx_dyn.h>
+#include <omx-dsp/fx/drive.h>
+#include <omx-dsp/dyn.h>
 
 #define OMX_PARTIAL_CAT_(a, b) a##_##b
 #define OMX_PARTIAL_CAT(a, b) OMX_PARTIAL_CAT_(a, b)

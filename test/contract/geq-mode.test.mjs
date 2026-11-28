@@ -3,7 +3,7 @@
 /**
  * #71: the graphic EQ's design mode is a control, GEQ_MODES (`standard`, `true`, coming up `standard`), appended after
  * the band faders, and whether the `true` solve clamped is a readout, designClamped. The ids are in the order of the
- * integer omx-dsp's design step reads (omx-dsp 0f23bed, include/omxdsp/fx/omx_geq_instance.h:71, quoted below), so
+ * integer omx-dsp's design step reads (omx-dsp 0f23bed, include/omx-dsp/fx/geq_instance.h:71, quoted below), so
  * a reordered or renamed id turns this red before a plugin hands the kernel the wrong mode.
  */
 import assert from 'node:assert/strict';

@@ -2,18 +2,18 @@
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
  * omx_align_fit.c — the cross-spectrum accumulator and Smart Alignment's fit
- * (<omxdsp/analysis/omx_align_fit.h>), moved from OpenMixer core's TypeScript (smart-align.ts).
+ * (<omx-dsp/analysis/align_fit.h>), moved from OpenMixer core's TypeScript (smart-align.ts).
  *
  * Every reading is in double and in the order core's TypeScript computed it, so the parity table
  * (test/analysis/room_ts.test.c) holds this file to core's answers within the stated tolerances.
  */
-#include <omxdsp/analysis/omx_align_fit.h>
+#include <omx-dsp/analysis/align_fit.h>
 
 #include <math.h>
 #include <string.h>
 
-#include <omxdsp/omx_contract.h>
-#include <omxdsp/omx_fft.h>
+#include <omx-dsp/laws.h>
+#include <omx-dsp/fft.h>
 
 #define OMX_CONTRACT_STAGE "analysis/xspec"
 

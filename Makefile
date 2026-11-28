@@ -29,7 +29,7 @@
 #   make contract-dir OMX_CONTRACT=<checkout>  data/ installed beside omx-contract's own data as a contract
 #               directory and read back through the checkout's reader, and three refusals
 #               (tools/contract-dir-check.sh)
-#   make definitions OMX_CONTRACT=<checkout>  include/omxdsp/omxdsp_definitions.h rendered from data/ by the
+#   make definitions OMX_CONTRACT=<checkout>  include/omx-dsp/definitions.h rendered from data/ by the
 #               checkout's `render --package omx-dsp`; make definitions-check holds the committed header equal
 #               to that render (tools/definitions-render.sh)
 #   make contract-proof OMX_CONTRACT=<checkout>  the kernel completeness over data/ and recipes/answers/
@@ -109,7 +109,7 @@ CC      ?= cc
 AR      ?= ar
 NM      ?= nm
 CFLAGS  ?= -Wall -Wextra -Werror -O2
-# Every consumer compiles the inline kernels without floating-point contraction (omxdsp.pc carries
+# Every consumer compiles the inline kernels without floating-point contraction (omx-dsp.pc carries
 # the same flag), so a kernel's output does not depend on the architecture's FMA or the consumer's
 # build flags: the engine and a plugin built at one version produce the same bits.
 FPFLAGS  = -ffp-contract=off
@@ -153,9 +153,9 @@ BUILD    = build
 DOCS_BASELINE = docs/doxygen-baseline.txt
 DOCS_WARNINGS = $(BUILD)/docs/warnings.txt
 LIB      = $(BUILD)/libomxdsp.a
-HEADERS  = $(wildcard include/omxdsp/*.h)
-ANALYSIS_HEADERS = $(wildcard include/omxdsp/analysis/*.h)
-MIX_HEADERS = $(wildcard include/omxdsp/mix/*.h)
+HEADERS  = $(wildcard include/omx-dsp/*.h)
+ANALYSIS_HEADERS = $(wildcard include/omx-dsp/analysis/*.h)
+MIX_HEADERS = $(wildcard include/omx-dsp/mix/*.h)
 SRC      = $(wildcard src/*.c)
 OBJ      = $(patsubst src/%.c,$(BUILD)/%.o,$(SRC))
 TESTFLAGS = $(CFLAGS) $(INC) -DOMX_CONTRACTS
@@ -177,9 +177,9 @@ LIB_TSAN         = $(BUILD)/libomxdsp-tsan.a
 OBJ_CONTRACTS    = $(patsubst src/%.c,$(BUILD)/contracts/%.o,$(SRC))
 OBJ_TSAN         = $(patsubst src/%.c,$(BUILD)/tsan-lib/%.o,$(SRC))
 LIBS_ALL         = $(LIB) $(LIB_CONTRACTS) $(LIB_TSAN)
-PC_ALL           = $(BUILD)/omxdsp.pc $(BUILD)/omxdsp-contracts.pc $(BUILD)/omxdsp-tsan.pc
+PC_ALL           = $(BUILD)/omx-dsp.pc $(BUILD)/omx-dsp-contracts.pc $(BUILD)/omx-dsp-tsan.pc
 KERNELS  = $(wildcard test/kernels/*.c) $(wildcard test/kernels/fixtures/*.h)
-FX_HEADERS = $(wildcard include/omxdsp/fx/*.h)
+FX_HEADERS = $(wildcard include/omx-dsp/fx/*.h)
 FX_TESTS   = $(wildcard test/fx/*.c) $(wildcard test/fx/*.h) $(wildcard test/fx/fixtures/*.h)
 SUPPORT_HEADERS = $(wildcard test/support/*.h)
 GOLDEN_SUBST    = -include test/support/log10f_subst.h
@@ -200,7 +200,7 @@ DESTDIR    ?=
 CONTRACTDIR        ?= $(DATADIR)/omx-contract/contract.d
 CONTRACT_DATADIR    = $(shell pkg-config --variable=datadir omx-contract 2>/dev/null)
 CONTRACT_INSTALLER ?= $(CONTRACT_DATADIR)/install-contract-dir.sh
-VERSION    := $(shell sed -n 's/^\#define OMXDSP_VERSION_\(MAJOR\|MINOR\|PATCH\) \([0-9]*\)$$/\2/p' include/omxdsp/omxdsp.h | paste -sd.)
+VERSION    := $(shell sed -n 's/^\#define OMXDSP_VERSION_\(MAJOR\|MINOR\|PATCH\) \([0-9]*\)$$/\2/p' include/omx-dsp/all.h | paste -sd.)
 
 
 
@@ -606,9 +606,9 @@ filter-responses-check:
 	rm -rf $(BUILD)/filter-responses-sabotage && mkdir -p $(BUILD)/filter-responses-sabotage
 	cp -r data $(BUILD)/filter-responses-sabotage/data
 	node -e 'const fs = require("fs"); const w = JSON.parse(fs.readFileSync(process.argv[1] + "/contract.d/param/param.json", "utf8")).components.schemas.PARAM_FILTER_RESPONSES.oneOf.map((x) => x.const); fs.writeFileSync(process.argv[2], JSON.stringify({ $$schema: "../../schema/omx-contract.schema.json", BIQUAD_KINDS: { kind: "set", doc: "planted", ids: w } }, null, 2) + "\n")' $(OMX_CONTRACT) $(BUILD)/filter-responses-sabotage/data/primitives/biquad-kinds.json
-	node tools/filter-responses-check.mjs $(OMX_CONTRACT) $(BUILD)/filter-responses-sabotage/data include/omxdsp/omx_eq_design.h > $(BUILD)/filter-responses-sabotage/data.out 2>&1; \
+	node tools/filter-responses-check.mjs $(OMX_CONTRACT) $(BUILD)/filter-responses-sabotage/data include/omx-dsp/eq_design.h > $(BUILD)/filter-responses-sabotage/data.out 2>&1; \
 	  rc=$$?; cat $(BUILD)/filter-responses-sabotage/data.out; test $$rc = 1 && grep -q 'biquad-kinds.json#/BIQUAD_KINDS/ids: holds every word of PARAM_FILTER_RESPONSES again' $(BUILD)/filter-responses-sabotage/data.out
-	sed 's/^  OMX_EQ_NOTCH = OMX_FILTER_RESPONSE_NOTCH,/  OMX_EQ_NOTCH = 5,/' include/omxdsp/omx_eq_design.h > $(BUILD)/filter-responses-sabotage/omx_eq_design.h
+	sed 's/^  OMX_EQ_NOTCH = OMX_FILTER_RESPONSE_NOTCH,/  OMX_EQ_NOTCH = 5,/' include/omx-dsp/eq_design.h > $(BUILD)/filter-responses-sabotage/omx_eq_design.h
 	grep -q '^  OMX_EQ_NOTCH = 5,' $(BUILD)/filter-responses-sabotage/omx_eq_design.h
 	node tools/filter-responses-check.mjs $(OMX_CONTRACT) data $(BUILD)/filter-responses-sabotage/omx_eq_design.h > $(BUILD)/filter-responses-sabotage/header.out 2>&1; \
 	  rc=$$?; cat $(BUILD)/filter-responses-sabotage/header.out; test $$rc = 1 && grep -q 'OMX_EQ_NOTCH = 5: a kind takes its code from omx-contract' $(BUILD)/filter-responses-sabotage/header.out
@@ -616,7 +616,7 @@ filter-responses-check:
 # The exports file a consumer's copy check reads, generated from the headers and the compiled unit.
 EXPORTS = $(BUILD)/omx-dsp-exports.json
 exports: $(EXPORTS)
-$(EXPORTS): $(HEADERS) $(FX_HEADERS) $(ANALYSIS_HEADERS) $(MIX_HEADERS) $(SRC) tools/omx-dsp-copy-check.sh include/omxdsp/omxdsp.h | $(BUILD)
+$(EXPORTS): $(HEADERS) $(FX_HEADERS) $(ANALYSIS_HEADERS) $(MIX_HEADERS) $(SRC) tools/omx-dsp-copy-check.sh include/omx-dsp/all.h | $(BUILD)
 	bash tools/omx-dsp-copy-check.sh --generate --version $(VERSION) . > $@.tmp
 	mv $@.tmp $@
 
@@ -668,7 +668,7 @@ FX_KERNELS = delay geq pitch transient drive chorus flanger phaser reverb tremol
 FX_CONTRACT_ORACLES = delay_taps geq pitch transient chorus flanger phaser tremolo rotor rotary transient_instance geq_instance eq_instance limiter dynamics_keyed dynamics gate gate_instance gate_knee gate_keyfilter comp_instance band_dyn dyn_controls trim_instance align_fdelay dynamics_feedback idelay loudness mbcomp geq_true dyneq_instance comp_key mbcomp_instance delay_color gate_key reverb_return doubler_instance tone_instance dyn_upward leveler_instance comp_release comp_models comp_key_isolation comp_feedback plosive_instance transient_readouts width_instance suboct_instance clipper_instance upward_instance glue_instance loudlevel_instance spring_instance balancer_instance face $(addsuffix _instance,$(FX_INSTANCES))
 # Further oracles of a kernel in FX_KERNELS, each test/fx/<o>.test.c, built by the same rule.
 FX_ORACLES = align_fdelay delay_taps dyn_flat gaincomp_fpflags geq_true band_dyn_poly comp_key delay_color gate_key reverb_return dyn_upward comp_release comp_models transient_readouts comp_key_isolation comp_feedback face
-# The effects that carry a host-agnostic instance core, include/omxdsp/fx/omx_<k>_instance.h: each
+# The effects that carry a host-agnostic instance core, include/omx-dsp/fx/omx_<k>_instance.h: each
 # adds test/fx/<k>_instance.test.c, its oracle at every declared rate, contracts compiled in.
 FX_INSTANCES = chorus flanger drive reverb tremolo phaser pitch rotary limiter deesser delay
 # The instance faces with golden digests of their own: test/fx/<k>_instance_golden.test.c,
@@ -822,7 +822,7 @@ golden-write: $(foreach k,$(FX_KERNELS),$(BUILD)/fx_$(k)_golden) $(foreach k,$(F
 # test/analysis/fixtures/fbs_place.vectors, (no TypeScript twin: the vectors and the C are the one source);
 # test/analysis/fbs-place-sabotage.sh breaks each placement rule once and requires its vector to fail.
 # hrp_place holds the harmonic resonance processor's placement and stepping (omx_hrp_place.h) to the shared vector
-# file test/analysis/fixtures/hrp_place.vectors, which the console's addon is held to as well (omxdsp.pc hrpplacevectors);
+# file test/analysis/fixtures/hrp_place.vectors, which the console's addon is held to as well (omx-dsp.pc hrpplacevectors);
 # test/analysis/hrp-place-sabotage.sh breaks each rule once and requires its line to fail.
 # live_shells holds both correctors' live-shell cores (omx_fbs_lv2.h, omx_hrp_lv2.h) by value: a host with no
 # worker, the mode word, report bit-exact against cut, omx-fbs's staged fade at the nine rates and its quanta,
@@ -895,7 +895,7 @@ engine-kernels-identity:
 # analyser tap's reading, one source's contribution to a summing bus, the real-time load meter, the
 # factored strip coefficient, an output route's gain stages, the settled-silence test, the LCR
 # fold's centre level, the bus stages, a dynamics slot's key, the source switch and a level meter's
-# dBFS reading (include/omxdsp/mix/, FreeMixer/omx-dsp#98 and #140): their oracles are suite arms (test/kernels/mix_*.c);
+# dBFS reading (include/omx-dsp/mix/, FreeMixer/omx-dsp#98 and #140): their oracles are suite arms (test/kernels/mix_*.c);
 # here are their golden digests at the nine oracle rates, which the engine's own copies wrote (the
 # level reading's, which has no engine copy, the library's own)
 # (test/golden/mix.sha256), and a break in each kernel that must turn its arm and its digests red.
@@ -938,7 +938,7 @@ test:
 	$(MAKE) --no-print-directory test-parallel
 	@echo "omxdsp: make test green"
 
-# ---- libmvec (include/omxdsp/omx_fastmath.h) --------------------------------------------------------
+# ---- libmvec (include/omx-dsp/fastmath.h) --------------------------------------------------------
 # fastmath          the oracle of tanhf, expf, log10f and powf over the library's range, and the check that every
 #                   hot loop (the drive's shaper, the dynamics gain curves) really calls the libmvec symbols and no
 #                   libm one, and the block size is not observable through those loops (fastmath_blocks)
@@ -953,14 +953,14 @@ test:
 # Without libmvec in the build (the probe found nothing, or FASTMATH=off) each says so and passes.
 FM_DIFF_LIMIT_DBFS ?= -96
 
-$(BUILD)/fastmath: test/fx/fastmath.test.c include/omxdsp/omx_fastmath.h | $(BUILD)
+$(BUILD)/fastmath: test/fx/fastmath.test.c include/omx-dsp/fastmath.h | $(BUILD)
 	$(CC) $(CFLAGS) $(INC) -o $@ $< -lm $(MVEC_LIBS)
 
 # the block size through the libmvec path: built as a consumer builds the kernels, contracts out, libmvec flags in
 $(BUILD)/fastmath_blocks: test/fx/fastmath_blocks.test.c $(LIB) $(HEADERS) $(FX_HEADERS) | $(BUILD)
 	$(CC) $(CFLAGS) $(INC) -o $@ $< $(LIB) -lm $(MVEC_LIBS)
 
-$(BUILD)/fastmath_sabotage: test/fx/fastmath.test.c include/omxdsp/omx_fastmath.h | $(BUILD)
+$(BUILD)/fastmath_sabotage: test/fx/fastmath.test.c include/omx-dsp/fastmath.h | $(BUILD)
 	$(CC) $(CFLAGS) -DOMX_FM_ORACLE_SABOTAGE=1 $(INC) -o $@ $< -lm $(MVEC_LIBS)
 
 fastmath: $(BUILD)/fastmath $(BUILD)/fastmath_blocks
@@ -1011,7 +1011,7 @@ RT_GATE_FIXTURES = $(wildcard tools/rt-gate/fixtures/*)
 
 $(RT_GATE): tools/rt-gate/omx-rt-gate.c | $(BUILD)
 	@mkdir -p $(@D)
-	$(CC) $(CFLAGS_PLAIN) -DOMX_RT_GATE_DATADIR='"$(DATADIR)/omxdsp/rt-gate"' -o $@ $< $(LDFLAGS)
+	$(CC) $(CFLAGS_PLAIN) -DOMX_RT_GATE_DATADIR='"$(DATADIR)/omx-dsp/rt-gate"' -o $@ $< $(LDFLAGS)
 
 # -O0 -fno-builtin: every case calls the real symbol, none folded or inlined away
 # jack_port_get_buffer (host-buffer) is measured with JACK where jack.pc is found, and named SKIPPED where it is not
@@ -1037,8 +1037,8 @@ $(RT_GATE_HEADERS_UNIT): $(HEADERS) $(FX_HEADERS) $(ANALYSIS_HEADERS) $(MIX_HEAD
 	@for h in $(sort $(patsubst include/%,%,$^)); do echo "#include <$$h>"; done > $@
 
 $(RT_GATE_DIR)/%.tags: $(RT_GATE) $(RT_GATE_HEADERS_UNIT)
-	./$(RT_GATE) --thread-tags $@ --selfrun $(RT_GATE_DIR)/selfrun-$*.c --under include/omxdsp \
-	  --except include/omxdsp/omxdsp_definitions.h --work $(RT_GATE_DIR)/tags-$* \
+	./$(RT_GATE) --thread-tags $@ --selfrun $(RT_GATE_DIR)/selfrun-$*.c --under include/omx-dsp \
+	  --except include/omx-dsp/definitions.h --work $(RT_GATE_DIR)/tags-$* \
 	  -- $(CC) $(RT_GATE_FLAGS_$*) $(RT_GATE_HEADERS_UNIT)
 
 $(RT_GATE_TAGS): $(foreach f,$(RT_GATE_FLAVOURS),$(RT_GATE_DIR)/$(f).tags)
@@ -1077,12 +1077,12 @@ rt-gate-selfrun: $(foreach f,$(RT_GATE_FLAVOURS),rt-gate-selfrun-$(f))
 rt-gate-ship: $(RT_GATE) $(RT_GATE_TAGS) $(RT_GATE_DIR)/graphs-release.stamp
 
 install-rt-gate: rt-gate-ship
-	install -d $(DESTDIR)$(BINDIR) $(DESTDIR)$(MANDIR)/man1 $(DESTDIR)$(DATADIR)/omxdsp/rt-gate/tables $(DESTDIR)$(DATADIR)/omxdsp/rt-gate/graphs
+	install -d $(DESTDIR)$(BINDIR) $(DESTDIR)$(MANDIR)/man1 $(DESTDIR)$(DATADIR)/omx-dsp/rt-gate/tables $(DESTDIR)$(DATADIR)/omx-dsp/rt-gate/graphs
 	install -m 0755 $(RT_GATE) $(DESTDIR)$(BINDIR)/omx-rt-gate
 	install -m 0644 tools/rt-gate/omx-rt-gate.1 $(DESTDIR)$(MANDIR)/man1/
-	install -m 0644 $(RT_GATE_TABLES)/*.tbl $(RT_GATE_TABLES)/*.abi $(DESTDIR)$(DATADIR)/omxdsp/rt-gate/tables/
-	install -m 0644 $(RT_GATE_TAGS) $(DESTDIR)$(DATADIR)/omxdsp/rt-gate/
-	install -m 0644 $(RT_GATE_GRAPHS)/*.ci $(DESTDIR)$(DATADIR)/omxdsp/rt-gate/graphs/
+	install -m 0644 $(RT_GATE_TABLES)/*.tbl $(RT_GATE_TABLES)/*.abi $(DESTDIR)$(DATADIR)/omx-dsp/rt-gate/tables/
+	install -m 0644 $(RT_GATE_TAGS) $(DESTDIR)$(DATADIR)/omx-dsp/rt-gate/
+	install -m 0644 $(RT_GATE_GRAPHS)/*.ci $(DESTDIR)$(DATADIR)/omx-dsp/rt-gate/graphs/
 
 rt-gate-installed: rt-gate-ship | $(BUILD)
 	rm -rf $(RT_GATE_DIR)/root
@@ -1185,25 +1185,25 @@ version:
 PC_SED = -e 's|@PREFIX@|$(PREFIX)|' -e 's|@LIBDIR@|$(LIBDIR)|' -e 's|@INCLUDEDIR@|$(INCLUDEDIR)|' -e 's|@DATADIR@|$(DATADIR)|' \
 	 -e 's|@VERSION@|$(VERSION)|' -e 's|@FPFLAGS@|$(FPFLAGS)|'
 
-$(BUILD)/omxdsp.pc: omxdsp.pc.in include/omxdsp/omxdsp.h Makefile packaging/omx-dsp.spec | $(BUILD)
-	sed $(PC_SED) -e 's|@NAME@|omxdsp|' -e 's|@FLAVOUR@|release, contracts compiled out|' \
+$(BUILD)/omx-dsp.pc: omx-dsp.pc.in include/omx-dsp/all.h Makefile packaging/omx-dsp.spec | $(BUILD)
+	sed $(PC_SED) -e 's|@NAME@|omx-dsp|' -e 's|@FLAVOUR@|release, contracts compiled out|' \
 	    -e 's|@CFLAGS@| $(MVEC_CFLAGS)|' -e 's|@LIBS@| $(MVEC_LIBS)|' $< | sed 's/ *$$//' > $@
 
-$(BUILD)/omxdsp-contracts.pc: omxdsp.pc.in include/omxdsp/omxdsp.h Makefile packaging/omx-dsp.spec | $(BUILD)
-	sed $(PC_SED) -e 's|@NAME@|omxdsp-contracts|' -e 's|@FLAVOUR@|contracts compiled in|' \
+$(BUILD)/omx-dsp-contracts.pc: omx-dsp.pc.in include/omx-dsp/all.h Makefile packaging/omx-dsp.spec | $(BUILD)
+	sed $(PC_SED) -e 's|@NAME@|omx-dsp-contracts|' -e 's|@FLAVOUR@|contracts compiled in|' \
 	    -e 's|@CFLAGS@| $(CONTRACTS_CFLAGS) $(MVEC_CFLAGS)|' -e 's|@LIBS@| $(MVEC_LIBS)|' $< | sed 's/ *$$//' > $@
 
-$(BUILD)/omxdsp-tsan.pc: omxdsp.pc.in include/omxdsp/omxdsp.h Makefile packaging/omx-dsp.spec | $(BUILD)
-	sed $(PC_SED) -e 's|@NAME@|omxdsp-tsan|' -e 's|@FLAVOUR@|contracts compiled in, under ThreadSanitizer|' \
+$(BUILD)/omx-dsp-tsan.pc: omx-dsp.pc.in include/omx-dsp/all.h Makefile packaging/omx-dsp.spec | $(BUILD)
+	sed $(PC_SED) -e 's|@NAME@|omx-dsp-tsan|' -e 's|@FLAVOUR@|contracts compiled in, under ThreadSanitizer|' \
 	    -e 's|@CFLAGS@| $(TSAN_CFLAGS) $(MVEC_CFLAGS)|' -e 's|@LIBS@| $(TSAN_LIBS) $(MVEC_LIBS)|' $< | sed 's/ *$$//' > $@
 
 install: $(LIBS_ALL) $(PC_ALL) $(EXPORTS) install-rt-gate install-rta-read
-	install -d $(DESTDIR)$(INCLUDEDIR)/omxdsp/fx $(DESTDIR)$(INCLUDEDIR)/omxdsp/analysis $(DESTDIR)$(INCLUDEDIR)/omxdsp/mix $(DESTDIR)$(LIBDIR)/pkgconfig \
+	install -d $(DESTDIR)$(INCLUDEDIR)/omx-dsp/fx $(DESTDIR)$(INCLUDEDIR)/omx-dsp/analysis $(DESTDIR)$(INCLUDEDIR)/omx-dsp/mix $(DESTDIR)$(LIBDIR)/pkgconfig \
 	  $(DESTDIR)$(BINDIR) $(DESTDIR)$(DATADIR)/omxdsp $(DESTDIR)$(MANDIR)/man1
-	install -m 0644 include/omxdsp/*.h $(DESTDIR)$(INCLUDEDIR)/omxdsp/
-	install -m 0644 include/omxdsp/fx/*.h $(DESTDIR)$(INCLUDEDIR)/omxdsp/fx/
-	install -m 0644 include/omxdsp/analysis/*.h $(DESTDIR)$(INCLUDEDIR)/omxdsp/analysis/
-	install -m 0644 include/omxdsp/mix/*.h $(DESTDIR)$(INCLUDEDIR)/omxdsp/mix/
+	install -m 0644 include/omx-dsp/*.h $(DESTDIR)$(INCLUDEDIR)/omx-dsp/
+	install -m 0644 include/omx-dsp/fx/*.h $(DESTDIR)$(INCLUDEDIR)/omx-dsp/fx/
+	install -m 0644 include/omx-dsp/analysis/*.h $(DESTDIR)$(INCLUDEDIR)/omx-dsp/analysis/
+	install -m 0644 include/omx-dsp/mix/*.h $(DESTDIR)$(INCLUDEDIR)/omx-dsp/mix/
 	install -m 0644 $(LIBS_ALL) $(DESTDIR)$(LIBDIR)/
 	install -m 0644 $(PC_ALL) $(DESTDIR)$(LIBDIR)/pkgconfig/
 	@test -n "$(CONTRACTDIR)" && test -f "$(CONTRACT_INSTALLER)" || \
@@ -1211,15 +1211,15 @@ install: $(LIBS_ALL) $(PC_ALL) $(EXPORTS) install-rt-gate install-rta-read
 	sh $(CONTRACT_INSTALLER) omx-dsp $(VERSION) data $(DESTDIR)$(CONTRACTDIR) data
 	install -d $(DESTDIR)$(DATADIR)/omx-dsp/catalogs
 	install -m 0644 catalogs/*.json $(DESTDIR)$(DATADIR)/omx-dsp/catalogs/
-	install -m 0644 $(EXPORTS) $(DESTDIR)$(DATADIR)/omxdsp/
-	install -m 0644 test/analysis/hrp_peaking_corpus.h $(DESTDIR)$(DATADIR)/omxdsp/
-	install -m 0644 vectors/meter-view.json $(DESTDIR)$(DATADIR)/omxdsp/meter-view-vectors.json
-	install -m 0644 vectors/rta-bands.json $(DESTDIR)$(DATADIR)/omxdsp/rta-bands-vectors.json
-	install -m 0644 vectors/rta-delta.json $(DESTDIR)$(DATADIR)/omxdsp/rta-delta-vectors.json
-	install -m 0644 test/analysis/fixtures/hrp_place.vectors $(DESTDIR)$(DATADIR)/omxdsp/hrp-place-vectors
-	install -d $(DESTDIR)$(DATADIR)/omxdsp/test-support
-	install -m 0644 test/support/*.h $(DESTDIR)$(DATADIR)/omxdsp/test-support/
-	install -m 0755 tools/tsan-gate.sh $(DESTDIR)$(DATADIR)/omxdsp/tsan-gate.sh
+	install -m 0644 $(EXPORTS) $(DESTDIR)$(DATADIR)/omx-dsp/
+	install -m 0644 test/analysis/hrp_peaking_corpus.h $(DESTDIR)$(DATADIR)/omx-dsp/
+	install -m 0644 vectors/meter-view.json $(DESTDIR)$(DATADIR)/omx-dsp/meter-view-vectors.json
+	install -m 0644 vectors/rta-bands.json $(DESTDIR)$(DATADIR)/omx-dsp/rta-bands-vectors.json
+	install -m 0644 vectors/rta-delta.json $(DESTDIR)$(DATADIR)/omx-dsp/rta-delta-vectors.json
+	install -m 0644 test/analysis/fixtures/hrp_place.vectors $(DESTDIR)$(DATADIR)/omx-dsp/hrp-place-vectors
+	install -d $(DESTDIR)$(DATADIR)/omx-dsp/test-support
+	install -m 0644 test/support/*.h $(DESTDIR)$(DATADIR)/omx-dsp/test-support/
+	install -m 0755 tools/tsan-gate.sh $(DESTDIR)$(DATADIR)/omx-dsp/tsan-gate.sh
 	install -m 0755 tools/omx-dsp-copy-check.sh $(DESTDIR)$(BINDIR)/omx-dsp-copy-check
 	install -m 0644 omx-dsp-copy-check.1 $(DESTDIR)$(MANDIR)/man1/
 
@@ -1231,7 +1231,7 @@ install-confined: tools/install-confined.sh tools/install-confined-selftest.sh
 	@if command -v podman >/dev/null 2>&1; then bash tools/install-confined-selftest.sh; else echo "install-confined: the marker arm needs podman: not run here"; fi
 	bash tools/install-confined.sh
 
-# the test support the devel package ships (omxdsp.pc testsupportdir, tsangate), read back from a scratch install
+# the test support the devel package ships (omx-dsp.pc testsupportdir, tsangate), read back from a scratch install
 test-support-install:
 	rm -rf $(BUILD)/support-install
 	$(MAKE) --no-print-directory install PREFIX=$(abspath $(BUILD))/support-install CONTRACTDIR=$(abspath $(BUILD))/support-install/share/omx-contract/contract.d
@@ -1268,7 +1268,7 @@ docs: $(HEADERS) $(FX_HEADERS) $(ANALYSIS_HEADERS) $(MIX_HEADERS) | $(BUILD)
 # ref, a remote that is this clone or a path, a base that resolves to HEAD, or a base without a baseline
 # is red by name; the check is never skipped and never head-vs-head. FETCH_HEAD is read right after the
 # fetch; another fetch in the same clone at that moment would race it (one gate per clone at a time).
-# What doxygen cannot see is refused by name before it runs: a tracked header under include/omxdsp
+# What doxygen cannot see is refused by name before it runs: a tracked header under include/omx-dsp
 # without a doc-comment @file (doxygen reports nothing about an undocumented file's declarations), a
 # conditional doc command (@cond, @internal, @if) that would hide a declaration, a Doxyfile without the
 # gate's lines or with a filter line, an untracked header (a scratch file never enters the reference or
@@ -1278,17 +1278,17 @@ docs: $(HEADERS) $(FX_HEADERS) $(ANALYSIS_HEADERS) $(MIX_HEADERS) | $(BUILD)
 docs-check: docs
 	@test -f $(DOCS_BASELINE) || { echo "docs-check: FAIL — $(DOCS_BASELINE) is missing: the baseline of undocumented public declarations" >&2; exit 1; }
 	@test -f $(DOCS_WARNINGS) || { echo "docs-check: FAIL — $(DOCS_WARNINGS) is missing: doxygen wrote no warning log" >&2; exit 1; }
-	@printf '%s\n' 'INPUT                  = include/omxdsp' 'EXCLUDE                = include/omxdsp/omxdsp_definitions.h' \
+	@printf '%s\n' 'INPUT                  = include/omx-dsp' 'EXCLUDE                = include/omx-dsp/definitions.h' \
 	  'FILE_PATTERNS          = *.h' 'RECURSIVE              = YES' 'EXTRACT_ALL            = NO' 'HIDE_UNDOC_MEMBERS     = NO' \
 	  'WARN_IF_UNDOCUMENTED   = YES' 'WARN_IF_DOC_ERROR      = YES' 'WARN_NO_PARAMDOC       = YES' 'WARN_AS_ERROR          = NO' \
 	  'WARN_LOGFILE           = $(DOCS_WARNINGS)' 'EXCLUDE_SYMBOLS        = OMX_CONTRACT_STAGE M_PI' | while read -r line; do \
 	  grep -qxF "$$line" Doxyfile || { echo "docs-check: FAIL — Doxyfile lacks the gate's line: $$line" >&2; exit 1; }; done
 	@filters=$$(grep -nE '^(EXCLUDE_PATTERNS|ENABLED_SECTIONS|INPUT_FILTER|FILTER_PATTERNS)[[:space:]]*=[[:space:]]*[^[:space:]]' Doxyfile); \
 	  if [ -n "$$filters" ]; then printf '%s\n' "$$filters" >&2; echo "docs-check: FAIL — Doxyfile filters what doxygen sees: the gate reads every installed header" >&2; exit 1; fi
-	@tracked=$$(git ls-files include/omxdsp) && [ -n "$$tracked" ] || { echo "docs-check: FAIL — git ls-files failed or lists no header: the tracked-only rule needs a git checkout of this tree" >&2; exit 1; }; \
-	  untracked=$$(git ls-files --others --exclude-standard include/omxdsp); \
+	@tracked=$$(git ls-files include/omx-dsp) && [ -n "$$tracked" ] || { echo "docs-check: FAIL — git ls-files failed or lists no header: the tracked-only rule needs a git checkout of this tree" >&2; exit 1; }; \
+	  untracked=$$(git ls-files --others --exclude-standard include/omx-dsp); \
 	  if [ -n "$$untracked" ]; then printf '%s\n' "$$untracked" >&2; echo "docs-check: FAIL — untracked headers would enter the API reference: track or remove them" >&2; exit 1; fi; \
-	  nofile=$$(printf '%s\n' "$$tracked" | grep -v '^include/omxdsp/omxdsp_definitions.h$$' | xargs grep -L -E '^[[:space:]]*(/\*\*|\*)[[:space:]]*@file([[:space:]]|$$)'); \
+	  nofile=$$(printf '%s\n' "$$tracked" | grep -v '^include/omx-dsp/definitions.h$$' | xargs grep -L -E '^[[:space:]]*(/\*\*|\*)[[:space:]]*@file([[:space:]]|$$)'); \
 	  if [ -n "$$nofile" ]; then printf '%s\n' "$$nofile" >&2; echo "docs-check: FAIL — headers without a doc-comment @file: doxygen would report none of their declarations" >&2; exit 1; fi; \
 	  cond=$$(printf '%s\n' "$$tracked" | xargs grep -nE '[@\\](cond|endcond|internal|endinternal|if|ifnot|endif)([[:space:]]|$$)'); \
 	  if [ -n "$$cond" ]; then printf '%s\n' "$$cond" >&2; echo "docs-check: FAIL — a conditional doc command would hide declarations from the gate" >&2; exit 1; fi

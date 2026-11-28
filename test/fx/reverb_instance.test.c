@@ -28,7 +28,7 @@
 
 #define OMX_CONTRACT_STORAGE 1
 
-#include <omxdsp/fx/omx_reverb_instance.h>
+#include <omx-dsp/fx/reverb_instance.h>
 
 /* The return's come-up values, the controls this oracle predates: no early reflections, the tail at
  * 0 dB, no duck, no wet de-esser. */

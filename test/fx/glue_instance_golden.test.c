@@ -13,7 +13,7 @@
 #include <stdint.h>
 
 #define OMX_FX_GOLDEN_ORACLE_RATES 1
-#include <omxdsp/fx/omx_glue_instance.h>
+#include <omx-dsp/fx/glue_instance.h>
 
 #include "golden.h"
 

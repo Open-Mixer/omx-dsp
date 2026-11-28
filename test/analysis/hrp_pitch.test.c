@@ -20,7 +20,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <omxdsp/analysis/omx_hrp_pitch.h>
+#include <omx-dsp/analysis/hrp_pitch.h>
 
 static int g_fail = 0;
 static int g_checks = 0;

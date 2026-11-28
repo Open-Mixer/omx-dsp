@@ -13,14 +13,14 @@
  * compiled in and the last arm requires an empty ledger.
  */
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omx_contract.h>
+#include <omx-dsp/laws.h>
 
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/omx_idelay.h>
+#include <omx-dsp/idelay.h>
 
 #include "fx_rates.h"
 

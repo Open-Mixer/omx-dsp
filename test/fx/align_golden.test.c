@@ -34,7 +34,7 @@
 #ifdef OMX_ALIGN_ENGINE_COPY
 #include "mix_dsp.h"
 #else
-#include <omxdsp/omx_align.h>
+#include <omx-dsp/align.h>
 #endif
 
 #define OMX_FX_GOLDEN_ORACLE_RATES 1 /* held at the nine oracle rates */

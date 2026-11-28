@@ -4,7 +4,7 @@
 #ifndef OMXDSP_TEST_CURVE_GOLDEN_H
 #define OMXDSP_TEST_CURVE_GOLDEN_H
 
-#include <omxdsp/omx_curve.h>
+#include <omx-dsp/curve.h>
 
 static const struct { uint32_t n; double x[256]; double y[256]; double y_user[256]; uint32_t nmarks; struct omx_curve_mark marks[8]; uint32_t nstems; struct omx_curve_stem stems[32]; } CURVE_GOLDEN[6] = {
     /* eq */ {51,

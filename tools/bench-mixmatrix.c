@@ -18,7 +18,7 @@
  * passes, which a loaded machine can only make slower. Exit 1 when a pass is over the budget.
  * `--share S` asks for another share, so `make bench-mixmatrix` can watch a budget nothing can meet go red.
  */
-#include <omxdsp/omxdsp.h>
+#include <omx-dsp/all.h>
 
 #include <stdio.h>
 #include <stdlib.h>

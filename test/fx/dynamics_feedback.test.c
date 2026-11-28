@@ -15,7 +15,7 @@
  * cannot be told apart.
  */
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omx_dyn.h>
+#include <omx-dsp/dyn.h>
 
 #include "fx_rates.h"
 

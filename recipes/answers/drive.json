@@ -111,7 +111,7 @@
     {
       "name": "DRIVE_CURVES",
       "source": {
-        "origin": "omx-dsp e5267a4 include/omxdsp/fx/omx_drive.h enum omx_drive_curve; the console engine's drive curve list"
+        "origin": "omx-dsp e5267a4 include/omx-dsp/fx/drive.h enum omx_drive_curve; the console engine's drive curve list"
       },
       "value": [
         "soft",
@@ -127,7 +127,7 @@
     {
       "name": "DRIVE_BANDS",
       "source": {
-        "origin": "omx-dsp e5267a4 include/omxdsp/fx/omx_drive.h enum omx_drive_band; the console engine's drive band list"
+        "origin": "omx-dsp e5267a4 include/omx-dsp/fx/drive.h enum omx_drive_band; the console engine's drive band list"
       },
       "value": [
         "full",
@@ -143,7 +143,7 @@
     {
       "name": "DRIVE_AUTO_GAINS",
       "source": {
-        "origin": "omx-dsp a624f26 include/omxdsp/fx/omx_drive.h:138 struct omx_drive.auto_gain, omx_drive_instance.h:166 (on); the console engine's drive state defaults auto gain to on"
+        "origin": "omx-dsp a624f26 include/omx-dsp/fx/drive.h:138 struct omx_drive.auto_gain, omx_drive_instance.h:166 (on); the console engine's drive state defaults auto gain to on"
       },
       "value": [
         "off",
@@ -161,7 +161,7 @@
     {
       "name": "DRIVE_STEREO_LINKS",
       "source": {
-        "origin": "omx-dsp a624f26 include/omxdsp/fx/omx_drive.h:139 struct omx_drive.stereo_link, omx_drive_instance.h:167 (on); the console engine's drive state defaults stereo link to on"
+        "origin": "omx-dsp a624f26 include/omx-dsp/fx/drive.h:139 struct omx_drive.stereo_link, omx_drive_instance.h:167 (on); the console engine's drive state defaults stereo link to on"
       },
       "value": [
         "off",
@@ -179,7 +179,7 @@
     {
       "name": "DRIVE_HF_ROLLOFFS",
       "source": {
-        "origin": "omx-dsp a624f26 include/omxdsp/fx/omx_drive.h:140 struct omx_drive.hf_on, omx_drive_instance.h:168 (off); the console engine's drive HF roll-off choices (off, 12000, 16000), defaulting to off; each id carries its corner in Hz, off none (operator ruling, 2026-10-13)"
+        "origin": "omx-dsp a624f26 include/omx-dsp/fx/drive.h:140 struct omx_drive.hf_on, omx_drive_instance.h:168 (off); the console engine's drive HF roll-off choices (off, 12000, 16000), defaulting to off; each id carries its corner in Hz, off none (operator ruling, 2026-10-13)"
       },
       "value": [
         "off",
@@ -205,7 +205,7 @@
     {
       "name": "DRIVE_OVERSAMPLES",
       "source": {
-        "origin": "omx-dsp 483818c include/omxdsp/fx/omx_drive.h:105-109 omx_drive_factor_of (1, 2, 4), omx_drive_instance.h:81 OMX_DRIVE_INSTANCE_FACTOR (OMX_OVS_MAX_FACTOR, omx_oversampler.h:135: 4); the console engine's drive oversampling factors (1, 2, 4), defaulting to 4"
+        "origin": "omx-dsp 483818c include/omx-dsp/fx/drive.h:105-109 omx_drive_factor_of (1, 2, 4), omx_drive_instance.h:81 OMX_DRIVE_INSTANCE_FACTOR (OMX_OVS_MAX_FACTOR, omx_oversampler.h:135: 4); the console engine's drive oversampling factors (1, 2, 4), defaulting to 4"
       },
       "value": [
         1,

@@ -5,7 +5,7 @@
       "name": "tiltDb",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_tone_instance.h#span_db"
+        "impl": "include/omx-dsp/fx/tone_instance.h#span_db"
       },
       "doc": "The tilt's span, dB: one first-order complementary shelf pair about pivotHz (omx_tilt, a = 10^(tiltDb/40)), -tiltDb/2 at DC, +tiltDb/2 at Nyquist and 0 dB at the pivot. Positive brightens, negative darkens; +6 is a +-3 dB pair, about 2 dB per octave at the pivot. 0 is flat, the come-up value, bit for bit. A wider reach is a wider travel here, never a second section.",
       "travel": {
@@ -21,7 +21,7 @@
       "name": "pivotHz",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_tone_instance.h#pivot_hz"
+        "impl": "include/omx-dsp/fx/tone_instance.h#pivot_hz"
       },
       "doc": "The tilt's pivot, Hz: the frequency the tilt leaves at 0 dB, at every rate (the section is prewarped there).",
       "travel": {
@@ -37,7 +37,7 @@
       "name": "filter",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_tone_instance.h#filter"
+        "impl": "include/omx-dsp/fx/tone_instance.h#filter"
       },
       "doc": "The DJ filter: below 0 a low-pass whose corner falls from TONE_FILTER_HIGH_HZ toward TONE_FILTER_LOW_HZ at -100, above 0 a high-pass whose corner rises from TONE_FILTER_LOW_HZ toward TONE_FILTER_HIGH_HZ at +100, on a log map; the EQ's own low-pass and high-pass sections. 0 is open, the come-up value, bit for bit.",
       "travel": {
@@ -53,7 +53,7 @@
       "name": "resonance",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_tone_instance.h#q"
+        "impl": "include/omx-dsp/fx/tone_instance.h#q"
       },
       "doc": "The DJ filter's resonance, its section's Q: the magnitude at the corner. It comes up at 0.71, the Butterworth's 1/sqrt(2) on the step.",
       "travel": {
@@ -70,7 +70,7 @@
     "TONE_FILTER_LOW_HZ": {
       "kind": "scalar",
       "source": {
-        "impl": "include/omxdsp/fx/omx_tone_instance.h#OMX_TONE_INSTANCE_LOW_HZ"
+        "impl": "include/omx-dsp/fx/tone_instance.h#OMX_TONE_INSTANCE_LOW_HZ"
       },
       "doc": "The DJ filter's low end: the low-pass's corner at -100, and the high-pass's as the word leaves 0.",
       "unit": "Hz",
@@ -79,7 +79,7 @@
     "TONE_FILTER_HIGH_HZ": {
       "kind": "scalar",
       "source": {
-        "impl": "include/omxdsp/fx/omx_tone_instance.h#OMX_TONE_INSTANCE_HIGH_HZ"
+        "impl": "include/omx-dsp/fx/tone_instance.h#OMX_TONE_INSTANCE_HIGH_HZ"
       },
       "doc": "The DJ filter's high end: the high-pass's corner at +100, and the low-pass's as the word leaves 0; held at 0.999 of Nyquist where the rate is lower.",
       "unit": "Hz",

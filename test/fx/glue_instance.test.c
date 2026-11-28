@@ -19,7 +19,7 @@
 //   H  every ratio x attack x release in feedback, auto included: the gain moves one way per phase, never rings;
 //   I  in feedback the key corner is inert (the loop hears the full band), feed-forward it is live.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_glue_instance.h>
+#include <omx-dsp/fx/glue_instance.h>
 
 #include "instance_oracle.h"
 #include "instance_no_alloc.h"

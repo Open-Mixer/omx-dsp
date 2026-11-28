@@ -15,7 +15,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 
-#include <omxdsp/fx/omx_pitch.h>
+#include <omx-dsp/fx/pitch.h>
 
 #include "golden.h"
 

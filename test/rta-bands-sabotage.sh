@@ -34,7 +34,7 @@ bash "$PKG/tools/kernels-gen.sh" "$OUT/gen" >/dev/null
 run() { # $1 = name, $2 = header under include/, $3 = sed expression, $4 = the arm that must fail (rta_bands)
   local dir="$OUT/$1" h="$2" arm="${4:-rta_bands}"
   rm -rf "$dir" && mkdir -p "$dir"
-  cp -r "$PKG/include/omxdsp" "$dir/"
+  cp -r "$PKG/include/omx-dsp" "$dir/"
   sed -i "$3" "$dir/$h"
   if cmp -s "$PKG/include/$h" "$dir/$h"; then
     echo "rta-bands-sabotage: FAIL — the $1 sabotage matched nothing; the line it targets is gone"
@@ -56,8 +56,8 @@ run() { # $1 = name, $2 = header under include/, $3 = sed expression, $4 = the a
   echo "rta-bands-sabotage: $1 — $(grep -cE "^FAIL \\[$arm\\]" "$log") $arm checks fail, as they must"
 }
 
-B=omxdsp/analysis/omx_rta_bands.h
-D=omxdsp/omxdsp_definitions.h
+B=omx-dsp/analysis/rta_bands.h
+D=omx-dsp/definitions.h
 run peak-rms "$B" 's|  \*rms = n > 0 ? sqrt(sum_sq / n) : 0.0;|  *rms = n > 0 ? top + 0.0 * sum_sq : 0.0;|'
 run centre "$B" 's|    const double centre = sqrt(f0 \* f1);|    const double centre = (f0 + f1) / 2.0;|'
 run nyquist "$B" 's|  return (double)OMX_RTA_BAND_F_MAX_CAP < nyquist ? (double)OMX_RTA_BAND_F_MAX_CAP : nyquist;|  return (void)nyquist, (double)OMX_RTA_BAND_F_MAX_CAP;|'

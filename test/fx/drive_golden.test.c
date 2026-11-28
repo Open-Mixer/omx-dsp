@@ -14,8 +14,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/fx/omx_drive.h>
-#include <omxdsp/fx/omx_drive_design.h>
+#include <omx-dsp/fx/drive.h>
+#include <omx-dsp/fx/drive_design.h>
 
 #include "golden.h"
 

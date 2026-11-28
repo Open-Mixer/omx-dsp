@@ -3,7 +3,7 @@
   "FDELAY_READ_L1_NORM": {
     "kind": "scalar",
     "source": {
-      "impl": "include/omxdsp/fx/omx_flanger.h#loop"
+      "impl": "include/omx-dsp/fx/flanger.h#loop"
     },
     "doc": "`Λ` for the chorus/flanger read — ONE value; the header and every law read this.",
     "unit": "none",

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-#include <omxdsp/mix/omx_rt_load.h>
+#include <omx-dsp/mix/rt_load.h>
 
 /* ---- the real-time load meter's measure half (mix/omx_rt_load.h, FreeMixer/omx-dsp#98). At each
  * of the nine oracle rates, over a 10 ms quantum: half the budget reads 0.5, the whole budget reads 1

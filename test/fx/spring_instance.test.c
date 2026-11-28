@@ -14,7 +14,7 @@
 //   F  the engage edge and a length change clear the tank: an old tail does not come back;
 //   G  hostile words land inside the travels, the ledger is clean, nothing allocates.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_spring_instance.h>
+#include <omx-dsp/fx/spring_instance.h>
 
 #include "instance_oracle.h"
 #include "instance_no_alloc.h"

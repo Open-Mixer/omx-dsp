@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/analysis/omx_hrp_place.h>
+#include <omx-dsp/analysis/hrp_place.h>
 
 #define VECTORS "test/analysis/fixtures/hrp_place.vectors"
 #define MAXW 96

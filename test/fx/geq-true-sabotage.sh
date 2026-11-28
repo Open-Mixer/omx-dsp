@@ -23,13 +23,13 @@ LIBC="${2:?contracts archive}"
 CC="${CC:-cc}"
 CFLAGS="${CFLAGS:--Wall -Wextra -Werror -O2}"
 : "${CONTRACT_INC:=$(sh "$PKG/tools/contract-include.sh")}"   # make exports it
-H=omxdsp/fx/omx_geq_instance.h
+H=omx-dsp/fx/geq_instance.h
 WRAP="-Wl,--wrap=malloc,--wrap=calloc,--wrap=realloc,--wrap=free"
 
 run() { # $1 = name, $2 = the arms that must fail ("T K"), $3 = sed expression
   local dir="$OUT/$1"
   rm -rf "$dir" && mkdir -p "$dir"
-  cp -r "$PKG/include/omxdsp" "$dir/"
+  cp -r "$PKG/include/omx-dsp" "$dir/"
   sed -i "$3" "$dir/$H"
   if cmp -s "$PKG/include/$H" "$dir/$H"; then
     echo "geq-true-sabotage: FAIL — the $1 sabotage matched nothing; the line it targets is gone"

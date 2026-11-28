@@ -50,7 +50,7 @@
  * Pure C, `-lm`, no PipeWire: safe beside the live rig. Built with -DOMX_CONTRACTS.
  */
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omx_contract.h>
+#include <omx-dsp/laws.h>
 
 #include <complex.h>
 #include <float.h>
@@ -59,8 +59,8 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <omxdsp/fx/omx_chorus.h>
-#include <omxdsp/fx/omx_flanger.h>
+#include <omx-dsp/fx/chorus.h>
+#include <omx-dsp/fx/flanger.h>
 #include "fdelay_oracle.h"
 
 #include "fx_rates.h"

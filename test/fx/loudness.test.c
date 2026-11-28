@@ -27,7 +27,7 @@
  * declared list).
  */
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omx_contract.h>
+#include <omx-dsp/laws.h>
 
 #include <math.h>
 #include <pthread.h>
@@ -35,7 +35,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/omx_loudness.h>
+#include <omx-dsp/loudness.h>
 
 #include "fx_rates.h"
 

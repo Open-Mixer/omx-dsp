@@ -42,7 +42,7 @@
 #include <unistd.h>
 
 #ifndef OMX_RT_GATE_DATADIR
-#define OMX_RT_GATE_DATADIR "/usr/share/omxdsp/rt-gate"
+#define OMX_RT_GATE_DATADIR "/usr/share/omx-dsp/rt-gate"
 #endif
 
 /* ---- small things ---------------------------------------------------------------------------- */
@@ -2059,7 +2059,7 @@ static void usage(void) {
   exit(2);
 }
 
-/* the installed data: <prefix>/share/omxdsp/rt-gate beside <prefix>/bin/omx-rt-gate, else the
+/* the installed data: <prefix>/share/omx-dsp/rt-gate beside <prefix>/bin/omx-rt-gate, else the
  * directory this build was configured with */
 static const char *datadir(void) {
   static char buf[4096];
@@ -2068,7 +2068,7 @@ static const char *datadir(void) {
     buf[n] = 0;
     char *slash = strrchr(buf, '/');
     if (slash) {
-      strcpy(slash, "/../share/omxdsp/rt-gate");
+      strcpy(slash, "/../share/omx-dsp/rt-gate");
       struct stat sb;
       if (stat(buf, &sb) == 0 && S_ISDIR(sb.st_mode)) return buf;
     }

@@ -5,7 +5,7 @@
 // filter-responses-check.mjs — the section kinds the EQ design builds have one home: omx-contract's PARAM_FILTER_RESPONSES
 // (its param domain, contract.d/param/param.json; Open-Mixer/omx-contract#208, omx-dsp#170). omx-dsp types the list
 // nowhere: enum omx_eq_kind takes each code from the item's render, the X-macro OMX_PARAM_FILTER_RESPONSES(X) of
-// <omxcontract/omx_vocabulary.h>, and no item of data/ holds the words again.
+// <omx_vocabulary.h>, and no item of data/ holds the words again.
 //
 //   node tools/filter-responses-check.mjs <omx-contract checkout> [<data dir> <eq design header>]
 //
@@ -25,7 +25,7 @@ if (argv.length !== 1 && argv.length !== 3) {
   console.error('usage: filter-responses-check.mjs <omx-contract checkout> [<data dir> <eq design header>]');
   process.exit(2);
 }
-const [oc, dataDir = join(HERE, 'data'), header = join(HERE, 'include/omxdsp/omx_eq_design.h')] = argv;
+const [oc, dataDir = join(HERE, 'data'), header = join(HERE, 'include/omx-dsp/eq_design.h')] = argv;
 
 let words;
 try {

@@ -17,7 +17,7 @@
 #include <math.h>
 #include <stdint.h>
 
-#include <omxdsp/fx/omx_comp_instance.h>
+#include <omx-dsp/fx/comp_instance.h>
 
 /* The key path's come-up values, the controls this oracle predates: self, both edges out, flat, no
  * listen, no hold, linked, no duck, the fixed release. */

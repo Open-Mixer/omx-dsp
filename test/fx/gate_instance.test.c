@@ -22,7 +22,7 @@
 //   H  init, resolve and run allocate nothing: malloc, calloc, realloc and free are wrapped at
 //      link time and counted across the instance's whole life.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_gate_instance.h>
+#include <omx-dsp/fx/gate_instance.h>
 
 /* The key listen and tilt at their come-up values, the controls this oracle predates: off and flat. */
 #define GATE_KEY_IDLE (int)OMX_GATE_KEY_LISTENS_DEFAULT, (float)OMX_GATE_KEY_TILT_DB_RANGE_DEFAULT

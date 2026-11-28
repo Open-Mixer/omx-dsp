@@ -21,7 +21,7 @@
  * test/fx/mbcomp-perturb.sh proves the arms see the defects they are for.
  */
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omx_contract.h>
+#include <omx-dsp/laws.h>
 
 #include <complex.h>
 #include <math.h>
@@ -29,9 +29,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/fx/omx_mbcomp.h>
-#include <omxdsp/omx_denormal.h>
-#include <omxdsp/omx_onepole.h>
+#include <omx-dsp/fx/mbcomp.h>
+#include <omx-dsp/denormal.h>
+#include <omx-dsp/onepole.h>
 
 #include "fx_rates.h"
 

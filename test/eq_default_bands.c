@@ -15,7 +15,7 @@
  *   eq_default_bands <golden>     (make eq-default-bands)
  * Exit 0 every check holds, 1 one failed (each printed), 2 the golden cannot be read.
  */
-#include <omxdsp/omx_eq_defaults.h>
+#include <omx-dsp/eq_defaults.h>
 
 #include <stdio.h>
 #include <stdlib.h>

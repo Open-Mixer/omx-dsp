@@ -84,7 +84,7 @@ if [ "${1:-}" = --self-test ]; then
   arm deps-txt    packaging/deps.txt   'append:omx-contract-devel libomx-contract-dev 3.21.0'
   arm spec        packaging/omx-dsp.spec 's/^BuildRequires: omx-contract-devel$/BuildRequires: omx-contract-devel >= 3.21.0/'
   arm control     debian/control       's/^(Build-Depends: .*)libomx-contract-dev,/\1libomx-contract-dev (>= 3.21.0~),/'
-  arm pc          omxdsp.pc.in         's/^Requires: omx-contract$/Requires: omx-contract >= 3.21.0/'
+  arm pc          omx-dsp.pc.in         's/^Requires: omx-contract$/Requires: omx-contract >= 3.21.0/'
   arm npm         ts/package.json      's/^(  "name": .*)$/\1\n  "peerDependencies": { "@openmixer\/omx-contract": ">=3.21.0" },/'
   f="$(cd "$HERE" && git ls-files 'data/kernels/*.json' | head -1)"
   arm data        "$f"                 '0,/^  "\$schema": (.*),$/s//  "$schema": \1,\n  "requires": { "omx-contract-schema": ">= 3.0.0" },/'

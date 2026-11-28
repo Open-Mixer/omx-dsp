@@ -39,9 +39,9 @@ edit() { sed -z -E -i "$2" "$1"; }
 
 # sabotage <arm> <header> <check text the arm must fail> <sed script>
 sabotage() {
-  local arm="$1" hdr="include/omxdsp/analysis/$2" want="$3" dir="$OUT/$1"
-  mkdir -p "$dir/omxdsp/analysis"
-  local copy="$dir/omxdsp/analysis/$2"
+  local arm="$1" hdr="include/omx-dsp/analysis/$2" want="$3" dir="$OUT/$1"
+  mkdir -p "$dir/omx-dsp/analysis"
+  local copy="$dir/omx-dsp/analysis/$2"
   cp "$hdr" "$copy"
   edit "$copy" "$4"
   if cmp -s "$hdr" "$copy"; then
@@ -76,7 +76,7 @@ sabotage hrp-q $H "omx-hrp's set carries the band's Q" 's/out->q\[b\] = \(float\
 
 # the real-time arm: run() reaching the worker's pass is read red by the thread tags (omx-rt-gate's self-run)
 rt() {
-  local arm="$1" hdr="include/omxdsp/analysis/$2" want="$4" tree="$OUT/$1/tree"
+  local arm="$1" hdr="include/omx-dsp/analysis/$2" want="$4" tree="$OUT/$1/tree"
   mkdir -p "$tree"
   git ls-files -z --cached --others --exclude-standard | xargs -0 tar -cf - | tar -xf - -C "$tree"
   cp "$hdr" "$tree/$hdr"

@@ -15,7 +15,7 @@ CC="${CC:-cc}"
 CFLAGS="${CFLAGS:--Wall -Wextra -Werror -O2 -ffp-contract=off}"
 INC="$PKG/include"
 : "${CONTRACT_INC:=$(sh "$PKG/tools/contract-include.sh")}"   # make exports it
-DEFS=omxdsp/omxdsp_definitions.h
+DEFS=omx-dsp/definitions.h
 rm -rf "$OUT" && mkdir -p "$OUT/omxdsp"
 cp "$INC/$DEFS" "$OUT/$DEFS"
 sed -i 's|^#define OMX_TRANSIENT_ATTACK_TIME_MS_MIN .*$|#define OMX_TRANSIENT_ATTACK_TIME_MS_MIN 20.0f|' "$OUT/$DEFS"

@@ -27,7 +27,7 @@
 # runner's own directories). $HOME and every other path is listed, so an escape into it is seen. An install that wrote into
 # /tmp or /var/tmp is not seen: the install's own root and the build's scratch live there.
 # The snapshot records type, mode, owner and group as well as size, time and link target, so a chmod or chown outside the
-# prefix is seen (the cost is one more find field). Every header of include/omxdsp must land under the prefix.
+# prefix is seen (the cost is one more find field). Every header of include/omx-dsp must land under the prefix.
 # Exit 0 green; 1 a path escaped or the install did not land where it should; 2 it could not be judged (no podman and no
 # opt-in, no image, no omx-contract), never a pass.
 set -euo pipefail
@@ -74,7 +74,7 @@ confined() { # <label> <make args...>
 P=$scratch/p D=$scratch/d
 confined "PREFIX=$P" install PREFIX="$P"
 [ -f "$P"/share/omx-contract/contract.d/omx-dsp/MANIFEST.json ] || { echo "install-confined: PREFIX=$P: the contract directory is not under the prefix"; fail=1; }
-for h in "$SRC"/include/omxdsp/*.h "$SRC"/include/omxdsp/*/*.h; do
+for h in "$SRC"/include/omx-dsp/*.h "$SRC"/include/omx-dsp/*/*.h; do
   rel=${h#"$SRC"/}
   [ -f "$P/$rel" ] || { echo "install-confined: PREFIX=$P: the install put no $rel under the prefix"; fail=1; }
 done

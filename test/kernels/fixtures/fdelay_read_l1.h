@@ -11,7 +11,7 @@
 
 #include <math.h>
 
-#include <omxdsp/omx_fdelay.h>
+#include <omx-dsp/fdelay.h>
 
 /** The worst L1 norm of the order-`order` read over 1024 fractions, rounded to 1e-9. */
 static inline double omx_test_fdelay_read_l1(int order) {

@@ -8,7 +8,7 @@
  */
 #ifndef OMXDSP_TEST_DELAY_ONE_TAP_REFERENCE_H
 #define OMXDSP_TEST_DELAY_ONE_TAP_REFERENCE_H
-#include <omxdsp/fx/omx_delay.h>
+#include <omx-dsp/fx/delay.h>
 
 static inline void omx_fx_delay_process_one_tap_reference(float *l, float *r, uint32_t n,
                                                           const struct omx_fx_delay *p,

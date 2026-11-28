@@ -32,7 +32,7 @@
  * and the ledger must come out empty, over a floor of evaluations.
  */
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omx_contract.h>
+#include <omx-dsp/laws.h>
 
 #include <complex.h>
 #include <math.h>
@@ -41,8 +41,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/omx_align.h>
-#include <omxdsp/omx_lookahead.h>
+#include <omx-dsp/align.h>
+#include <omx-dsp/lookahead.h>
 
 #include "fx_rates.h"
 

@@ -20,7 +20,7 @@
 //      link time and counted across the instance's whole life.
 #define OMX_CONTRACT_STORAGE 1
 #define OMX_EQ_LV2_BANDS 32
-#include <omxdsp/fx/omx_eq_instance.h>
+#include <omx-dsp/fx/eq_instance.h>
 
 #include "instance_oracle.h"
 

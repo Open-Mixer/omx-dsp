@@ -11,7 +11,7 @@
 #       (the default) always exits 0; --enforce exits 1 when a copy is not covered by the allowlist
 #       or the allowlist has a stale or incomplete entry.
 #   omx-dsp-copy-check --generate [--version V] OMXDSP_TREE
-#       Writes omx-dsp-exports.json for the headers under OMXDSP_TREE/include/omxdsp and the
+#       Writes omx-dsp-exports.json for the headers under OMXDSP_TREE/include/omx-dsp and the
 #       compiled unit OMXDSP_TREE/src to stdout (make exports).
 #   omx-dsp-copy-check --self-test [--sabotage]
 #       From an omx-dsp source tree: plants copies in a scratch consumer and requires each to be
@@ -604,10 +604,10 @@ die() { echo "$ME: $*" >&2; exit 2; }
 # generate <omx-dsp tree> <version>: the exports file on stdout
 generate() {
   local tree="$1" version="$2" tmp
-  [ -d "$tree/include/omxdsp" ] || die "$tree has no include/omxdsp"
+  [ -d "$tree/include/omx-dsp" ] || die "$tree has no include/omx-dsp"
   tmp="$(mktemp -d)"
   local files=()
-  while IFS= read -r f; do files+=("$f"); done < <(cd "$tree" && { find include/omxdsp -name '*.h' | LC_ALL=C sort; find src -maxdepth 1 -name '*.c' 2>/dev/null | LC_ALL=C sort; })
+  while IFS= read -r f; do files+=("$f"); done < <(cd "$tree" && { find include/omx-dsp -name '*.h' | LC_ALL=C sort; find src -maxdepth 1 -name '*.c' 2>/dev/null | LC_ALL=C sort; })
   # A scan that fails writes a short exports file, and a check over it misses copies: refuse it.
   (cd "$tree" && "$AWK" -v mode=gen -v out_fns="$tmp/fns" -v out_macs="$tmp/macs" -v sabotage="${OMX_COPY_CHECK_SABOTAGE:-}" "$PROG" "${files[@]}") ||
     { rm -rf "$tmp"; die "the scan of $tree failed"; }
@@ -624,7 +624,7 @@ generate() {
 find_exports() {
   local here d
   here="$(cd "$(dirname "$0")" && pwd)"
-  for d in "$here/../share/omxdsp" "$here/../build" "$(dirname "$(pkg-config --variable=exports omxdsp 2>/dev/null)")" /usr/share/omxdsp /usr/local/share/omxdsp; do
+  for d in "$here/../share/omxdsp" "$here/../build" "$(dirname "$(pkg-config --variable=exports omx-dsp 2>/dev/null)")" /usr/share/omxdsp /usr/local/share/omxdsp; do
     [ -f "$d/omx-dsp-exports.json" ] && { echo "$d/omx-dsp-exports.json"; return; }
   done
   return 1
@@ -734,8 +734,8 @@ EOF
   cat >"$d/src/legit.c" <<'EOF'
 #include <stdint.h>
 #include <string.h>
-#include <omxdsp/omx_units.h>
-#include <omxdsp/mix/omx_meter.h>
+#include <omx-dsp/units.h>
+#include <omx-dsp/mix/meter.h>
 struct slot { int on; float gain; };
 struct bus { struct slot slot[8]; };
 double strip_level(const float *l, const float *r, uint32_t n) {
@@ -818,7 +818,7 @@ SABOTAGES="name twin body literals kernel fpcut scope stale reason"
 self_test() {
   local tree sab="$1" s fails
   tree="$(cd "$(dirname "$0")/.." && pwd)"
-  [ -d "$tree/include/omxdsp" ] || die "--self-test runs from an omx-dsp source tree"
+  [ -d "$tree/include/omx-dsp" ] || die "--self-test runs from an omx-dsp source tree"
   if [ "$sab" = 0 ]; then
     fails=0; self_test_once "$tree" || fails=$?
     [ "$fails" = 0 ] || { echo "$ME --self-test: $fails failures"; exit 1; }

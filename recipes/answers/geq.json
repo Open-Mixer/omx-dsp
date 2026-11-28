@@ -26,7 +26,7 @@
     {
       "name": "GEQ_MODES",
       "source": {
-        "origin": "omx-dsp 0f23bed include/omxdsp/fx/omx_geq_instance.h:71 enum omx_geq_mode (OMX_GEQ_MODE_STANDARD = 0, OMX_GEQ_MODE_TRUE = 1); omx_geq_instance_design reads any other value as standard"
+        "origin": "omx-dsp 0f23bed include/omx-dsp/fx/geq_instance.h:71 enum omx_geq_mode (OMX_GEQ_MODE_STANDARD = 0, OMX_GEQ_MODE_TRUE = 1); omx_geq_instance_design reads any other value as standard"
       },
       "value": [
         "standard",

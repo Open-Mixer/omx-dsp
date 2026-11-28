@@ -10,9 +10,9 @@
  */
 #include <stdint.h>
 
-#include <omxdsp/fx/omx_eq_instance.h>
-#include <omxdsp/fx/omx_fx_face.h>
-#include <omxdsp/omx_trim.h>
+#include <omx-dsp/fx/eq_instance.h>
+#include <omx-dsp/fx/face.h>
+#include <omx-dsp/trim.h>
 
 #include "golden.h"
 #include "strip_input_script.h"

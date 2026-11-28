@@ -12,7 +12,7 @@
  */
 #include <stdio.h>
 
-#include <omxdsp/fx/omx_fx_kernels.h>
+#include <omx-dsp/fx/kernels.h>
 
 int main(void) {
   const struct omx_kernel_desc *d;

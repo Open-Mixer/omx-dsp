@@ -11,7 +11,7 @@
 #                                                                       (test/golden/analysis.sha256)
 #   tools/analysis-engine-identity.sh --self-test <openmixer checkout>  a sabotaged engine copy must go red
 #
-# test/analysis/golden.test.c is compiled with <omxdsp/analysis/omx_rta.h>, omx_hrp_render.h and
+# test/analysis/golden.test.c is compiled with <omx-dsp/analysis/rta.h>, omx_hrp_render.h and
 # omx_hrp_lv2.h answered by the engine's headers, and its digests are compared with
 # test/golden/analysis.sha256, the file make test-analysis holds this tree's headers to. The other
 # analysis headers the engine already reads from omx-dsp. A desk check (the engine is another
@@ -31,10 +31,10 @@ for h in mix_dsp.h hrp_render.h hrp_lv2.h; do
   [ -f "$engine/$h" ] || { echo "analysis-engine-identity: $engine has no $h" >&2; exit 2; }
 done
 out="build/analysis-engine-identity"
-rm -rf "$out" && mkdir -p "$out/shim/omxdsp/analysis"
-printf '#include "mix_dsp.h"\n' > "$out/shim/omxdsp/analysis/omx_rta.h"
-printf '#include "hrp_render.h"\n' > "$out/shim/omxdsp/analysis/omx_hrp_render.h"
-printf '#include "hrp_lv2.h"\n' > "$out/shim/omxdsp/analysis/omx_hrp_lv2.h"
+rm -rf "$out" && mkdir -p "$out/shim/omx-dsp/analysis"
+printf '#include "mix_dsp.h"\n' > "$out/shim/omx-dsp/analysis/rta.h"
+printf '#include "hrp_render.h"\n' > "$out/shim/omx-dsp/analysis/hrp_render.h"
+printf '#include "hrp_lv2.h"\n' > "$out/shim/omx-dsp/analysis/hrp_lv2.h"
 
 build() { # $1 = directory holding hrp_render.h and hrp_lv2.h, $2 = binary
   $CC $CFLAGS -I"$out/shim" -I"$1" -I"$engine" -Iinclude -isystem "$CONTRACT_INC" -Itest/analysis -Itest/fx \

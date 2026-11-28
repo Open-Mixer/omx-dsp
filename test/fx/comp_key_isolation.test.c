@@ -10,9 +10,9 @@
 //   T  four threads, each on its own key, state and block, produce the single-thread bytes.
 // Sabotage: test/fx/comp_key_isolation-perturb.sh.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omxdsp.h>
-#include <omxdsp/omx_dyn.h>
-#include <omxdsp/mix/omx_key.h>
+#include <omx-dsp/all.h>
+#include <omx-dsp/dyn.h>
+#include <omx-dsp/mix/key.h>
 
 #include <math.h>
 #include <pthread.h>

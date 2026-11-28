@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /* ---- the Doppler read head (omx_doppler.h) at the nine oracle rates ------------------------- */
-#include <omxdsp/omx_doppler.h>
+#include <omx-dsp/doppler.h>
 
 #include <float.h>
 

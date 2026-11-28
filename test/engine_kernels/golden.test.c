@@ -33,10 +33,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/omx_gen.h>
-#include <omxdsp/analysis/omx_rta.h>
-#include <omxdsp/omx_src.h>
-#include <omxdsp/omxdsp_definitions.h>
+#include <omx-dsp/gen.h>
+#include <omx-dsp/analysis/rta.h>
+#include <omx-dsp/src.h>
+#include <omx-dsp/definitions.h>
 
 #include "../fx/sha256.h"
 

@@ -15,7 +15,7 @@ import { loadData, renderC, renderJson, resolveData } from './oc.mjs';
 import { HERE, UNION } from './helpers.mjs';
 
 const items = () => JSON.parse(renderJson(resolveData(loadData(UNION)), '0.0.0')[0].text).items;
-const header = () => renderC(resolveData(loadData(UNION))).find((f) => f.path === 'omxcontract/omx_contract_limits.h').text;
+const header = () => renderC(resolveData(loadData(UNION))).find((f) => f.path === 'omx_contract.h').text;
 const src = (p) => readFileSync(join(HERE, p), 'utf8');
 
 test('the tap count travels 1..4 step 1 and comes up at 1, rendered as the integer OMX_FX_DELAY_TAPS_RANGE_MAX; 3.0.0 dropped its float alias', () => {
@@ -41,8 +41,8 @@ test('the tap factor set: eleven members 1/4 .. 3 in order, every one a positive
 });
 
 test('the kernel takes its tap ceiling and its factor lists from the render, not from a copy', () => {
-  assert.match(src('include/omxdsp/fx/omx_delay.h'), /^#define OMX_FXDELAY_MAX_TAPS OMX_FX_DELAY_TAPS_RANGE_MAX$/m);
-  const inst = src('include/omxdsp/fx/omx_delay_instance.h');
+  assert.match(src('include/omx-dsp/fx/delay.h'), /^#define OMX_FXDELAY_MAX_TAPS OMX_FX_DELAY_TAPS_RANGE_MAX$/m);
+  const inst = src('include/omx-dsp/fx/delay_instance.h');
   assert.match(inst, /\[OMX_DELAY_TAP_FACTOR_NUMS_COUNT\] = OMX_DELAY_TAP_FACTOR_NUMS_INIT;/);
   assert.match(inst, /\[OMX_DELAY_TAP_FACTOR_DENS_COUNT\] = OMX_DELAY_TAP_FACTOR_DENS_INIT;/);
 });

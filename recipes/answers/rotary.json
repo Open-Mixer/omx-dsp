@@ -162,7 +162,7 @@
     {
       "name": "ROTARY_LONGEST_MS",
       "source": {
-        "origin": "omx-dsp include/omxdsp/fx/omx_rotary.h omx_rotary_longest_delay: ROTARY_BASE_MS plus twice ROTARY_HORN_DOPPLER_MS (0.1 + 2 x 0.44), the larger rotor's travel; no engine source"
+        "origin": "omx-dsp include/omx-dsp/fx/rotary.h omx_rotary_longest_delay: ROTARY_BASE_MS plus twice ROTARY_HORN_DOPPLER_MS (0.1 + 2 x 0.44), the larger rotor's travel; no engine source"
       },
       "value": 0.98,
       "doc": "The sweep's longest Doppler read, ms: ROTARY_BASE_MS plus the horn's whole travel, 2·ROTARY_HORN_DOPPLER_MS (the larger rotor's). With ROTARY_BASE_MS it is the range every lag of the wet path lies in, the far end a descriptor's latency sweep refers to.",
@@ -251,7 +251,7 @@
     {
       "name": "ROTARY_SPEEDS",
       "source": {
-        "origin": "omx-dsp e5267a4 include/omxdsp/fx/omx_rotary.h enum omx_rotary_speed"
+        "origin": "omx-dsp e5267a4 include/omx-dsp/fx/rotary.h enum omx_rotary_speed"
       },
       "value": [
         "stop",

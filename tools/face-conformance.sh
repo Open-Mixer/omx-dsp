@@ -5,7 +5,7 @@
 # face-conformance.sh — every instance face's resolve() takes its kernel's contract controls: the
 # same names, in the declared order, nothing extra and nothing missing.
 #
-#   tools/face-conformance.sh              the check, over include/omxdsp/fx/omx_<k>_instance.h
+#   tools/face-conformance.sh              the check, over include/omx-dsp/fx/omx_<k>_instance.h
 #   tools/face-conformance.sh --self-test  a renamed and a dropped argument, and a control renamed in
 #                                          data/kernels/, must each be named
 #
@@ -79,10 +79,10 @@ arguments() {
 }
 
 # per_band <face.h>: an array argument `const T name[X]` read as `T name[]` when X is a count the
-# render defines (the installed contract's header or this library's include/omxdsp/omxdsp_definitions.h), or a macro the face defines as one (`#define
+# render defines (the installed contract's header or this library's include/omx-dsp/definitions.h), or a macro the face defines as one (`#define
 # OMX_EQ_INSTANCE_BANDS OMX_EQ_BAND_COUNTS_EQ8_MAX`); every other line, and any other extent,
 # unchanged, so it is named as a mismatch.
-LIMITS="$(sh "$HERE/tools/contract-include.sh")/omxcontract/omx_contract_limits.h $HERE/include/omxdsp/omxdsp_definitions.h"
+LIMITS="$(sh "$HERE/tools/contract-include.sh")/omx_contract.h $HERE/include/omx-dsp/definitions.h"
 per_band() {
   local face="$1" line t n x to
   while IFS= read -r line; do
@@ -136,18 +136,18 @@ OWN="$HERE/data/kernels"
 
 if [ "${1:-}" = --self-test ]; then
   scratch="$(mktemp -d)"; trap 'rm -rf "$scratch"' EXIT
-  cp "$HERE"/include/omxdsp/fx/omx_*_instance.h "$scratch/"
+  cp "$HERE"/include/omx-dsp/fx/omx_*_instance.h "$scratch/"
   check "$scratch" "$OWN" >/dev/null || { echo "face-conformance self-test: the unmodified faces do not pass" >&2; exit 1; }
   # A renamed argument: the contract's `depth` written as `depth_pct`.
   sed -i 's/^\( *\)float depth, float mix, int mode) {$/\1float depth_pct, float mix, int mode) {/' "$scratch/omx_tremolo_instance.h"
   out="$(check "$scratch" "$OWN" 2>&1)" && { echo "face-conformance self-test: a renamed tremolo argument passed" >&2; exit 1; }
   grep -q 'contract: *float depth$' <<<"$out" || { echo "face-conformance self-test: a renamed tremolo argument was NOT named" >&2; exit 1; }
-  cp "$HERE/include/omxdsp/fx/omx_tremolo_instance.h" "$scratch/"
+  cp "$HERE/include/omx-dsp/fx/tremolo_instance.h" "$scratch/"
   # A dropped argument: the limiter without its release.
   sed -i 's/float lookahead_ms, float release_ms) {$/float lookahead_ms) {/' "$scratch/omx_limiter_instance.h"
   out="$(check "$scratch" "$OWN" 2>&1)" && { echo "face-conformance self-test: a dropped limiter argument passed" >&2; exit 1; }
   grep -q 'contract: *float release_ms$' <<<"$out" || { echo "face-conformance self-test: a dropped limiter argument was NOT named" >&2; exit 1; }
-  cp "$HERE/include/omxdsp/fx/omx_limiter_instance.h" "$scratch/"
+  cp "$HERE/include/omx-dsp/fx/limiter_instance.h" "$scratch/"
   # A per-band array whose extent is no contract count: the geq's bands as a literal 31.
   sed -i 's/const float band\[OMX_GEQ_BANDS\]/const float band[31]/' "$scratch/omx_geq_instance.h"
   out="$(check "$scratch" "$OWN" 2>&1)" && { echo "face-conformance self-test: a geq band array of literal extent passed" >&2; exit 1; }
@@ -155,10 +155,10 @@ if [ "${1:-}" = --self-test ]; then
   # This tree's kernel file is the one read: its tremolo `depth` renamed `depthPct` must be named against the face.
   mkdir "$scratch/own"; cp "$OWN"/*.json "$scratch/own/"
   sed -i 's/^      "name": "depth",$/      "name": "depthPct",/' "$scratch/own/tremolo.json"
-  out="$(check "$HERE/include/omxdsp/fx" "$scratch/own" 2>&1)" && { echo "face-conformance self-test: a tremolo control renamed in this tree's kernel file passed" >&2; exit 1; }
+  out="$(check "$HERE/include/omx-dsp/fx" "$scratch/own" 2>&1)" && { echo "face-conformance self-test: a tremolo control renamed in this tree's kernel file passed" >&2; exit 1; }
   grep -q 'contract: *float depth_pct$' <<<"$out" || { echo "face-conformance self-test: a tremolo control renamed in this tree's kernel file was NOT named" >&2; exit 1; }
   echo "face-conformance self-test: a renamed and a dropped argument, a band array of no contract count and a control renamed in this tree's kernel file were each named"
   exit 0
 fi
 
-check "$HERE/include/omxdsp/fx" "$OWN"
+check "$HERE/include/omx-dsp/fx" "$OWN"

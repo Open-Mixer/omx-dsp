@@ -16,7 +16,7 @@
  *
  * The buffers are static: one call at a time, which a JavaScript thread makes anyway.
  */
-#include <omxdsp/omx_curve_json.h>
+#include <omx-dsp/curve_json.h>
 
 #define OMX_WASM_EXPORT(name) __attribute__((export_name(#name))) name
 

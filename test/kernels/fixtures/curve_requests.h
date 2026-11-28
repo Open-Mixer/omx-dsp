@@ -7,7 +7,7 @@
 #ifndef OMXDSP_TEST_CURVE_REQUESTS_H
 #define OMXDSP_TEST_CURVE_REQUESTS_H
 
-#include <omxdsp/omx_curve.h>
+#include <omx-dsp/curve.h>
 
 #define CT(role, index, value, unit, shape) \
   { OMX_CURVE_ROLES_##role, (index), (value), OMX_CURVE_UNITS_##unit, (shape), OMX_CURVE_ORIGINS_USER }

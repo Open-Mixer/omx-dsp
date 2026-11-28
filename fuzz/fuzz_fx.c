@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-/* libFuzzer harness: the instance faces of every effect (include/omxdsp/fx/omx_*_instance.h),
+/* libFuzzer harness: the instance faces of every effect (include/omx-dsp/fx/omx_*_instance.h),
  * the code a host's audio callback runs: init at a rate, resolve the control ports, run a block.
  *
  * Input:  [0]     which effect (modulo the table below)
@@ -31,37 +31,37 @@
 #define OMX_CONTRACT_STORAGE 1
 #include "fuzz.h"
 
-#include <omxdsp/fx/omx_balancer_instance.h>
-#include <omxdsp/fx/omx_chorus_instance.h>
-#include <omxdsp/fx/omx_clipper_instance.h>
-#include <omxdsp/fx/omx_comp_instance.h>
-#include <omxdsp/fx/omx_deesser_instance.h>
-#include <omxdsp/fx/omx_delay_instance.h>
-#include <omxdsp/fx/omx_doubler_instance.h>
-#include <omxdsp/fx/omx_drive_instance.h>
-#include <omxdsp/fx/omx_dyneq_instance.h>
-#include <omxdsp/fx/omx_eq_instance.h>
-#include <omxdsp/fx/omx_flanger_instance.h>
-#include <omxdsp/fx/omx_gate_instance.h>
-#include <omxdsp/fx/omx_geq_instance.h>
-#include <omxdsp/fx/omx_leveler_instance.h>
-#include <omxdsp/fx/omx_limiter_instance.h>
-#include <omxdsp/fx/omx_mbcomp_instance.h>
-#include <omxdsp/fx/omx_phaser_instance.h>
-#include <omxdsp/fx/omx_pitch_instance.h>
-#include <omxdsp/fx/omx_plosive_instance.h>
-#include <omxdsp/fx/omx_reverb_instance.h>
-#include <omxdsp/fx/omx_rotary_instance.h>
-#include <omxdsp/fx/omx_suboct_instance.h>
-#include <omxdsp/fx/omx_tone_instance.h>
-#include <omxdsp/fx/omx_transient_instance.h>
-#include <omxdsp/fx/omx_tremolo_instance.h>
-#include <omxdsp/fx/omx_trim_instance.h>
-#include <omxdsp/fx/omx_glue_instance.h>
-#include <omxdsp/fx/omx_loudlevel_instance.h>
-#include <omxdsp/fx/omx_spring_instance.h>
-#include <omxdsp/fx/omx_upward_instance.h>
-#include <omxdsp/fx/omx_width_instance.h>
+#include <omx-dsp/fx/balancer_instance.h>
+#include <omx-dsp/fx/chorus_instance.h>
+#include <omx-dsp/fx/clipper_instance.h>
+#include <omx-dsp/fx/comp_instance.h>
+#include <omx-dsp/fx/deesser_instance.h>
+#include <omx-dsp/fx/delay_instance.h>
+#include <omx-dsp/fx/doubler_instance.h>
+#include <omx-dsp/fx/drive_instance.h>
+#include <omx-dsp/fx/dyneq_instance.h>
+#include <omx-dsp/fx/eq_instance.h>
+#include <omx-dsp/fx/flanger_instance.h>
+#include <omx-dsp/fx/gate_instance.h>
+#include <omx-dsp/fx/geq_instance.h>
+#include <omx-dsp/fx/leveler_instance.h>
+#include <omx-dsp/fx/limiter_instance.h>
+#include <omx-dsp/fx/mbcomp_instance.h>
+#include <omx-dsp/fx/phaser_instance.h>
+#include <omx-dsp/fx/pitch_instance.h>
+#include <omx-dsp/fx/plosive_instance.h>
+#include <omx-dsp/fx/reverb_instance.h>
+#include <omx-dsp/fx/rotary_instance.h>
+#include <omx-dsp/fx/suboct_instance.h>
+#include <omx-dsp/fx/tone_instance.h>
+#include <omx-dsp/fx/transient_instance.h>
+#include <omx-dsp/fx/tremolo_instance.h>
+#include <omx-dsp/fx/trim_instance.h>
+#include <omx-dsp/fx/glue_instance.h>
+#include <omx-dsp/fx/loudlevel_instance.h>
+#include <omx-dsp/fx/spring_instance.h>
+#include <omx-dsp/fx/upward_instance.h>
+#include <omx-dsp/fx/width_instance.h>
 
 
 #define BLOCK_MAX 512u
@@ -312,7 +312,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
   void *a = fx_alloc(fx->size), *b = fx_alloc(fx->size);
   const int ra = fx->init(a, rate), rb = fx->init(b, rate);
   /* Two inits at one rate answer the same.
-   * mutant: include/omxdsp/fx/omx_trim_instance.h:83 `return 1;` -> `{ static int calls; return calls++ % 2; }`
+   * mutant: include/omx-dsp/fx/trim_instance.h:83 `return 1;` -> `{ static int calls; return calls++ % 2; }`
    * input: trim-neutral */
   if (!(ra == rb)) {
     FUZZ_SAY("%s: two inits at %g disagree (%d, %d)", fx->name, (double)rate, ra, rb);
@@ -320,9 +320,9 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
   }
   /* An init takes exactly the rates its face owes a yes: a face bound to the grid refuses every
    * rate off it, and a face that takes any rate above its floor refuses none of them.
-   * mutant: include/omxdsp/fx/omx_instance_io.h:114 `return omx_rate_is_oracle_full(sr);` -> `return sr > 0.0f;`
+   * mutant: include/omx-dsp/fx/instance_io.h:114 `return omx_rate_is_oracle_full(sr);` -> `return sr > 0.0f;`
    * input: refused-rate
-   * mutant: include/omxdsp/fx/omx_instance_io.h:129 `return sr > 0.0f;` -> `return omx_rate_is_oracle_full(sr);`
+   * mutant: include/omx-dsp/fx/instance_io.h:129 `return sr > 0.0f;` -> `return omx_rate_is_oracle_full(sr);`
    * input: comp-22050 */
   if (!(ra == rate_owed(fx->name, rate))) {
     FUZZ_SAY("%s: init at %g answered %d, the face owes %d", fx->name, (double)rate, ra, rate_owed(fx->name, rate));
@@ -351,7 +351,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     fx->run(b, il, ir, ol, orr, n);
 
     /* Aliasing is safe: running in place gives the samples of running out of place, bit for bit.
-     * mutant: include/omxdsp/fx/omx_trim_instance.h:122 `n)) return;` -> `n)) return; if (out_l == in_l) out_l[0] += 1.0f;`
+     * mutant: include/omx-dsp/fx/trim_instance.h:122 `n)) return;` -> `n)) return; if (out_l == in_l) out_l[0] += 1.0f;`
      * input: trim-neutral */
     if (!(memcmp(al, ol, n * sizeof(float)) == 0 && memcmp(ar, orr, n * sizeof(float)) == 0)) {
       FUZZ_SAY("%s: running in place gives other samples than running out of place", fx->name);
@@ -359,7 +359,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     }
     if (!ready) {
       /* A refused init leaves run() the identity, bit for bit, whatever the ports say.
-       * mutant: include/omxdsp/fx/omx_instance_io.h:156 `!(s)->ready) return;` -> `!(s)->ready) { (out_l)[0] = 0.5f; return; }`
+       * mutant: include/omx-dsp/fx/instance_io.h:156 `!(s)->ready) return;` -> `!(s)->ready) { (out_l)[0] = 0.5f; return; }`
        * input: refused-rate */
       if (!(memcmp(il, ol, n * sizeof(float)) == 0 && memcmp(ir, orr, n * sizeof(float)) == 0)) {
         FUZZ_SAY("%s: a refused init leaves run() other than the identity", fx->name);
@@ -367,7 +367,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
       }
     } else if (!(bmode & 1u)) {
       /* An instance that took finite samples gives finite samples back, at any port value.
-       * mutant: include/omxdsp/fx/omx_trim_instance.h:125 `out_l[i] *= omx_ramp_at(g, i)` -> `out_l[i] = NAN`
+       * mutant: include/omx-dsp/fx/trim_instance.h:125 `out_l[i] *= omx_ramp_at(g, i)` -> `out_l[i] = NAN`
        * input: trim-neutral */
       if (!(fuzz_all_finite(ol, n) && fuzz_all_finite(orr, n))) {
         FUZZ_SAY("%s: finite samples in, a non-finite sample out", fx->name);
