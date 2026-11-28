@@ -1,3 +1,35 @@
+omx-dsp (0.34.6) unstable; urgency=medium
+
+  * release: a staged dispatch builds the full matrix by default, quick only
+    when asked
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Sat, 28 Nov 2026 20:23:53 +0100
+
+omx-dsp (0.34.5) unstable; urgency=medium
+
+  * curve: a head filter's slope in dBPerOct, the PARAM_UNITS slope unit, is
+    read as dB per octave; the curve request's unit words are the
+    CURVE_UNITS ids
+  * ci: the add-openmixer steps read the wave's devel channel and its base
+  * ci: Debian is trixie only; the GCC 12.2 arm64 reduction check goes with
+    bookworm
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Sat, 28 Nov 2026 16:15:31 +0100
+
+omx-dsp (0.34.4) unstable; urgency=medium
+
+  * The align and idelay kernels reach a host through the generic face
+    (#185): omx_align_desc() and omx_idelay_desc() in their kernels'
+    headers, appended to omx_fx_kernels.h, each one control
+    (inputAlignDelay, outputDelay, ms) over rings of its own state, latency
+    0, its clear audio-thread safe. No hand-written face. face-conformance
+    requires each of the two to have a face of either kind, an instance
+    header or a descriptor.
+  * Published by the devel release of the full matrix, with every change
+    merged to devel since 0.34.3.
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Fri, 27 Nov 2026 23:40:36 +0100
+
 omx-dsp (0.34.3) unstable; urgency=medium
 
   * The RPMs are built for Fedora aarch64 as well as x86_64: the release
