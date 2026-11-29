@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 Name: omx-dsp
-Version: 0.34.7
+Version: 0.34.8
 Release: 1%{?dist}
 License: GPL-3.0-or-later
 Summary: The audio toolbox of the OpenMixer console, as a real-time-safe C library
@@ -199,6 +199,18 @@ npm_config_engine_strict=true %make_install PREFIX=%{_prefix} LIBDIR=%{_libdir} 
 %{_datadir}/omx-dsp/catalogs/
 
 %changelog
+* Sun Nov 29 2026 Pau Aliagas <linuxnow@gmail.com> - 0.34.8-1
+- docs: the meter view door, the view law as a shared object for a ctypes
+  caller
+- test: the meter view door's test, red: no libomxdsp-view.so.0 exists
+- release: omx-dsp 0.34.7: the split version macros follow the raise (0.34.6
+  to 0.34.7)
+- meter view door: libomxdsp-view.so.0, the view law as four plain symbols
+- packaging: the meter view door ships as omx-dsp-view (rpm) and libomxdsp-
+  view0 (deb)
+- packaging: ci-only.txt names omx-contract, which the contract job installs
+  only to find its source
+
 * Sun Nov 29 2026 Pau Aliagas <linuxnow@gmail.com> - 0.34.7-1
 - docs: no document cites an issue under the organisation's former name
 - docs: the packages are built for Fedora 45 (x86_64, aarch64) and Debian
