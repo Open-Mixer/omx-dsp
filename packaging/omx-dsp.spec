@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 Name: omx-dsp
-Version: 0.34.6
+Version: 0.34.7
 Release: 1%{?dist}
 License: GPL-3.0-or-later
 Summary: The audio toolbox of the OpenMixer console, as a real-time-safe C library
@@ -181,6 +181,12 @@ npm_config_engine_strict=true %make_install PREFIX=%{_prefix} LIBDIR=%{_libdir} 
 %{_datadir}/omx-dsp/catalogs/
 
 %changelog
+* Sun Nov 29 2026 Pau Aliagas <linuxnow@gmail.com> - 0.34.7-1
+- docs: no document cites an issue under the organisation's former name
+- docs: the packages are built for Fedora 45 (x86_64, aarch64) and Debian
+  trixie (amd64, arm64)
+- docs: omx-contract's numbers are <omx_contract.h>, at the include root
+
 * Sat Nov 28 2026 Pau Aliagas <linuxnow@gmail.com> - 0.34.6-1
 - release: a staged dispatch builds the full matrix by default, quick only
   when asked

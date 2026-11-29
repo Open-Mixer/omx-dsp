@@ -1,3 +1,12 @@
+omx-dsp (0.34.7) unstable; urgency=medium
+
+  * docs: no document cites an issue under the organisation's former name
+  * docs: the packages are built for Fedora 45 (x86_64, aarch64) and Debian
+    trixie (amd64, arm64)
+  * docs: omx-contract's numbers are <omx_contract.h>, at the include root
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Sun, 29 Nov 2026 00:22:22 +0100
+
 omx-dsp (0.34.6) unstable; urgency=medium
 
   * release: a staged dispatch builds the full matrix by default, quick only
