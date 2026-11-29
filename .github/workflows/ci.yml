@@ -93,8 +93,10 @@ jobs:
     # Run one make job per CPU (BUILDING.md: make -jN test is supported, and make gen-once holds the
     # one generation under -j8): serially the suite reached 39 to 43 minutes of this 60-minute limit
     # once the remaining-FX wave's oracles and perturbation scripts joined it, and one trixie run went
-    # past it. Every check still runs.
-    timeout-minutes: 90
+    # past it. Every check still runs. At 90 minutes the Fedora cell (it alone runs the sabotage and
+    # perturbation arms) was cancelled with no test red (#202): green in 3387 s on one runner, the same
+    # list 1.68 times slower on another (run 46235039280, about 95 minutes to its end).
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
