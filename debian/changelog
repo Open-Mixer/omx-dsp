@@ -1,3 +1,9 @@
+omx-dsp (0.34.9) unstable; urgency=medium
+
+  * ci: the make test job's limit to 150 minutes (#202)
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Sun, 29 Nov 2026 11:03:52 +0100
+
 omx-dsp (0.34.8) unstable; urgency=medium
 
   * docs: the meter view door, the view law as a shared object for a ctypes
