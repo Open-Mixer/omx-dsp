@@ -29,8 +29,9 @@ Description: audio toolbox of the OpenMixer console, a real-time-safe C library
  This package holds the headers and the static library in three flavours,
  each with its pkg-config file: libomxdsp.a (omxdsp), libomxdsp-contracts.a
  (omxdsp-contracts, contracts compiled in) and libomxdsp-tsan.a (omxdsp-tsan,
- contracts and ThreadSanitizer). Programs link the library statically; no
- shared library exists.
+ contracts and ThreadSanitizer). Programs link the library statically; the
+ one shared library, libomxdsp-view0, is the meter view law for a ctypes
+ caller.
  .
  Its documentation is on openmixer.org.
 
@@ -62,6 +63,22 @@ Description: spectrum of a JACK signal, read and never fed
  input ports only, connected only from the ports it watches, so it never
  feeds the mix. It runs only while something reads it. The window, the
  bands and their gates are the OpenMixer console's, from libomxdsp.
+ .
+ Its documentation is on openmixer.org.
+
+Package: libomxdsp-view0
+Section: libs
+Architecture: any
+Multi-Arch: same
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: OpenMixer meter view law as a shared library, for a ctypes caller
+ libomxdsp-view.so.0 is how an OpenMixer meter is drawn, as four plain
+ functions a program in another language can call (Python through ctypes):
+ the peak marker that takes a louder level at once and falls by the time
+ elapsed, and the clip light that stays lit until it is cleared. Zynthian's
+ plugin panels draw their meters with it, so a meter falls the same on the
+ Zynthian screen as on the console's. A C program compiles the same law in
+ from libomxdsp's header instead.
  .
  Its documentation is on openmixer.org.
 

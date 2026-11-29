@@ -114,7 +114,7 @@ jobs:
       channel-level: ${{ inputs.channel-level || ((github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main' && inputs.staged != true) && vars.OMX_DEVEL_CHANNEL || '') }}
       matrix: ${{ inputs.matrix || '' }}
       package-name: omx-dsp
-      binary-names: omx-dsp-devel omx-rt-gate
+      binary-names: omx-dsp-devel omx-rt-gate omx-dsp-view
       publish: false
       needs-mod-host: false
       runner: ${{ inputs.runner || 'ubuntu-latest' }}
@@ -136,7 +136,7 @@ jobs:
       channel-level: ${{ inputs.channel-level || ((github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main' && inputs.staged != true) && vars.OMX_DEVEL_CHANNEL || '') }}
       matrix: ${{ inputs.matrix || '' }}
       package-name: omx-dsp
-      binary-names: libomxdsp-dev omx-rt-gate omx-dsp-contract
+      binary-names: libomxdsp-dev omx-rt-gate omx-dsp-contract libomxdsp-view0
       publish: false
       dependencies: ''
       runner: ${{ inputs.runner || 'ubuntu-latest' }}

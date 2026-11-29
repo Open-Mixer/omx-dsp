@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 Name: omx-dsp
-Version: 0.34.7
+Version: 0.34.8
 Release: 1%{?dist}
 License: GPL-3.0-or-later
 Summary: The audio toolbox of the OpenMixer console, as a real-time-safe C library
@@ -32,7 +32,8 @@ BuildRequires: jack-audio-connection-kit
 BuildRequires: nodejs26
 BuildRequires: nodejs26-npm-bin
 
-# Headers and a static archive only: nothing of this package is loaded at run time.
+# Headers and static archives, and one small shared object (omx-dsp-view, the meter view door) built without debug
+# information of its own.
 %global debug_package %{nil}
 # A static archive carries machine code only, never LTO bytecode a consumer's compiler cannot read.
 %global _lto_cflags %{nil}
@@ -82,6 +83,19 @@ runs only while something reads it. The window, the bands and their gates are
 the OpenMixer console's, from libomxdsp.
 Its documentation is on openmixer.org.
 
+%package -n omx-dsp-view
+Summary: The OpenMixer meter view law as a shared library, for a ctypes caller
+
+%description -n omx-dsp-view
+libomxdsp-view.so.0 is how an OpenMixer meter is drawn, as four plain
+functions a program in another language can call (Python through ctypes):
+the peak marker that takes a louder level at once and falls by the time
+elapsed, and the clip light that stays lit until it is cleared. Zynthian's
+plugin panels draw their meters with it, so a meter falls the same on the
+Zynthian screen as on the console's. A C program compiles the same law in
+from libomxdsp's header instead.
+Its documentation is on openmixer.org.
+
 %package contract
 Summary: omx-dsp's kernel and instance declarations, for programs that read them at run time
 BuildArch: noarch
@@ -125,7 +139,7 @@ Its documentation is on openmixer.org.
 
 %build
 %set_build_flags
-%make_build lib rt-gate-ship rta-read wasm
+%make_build lib rt-gate-ship rta-read wasm view-door
 
 %install
 # The npm tree is built under the Node ts/package.json's engines names: the log shows the node, and
@@ -166,6 +180,10 @@ npm_config_engine_strict=true %make_install PREFIX=%{_prefix} LIBDIR=%{_libdir} 
 %{_bindir}/omx-rta-read
 %{_mandir}/man1/omx-rta-read.1*
 
+%files -n omx-dsp-view
+%license LICENSE
+%{_libdir}/libomxdsp-view.so.0
+
 %files -n omx-dsp-wasm
 %license LICENSE
 %{_datadir}/omx-dsp/package.json
@@ -181,6 +199,18 @@ npm_config_engine_strict=true %make_install PREFIX=%{_prefix} LIBDIR=%{_libdir} 
 %{_datadir}/omx-dsp/catalogs/
 
 %changelog
+* Sun Nov 29 2026 Pau Aliagas <linuxnow@gmail.com> - 0.34.8-1
+- docs: the meter view door, the view law as a shared object for a ctypes
+  caller
+- test: the meter view door's test, red: no libomxdsp-view.so.0 exists
+- release: omx-dsp 0.34.7: the split version macros follow the raise (0.34.6
+  to 0.34.7)
+- meter view door: libomxdsp-view.so.0, the view law as four plain symbols
+- packaging: the meter view door ships as omx-dsp-view (rpm) and libomxdsp-
+  view0 (deb)
+- packaging: ci-only.txt names omx-contract, which the contract job installs
+  only to find its source
+
 * Sun Nov 29 2026 Pau Aliagas <linuxnow@gmail.com> - 0.34.7-1
 - docs: no document cites an issue under the organisation's former name
 - docs: the packages are built for Fedora 45 (x86_64, aarch64) and Debian

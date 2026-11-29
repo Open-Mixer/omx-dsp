@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
+# the meter view door is the view law's arithmetic alone: it calls no libc or libm function, so the link records no
+# NEEDED entry (docs/meter-view-door.md)
+libomxdsp-view0: shared-library-lacks-prerequisites [usr/lib/*/libomxdsp-view.so.0]
