@@ -1,3 +1,10 @@
+omx-dsp (0.34.10) unstable; urgency=medium
+
+  * rebuilt on the wave's base: 0.34.9 was built into devel-wave n12 before
+    its base was set (#204)
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Sun, 29 Nov 2026 16:40:16 +0100
+
 omx-dsp (0.34.9) unstable; urgency=medium
 
   * ci: the make test job's limit to 150 minutes (#202)

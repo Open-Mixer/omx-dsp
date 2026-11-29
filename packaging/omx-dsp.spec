@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 Name: omx-dsp
-Version: 0.34.9
+Version: 0.34.10
 Release: 1%{?dist}
 License: GPL-3.0-or-later
 Summary: The audio toolbox of the OpenMixer console, as a real-time-safe C library
@@ -199,6 +199,10 @@ npm_config_engine_strict=true %make_install PREFIX=%{_prefix} LIBDIR=%{_libdir} 
 %{_datadir}/omx-dsp/catalogs/
 
 %changelog
+* Sun Nov 29 2026 Pau Aliagas <linuxnow@gmail.com> - 0.34.10-1
+- rebuilt on the wave's base: 0.34.9 was built into devel-wave n12 before
+  its base was set (#204)
+
 * Sun Nov 29 2026 Pau Aliagas <linuxnow@gmail.com> - 0.34.9-1
 - ci: the make test job's limit to 150 minutes (#202)
 
