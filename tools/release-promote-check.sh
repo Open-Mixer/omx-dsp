@@ -97,8 +97,8 @@ if [ "${1:-}" = --sabotage ]; then
   }
   plant "the rpm build back on the tag" rel "    if: github.ref_type != 'tag' && !inputs.version
     uses: Open-Mixer/.github/.github/workflows/build-rpm.yml" "    uses: Open-Mixer/.github/.github/workflows/build-rpm.yml" 'rpm build runs on a tag'
-  plant "the deb build publishes" rel "      binary-names: libomxdsp-dev omx-rt-gate omx-dsp-contract
-      publish: false" "      binary-names: libomxdsp-dev omx-rt-gate omx-dsp-contract
+  plant "the deb build publishes" rel "      binary-names: libomxdsp-dev omx-rt-gate omx-dsp-contract libomxdsp-view0
+      publish: false" "      binary-names: libomxdsp-dev omx-rt-gate omx-dsp-contract libomxdsp-view0
       publish: \${{ github.event_name == 'push' }}" 'deb build publishes'
   plant "no promote job" rel "promote-staged.yml@openmixer-v1" "build-rpm.yml@openmixer-v1" 'no promote job calls'
   plant "quick by default" rel "        options: [quick, full]
