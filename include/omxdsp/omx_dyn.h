@@ -342,7 +342,14 @@ static inline int omx_dyn_gate_state_engaged(const struct omx_dyn *p) {
  * @param count Samples.
  * @param hold Hold frames at the running rate.
  * @param credit_pole The release pole at the running rate, for the hysteresis credit.
- * @note Per sample one cascade step, two gain-curve evaluations, one powf; no allocation.
+ * THE STEADY STATES TAKE NO CALL. A level at least 1 dB above the top of the knee (both curves
+ * 0 dB there, so the gate is open, its hold re-armed and its credit 0) gives the make-up; a closed
+ * gate's level at least 1 dB below where the closed curve sits 1 dB under its floor gives the floor
+ * (with the credit spent, else the floor plus the credit). Each is the float the per-sample path
+ * computes, decided in the linear domain against two levels taken once a call, so the bounds hold
+ * whatever ulp log10f is off by; test/fx/gate_chain_steady.test.c holds the two paths bit for bit.
+ * @note Per sample one cascade step; between the steady states two gain-curve evaluations and one
+ *       log10f and one powf; no allocation.
  * @thread audio
  */
 static inline void omx_dyn_gate_chain(struct omx_dyn_state *st, const struct omx_dyn *p,
@@ -350,11 +357,43 @@ static inline void omx_dyn_gate_chain(struct omx_dyn_state *st, const struct omx
                                       uint32_t count, uint32_t hold, float credit_pole) {
   struct omx_gaincomp_params open_gc = p->gc;
   open_gc.thresh_db = p->gc.thresh_db - p->hyst_db;
+  /* The steady states' levels. Open: 1 dB above the knee's top, where both curves are 0 dB. Floor:
+   * 1 dB below both the knee's foot and the level at which the closed curve reads 1 dB under its
+   * floor, only where a floor exists (ratio above 1, range below 0) and the level stays well above
+   * omx_lin_to_db's own floor; 0 otherwise, which no level is below. */
+  const float half = 0.5f * p->gc.knee_db;
+  const float open_lin = omx_db_to_lin(p->gc.thresh_db + p->knee_shift_db + half + 1.0f);
+  float floor_lin = 0.0f;
+  if (p->gc.ratio > 1.0f && p->gc.range_db < 0.0f) {
+    const float x_range = (p->gc.range_db - 1.0f) / (p->gc.ratio - 1.0f), x_foot = p->knee_shift_db - half - 1.0f;
+    const float floor_db = p->gc.thresh_db + (x_range < x_foot ? x_range : x_foot);
+    if (floor_db > (float)OMX_LIN_TO_DB_FLOOR_DB + 10.0f) floor_lin = omx_db_to_lin(floor_db);
+  }
+  const float unity_out = omx_db_to_lin(0.0f) * p->gc.makeup_lin;
+  const float floor_out = omx_db_to_lin(p->gc.range_db) * p->gc.makeup_lin;
   /* The open and close decisions read the level in dB, the domain the gain computer reads, so a
    * gate is open exactly where its curve says 0 dB. */
   for (uint32_t k = 0; k < count; k++) {
     const struct omx_env before = st->env;
-    float vdb = omx_lin_to_db(omx_env_step(&st->env, ep, buf[k], ac, rc));
+    const float lvl = omx_env_step(&st->env, ep, buf[k], ac, rc);
+    if (lvl >= open_lin) { /* open (or opening), the hold re-armed, both curves 0 dB: no credit */
+      st->gate_open = 1;
+      st->hold_left = hold;
+      st->hyst_credit_db = 0.0f;
+      buf[k] = unity_out;
+      continue;
+    }
+    if (!st->gate_open && lvl < floor_lin) { /* closed on the floor: only the credit moves */
+      st->hyst_credit_db = omx_flush(st->hyst_credit_db * credit_pole);
+      if (st->hyst_credit_db == 0.0f) buf[k] = floor_out;
+      else {
+        float g_floor = p->gc.range_db + st->hyst_credit_db;
+        g_floor = g_floor > 0.0f ? 0.0f : g_floor;
+        buf[k] = omx_db_to_lin(g_floor) * p->gc.makeup_lin;
+      }
+      continue;
+    }
+    float vdb = omx_lin_to_db(lvl);
     if (st->gate_open) {
       if (vdb >= open_gc.thresh_db) st->hold_left = hold;
       else if (st->hold_left > 0u) {
