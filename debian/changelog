@@ -1,3 +1,13 @@
+omx-dsp (0.34.11) unstable; urgency=medium
+
+  * release-promote-check: a publish input and a release step off the tag
+    push are named red (#94)
+  * dyn: the gate chain's steady states take no log10f and no powf (#209)
+  * fuzz: the comp-feedback record names the make-up line where it now
+    stands, omx_dyn.h:914 (#209)
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Tue, 01 Dec 2026 09:01:05 +0100
+
 omx-dsp (0.34.10) unstable; urgency=medium
 
   * rebuilt on the wave's base: 0.34.9 was built into devel-wave n12 before
