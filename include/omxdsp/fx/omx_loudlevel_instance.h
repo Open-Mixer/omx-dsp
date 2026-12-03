@@ -147,13 +147,9 @@ static inline void omx_loudlevel_tick(OmxLoudlevelInstance *s) {
   if (s->ticks < full) s->ticks++;
   const double ms = s->win == (int)OMX_LOUDLEVEL_WINDOWS_MOMENTARY ? omx_loudness_momentary_ms(&s->meter) : omx_loudness_short_term_ms(&s->meter);
   s->lufs = ms > 0.0 ? (float)omx_loudness_lufs(ms) : (float)OMX_LOUDNESS_ABSOLUTE_GATE_LUFS;
-  float want = s->gain_db;
-  if (s->ticks >= full && s->lufs > s->gate) {
-    want = s->target - s->lufs;
-    want = want > s->range ? s->range : want < -s->range ? -s->range : want;
-  }
-  const float d = want - s->gain_db;
-  s->gain_db = d > s->step_db ? s->gain_db + s->step_db : d < -s->step_db ? s->gain_db - s->step_db : want;
+  int moving = 0; /* no deadband: the walk is a plain slew to the want, and holds no state of its own */
+  (void)omx_loudness_walk(&s->gain_db, &moving, s->ticks >= full && s->lufs > s->gate, s->lufs, s->target, s->range, s->range,
+                          0.0f, s->step_db);
   s->gain_lin = s->ramp_end;
   s->ramp_end = omx_db_to_lin(s->gain_db);
   s->ramp_step = (s->ramp_end - s->gain_lin) / (float)s->tick;
@@ -182,7 +178,7 @@ static inline void omx_loudlevel_instance_run(OmxLoudlevelInstance *s, const flo
   while (o < n) {
     const uint32_t m = n - o < s->left ? n - o : s->left;
     const float *const legs[2] = {out_l + o, out_r + o};
-    omx_loudness_process(&s->meter, legs, m);
+    omx_loudness_process_energy(&s->meter, legs, m); /* the leveler reads no peak */
     const uint32_t done = s->tick - s->left;
     for (uint32_t i = 0; i < m; i++) {
       const float g = s->gain_lin + s->ramp_step * (float)(done + i);
