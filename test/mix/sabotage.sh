@@ -97,7 +97,9 @@ run_arm() { # $1 = label, $2 = arm, $3 = header under omxdsp/mix/, $4 = sed expr
   echo "mix-sabotage: $1 — $(grep -cE "^FAIL \[$2\]" "$dir/suite.log") $2 checks fail (no finite digest moves)"
 }
 
-run pan mix_pan_law omx_pan_law.h 's|  g\[k + 1u\] = sinf(theta);|  g[k + 1u] = sinf(theta) * 0.9999f;|'
+# the pair split is the one kernel of the axis and the ring: its sabotage moves the stereo digests AND the surround arm
+run pan mix_pan_law omx_pan_law.h 's|  \*g_far = sinf(theta);|  *g_far = sinf(theta) * 0.9999f;|'
+run_arm surround_split mix_surround omx_pan_law.h 's|  \*g_far = sinf(theta);|  *g_far = sinf(theta) * 0.9999f;|'
 run lcr mix_pan_law omx_pan_law.h 's|  const float phantom = sqrtf(phantom_sq);|  const float phantom = sqrtf(phantom_sq) * 0.9999f;|'
 run strip mix_coef omx_mix_coef.h 's|  return gain \* fader \* (mute ? 0.0f : 1.0f);|  return gain * fader * (mute ? 0.0f : 1.0001f);|'
 run fold mix_coef omx_mix_coef.h 's|  float t = level \* fold_coef;|  float t = level * fold_coef * 1.0001f;|'
@@ -132,6 +134,23 @@ run fold_fill mix_route_gain omx_route_gain.h 's|    cr += stepR;|    cr += step
 run strip_meter mix_meter omx_meter.h 's|  return omx_meter_block_peak(inL, inR, n) \* level;|  return omx_meter_block_peak(inL, inR, n) * level * 0.9999f;|'
 run settled mix_coef omx_mix_coef.h 's|  return tgtL == 0.0f \&\& tgtR == 0.0f \&\& curL == 0.0f \&\& curR == 0.0f;|  return tgtL == 0.0f \&\& tgtR == 0.0f \&\& curL == 0.0f \&\& curR < 1.0f;|'
 run lcr_clev mix_pan_law omx_pan_law.h 's|#define OMX_PAN_LCR_FOLD_CLEV 0.70710678f|#define OMX_PAN_LCR_FOLD_CLEV 0.7071068f|'
+run_arm surround_clev mix_surround omx_pan_law.h 's|#define OMX_PAN_LCR_FOLD_CLEV 0.70710678f|#define OMX_PAN_LCR_FOLD_CLEV 0.70629334f|'
+# the surround law (surround mains, ruled 2026-11-30): every claim of the mix_surround arm has a
+# sabotage that turns it red; a coefficient off by 0.01 dB (×0.998849) must fail. Surround has no golden digest yet
+# (the engine's identity comes with move 3), so only the arm is read.
+run_arm surround_az71 mix_surround omx_pan_law.h 's|-90.0f, 90.0f, -150.0f, 150.0f}|-110.0f, 110.0f, -150.0f, 150.0f}|'
+run_arm surround_az51 mix_surround omx_pan_law.h 's|0.0f, -110.0f, 110.0f}|0.0f, -100.0f, 110.0f}|'
+run_arm surround_wrap mix_surround omx_pan_law.h 's|    span = first + 360.0f - last;|    span = first + 350.0f - last;|'
+run_arm surround_blend mix_surround omx_pan_law.h 's|    \*gi = (1.0f - s) \* \*gi + even;|    *gi = (1.0f - 0.5f * s) * *gi + even;|'
+run_arm surround_norm mix_surround omx_pan_law.h 's|  const float norm = (float)(1.0 / sqrt(power));|  const float norm = (float)(1.0 / sqrt(power)) * 1.0001f;|'
+run_arm surround_xy mix_surround omx_pan_law.h 's|atan2((double)cx, (double)cy)|atan2((double)cy, (double)cx)|'
+run_arm surround_div mix_surround omx_pan_law.h 's|  \*spread = 1.0f - r \* (1.0f - d);|  *spread = 1.0f - r;|'
+run_arm surround_lfe mix_surround omx_pan_law.h 's|  if (l->lfe >= 0) g\[l->lfe\] = lfe;|  if (l->lfe >= 0) g[l->lfe] = lfe * 0.998849f;|'
+run_arm surround_lfe_pre mix_surround omx_mix_coef.h '/omx_pan_surround_gains(l, x, y/,/eff \* g\[i\]/ s|g\[i\] = eff \* g\[i\];|g[i] = (int)i == l->lfe ? g[i] : eff * g[i];|'
+run_arm surround_slev mix_surround omx_pan_law.h 's|#define OMX_PAN_SLEV_INIT {0.70710678f, 0.59566214f, 0.5f}|#define OMX_PAN_SLEV_INIT {0.70710678f, 0.59497625f, 0.5f}|'
+run_arm surround_front mix_surround omx_pan_law.h 's|#define OMX_PAN_DOWNMIX_FRONT_MAX_DEG 60.0f|#define OMX_PAN_DOWNMIX_FRONT_MAX_DEG 120.0f|'
+run_arm surround_lfe_reinject mix_surround omx_pan_law.h 's|    if ((int)i == lfe) {|    if ((int)i == lfe \&\& 0) {|'
+run_arm surround_mono mix_surround omx_pan_law.h 's|    m\[i\] = g_mono \* (cl + cr);|    m[i] = g_mono * cl;|'
 run mix_strip mix_bus_stage omx_bus_stage.h 's|  \*curL = el.g_cur;|  *curL = tgtL;|'
 run_token ramp_self_heals mix_bus_stage omx_bus_stage.h 's|  \*curL = el.g_cur;|  *curL = tgtL;|' "bus/mix-strip post ramp-self-heals-to-finite"
 run_arm finite_coef mix_bus_stage omx_bus_stage.h 's|  OMX_PRE(tgtL - tgtL == 0.0f \&\& tgtR - tgtR == 0.0f, "finite-coef");|  OMX_PRE(1, "finite-coef");|'
