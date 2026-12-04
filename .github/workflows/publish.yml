@@ -6,17 +6,16 @@ name: Publish the TypeScript twins to npm
 # npmjs.org by npm trusted publishing (OIDC, no token anywhere), modelled on omx-contract's publish.yml. npmjs.com
 # trusts the CALLER of the publish by repository + workflow filename (+ environment when one is set there; none is):
 #   Repository: Open-Mixer/omx-dsp    Workflow filename: publish.yml    Environment: (none)
-# npm follows the promotion, never the bare tag (owner ruling 2026-11-24: npm latest at the promotion). A v* tag runs
-# release.yml, whose promote job makes the staged build the release; this workflow runs when that run completes and
-# publishes only when it was a tag push of this repository, concluded success, and every job of its promote call read
-# success: a refused promotion (a tag not on main, an incomplete staged tree) publishes nothing. It checks out the
-# tag's commit, never the default branch the run event starts on (ts/package.json carries the library version). A
-# manual dispatch is a dry run unless asked otherwise. Only the public repository publishes.
+# Never rename this file: the trust is bound to its name.
+# A tag alone never publishes (owner ruling 2026-12-02): the organisation's npm-publish playbook is the one path
+# to npm. It dispatches this workflow AT THE RELEASE TAG with dry-run=false, waits for the run and verifies npm. npm
+# follows the promotion, never the bare tag (owner ruling 2026-11-24): a real publish runs only at a v* tag ref, and
+# only after it has found the tag's release run and read every job of its promote call as success; a refused
+# promotion (a tag not on main, an incomplete staged tree) publishes nothing. It checks out the dispatched commit
+# (ts/package.json carries the library version). A dispatch is a dry run unless asked otherwise, and a dry run may run
+# at any ref. Only the public repository publishes.
 
 on:
-  workflow_run:
-    workflows: [release]
-    types: [completed]
   workflow_dispatch:
     inputs:
       dry-run:
@@ -39,16 +38,24 @@ jobs:
       deb: ${{ steps.m.outputs.deb }}
       deb-count: ${{ steps.m.outputs.deb-count }}
     steps:
-      # a release run of a v* tag push: the promotion itself, job by job, not only the run's conclusion (gh is on this
-      # runner, not in the publish cell's container); a red gate leaves publish skipped
+      - name: A real publish is dispatched at a v* tag
+        if: ${{ !inputs.dry-run }}
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          [ "$GITHUB_REF_TYPE" = tag ] && [[ "$TAG" == v* ]] || { echo "::error::a real publish runs at a v* tag ref, not $GITHUB_REF_TYPE $TAG: dispatch the release tag (the npm-publish playbook), or ask for a dry run"; exit 1; }
+      # a real publish: the tag's release run, then the promotion itself, job by job, not only the run's conclusion (gh
+      # is on this runner, not in the publish cell's container); a red gate leaves publish skipped
       - name: The release run promoted the tag
-        if: github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' && startsWith(github.event.workflow_run.head_branch, 'v')
+        if: ${{ !inputs.dry-run }}
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN: ${{ github.event.workflow_run.id }}
-          TAG: ${{ github.event.workflow_run.head_branch }}
+          TAG: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
+          RUN=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?event=push&branch=$TAG&per_page=100" --jq "[.workflow_runs[] | select(.path == \".github/workflows/release.yml\" and .head_sha == \"$SHA\" and .conclusion == \"success\")] | sort_by(.created_at) | last | .id // empty")
+          [ -n "$RUN" ] || { echo "::error::no successful release run of the tag push $TAG at $SHA: nothing was promoted, npm is not published"; exit 1; }
           gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/jobs" --jq '.jobs[] | [.name, (.conclusion // "none")] | @tsv' > jobs.tsv
           cat jobs.tsv
           promote=$(grep -c '^promote / ' jobs.tsv || true)
@@ -70,12 +77,9 @@ jobs:
           x86-runner: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.OMX_RUNNER || 'ubuntu-latest' }}
 
   publish:
-    # a dispatch (dry run by default), or a release run of a v* tag push here that concluded success
+    # a dispatch: a dry run by default; a real publish only at a v* tag whose release run promoted it (the checks job)
     if: >-
-      github.repository == 'Open-Mixer/omx-dsp' && needs.checks.outputs.deb-count != '0' && (github.event_name == 'workflow_dispatch' || (
-        github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
-        && startsWith(github.event.workflow_run.head_branch, 'v')
-        && github.event.workflow_run.head_repository.full_name == github.repository))
+      github.repository == 'Open-Mixer/omx-dsp' && needs.checks.outputs.deb-count != '0' && github.event_name == 'workflow_dispatch'
     needs: checks
     runs-on: ${{ matrix.cell.runner }}
     strategy:
@@ -91,9 +95,9 @@ jobs:
       contents: read
       id-token: write
     env:
-      # the tag and its commit: the release run's for a promotion, the dispatched ref's for a dry run
-      TAG: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_branch || github.ref_name }}
-      SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+      # the dispatched ref and its commit: the release tag the playbook names, or any ref for a dry run
+      TAG: ${{ github.ref_name }}
+      SHA: ${{ github.sha }}
     steps:
       - name: Install the build tools
         run: |
@@ -105,9 +109,10 @@ jobs:
       - name: Add the OpenMixer repository
         uses: Open-Mixer/.github/.github/actions/add-openmixer@openmixer-v1
         with:
-          # a pull request into devel, or a dispatch off main, in a wave reads that wave's devel channel and its base above staging
-          devel-channel: ${{ ((startsWith(github.event_name, 'pull_request') && github.base_ref == 'devel') || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')) && vars.OMX_DEVEL_CHANNEL || '' }}
-          devel-base: ${{ ((startsWith(github.event_name, 'pull_request') && github.base_ref == 'devel') || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')) && vars.OMX_DEVEL_BASE || '' }}
+          # a pull request into devel, or a dispatch on a branch other than main, in a wave reads that wave's devel channel and
+          # its base above staging; a dispatch at a release tag reads the released channel
+          devel-channel: ${{ ((startsWith(github.event_name, 'pull_request') && github.base_ref == 'devel') || (github.event_name == 'workflow_dispatch' && github.ref_type == 'branch' && github.ref != 'refs/heads/main')) && vars.OMX_DEVEL_CHANNEL || '' }}
+          devel-base: ${{ ((startsWith(github.event_name, 'pull_request') && github.base_ref == 'devel') || (github.event_name == 'workflow_dispatch' && github.ref_type == 'branch' && github.ref != 'refs/heads/main')) && vars.OMX_DEVEL_BASE || '' }}
       - name: Install the build dependencies from the OpenMixer channel
         run: |
           set -euo pipefail
@@ -139,9 +144,9 @@ jobs:
         run: |
           v=$(node -p "require('./package.json').version")
           [ "$v" = "$(make -s -C .. version)" ] || { echo "ts/package.json $v is not the library's $(make -s -C .. version)"; exit 1; }
-          if [ "$GITHUB_EVENT_NAME" = workflow_run ]; then [ "$TAG" = "v$v" ] || { echo "::error::tag $TAG is not v$v"; exit 1; }; fi
+          if [ "$GITHUB_REF_TYPE" = tag ]; then [ "$TAG" = "v$v" ] || { echo "::error::tag $TAG is not v$v"; exit 1; }; fi
       - name: Publish @openmixer/omx-dsp
         working-directory: ts
         env:
-          DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run && '--dry-run' || '' }}
+          DRY: ${{ inputs.dry-run && '--dry-run' || '' }}
         run: npm publish --provenance --access public $DRY
