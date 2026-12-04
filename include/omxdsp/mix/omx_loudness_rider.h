@@ -106,7 +106,12 @@ static inline void omx_loudness_rider_restart(struct omx_loudness_rider *r) {
  * @param r The rider; every word is written.
  * @param sr The rate, Hz; 100 times a whole number of samples per 10 ms (every oracle rate).
  * @param legs 1 or 2.
- * @param target_lufs, max_boost_db, max_cut_db, speed_db_per_s, hold_lu, gate_lu As omx_loudness_rider_set().
+ * @param target_lufs The loudness held, LUFS.
+ * @param max_boost_db The most boost, dB.
+ * @param max_cut_db The most cut, dB.
+ * @param speed_db_per_s The most the gain moves a second, dB.
+ * @param hold_lu The deadband, LU.
+ * @param gate_lu How far under the target the gate sits, LU.
  * @note Calls `tan` and `pow`. Thread-safe on distinct state.
  * @thread control
  */
