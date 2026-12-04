@@ -1,3 +1,12 @@
+omx-dsp (0.34.12) unstable; urgency=medium
+
+  * mix: surround layouts on the one pan law, an LFE send and the BS.775
+    downmix (#217)
+  * mix: gain-sharing automix in groups and the bus loudness rider on the
+    gated 3 s window shared with the leveler (#219)
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Fri, 04 Dec 2026 23:26:57 +0100
+
 omx-dsp (0.34.11) unstable; urgency=medium
 
   * release-promote-check: a publish input and a release step off the tag
