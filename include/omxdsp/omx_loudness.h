@@ -386,24 +386,29 @@ static inline double omx_loudness_energy(double lufs) { return pow(10.0, (lufs -
  * for up to 3 s after the talker resumes, and a gain read from it would rise into the next sentence;
  * here the pause's blocks are simply not counted. The newest block ends on the newest closed
  * sub-block; a block is counted only once all of its 400 ms has been measured, so a window that
- * has not yet filled reads only whole blocks, never the missing time as silence.
+ * has not yet filled reads only whole blocks, never the missing time as silence, and only when it lies
+ * wholly inside the last `span` sub-blocks: a gain that froze through a pause passes the time the gate
+ * has been open again, so a block that straddles the pause (half silence, read 3 to 6 LU low) never
+ * pulls the reading down when the programme returns.
  * Built from the same K-weighted sub-block ring as every other window (no second weighting).
  * @param s The state.
  * @param gate_ms The relative gate, an energy (omx_loudness_energy()); 0 for the absolute gate alone.
+ * @param span How far back, in sub-blocks, a counted block may start; OMX_LOUDNESS_SHORT_TERM or more for the
+ *        whole 3 s.
  * @param kept The blocks counted, out; may be NULL.
  * @return The gated mean square; 0 when no block passes.
  * @post `kept-within-the-window`.
  * @note 27·40 additions, no libm. Thread-safe: reads only.
  * @thread audio
  */
-static inline double omx_loudness_gated_window_ms(const struct omx_loudness *s, double gate_ms, uint32_t *kept) {
+static inline double omx_loudness_gated_window_ms(const struct omx_loudness *s, double gate_ms, uint64_t span, uint32_t *kept) {
   const double gate = gate_ms > s->edge[0] ? gate_ms : s->edge[0];
   const double len = (double)OMX_LOUDNESS_MOMENTARY * (double)s->sub_len;
   double e = 0.0;
   uint32_t n = 0u;
   for (uint32_t j = 0; j < OMX_LOUDNESS_GATED_BLOCKS; j++) {
     const uint64_t back = (uint64_t)j * OMX_LOUDNESS_STEP;
-    if (s->subs < back + OMX_LOUDNESS_MOMENTARY) break;
+    if (s->subs < back + OMX_LOUDNESS_MOMENTARY || span < back + OMX_LOUDNESS_MOMENTARY) break;
     uint32_t at = (uint32_t)((s->pos + OMX_LOUDNESS_SHORT_TERM - back % OMX_LOUDNESS_SHORT_TERM) % OMX_LOUDNESS_SHORT_TERM);
     double sum = 0.0;
     for (uint32_t i = 0; i < OMX_LOUDNESS_MOMENTARY; i++) {
