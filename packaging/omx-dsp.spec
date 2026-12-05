@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 Name: omx-dsp
-Version: 0.34.11
+Version: 0.34.12
 Release: 1%{?dist}
 License: GPL-3.0-or-later
 Summary: The audio toolbox of the OpenMixer console, as a real-time-safe C library
@@ -199,6 +199,12 @@ npm_config_engine_strict=true %make_install PREFIX=%{_prefix} LIBDIR=%{_libdir} 
 %{_datadir}/omx-dsp/catalogs/
 
 %changelog
+* Fri Dec 04 2026 Pau Aliagas <linuxnow@gmail.com> - 0.34.12-1
+- mix: surround layouts on the one pan law, an LFE send and the BS.775
+  downmix (#217)
+- mix: gain-sharing automix in groups and the bus loudness rider on the
+  gated 3 s window shared with the leveler (#219)
+
 * Tue Dec 01 2026 Pau Aliagas <linuxnow@gmail.com> - 0.34.11-1
 - release-promote-check: a publish input and a release step off the tag push
   are named red (#94)
