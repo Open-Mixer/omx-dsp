@@ -12,8 +12,10 @@
 # input; the matrix input offers quick and full, full by default (owner ruling 2026-11-26); a check job holds the tag to `make version` and to
 # main; a promote job calls Open-Mixer/.github promote-staged.yml@openmixer-v1 on a tag (after check) or a dispatched
 # version, with binary-names the packages BOTH build jobs list, the rpm architectures the rpm build's, and the secrets.
-# publish.yml: no push trigger (npm never moves on the bare tag), a workflow_run of release, a gate that refuses a run
-# with no promote job or a promote job that did not succeed, and a checkout of the tag's commit.
+# publish.yml: a tag alone never publishes (owner ruling 2026-12-02: the organisation's npm-publish playbook dispatches it at
+# the release tag): no push and no workflow_run trigger, a dispatch whose dry-run input defaults to true, a real publish
+# refused off a v* tag ref, a gate that finds the tag's successful release run and refuses one with no promote job or a
+# promote job that did not succeed, and a checkout of the dispatched commit.
 # Publish only by tagging (Open-Mixer/.github#126; omx-dsp#94, where a dispatch of a tag ref with publish=true attached
 # the API reference to the release): no trigger declares a publish input and nothing reads inputs.publish (a dispatch is a
 # dry run), and every step that writes to the GitHub release (gh release upload, create or edit) runs under an if, its
@@ -95,15 +97,23 @@ if not releasing:
 pon = pub.get("on", {})
 if "push" in pon:
     bad.append("publish.yml: a push trigger publishes npm on the bare tag")
-wr = pon.get("workflow_run") or {}
-if wr.get("workflows") != ["release"] or wr.get("types") != ["completed"]:
-    bad.append("publish.yml: it does not run on the release workflow's completion")
-gate = " ".join(s.get("run", "") for j in pub.get("jobs", {}).values() for s in j.get("steps", []))
+if "workflow_run" in pon:
+    bad.append("publish.yml: a workflow_run trigger publishes npm when the tag's release completes, beside the playbook")
+dr = ((pon.get("workflow_dispatch") or {}).get("inputs") or {}).get("dry-run") or {}
+if dr.get("type") != "boolean" or dr.get("default") != "true":
+    bad.append("publish.yml: no dispatch with a dry-run input that defaults to true")
+steps = [s for j in pub.get("jobs", {}).values() for s in j.get("steps", [])]
+real = lambda name: [s for s in steps if s.get("name") == name and s.get("if") == "${{ !inputs.dry-run }}"]
+if not any('[ "$GITHUB_REF_TYPE" = tag ] && [[ "$TAG" == v* ]]' in s.get("run", "") for s in real("A real publish is dispatched at a v* tag")):
+    bad.append("publish.yml: a real publish is not refused off a v* tag ref")
+gate = " ".join(s.get("run", "") for s in real("The release run promoted the tag"))
+if 'select(.path == \\".github/workflows/release.yml\\" and .head_sha == \\"$SHA\\" and .conclusion == \\"success\\")' not in gate:
+    bad.append("publish.yml: the gate does not find the tag's successful release run at its commit")
 if "grep -c '^promote / '" not in gate or '-gt 0' not in gate or '$2 != "success"' not in gate or "'Promote the DEBs'" not in gate or ", nothing is published$/" not in gate:
     bad.append("publish.yml: no gate refuses a release run whose promote jobs did not all succeed")
 co = [s for s in pub.get("jobs", {}).get("publish", {}).get("steps", []) if s.get("uses", "").startswith("actions/checkout")]
 if not co or "env.SHA" not in co[0].get("with", {}).get("ref", ""):
-    bad.append("publish.yml: the publish does not check out the tag's commit")
+    bad.append("publish.yml: the publish does not check out the dispatched commit")
 print("\n".join(bad))
 sys.exit(1 if bad else 0)
 PY
@@ -149,10 +159,25 @@ if [ "${1:-}" = --sabotage ]; then
   plant "the attach step moved out of its if" rel "        if: \${{ github.ref_type == 'tag' && (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')) }}
         env:" "        env:" "step 'Attach to the release' writes to the release .* under if .*needs.promote.result.*: not held to a tag push"
   plant "npm on the bare tag" pub "on:
-  workflow_run:" "on:
+  workflow_dispatch:" "on:
   push:
     tags: ['v*']
-  workflow_run:" 'push trigger publishes npm'
+  workflow_dispatch:" 'push trigger publishes npm'
+  plant "npm on release completing" pub "on:
+  workflow_dispatch:" "on:
+  workflow_run:
+    workflows: [release]
+    types: [completed]
+  workflow_dispatch:" 'workflow_run trigger publishes npm'
+  plant "a dispatch publishes by default" pub "        type: boolean
+        default: true" "        type: boolean
+        default: false" 'dry-run input that defaults to true'
+  plant "a real publish off a tag" pub '[ "$GITHUB_REF_TYPE" = tag ] && ' '' 'not refused off a v\* tag ref'
+  plant "any release run of the tag" pub ' and .conclusion == \"success\"' '' "successful release run"
+  plant "the gate on a dry run only" pub "      - name: The release run promoted the tag
+        if: \${{ !inputs.dry-run }}" "      - name: The release run promoted the tag
+        if: \${{ inputs.dry-run }}" 'no gate refuses'
+  plant "another commit checked out" pub "          ref: \${{ env.SHA }}" "          ref: main" 'check out the dispatched commit'
   plant "the channel jobs not required" pub "'Promote the RPMs' 'Promote the DEBs'" "'Promote the RPMs'" 'no gate refuses'
   plant "any skipped promote job passes" pub '&& !($2 == "skipped" && $1 ~ /, nothing is published$/)' '&& $2 != "skipped"' 'no gate refuses'
   plant "no promote gate" pub "grep -c '^promote / '" "grep -c '^anything / '" 'no gate refuses'
