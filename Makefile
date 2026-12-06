@@ -1312,6 +1312,18 @@ docs: $(HEADERS) $(FX_HEADERS) $(ANALYSIS_HEADERS) $(MIX_HEADERS) | $(BUILD)
 # the baseline), a failed git read, a baseline not sorted and unique, and a missing warning log. The
 # one header outside the guard is the one the Doxyfile excludes, rendered from data/ and documented
 # there. #70 is closed when the baseline is empty.
+# The contract ratchet (omx-contract's omx-contract-ratchet, docs/contract-ratchet.md there; never a copy here): every
+# exported function a change touches (non-static, declared in a header) states PRE: and POST: in its doc comment and
+# checks its PRE with an assertion (OMX_PRE of include/omxdsp/omx_contract.h, compiled only with OMX_CONTRACTS, so
+# nothing reaches the audio thread of a release build); the Python tools' public functions likewise. Judged against
+# the merge base with devel (CONTRACT_BASE names another), so only touched code is held to it.
+OMX_CONTRACT_RATCHET ?= omx-contract-ratchet
+.PHONY: contract-ratchet
+contract-ratchet:
+	$(OMX_CONTRACT_RATCHET) --self-test c py
+	$(OMX_CONTRACT_RATCHET) c . --src include --src src --src door --src wasm
+	$(OMX_CONTRACT_RATCHET) py . --src tools
+
 docs-check: docs
 	@test -f $(DOCS_BASELINE) || { echo "docs-check: FAIL — $(DOCS_BASELINE) is missing: the baseline of undocumented public declarations" >&2; exit 1; }
 	@test -f $(DOCS_WARNINGS) || { echo "docs-check: FAIL — $(DOCS_WARNINGS) is missing: doxygen wrote no warning log" >&2; exit 1; }
