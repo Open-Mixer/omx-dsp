@@ -92,6 +92,48 @@ static inline void omx_mix_strip_gains(const struct omx_pan_layout *l, int chann
 }
 #undef OMX_CONTRACT_STAGE
 
+#define OMX_CONTRACT_STAGE "mix/strip-surround"
+/**
+ * @brief A mono strip's gain into each slot of a ring layout (5.1, 7.1): its level times the
+ *        surround law, the LFE send included, so the LFE is taken post-fader (Q2, 2026-11-30).
+ *
+ * The same shape as omx_mix_strip_gains(): `active == 0` gives every gain 0; otherwise each slot
+ * is omx_mix_strip_level() × omx_pan_surround_gains(), so a fader move moves the LFE send by the
+ * same dB as every leg, and a mute silences it with them.
+ * @param l The bus's ring layout.
+ * @param active Non-zero: the strip is assigned to this bus.
+ * @param gain The head gain, linear.
+ * @param fader The fader, linear.
+ * @param mute Non-zero: muted.
+ * @param x The pad's x (omx_pan_xy()).
+ * @param y The pad's y (omx_pan_xy()).
+ * @param divergence The divergence (omx_pan_xy()).
+ * @param lfe The LFE send, linear, ≥ 0.
+ * @param g Out: omx_pan_layout_speakers(l) gains, in slot order.
+ * @pre `layout-is-a-ring`, `lfe-is-a-gain` (omx_pan_surround_gains()).
+ * @post `a-muted-channel-is-silent`: a muted strip's gains are all 0.
+ * @note One atan2, two sqrtf, one floorf, one cosf, one sinf, one sqrt. Thread-safe: pure.
+ * @thread audio
+ */
+static inline void omx_mix_strip_surround_gains(const struct omx_pan_layout *l, int active,
+                                                float gain, float fader, int mute, float x,
+                                                float y, float divergence, float lfe, float *g) {
+  const uint32_t ns = omx_pan_layout_speakers(l);
+  if (!active) {
+    for (uint32_t i = 0; i < ns; i++) g[i] = 0.0f;
+    return;
+  }
+  const float eff = omx_mix_strip_level(gain, fader, mute);
+  omx_pan_surround_gains(l, x, y, divergence, lfe, g);
+  for (uint32_t i = 0; i < ns; i++) g[i] = eff * g[i];
+#ifdef OMX_CONTRACTS
+  int silent = 1;
+  for (uint32_t i = 0; i < ns; i++) silent &= g[i] == 0.0f;
+  OMX_POST(mute == 0 || silent, "a-muted-channel-is-silent");
+#endif
+}
+#undef OMX_CONTRACT_STAGE
+
 #define OMX_CONTRACT_STAGE "mix/strip-split"
 /**
  * @brief A strip's gains into a bus as two factors: its level and its image, one gain per speaker,

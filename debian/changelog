@@ -1,3 +1,91 @@
+omx-dsp (0.34.12) unstable; urgency=medium
+
+  * mix: surround layouts on the one pan law, an LFE send and the BS.775
+    downmix (#217)
+  * mix: gain-sharing automix in groups and the bus loudness rider on the
+    gated 3 s window shared with the leveler (#219)
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Fri, 04 Dec 2026 23:26:57 +0100
+
+omx-dsp (0.34.11) unstable; urgency=medium
+
+  * release-promote-check: a publish input and a release step off the tag
+    push are named red (#94)
+  * dyn: the gate chain's steady states take no log10f and no powf (#209)
+  * fuzz: the comp-feedback record names the make-up line where it now
+    stands, omx_dyn.h:914 (#209)
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Tue, 01 Dec 2026 09:01:05 +0100
+
+omx-dsp (0.34.10) unstable; urgency=medium
+
+  * rebuilt on the wave's base: 0.34.9 was built into devel-wave n12 before
+    its base was set (#204)
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Sun, 29 Nov 2026 16:40:16 +0100
+
+omx-dsp (0.34.9) unstable; urgency=medium
+
+  * ci: the make test job's limit to 150 minutes (#202)
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Sun, 29 Nov 2026 11:03:52 +0100
+
+omx-dsp (0.34.8) unstable; urgency=medium
+
+  * docs: the meter view door, the view law as a shared object for a ctypes
+    caller
+  * test: the meter view door's test, red: no libomxdsp-view.so.0 exists
+  * release: omx-dsp 0.34.7: the split version macros follow the raise
+    (0.34.6 to 0.34.7)
+  * meter view door: libomxdsp-view.so.0, the view law as four plain symbols
+  * packaging: the meter view door ships as omx-dsp-view (rpm) and
+    libomxdsp-view0 (deb)
+  * packaging: ci-only.txt names omx-contract, which the contract job
+    installs only to find its source
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Sun, 29 Nov 2026 06:31:27 +0100
+
+omx-dsp (0.34.7) unstable; urgency=medium
+
+  * docs: no document cites an issue under the organisation's former name
+  * docs: the packages are built for Fedora 45 (x86_64, aarch64) and Debian
+    trixie (amd64, arm64)
+  * docs: omx-contract's numbers are <omx_contract.h>, at the include root
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Sun, 29 Nov 2026 00:22:22 +0100
+
+omx-dsp (0.34.6) unstable; urgency=medium
+
+  * release: a staged dispatch builds the full matrix by default, quick only
+    when asked
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Sat, 28 Nov 2026 20:23:53 +0100
+
+omx-dsp (0.34.5) unstable; urgency=medium
+
+  * curve: a head filter's slope in dBPerOct, the PARAM_UNITS slope unit, is
+    read as dB per octave; the curve request's unit words are the
+    CURVE_UNITS ids
+  * ci: the add-openmixer steps read the wave's devel channel and its base
+  * ci: Debian is trixie only; the GCC 12.2 arm64 reduction check goes with
+    bookworm
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Sat, 28 Nov 2026 16:15:31 +0100
+
+omx-dsp (0.34.4) unstable; urgency=medium
+
+  * The align and idelay kernels reach a host through the generic face
+    (#185): omx_align_desc() and omx_idelay_desc() in their kernels'
+    headers, appended to omx_fx_kernels.h, each one control
+    (inputAlignDelay, outputDelay, ms) over rings of its own state, latency
+    0, its clear audio-thread safe. No hand-written face. face-conformance
+    requires each of the two to have a face of either kind, an instance
+    header or a descriptor.
+  * Published by the devel release of the full matrix, with every change
+    merged to devel since 0.34.3.
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Fri, 27 Nov 2026 23:40:36 +0100
+
 omx-dsp (0.34.3) unstable; urgency=medium
 
   * The RPMs are built for Fedora aarch64 as well as x86_64: the release

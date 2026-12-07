@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
+# A package a CI job installs that no package build needs: `<name> <why>` (deps-render, Open-Mixer/.github#257).
+omx-contract the contract job installs it only to read the version the channel serves and fetch that commit's source; definitions-check, contract-proof, contract-tests and units-check run against that checkout, and no package build runs them

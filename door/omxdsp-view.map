@@ -1,0 +1,12 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> */
+/* libomxdsp-view.so.0 (docs/meter-view-door.md): the four symbols of the meter view door, and nothing else. */
+OMXDSP_VIEW_0 {
+  global:
+    omxdsp_meter_view_size;
+    omxdsp_meter_view_step;
+    omxdsp_meter_view_clip;
+    omxdsp_meter_view_clip_clear;
+  local:
+    *;
+};

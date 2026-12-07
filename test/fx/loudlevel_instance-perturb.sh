@@ -5,11 +5,11 @@
 # loudlevel_instance-perturb.sh — test/fx/loudlevel_instance.test.c sees each moved declaration of the leveler to a loudness target and each
 # defect of its word. Each sabotage is applied to a COPY of the include directory placed ahead of the real
 # one, and the oracle built against it must go red in the named arm:
-#   target — the target off by half a dB: arm B;
-#   range — the downward range is not held: arm C;
+#   target — the target off by half a dB, in the walk the leveler shares with the bus rider (omx_loudness_walk): arm B;
+#   range — the downward range is not held, in that walk: arm C;
 #   speed — the walk runs at twice its speed: arm D;
-#   gate — the gate is gone: arm E;
-#   fill — the gain moves before the window has filled: arm E;
+#   gate — the gate is gone from the reading the leveler hands the walk: arm E;
+#   fill — the gain moves before the window has filled (the same call): arm E;
 #   ramp — the gain steps at each tick: arm F;
 #   kweight — the loudness offset moved by a dB: arm B;
 #   window — the short window is ignored: arm E;
@@ -46,15 +46,15 @@ sabotage() { # <name> <header under include/omxdsp> <sed expression> <arm>...
   done
 }
 
-sabotage target fx/omx_loudlevel_instance.h 's|    want = s->target - s->lufs;|    want = s->target - s->lufs + 0.5f;|' B &
+sabotage target omx_loudness.h 's|    want = target - lufs;|    want = target - lufs + 0.5f;|' B &
 pids+=($!)
-sabotage range fx/omx_loudlevel_instance.h 's|    want = want > s->range ? s->range : want < -s->range ? -s->range : want;|    want = want > s->range ? s->range : want;|' C &
+sabotage range omx_loudness.h 's|    want = want > boost ? boost : want < -cut ? -cut : want;|    want = want > boost ? boost : want;|' C &
 pids+=($!)
 sabotage speed fx/omx_loudlevel_instance.h 's|  s->step_db = sp / (float)OMX_LOUDNESS_SUBBLOCKS_PER_S;|  s->step_db = 2.0f * sp / (float)OMX_LOUDNESS_SUBBLOCKS_PER_S;|' D &
 pids+=($!)
-sabotage gate fx/omx_loudlevel_instance.h 's/  if (s->ticks >= full \&\& s->lufs > s->gate) {/  if (s->ticks >= full) {/' E &
+sabotage gate fx/omx_loudlevel_instance.h 's/ s->ticks >= full \&\& s->lufs > s->gate, / s->ticks >= full, /' E &
 pids+=($!)
-sabotage fill fx/omx_loudlevel_instance.h 's/  if (s->ticks >= full \&\& s->lufs > s->gate) {/  if (s->lufs > s->gate) {/' E &
+sabotage fill fx/omx_loudlevel_instance.h 's/ s->ticks >= full \&\& s->lufs > s->gate, / s->lufs > s->gate, /' E &
 pids+=($!)
 sabotage ramp fx/omx_loudlevel_instance.h 's|      const float g = s->gain_lin + s->ramp_step \* (float)(done + i);|      const float g = s->ramp_end + 0.0f * (float)done;|' F &
 pids+=($!)

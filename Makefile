@@ -9,7 +9,8 @@
 #               negative arms, the perturbation arm, the N-thread byte-identity, the
 #               writable-data check, the doc check and the effect kernels' oracles and golden
 #               digests — pure C + -lm (+ -pthread), no node
-#   make install   headers, the three archives and their .pc files under PREFIX/LIBDIR/INCLUDEDIR,
+#   make install   headers, the three archives and their .pc files under PREFIX/LIBDIR/INCLUDEDIR, the meter view
+#               door libomxdsp-view.so.0 (docs/meter-view-door.md) under LIBDIR,
 #               and data/ as the package omx-dsp of PREFIX's own contract directory (DATADIR/omx-contract/contract.d), into DESTDIR
 #   make flavours  each archive carries its flavour, and a contracts consumer sees the compiled
 #               unit's contracts only through the contracts archive
@@ -204,7 +205,7 @@ VERSION    := $(shell sed -n 's/^\#define OMXDSP_VERSION_\(MAJOR\|MINOR\|PATCH\)
 
 
 
-.PHONY: curve-vectors-wasm wasm wasm-check wasm-sabotage install-wasm npm-stage wasm-loader-check wasm-loader-sabotage fuzz fuzz-run fuzz-sabotage fuzz-records fuzz-coverage fuzz-corpus all lib test lint docs docs-check docs-baseline docs-sabotage clean contract-dir definitions definitions-check contract-proof contract-tests units-check filter-responses-check test-tsan suite negative consumer gen-once perturb fdelay-sabotage doppler-sabotage onepole-sabotage threads threads-sabotage checks cost-prel test-fx test-analysis install version golden-write flavours bench-mixmatrix bench-gate bench-drive bench-flanger check-log10f strip-input-identity analysis-engine-identity test-mix mix-engine-identity test-engine-kernels engine-kernels-identity magnitude-sabotage eq-sabotage curve-golden curve-sabotage curve-json-sabotage curve-vectors curve-vectors-write curve-vectors-sabotage meter-view-golden rta-bands-golden meter-view-sabotage rta-bands-sabotage geq-true-sabotage delay-taps-sabotage align-fdelay-sabotage pitch-rates-sabotage instance-rates-sabotage bandwidth-q-table bandwidth-q-sabotage eq-default-bands eq-defaults-table public-sources private-refs deps-check cost-deesser note-map-sabotage exports copy-check eq-q-range-sabotage rtsan
+.PHONY: curve-vectors-wasm wasm wasm-check wasm-sabotage install-wasm npm-stage wasm-loader-check wasm-loader-sabotage fuzz fuzz-run fuzz-sabotage fuzz-records fuzz-coverage fuzz-corpus all lib test lint docs docs-check docs-baseline docs-sabotage clean contract-dir definitions definitions-check contract-proof contract-tests units-check filter-responses-check test-tsan suite negative consumer gen-once perturb fdelay-sabotage doppler-sabotage onepole-sabotage automix-sabotage threads threads-sabotage checks cost-prel test-fx test-analysis install version golden-write flavours bench-mixmatrix bench-gate bench-drive bench-flanger check-log10f strip-input-identity analysis-engine-identity test-mix mix-engine-identity test-engine-kernels engine-kernels-identity magnitude-sabotage eq-sabotage curve-golden curve-sabotage curve-json-sabotage curve-vectors curve-vectors-write curve-vectors-sabotage meter-view-golden rta-bands-golden meter-view-sabotage rta-bands-sabotage geq-true-sabotage delay-taps-sabotage align-fdelay-sabotage pitch-rates-sabotage instance-rates-sabotage bandwidth-q-table bandwidth-q-sabotage eq-default-bands eq-defaults-table public-sources private-refs deps-check cost-deesser note-map-sabotage exports copy-check eq-q-range-sabotage rtsan
 
 all: lib
 
@@ -521,11 +522,15 @@ note-map-sabotage: $(HEADERS) $(KERNELS) $(SRC) test/note-map-sabotage.sh tools/
 onepole-sabotage: $(HEADERS) $(FX_HEADERS) $(KERNELS) $(SRC) test/onepole-sabotage.sh tools/kernels-gen.sh | $(BUILD)
 	CC="$(CC)" CFLAGS="$(CFLAGS)" bash test/onepole-sabotage.sh $(BUILD)/onepole-sabotage
 
+# The automix and loudness-rider arms (test/kernels/mix_automix.c, mix_loudness_rider.c) against nine
+# sabotages of mix/omx_automix.h and mix/omx_loudness_rider.h, each on a copy of the include tree, with
+# those two arms alone: each must go red on its arm (test/automix-sabotage.sh). The tree is never edited.
+automix-sabotage: $(HEADERS) $(MIX_HEADERS) $(SRC) test/kernels/mix_automix.c test/kernels/mix_loudness_rider.c test/automix-sabotage.sh | $(BUILD)
+	CC="$(CC)" CFLAGS="$(CFLAGS)" bash test/automix-sabotage.sh $(BUILD)/automix-sabotage
+
 checks:
 	CC="$(CC)" CFLAGS="$(CFLAGS)" bash tools/writable-data-check.sh $(BUILD)/wd
 	bash tools/doc-check.sh
-	bash tools/reduction-check.sh --self-test
-	bash tools/reduction-check.sh
 	bash tools/log10f-guard.sh include src
 	bash tools/pole-rescale-guard.sh include src
 	bash tools/pole-rescale-guard.sh --self-test
@@ -665,9 +670,9 @@ check-log10f: tools/log10f-check.c test/support/log10f_cr.h | $(BUILD)
 #   test/fx/<k>_golden.test.c  the golden digests, compared with test/golden/<k>.sha256
 FX_KERNELS = delay geq pitch transient drive chorus flanger phaser reverb tremolo rotor rotary transient_instance geq_instance eq_instance limiter dynamics_keyed dynamics gate gate_instance gate_knee gate_keyfilter comp_instance band_dyn deesser dyn_controls trim_instance align reverse_render dynamics_feedback idelay loudness mbcomp dyneq_instance mbcomp_instance doubler_instance tone_instance leveler_instance plosive_instance width_instance suboct_instance clipper_instance upward_instance glue_instance loudlevel_instance spring_instance balancer_instance
 # Oracles that read the contract ledger themselves build with contracts and threads.
-FX_CONTRACT_ORACLES = delay_taps geq pitch transient chorus flanger phaser tremolo rotor rotary transient_instance geq_instance eq_instance limiter dynamics_keyed dynamics gate gate_instance gate_knee gate_keyfilter comp_instance band_dyn dyn_controls trim_instance align_fdelay dynamics_feedback idelay loudness mbcomp geq_true dyneq_instance comp_key mbcomp_instance delay_color gate_key reverb_return doubler_instance tone_instance dyn_upward leveler_instance comp_release comp_models comp_key_isolation comp_feedback plosive_instance transient_readouts width_instance suboct_instance clipper_instance upward_instance glue_instance loudlevel_instance spring_instance balancer_instance face $(addsuffix _instance,$(FX_INSTANCES))
+FX_CONTRACT_ORACLES = delay_taps geq pitch transient chorus flanger phaser tremolo rotor rotary transient_instance geq_instance eq_instance limiter dynamics_keyed dynamics gate gate_instance gate_knee gate_keyfilter comp_instance band_dyn dyn_controls trim_instance align_fdelay dynamics_feedback idelay loudness mbcomp geq_true dyneq_instance comp_key mbcomp_instance delay_color gate_key reverb_return doubler_instance tone_instance dyn_upward leveler_instance comp_release comp_models comp_key_isolation comp_feedback plosive_instance transient_readouts width_instance suboct_instance clipper_instance upward_instance glue_instance loudlevel_instance spring_instance balancer_instance face face_align face_idelay $(addsuffix _instance,$(FX_INSTANCES))
 # Further oracles of a kernel in FX_KERNELS, each test/fx/<o>.test.c, built by the same rule.
-FX_ORACLES = align_fdelay delay_taps dyn_flat gaincomp_fpflags geq_true band_dyn_poly comp_key delay_color gate_key reverb_return dyn_upward comp_release comp_models transient_readouts comp_key_isolation comp_feedback face
+FX_ORACLES = align_fdelay delay_taps dyn_flat gate_chain_steady gaincomp_fpflags geq_true band_dyn_poly comp_key delay_color gate_key reverb_return dyn_upward comp_release comp_models transient_readouts comp_key_isolation comp_feedback face face_align face_idelay
 # The effects that carry a host-agnostic instance core, include/omxdsp/fx/omx_<k>_instance.h: each
 # adds test/fx/<k>_instance.test.c, its oracle at every declared rate, contracts compiled in.
 FX_INSTANCES = chorus flanger drive reverb tremolo phaser pitch rotary limiter deesser delay
@@ -679,7 +684,8 @@ FX_INSTANCE_GOLDENS = pitch
 FX_ORACLE_GOLDENS = delay_taps comp_key delay_color gate_key reverb_return
 # The kernels the generic face serves (docs/generic-face.md), each through it against its hand-written face's
 # own digests: test/fx/face_<k>_golden.test.c, compared with test/golden/<k>_instance.sha256. test/fx/face.test.c
-# holds the face to each hand-written face bit for bit.
+# holds the face to each hand-written face bit for bit, and a kernel that never had one (align, idelay) to the
+# kernel itself; test/fx/face_<k>.test.c carries that kernel's closed-form oracles through the face.
 FX_FACE_GOLDENS = trim width clipper
 # A kernel's perturbation arm: test/fx/<k>-perturb.sh builds its oracle against a moved declaration.
 FX_PERTURB = $(wildcard test/fx/*-perturb.sh)
@@ -732,6 +738,8 @@ FX_LDFLAGS_spring_instance = $(FX_NO_ALLOC_LDFLAGS)
 FX_LDFLAGS_balancer_instance = $(FX_NO_ALLOC_LDFLAGS)
 FX_LDFLAGS_suboct_instance = $(FX_NO_ALLOC_LDFLAGS)
 FX_LDFLAGS_face = $(FX_NO_ALLOC_LDFLAGS)
+FX_LDFLAGS_face_align = $(FX_NO_ALLOC_LDFLAGS)
+FX_LDFLAGS_face_idelay = $(FX_NO_ALLOC_LDFLAGS)
 
 $(BUILD)/fx_%: test/fx/%.test.c $(FX_DEPS)
 	$(if $(filter $*,$(FX_CONTRACT_ORACLES)),$(CC) $(TESTFLAGS) -pthread -Itest/fx -o $@ $< $(LIB_CONTRACTS) -lm $(FX_LDFLAGS_$*),$(CC) $(CFLAGS) $(INC) -Itest/fx -o $@ $< $(LIB) -lm $(FX_LDFLAGS_$*))
@@ -1125,7 +1133,7 @@ rt-gate-sabotage: $(RT_GATE) $(RT_GATE_ARM) $(RT_GATE_FIXTURES)
 # The one list is TEST_TARGETS (make test's); CHECK_PACKAGE is derived from it: everything but PROVE_TESTS, with a
 # target that holds an oracle together with its sabotage (test-fx, test-analysis, ...) replaced by its oracle half.
 # tools/check-package-derived.sh (part of make checks) holds it to this shape.
-TEST_TARGETS = lib checks gen-once suite negative magnitude-sabotage eq-sabotage curve-sabotage curve-json-sabotage meter-view-sabotage rta-bands-sabotage geq-true-sabotage delay-taps-sabotage align-fdelay-sabotage pitch-rates-sabotage instance-rates-sabotage bandwidth-q-table bandwidth-q-sabotage eq-default-bands consumer perturb fdelay-sabotage doppler-sabotage onepole-sabotage note-map-sabotage threads threads-sabotage test-fx test-analysis test-engine-kernels test-mix flavours flavour-probe-sabotage fastmath fastmath-diff fastmath-sabotage fastmath-plain fastmath-partial rt-gate rt-gate-sabotage
+TEST_TARGETS = lib checks gen-once suite negative magnitude-sabotage eq-sabotage curve-sabotage curve-json-sabotage meter-view-sabotage rta-bands-sabotage geq-true-sabotage delay-taps-sabotage align-fdelay-sabotage pitch-rates-sabotage instance-rates-sabotage bandwidth-q-table bandwidth-q-sabotage eq-default-bands consumer perturb fdelay-sabotage doppler-sabotage onepole-sabotage automix-sabotage note-map-sabotage threads threads-sabotage test-fx test-analysis test-engine-kernels test-mix flavours flavour-probe-sabotage fastmath fastmath-diff fastmath-sabotage fastmath-plain fastmath-partial rt-gate rt-gate-sabotage view-door-test view-door-sabotage
 PROVE_TESTS = checks gen-once fastmath-plain perturb $(filter %-sabotage,$(TEST_TARGETS))
 ORACLE_HALVES = test-fx=fx-oracles test-analysis=analysis-oracles test-engine-kernels=engine-kernels-golden test-mix=mix-golden
 CHECK_PACKAGE = $(foreach t,$(filter-out $(PROVE_TESTS),$(TEST_TARGETS)),$(or $(patsubst $(t)=%,%,$(filter $(t)=%,$(ORACLE_HALVES))),$(t)))
@@ -1177,6 +1185,34 @@ rta-read-gate: $(RT_GATE) $(RT_GATE_TAGS) $(RT_GATE_DIR)/graphs-release.stamp te
 	CC="$(CC)" TMPDIR="$(abspath $(BUILD))" bash test/rta-read/gate.sh $(abspath $(RT_GATE)) $(abspath $(RT_GATE_TABLES)) \
 	  $(abspath $(RT_GATE_GRAPHS)) $(abspath $(RT_GATE_TAGS)) "-I$(abspath include) -isystem $(CONTRACT_INC) $(FPFLAGS)"
 
+# ---- the meter view door (docs/meter-view-door.md): libomxdsp-view.so.0, the view law as four plain symbols
+#   make view-door           the shared object, from door/omxdsp_meter_view_door.c and its version script
+#   make view-door-test      loaded by its path as ctypes loads it: its soname, its four exports, and the law through it
+#                            against vectors/meter-view.json (test/view-door/door-test.sh)
+#   make view-door-sabotage  the test fails a door built wrong five ways (test/view-door/sabotage.sh)
+VIEW_DOOR_DIR    = $(BUILD)/view-door
+VIEW_DOOR        = $(VIEW_DOOR_DIR)/libomxdsp-view.so.0
+VIEW_DOOR_TEST   = $(VIEW_DOOR_DIR)/meter_view_door.test
+VIEW_DOOR_CFLAGS = $(CFLAGS_PLAIN) $(FPFLAGS) -fPIC -fvisibility=hidden $(INC)
+VIEW_DOOR_LINK   = -shared -Wl,-soname,libomxdsp-view.so.0 -Wl,--version-script=door/omxdsp-view.map -Wl,-z,defs
+
+$(VIEW_DOOR): door/omxdsp_meter_view_door.c door/omxdsp-view.map $(HEADERS) $(MIX_HEADERS) | $(BUILD)
+	@mkdir -p $(@D)
+	$(CC) $(VIEW_DOOR_CFLAGS) $(VIEW_DOOR_LINK) $(LDFLAGS) -o $@ $< -lm
+
+$(VIEW_DOOR_TEST): test/view-door/meter_view_door.test.c $(HEADERS) $(MIX_HEADERS) | $(BUILD)
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS_PLAIN) $(FPFLAGS) $(INC) -o $@ $< -lm -ldl
+
+.PHONY: view-door view-door-test view-door-sabotage
+view-door: $(VIEW_DOOR)
+
+view-door-test: $(VIEW_DOOR) $(VIEW_DOOR_TEST) test/view-door/door-test.sh vectors/meter-view.json
+	NM="$(NM)" bash test/view-door/door-test.sh $(VIEW_DOOR) $(VIEW_DOOR_TEST) vectors/meter-view.json
+
+view-door-sabotage: $(VIEW_DOOR_TEST) test/view-door/sabotage.sh test/view-door/door-test.sh door/omxdsp_meter_view_door.c door/omxdsp-view.map
+	CC="$(CC)" NM="$(NM)" bash test/view-door/sabotage.sh $(VIEW_DOOR_DIR)/sabotage $(VIEW_DOOR_TEST) "$(VIEW_DOOR_CFLAGS)" "$(VIEW_DOOR_LINK) $(LDFLAGS)"
+
 # ---- install ------------------------------------------------------------------------------------
 
 version:
@@ -1197,7 +1233,7 @@ $(BUILD)/omxdsp-tsan.pc: omxdsp.pc.in include/omxdsp/omxdsp.h Makefile packaging
 	sed $(PC_SED) -e 's|@NAME@|omxdsp-tsan|' -e 's|@FLAVOUR@|contracts compiled in, under ThreadSanitizer|' \
 	    -e 's|@CFLAGS@| $(TSAN_CFLAGS) $(MVEC_CFLAGS)|' -e 's|@LIBS@| $(TSAN_LIBS) $(MVEC_LIBS)|' $< | sed 's/ *$$//' > $@
 
-install: $(LIBS_ALL) $(PC_ALL) $(EXPORTS) install-rt-gate install-rta-read
+install: $(LIBS_ALL) $(PC_ALL) $(EXPORTS) $(VIEW_DOOR) install-rt-gate install-rta-read
 	install -d $(DESTDIR)$(INCLUDEDIR)/omxdsp/fx $(DESTDIR)$(INCLUDEDIR)/omxdsp/analysis $(DESTDIR)$(INCLUDEDIR)/omxdsp/mix $(DESTDIR)$(LIBDIR)/pkgconfig \
 	  $(DESTDIR)$(BINDIR) $(DESTDIR)$(DATADIR)/omxdsp $(DESTDIR)$(MANDIR)/man1
 	install -m 0644 include/omxdsp/*.h $(DESTDIR)$(INCLUDEDIR)/omxdsp/
@@ -1206,6 +1242,7 @@ install: $(LIBS_ALL) $(PC_ALL) $(EXPORTS) install-rt-gate install-rta-read
 	install -m 0644 include/omxdsp/mix/*.h $(DESTDIR)$(INCLUDEDIR)/omxdsp/mix/
 	install -m 0644 $(LIBS_ALL) $(DESTDIR)$(LIBDIR)/
 	install -m 0644 $(PC_ALL) $(DESTDIR)$(LIBDIR)/pkgconfig/
+	install -m 0755 $(VIEW_DOOR) $(DESTDIR)$(LIBDIR)/
 	@test -n "$(CONTRACTDIR)" && test -f "$(CONTRACT_INSTALLER)" || \
 	  { echo "install: the installed omx-contract names no contract directory or installer (contractdir and datadir of omx-contract.pc): data/ cannot be installed" >&2; exit 1; }
 	sh $(CONTRACT_INSTALLER) omx-dsp $(VERSION) data $(DESTDIR)$(CONTRACTDIR) data

@@ -18,7 +18,7 @@
  * histogram. A histogram bin is 0.1 LU wide, from −70 LUFS (the absolute gate, a bin edge) up, and
  * holds its count and the exact sum of its energies, so a programme of any length takes the same
  * state. The relative gates are placed in energy; the bin a gate falls in is kept when its own
- * mean is above the gate. Design: BUILDING.md, "Loudness" (FreeMixer/omx-dsp#64).
+ * mean is above the gate. Design: BUILDING.md, "Loudness".
  *
  * Contract: NO allocation, NO lock, NO libc on the process path.
  */
@@ -270,13 +270,52 @@ static inline void omx_loudness_close_sub(struct omx_loudness *s) {
   if (s->subs >= OMX_LOUDNESS_SHORT_TERM) omx_loudness_hist_add(s, &s->range, omx_loudness_window_ms(s, OMX_LOUDNESS_SHORT_TERM));
 }
 
+#define OMX_CONTRACT_STAGE "loudness/energy"
+/**
+ * @brief The energy half of omx_loudness_process(): K-weight, square, weight and sum `n` frames of
+ *        every leg into the windows, without the true-peak detectors.
+ *
+ * What a gain that follows loudness reads (the leveler, the bus rider): every window and both
+ * histograms advance exactly as omx_loudness_process() advances them, bit for bit, and the
+ * true-peak reading stays where it was.
+ * @param s The state.
+ * @param in `s->channels` planar legs of `n` samples each; finite. A NULL leg is skipped.
+ * @param n Frames.
+ * @pre `finite-in`.
+ * @post `finite-windows`.
+ * @note No allocation, no libm; O(channels·n). Thread-safe on distinct state.
+ * @thread audio
+ */
+static inline void omx_loudness_process_energy(struct omx_loudness *s, const float *const *in, uint32_t n) {
+  for (uint32_t c = 0; c < s->channels; c++) OMX_PRE(in[c] == NULL || omx_block_finite(in[c], n), "finite-in");
+  for (uint32_t done = 0; done < n;) {
+    const uint32_t k = n - done < s->sub_len - s->fill ? n - done : s->sub_len - s->fill;
+    for (uint32_t c = 0; c < s->channels; c++) {
+      if (in[c] == NULL) continue;
+      const float *x = in[c] + done;
+      double(*st)[4] = s->ks[c];
+      double sq = s->acc[c]; /* one running sum per leg, sample by sample: the cut does not reorder it */
+      for (uint32_t i = 0; i < k; i++) {
+        const double y = (double)omx_biquad_d(omx_biquad_d(x[i], s->kw[0], st[0]), s->kw[1], st[1]);
+        sq += y * y;
+      }
+      s->acc[c] = sq;
+    }
+    s->fill += k;
+    done += k;
+    if (s->fill == s->sub_len) omx_loudness_close_sub(s);
+  }
+  OMX_POST(omx_block_finite_d(s->acc, OMX_LOUDNESS_MAX_CHANNELS), "finite-windows");
+}
+#undef OMX_CONTRACT_STAGE
+
 #define OMX_CONTRACT_STAGE "loudness/process"
 /**
  * @brief Measure `n` frames of every leg: K-weight, square, weight and sum them into the windows,
  *        and run each leg's true-peak detector.
  *
  * The blocks may be of any length; a 10 ms sub-block closes wherever it falls, so the readings
- * do not depend on how the input was cut.
+ * do not depend on how the input was cut. The energy half is omx_loudness_process_energy().
  * @param s The state.
  * @param in `s->channels` planar legs of `n` samples each; finite. A NULL leg is skipped: it adds
  *        nothing and its filters and detector do not advance.
@@ -299,24 +338,8 @@ static inline void omx_loudness_process(struct omx_loudness *s, const float *con
       done += k;
     }
   }
-  for (uint32_t done = 0; done < n;) {
-    const uint32_t k = n - done < s->sub_len - s->fill ? n - done : s->sub_len - s->fill;
-    for (uint32_t c = 0; c < s->channels; c++) {
-      if (in[c] == NULL) continue;
-      const float *x = in[c] + done;
-      double(*st)[4] = s->ks[c];
-      double sq = s->acc[c]; /* one running sum per leg, sample by sample: the cut does not reorder it */
-      for (uint32_t i = 0; i < k; i++) {
-        const double y = (double)omx_biquad_d(omx_biquad_d(x[i], s->kw[0], st[0]), s->kw[1], st[1]);
-        sq += y * y;
-      }
-      s->acc[c] = sq;
-    }
-    s->fill += k;
-    done += k;
-    if (s->fill == s->sub_len) omx_loudness_close_sub(s);
-  }
-  OMX_POST(omx_block_finite_d(s->acc, OMX_LOUDNESS_MAX_CHANNELS) && s->peak - s->peak == 0.0f, "finite-windows");
+  omx_loudness_process_energy(s, in, n);
+  OMX_POST(s->peak - s->peak == 0.0f, "finite-windows");
 }
 #undef OMX_CONTRACT_STAGE
 
@@ -341,6 +364,113 @@ static inline double omx_loudness_momentary_ms(const struct omx_loudness *s) {
 static inline double omx_loudness_short_term_ms(const struct omx_loudness *s) {
   return omx_loudness_window_ms(s, OMX_LOUDNESS_SHORT_TERM);
 }
+
+/** @brief The 400 ms blocks (100 ms hop) the gated 3 s window holds: `(300 − 40) / 10 + 1`. */
+#define OMX_LOUDNESS_GATED_BLOCKS ((OMX_LOUDNESS_SHORT_TERM - OMX_LOUDNESS_MOMENTARY) / OMX_LOUDNESS_STEP + 1u)
+
+/**
+ * @brief The energy of a loudness in LUFS: `10^((L + 0.691)/10)`, the inverse of omx_loudness_lufs().
+ * @param lufs The loudness, LUFS.
+ * @return The K-weighted mean square.
+ * @note One `pow`. Thread-safe: pure.
+ * @thread control
+ */
+static inline double omx_loudness_energy(double lufs) { return pow(10.0, (lufs - OMX_LOUDNESS_OFFSET_LU) / 10.0); }
+
+#define OMX_CONTRACT_STAGE "loudness/gated-window"
+/**
+ * @brief The gated 3 s window: the energy mean of the 400 ms blocks, 100 ms apart, of the last 3 s
+ *        whose energy is above both the absolute gate and `gate_ms`.
+ *
+ * What a gain that holds loudness reads instead of plain short-term: a pause drags short-term down
+ * for up to 3 s after the talker resumes, and a gain read from it would rise into the next sentence;
+ * here the pause's blocks are simply not counted. The newest block ends on the newest closed
+ * sub-block; a block is counted only once all of its 400 ms has been measured, so a window that
+ * has not yet filled reads only whole blocks, never the missing time as silence, and only when it lies
+ * wholly inside the last `span` sub-blocks: a gain that froze through a pause passes the time the gate
+ * has been open again, so a block that straddles the pause (half silence, read 3 to 6 LU low) never
+ * pulls the reading down when the programme returns.
+ * Built from the same K-weighted sub-block ring as every other window (no second weighting).
+ * @param s The state.
+ * @param gate_ms The relative gate, an energy (omx_loudness_energy()); 0 for the absolute gate alone.
+ * @param span How far back, in sub-blocks, a counted block may start; OMX_LOUDNESS_SHORT_TERM or more for the
+ *        whole 3 s.
+ * @param kept The blocks counted, out; may be NULL.
+ * @return The gated mean square; 0 when no block passes.
+ * @post `kept-within-the-window`.
+ * @note 27·40 additions, no libm. Thread-safe: reads only.
+ * @thread audio
+ */
+static inline double omx_loudness_gated_window_ms(const struct omx_loudness *s, double gate_ms, uint64_t span, uint32_t *kept) {
+  const double gate = gate_ms > s->edge[0] ? gate_ms : s->edge[0];
+  const double len = (double)OMX_LOUDNESS_MOMENTARY * (double)s->sub_len;
+  double e = 0.0;
+  uint32_t n = 0u;
+  for (uint32_t j = 0; j < OMX_LOUDNESS_GATED_BLOCKS; j++) {
+    const uint64_t back = (uint64_t)j * OMX_LOUDNESS_STEP;
+    if (s->subs < back + OMX_LOUDNESS_MOMENTARY || span < back + OMX_LOUDNESS_MOMENTARY) break;
+    uint32_t at = (uint32_t)((s->pos + OMX_LOUDNESS_SHORT_TERM - back % OMX_LOUDNESS_SHORT_TERM) % OMX_LOUDNESS_SHORT_TERM);
+    double sum = 0.0;
+    for (uint32_t i = 0; i < OMX_LOUDNESS_MOMENTARY; i++) {
+      at = at == 0u ? OMX_LOUDNESS_SHORT_TERM - 1u : at - 1u;
+      sum += s->ring[at];
+    }
+    const double ms = sum / len;
+    if (ms > gate) {
+      e += ms;
+      n++;
+    }
+  }
+  if (kept) *kept = n;
+  OMX_POST(n <= OMX_LOUDNESS_GATED_BLOCKS, "kept-within-the-window");
+  return n ? e / (double)n : 0.0;
+}
+#undef OMX_CONTRACT_STAGE
+
+#define OMX_CONTRACT_STAGE "loudness/walk"
+/**
+ * @brief One tick of the walk of a gain that holds a loudness: the law the leveler and the bus
+ *        rider share, feed-forward, read before the gain.
+ *
+ * With a reading, the gain wants `target − lufs`, clamped to `[−cut, +boost]`; without one (the
+ * gate holds: a pause, a silence, room tone) it wants what it has, and freezes. A gain at rest
+ * stays at rest while what it wants is within `±hold` of it (the deadband); once outside, it walks
+ * at most `step` dB a tick to what it wants, re-read every tick, and comes to rest only on landing
+ * there exactly. So a steady programme is delivered at the target, not at the edge of the band,
+ * and a programme moving inside the band moves no gain. `hold` 0 is a plain slew to the want.
+ * @param gain_db The gain, dB, updated.
+ * @param moving Non-zero while the gain walks, updated; zero at rest.
+ * @param read Non-zero when `lufs` is a reading the gate let through.
+ * @param lufs The loudness read before the gain, LUFS.
+ * @param target The loudness held, LUFS.
+ * @param cut The most cut, dB, not negative.
+ * @param boost The most boost, dB, not negative.
+ * @param hold The deadband, LU, not negative.
+ * @param step The most a tick moves the gain, dB, positive.
+ * @return The new gain, dB.
+ * @pre `travels-not-negative`.
+ * @post `moves-at-most-one-step`.
+ * @note Arithmetic only. Thread-safe on distinct state.
+ * @thread audio
+ */
+static inline float omx_loudness_walk(float *gain_db, int *moving, int read, float lufs, float target, float cut, float boost,
+                                      float hold, float step) {
+  OMX_PRE(cut >= 0.0f && boost >= 0.0f && hold >= 0.0f && step > 0.0f, "travels-not-negative");
+  const float g = *gain_db;
+  float want = g;
+  if (read) {
+    want = target - lufs;
+    want = want > boost ? boost : want < -cut ? -cut : want;
+  }
+  if (!*moving && fabsf(want - g) <= hold) want = g;
+  const float d = want - g;
+  const float out = d > step ? g + step : d < -step ? g - step : want;
+  *moving = out != want;
+  *gain_db = out;
+  OMX_POST(fabsf(out - g) <= step * (1.0f + 1e-6f) + 1e-6f, "moves-at-most-one-step");
+  return out;
+}
+#undef OMX_CONTRACT_STAGE
 
 /**
  * @brief The energy mean of a histogram's blocks above a gate placed `rel_lu` below their own
