@@ -1,3 +1,11 @@
+omx-dsp (0.35.1) unstable; urgency=medium
+
+  * A patch raise: devel carries omx-dsp#225 (the contract ratchet) and
+    later fixes, and the served 0.35.0 (7a6e0cdc) differs from devel, so the
+    release could not publish.
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Mon, 07 Dec 2026 19:18:31 +0100
+
 omx-dsp (0.35.0) unstable; urgency=medium
 
   * includes <omxcontract/omx_contract.h>, the name omx-contract 0.26.0
