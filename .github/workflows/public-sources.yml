@@ -70,7 +70,7 @@ jobs:
         shell: bash
     steps:
       - name: Install the tools
-        run: dnf install -y --setopt=tsflags=nodocs --setopt=install_weak_deps=False make git nodejs python3 dnf5-plugins
+        run: dnf install -y --setopt=tsflags=nodocs --setopt=install_weak_deps=False make git nodejs26 python3 dnf5-plugins
 
       - uses: actions/checkout@v4
         with:
