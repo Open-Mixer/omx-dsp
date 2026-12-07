@@ -8,8 +8,7 @@
 #
 # <dir> is one include directory: <dir>/omxcontract/ (omx-contract's headers, omx_contract_limits.h moved) and
 # <dir>/omxdsp/omxdsp_definitions.h (omx-dsp's own definitions, moved). Nothing here moves a value: the move is made
-# once, by openmixer's rule table (harness/declaration-perturbation-native.sh --render-out <dir>), and its nightly
-# (harness/declaration-perturbation-nightly.sh) runs this target twice, on an unmoved directory (the control) and on
+# once, by the rule table that renders <dir>, and a nightly job runs this target twice, on an unmoved directory (the control) and on
 # the moved one. A red on the moved directory alone names a copy here.
 #
 # The tree is never edited: it is copied (without build/ and .git) into <BUILD>/perturb-contract/tree, the moved

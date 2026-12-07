@@ -476,7 +476,7 @@ perturb: $(HEADERS) $(KERNELS) $(KERNELS_INC) test/perturb.sh test/omxdsp_pertur
 # The contract perturbation (tools/perturb-contract.sh): the suite, the negative and consumer arms and the oracles,
 # built in a copy of the tree against OMX_CONTRACT_INC=<dir>, a contract render with declared values moved (omx-contract's
 # limits and this library's own definitions, moved once by openmixer's rule table). Red names a value the code restates.
-# Run nightly by openmixer's harness/declaration-perturbation-nightly.sh, never by make test; it refuses without the dir.
+# Run by a nightly job against an unmoved and a moved render, never by make test; it refuses without the dir.
 PERTURB_CONTRACT_TESTS ?= suite negative consumer fx-oracles analysis-oracles
 .PHONY: perturb-contract
 perturb-contract:
