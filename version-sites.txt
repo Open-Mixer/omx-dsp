@@ -1,0 +1,7 @@
+# Every site that writes this repository's version, one per line (tools/version-sites-check.sh says the format). ONE list,
+# two readers: the CI step "The version agrees everywhere it is written" and ops devel-bump.py, which moves every site of
+# a raise in the same edit and refuses one that does not name the old version.
+packaging/omx-dsp.spec	^Version:[ \t]*([0-9]+\.[0-9]+\.[0-9]+)[ \t]*$
+debian/changelog	^omx-dsp \(([0-9]+\.[0-9]+\.[0-9]+)\) .*$
+ts/package.json	^  "version": "([0-9]+\.[0-9]+\.[0-9]+)",$
+include/omxdsp/omxdsp.h	^#define OMXDSP_VERSION_MAJOR ([0-9]+)$	^#define OMXDSP_VERSION_MINOR ([0-9]+)$	^#define OMXDSP_VERSION_PATCH ([0-9]+)$
