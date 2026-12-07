@@ -16,7 +16,7 @@ permissions:
 jobs:
   trigger-gate:
     name: only this workflow runs on a pull request
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.OMX_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
@@ -26,7 +26,7 @@ jobs:
   fedora:
     name: no Fedora 44 reference in the workflows
     # Fedora 45 only (Fedora 44 is dropped for this pass): a workflow that names the old release is refused here.
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.OMX_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
