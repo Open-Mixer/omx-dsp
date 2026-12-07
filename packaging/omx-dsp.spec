@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 Name: omx-dsp
-Version: 0.34.12
+Version: 0.35.0
 Release: 1%{?dist}
 License: GPL-3.0-or-later
 Summary: The audio toolbox of the OpenMixer console, as a real-time-safe C library
@@ -199,6 +199,10 @@ npm_config_engine_strict=true %make_install PREFIX=%{_prefix} LIBDIR=%{_libdir} 
 %{_datadir}/omx-dsp/catalogs/
 
 %changelog
+* Mon Dec 07 2026 Pau Aliagas <linuxnow@gmail.com> - 0.35.0-1
+- includes <omxcontract/omx_contract.h>, the name omx-contract 0.26.0 gives
+  its numbers header (#189)
+
 * Fri Dec 04 2026 Pau Aliagas <linuxnow@gmail.com> - 0.34.12-1
 - mix: surround layouts on the one pan law, an LFE send and the BS.775
   downmix (#217)
@@ -883,12 +887,12 @@ npm_config_engine_strict=true %make_install PREFIX=%{_prefix} LIBDIR=%{_libdir} 
 - omx-dsp now builds against omx-contract 1.3.0 and no longer carries its own
   copy of the console's limits. Every limit, travel, default, list and choice
   the kernels read comes from the contract's header
-  (`omxcontract/omx_contract_limits.h`, pinned by this tree); the
+  (`omxcontract/omx_contract.h`, pinned by this tree); the
   library installs and requires `omx-contract-devel` (or
   `libomx-contract-dev`) at exactly that version, and `omxdsp.pc` requires it.
-- Breaking, while the library is 0.x: `omxdsp/omx_contract_limits.h` is gone.
+- Breaking, while the library is 0.x: `omxdsp/omx_contract.h` is gone.
   A program that read names from it now includes
-  `<omxcontract/omx_contract_limits.h>`, and the console-only names the old
+  `<omxcontract/omx_contract.h>`, and the console-only names the old
   header carried for the engine (about 460) are not in the contract and are
   not here.
 - The kernels' own copies of contract values are gone: the chorus, flanger,
