@@ -34,7 +34,7 @@ WRAP=-Wl,--wrap=malloc,--wrap=calloc,--wrap=realloc,--wrap=free
 
 # sabotage <name> <src file> <sed expression> <oracle>...
 sabotage() {
-  local name="$1" file="$2" expr="$3" dir="$OUT/$1"
+  local name="$1" file="$2" expr="$3" dir="$OUT/$1${ARM_ID:+.$ARM_ID}"
   shift 3
   mkdir -p "$dir"
   local copy="$dir/$(basename "$file")"
@@ -60,6 +60,8 @@ sabotage() {
   echo "room-sabotage.sh: $name: caught by ${caught[*]}"
 }
 
+. "$PKG/tools/arms.sh"
+arms_parallel sabotage
 sabotage xspec src/omx_align_fit.c \
   's|^    a->xi\[k\] += ti \* rr - tr \* ri;$|    a->xi[k] += tr * ri - ti * rr;|' align_fit room room_ts
 sabotage fit src/omx_align_fit.c \
@@ -82,4 +84,5 @@ sabotage sweep src/omx_sweep.c \
   sweep room_ts
 sabotage convolve src/omx_sweep.c \
   's|^    const double im = ar\[k\] \* bi\[k\] + ai\[k\] \* br\[k\];$|    const double im = ar[k] * bi[k] - ai[k] * br[k];|' sweep room_ts
+arms_wait
 echo "room-sabotage.sh: every sabotage is caught by every oracle named for it"

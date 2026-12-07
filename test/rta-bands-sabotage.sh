@@ -32,7 +32,7 @@ CFLAGS="${CFLAGS:--Wall -Wextra -Werror -O2}"
 bash "$PKG/tools/kernels-gen.sh" "$OUT/gen" >/dev/null
 
 run() { # $1 = name, $2 = header under include/, $3 = sed expression, $4 = the arm that must fail (rta_bands)
-  local dir="$OUT/$1" h="$2" arm="${4:-rta_bands}"
+  local dir="$OUT/$1${ARM_ID:+.$ARM_ID}" h="$2" arm="${4:-rta_bands}"
   rm -rf "$dir" && mkdir -p "$dir"
   cp -r "$PKG/include/omxdsp" "$dir/"
   sed -i "$3" "$dir/$h"
@@ -58,6 +58,8 @@ run() { # $1 = name, $2 = header under include/, $3 = sed expression, $4 = the a
 
 B=omxdsp/analysis/omx_rta_bands.h
 D=omxdsp/omxdsp_definitions.h
+. "$PKG/tools/arms.sh"
+arms_parallel run
 run peak-rms "$B" 's|  \*rms = n > 0 ? sqrt(sum_sq / n) : 0.0;|  *rms = n > 0 ? top + 0.0 * sum_sq : 0.0;|'
 run centre "$B" 's|    const double centre = sqrt(f0 \* f1);|    const double centre = (f0 + f1) / 2.0;|'
 run nyquist "$B" 's|  return (double)OMX_RTA_BAND_F_MAX_CAP < nyquist ? (double)OMX_RTA_BAND_F_MAX_CAP : nyquist;|  return (void)nyquist, (double)OMX_RTA_BAND_F_MAX_CAP;|'
@@ -70,4 +72,5 @@ run clamp "$B" 's|strength < 1.0 ? strength : 1.0};|strength};|' rta_delta
 run silence "$B" 's#    diff\[i\] = isinf(pre\[i\].db) || isinf(post\[i\].db) ? (double)NAN : post\[i\].db - pre\[i\].db;#    diff[i] = post[i].db - pre[i].db;#' rta_delta
 run full-scale "$B" 's|  const double full = (double)OMX_EQ_GAIN_RANGE_MAX;|  const double full = 12.0;|' rta_delta
 run deadband-moved "$D" 's|^#define OMX_RTA_DELTA_DEADBAND_DB_DOUBLE 0.4$|#define OMX_RTA_DELTA_DEADBAND_DB_DOUBLE 0.5|' rta_delta
+arms_wait
 echo "rta-bands-sabotage: all twelve sabotages are caught"

@@ -22,7 +22,7 @@ bash "$PKG/tools/kernels-gen.sh" "$OUT/gen" >/dev/null
 H=omxdsp/omx_magnitude.h
 
 run() { # $1 = name, $2 = sed expression
-  local dir="$OUT/$1"
+  local dir="$OUT/$1${ARM_ID:+.$ARM_ID}"
   rm -rf "$dir" && mkdir -p "$dir"
   cp -r "$PKG/include/omxdsp" "$dir/"
   sed -i "$2" "$dir/$H"
@@ -46,6 +46,9 @@ run() { # $1 = name, $2 = sed expression
   echo "magnitude-sabotage: $1 — $(grep -cE '^FAIL \[magnitude' "$log") magnitude checks fail, as they must"
 }
 
+. "$PKG/tools/arms.sh"
+arms_parallel run
 run term 's|  const double num_im = -(c\[1\] \* sw + c\[2\] \* sw2);|  const double num_im = -(c[1] * sw);|'
 run floor 's|  return db < floor_db ? floor_db : db;|  return db < floor_db ? 0.0 : db;|'
+arms_wait
 echo "magnitude-sabotage: both sabotages are caught"

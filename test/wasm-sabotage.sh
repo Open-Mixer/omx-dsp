@@ -24,7 +24,7 @@ sh "$PKG/tools/wasm-build.sh" "$OUT/control.wasm" "$PKG/wasm/omx_curve_wasm.c" >
 "$NODE" "$PKG/tools/wasm-check.mjs" "$OUT/control.wasm" >/dev/null || { echo "wasm-sabotage: FAIL — the control is red"; exit 1; }
 
 run() { # $1 = name, $2 = sed expression on the source ('' keeps it), $3 = WASM_STACK ('' for the default), $4 = sed on the build script
-  local dir="$OUT/$1"
+  local dir="$OUT/$1${ARM_ID:+.$ARM_ID}"
   rm -rf "$dir" && mkdir -p "$dir"
   cp "$PKG/wasm/omx_curve_wasm.c" "$dir/s.c"
   if [ -n "$2" ]; then
@@ -45,8 +45,11 @@ run() { # $1 = name, $2 = sed expression on the source ('' keeps it), $3 = WASM_
   echo "wasm-sabotage: $1 — red, as it must be"
 }
 
+. "$PKG/tools/arms.sh"
+arms_parallel run
 run ctors '' '' 's| -Wl,--export=__wasm_call_ctors||'
 run capacity 's|return OMX_CURVE_JSON_OUT_MAX; }|return OMX_CURVE_JSON_OUT_MAX / 2u; }|' ''
 run stack "" 16
 run export 's|OMX_WASM_EXPORT(omx_curve_wasm_answer)|OMX_WASM_EXPORT(omx_curve_wasm_reply)|' ''
+arms_wait
 echo "wasm-sabotage: all four sabotages are caught"

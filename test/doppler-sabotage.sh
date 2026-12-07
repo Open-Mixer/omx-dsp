@@ -24,7 +24,7 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 bash "$PKG/tools/kernels-gen.sh" "$OUT" >/dev/null
 
 sabotage() { # name sed-expression
-  local name=$1 expr=$2 d="$OUT/$1" rc=0
+  local name=$1 expr=$2 d="$OUT/$1${ARM_ID:+.$ARM_ID}" rc=0
   mkdir -p "$d/omxdsp"
   cp -r "$PKG"/include/omxdsp/. "$d/omxdsp/"
   sed -i "$expr" "$d/omxdsp/omx_doppler.h"
@@ -50,7 +50,10 @@ sabotage() { # name sed-expression
   echo "doppler-sabotage.sh: sabotage '$name': the doppler arm went red on $n checks"
 }
 
+. "$PKG/tools/arms.sh"
+arms_parallel sabotage
 sabotage curve 's|    const float g = (float)(q / ((double)d->fade \* w));|    const float g = (float)((q / ((double)d->fade * w)) * (q / ((double)d->fade * w)));|'
 sabotage fast 's|    st->hand = st->hand > st->hand_step ? st->hand - st->hand_step : 0.0f;|    st->hand = st->hand > 2.0f * st->hand_step ? st->hand - 2.0f * st->hand_step : 0.0f;|'
 sabotage held 's|    float yh = omx_fdelay_read(line, st->held\[0\]);|    float yh = omx_fdelay_read(line, d0);|'
+arms_wait
 echo "doppler-sabotage.sh: the doppler arm sees all three sabotages"

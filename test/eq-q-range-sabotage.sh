@@ -68,8 +68,9 @@ run() { # $1 = name, $2 = ts dir, $3 = pass|fail
   echo "eq-q-range-sabotage: $1 — $arm"
 }
 
-bad=0
-run moved "$TS_MOVED" pass || bad=1
-run stale "$TS_STALE" fail || bad=1
-[ "$bad" = 0 ] || exit 1
+. "$PKG/tools/arms.sh"
+arms_parallel run
+run moved "$TS_MOVED" pass
+run stale "$TS_STALE" fail
+arms_wait
 echo "eq-q-range-sabotage: a moved declaration moves the kernel and the twin together; a twin left at the old literal goes red"

@@ -580,6 +580,8 @@ checks:
 	bash tools/gen-scratch-check.sh --self-test
 	bash tools/fuzz-targets-check.sh
 	bash tools/fuzz-targets-check.sh --self-test
+	bash tools/arms-check.sh
+	bash tools/arms-check.sh --self-test
 
 lint: checks
 

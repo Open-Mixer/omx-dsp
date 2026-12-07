@@ -26,7 +26,7 @@ CFLAGS="${CFLAGS:--Wall -Wextra -Werror -O2}"
 bash "$PKG/tools/kernels-gen.sh" "$OUT/gen" >/dev/null
 
 run() { # $1 = name, $2 = header under include/, $3 = sed expression
-  local dir="$OUT/$1" h="$2"
+  local dir="$OUT/$1${ARM_ID:+.$ARM_ID}" h="$2"
   rm -rf "$dir" && mkdir -p "$dir"
   cp -r "$PKG/include/omxdsp" "$dir/"
   sed -i "$3" "$dir/$h"
@@ -50,6 +50,8 @@ run() { # $1 = name, $2 = header under include/, $3 = sed expression
 
 V=omxdsp/mix/omx_meter_view.h
 D=omxdsp/omxdsp_definitions.h
+. "$PKG/tools/arms.sh"
+arms_parallel run
 run per-change "$V" 's|  v->elapsed_s += dt_s > 0.0 ? dt_s : 0.0;|  v->elapsed_s += (dt_s > 0.0 \&\& f != v->live) ? dt_s : 0.0;|'
 run gr-hold omxdsp/mix/omx_meter.h 's|    m->hold_left_s = OMX_METER_GR_HOLD_MS \* 0.001f;|    m->hold_left_s = 0.0f;|'
 run fall "$D" 's|^#define OMX_METER_VIEW_FALL_DB_PER_SECOND 18$|#define OMX_METER_VIEW_FALL_DB_PER_SECOND 19|'
@@ -57,4 +59,5 @@ run hysteresis "$V" 's|  if (prev >= 0 \&\& fabs(raw - (double)prev) <= 0.5 + hy
 run clip "$V" 's|  v->clip = v->clip \|\| clip;|  v->clip = clip;|'
 run floor "$D" 's|^#define OMX_METER_VIEW_FLOOR_DB -60$|#define OMX_METER_VIEW_FLOOR_DB -54|'
 run decimate "$V" 's|  if (keep == OMX_METER_DECIMATION_DEEPEST) return value < kept ? value : kept;|  if (keep == OMX_METER_DECIMATION_DEEPEST) return value > kept ? value : kept;|'
+arms_wait
 echo "meter-view-sabotage: all seven sabotages are caught"

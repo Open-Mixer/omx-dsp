@@ -43,6 +43,13 @@ runs them side by side; the set run and each assertion are the same as serially.
 must see exactly one; it then re-adds the generator call to a recipe in a scratch copy of the
 Makefile, which must turn it red.
 
+The sabotage and perturbation scripts run their arms side by side too (`tools/arms.sh`): each
+sabotage is an arm with its own build directory (`<name>.<arm number>`), its own log, and one slot of
+`OMX_JOBS` shared by every script of the make run, so `make -j"$OMX_JOBS" test` keeps that many
+arms running and no more. Every arm and its assertion are unchanged; the output is each arm's log in
+call order, and a red lists EVERY failed arm. `tools/arms-check.sh` (part of `make checks`) names a
+script that runs its arms one after another and proves `arms.sh` itself.
+
 Consumers compile the kernels through `pkg-config --cflags omxdsp`, which carries
 `-ffp-contract=off`: the kernels are inline, and without it an architecture with fused
 multiply-add would round differently from one without.
