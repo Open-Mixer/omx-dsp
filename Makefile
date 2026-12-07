@@ -141,7 +141,7 @@ endif
 # (nothing is downloaded); this tree commits no copy of them. Every sub-script that compiles gets the
 # directory as CONTRACT_INC. The goals below compile nothing against it; it is found unless every goal
 # named is one of them (no goal is `all`, which needs it), so `make copy-check test-parallel` finds it too.
-NO_CONTRACT_GOALS = perturb-contract rtsan install-confined version clean docs docs-site docs-check docs-baseline docs-sabotage public-sources private-refs exports copy-check deps-check
+NO_CONTRACT_GOALS = perturb-contract rtsan install-confined version clean docs docs-site docs-check docs-baseline docs-sabotage public-sources private-refs exports copy-check deps-check contract-ratchet
 ifneq ($(if $(MAKECMDGOALS),$(filter-out $(NO_CONTRACT_GOALS),$(MAKECMDGOALS)),all),)
 CONTRACT_INC := $(shell sh tools/contract-include.sh)
 ifeq ($(CONTRACT_INC),)
