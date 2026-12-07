@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 Name: omx-dsp
-Version: 0.34.12
+Version: 0.35.0
 Release: 1%{?dist}
 License: GPL-3.0-or-later
 Summary: The audio toolbox of the OpenMixer console, as a real-time-safe C library
@@ -199,6 +199,10 @@ npm_config_engine_strict=true %make_install PREFIX=%{_prefix} LIBDIR=%{_libdir} 
 %{_datadir}/omx-dsp/catalogs/
 
 %changelog
+* Mon Dec 07 2026 Pau Aliagas <linuxnow@gmail.com> - 0.35.0-1
+- includes <omxcontract/omx_contract.h>, the name omx-contract 0.26.0 gives
+  its numbers header (#189)
+
 * Fri Dec 04 2026 Pau Aliagas <linuxnow@gmail.com> - 0.34.12-1
 - mix: surround layouts on the one pan law, an LFE send and the BS.775
   downmix (#217)

@@ -1,3 +1,10 @@
+omx-dsp (0.35.0) unstable; urgency=medium
+
+  * includes <omxcontract/omx_contract.h>, the name omx-contract 0.26.0
+    gives its numbers header (#189)
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Mon, 07 Dec 2026 10:22:21 +0100
+
 omx-dsp (0.34.12) unstable; urgency=medium
 
   * mix: surround layouts on the one pan law, an LFE send and the BS.775
