@@ -359,4 +359,4 @@ What it cannot see:
 tag releases both through the OpenMixer release workflows; the version is
 `OMXDSP_VERSION_*` in `include/omxdsp/omxdsp.h`, the spec's `Version:`, the top of
 `debian/changelog` and `ts/package.json`: the sites are listed in `version-sites.txt`, ops
-`devel-bump.py` moves every one in a raise, and CI (`tools/version-sites-check.sh`) refuses them disagreeing.
+`devel-bump.py` moves every one in a raise, and CI (the `version-sites` action of Open-Mixer/.github) refuses them disagreeing.

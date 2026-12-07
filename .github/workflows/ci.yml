@@ -145,14 +145,14 @@ jobs:
           pkg-config --modversion omx-contract
           sh tools/contract-include.sh
 
+      # version-sites.txt is the ONE list of the sites (the header, the spec, the changelog, the twins): the same list
+      # ops devel-bump.py moves in a raise. Makefile's version is read from the header, so it must name the same one.
       - name: The version agrees everywhere it is written
         id: handback-version
-        run: |
-          set -euo pipefail
-          # version-sites.txt is the ONE list of the sites (the header, the spec, the changelog, the twins): the same list
-          # ops devel-bump.py moves in a raise. Makefile's version is read from the header, so it must name the same one.
-          v=$(sh tools/version-sites-check.sh)
-          [ "$v" = "$(make -s version)" ]
+        uses: Open-Mixer/.github/.github/actions/version-sites@openmixer-v1
+      - name: The Makefile's version is the sites' version
+        id: handback-version-make
+        run: '[ "${{ steps.handback-version.outputs.version }}" = "$(make -s version)" ]'
 
       - name: The release workflow builds arm on a dispatch unless told not to
         id: handback-release-arm-gate
