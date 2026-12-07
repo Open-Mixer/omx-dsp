@@ -36,15 +36,21 @@ HERE="$(cd "$(dirname "$0")/.." && pwd)"
 if [ "${OMX_INSTALL_CONFINED_INNER:-}" != 1 ]; then
   image=${OMX_INSTALL_CONFINED_IMAGE:-$(grep -m1 -v '^#' "$HERE/tools/install-confined.image")}
   command -v podman >/dev/null 2>&1 || { echo "install-confined: UNJUDGED: no podman, and OMX_INSTALL_CONFINED_INNER=1 is not set: the check runs only in a throwaway container" >&2; exit 2; }
-  exec podman run --rm --security-opt label=disable -e OMX_INSTALL_CONFINED_INNER=1 -v "$HERE:/src:ro" "$image" bash /src/tools/install-confined.sh
+  # The packages come from the SAME channel the build reads, declared once outside this script: OMX_INSTALL_CONFINED_REPO
+  # names that channel's .repo file (the devel channel of the job's other steps); never a hard-coded released repository.
+  repo_mount=(); [ -z "${OMX_INSTALL_CONFINED_REPO:-}" ] || repo_mount=(-v "$OMX_INSTALL_CONFINED_REPO:/etc/yum.repos.d/openmixer-channel.repo:ro")
+  exec podman run --rm --security-opt label=disable -e OMX_INSTALL_CONFINED_INNER=1 -v "$HERE:/src:ro" "${repo_mount[@]}" "$image" bash /src/tools/install-confined.sh
 fi
 
 SRC=$HERE
 scratch=$(mktemp -d); trap 'rm -rf "$scratch"' EXIT
 if ! pkg-config --exists omx-contract 2>/dev/null; then
   command -v dnf >/dev/null || { echo "install-confined: UNJUDGED: no omx-contract and no dnf to install it" >&2; exit 2; }
+  # a declared channel repo (mounted by the outer run) is the whole source; the released channel is the fallback only when none is declared
+  release_rpm=(https://www.openmixer.org/rpm/openmixer-release.noarch.rpm)
+  [ ! -f "${OMX_INSTALL_CONFINED_CHANNEL_REPO:-/etc/yum.repos.d/openmixer-channel.repo}" ] || release_rpm=()
   dnf install -y -q --setopt=tsflags=nodocs --setopt=install_weak_deps=False gcc make binutils gawk diffutils git curl tar gzip pkgconf-pkg-config \
-    https://www.openmixer.org/rpm/openmixer-release.noarch.rpm >"$scratch/dnf.log" 2>&1 || { cat "$scratch/dnf.log"; echo "install-confined: UNJUDGED: the build tools did not install" >&2; exit 2; }
+    "${release_rpm[@]}" >"$scratch/dnf.log" 2>&1 || { cat "$scratch/dnf.log"; echo "install-confined: UNJUDGED: the build tools did not install" >&2; exit 2; }
   dnf install -y -q --setopt=tsflags=nodocs --setopt=install_weak_deps=False omx-contract-devel >"$scratch/dnf.log" 2>&1 || { cat "$scratch/dnf.log"; echo "install-confined: UNJUDGED: omx-contract-devel did not install" >&2; exit 2; }
   pkg-config --exists omx-contract || { echo "install-confined: UNJUDGED: omx-contract did not install" >&2; exit 2; }
 fi
