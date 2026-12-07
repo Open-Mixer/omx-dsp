@@ -141,7 +141,7 @@ endif
 # (nothing is downloaded); this tree commits no copy of them. Every sub-script that compiles gets the
 # directory as CONTRACT_INC. The goals below compile nothing against it; it is found unless every goal
 # named is one of them (no goal is `all`, which needs it), so `make copy-check test-parallel` finds it too.
-NO_CONTRACT_GOALS = rtsan install-confined version clean docs docs-site docs-check docs-baseline docs-sabotage public-sources private-refs exports copy-check deps-check
+NO_CONTRACT_GOALS = perturb-contract rtsan install-confined version clean docs docs-site docs-check docs-baseline docs-sabotage public-sources private-refs exports copy-check deps-check
 ifneq ($(if $(MAKECMDGOALS),$(filter-out $(NO_CONTRACT_GOALS),$(MAKECMDGOALS)),all),)
 CONTRACT_INC := $(shell sh tools/contract-include.sh)
 ifeq ($(CONTRACT_INC),)
@@ -473,6 +473,15 @@ gen-once: $(HEADERS) test/gen-once.sh test/gen-once-loud.sh | $(BUILD)
 perturb: $(HEADERS) $(KERNELS) $(KERNELS_INC) test/perturb.sh test/omxdsp_perturb.c | $(BUILD)
 	OMXDSP_GEN="$(CURDIR)/$(BUILD)" CC="$(CC)" CFLAGS="$(CFLAGS)" bash test/perturb.sh $(BUILD)/perturb
 
+# The contract perturbation (tools/perturb-contract.sh): the suite, the negative and consumer arms and the oracles,
+# built in a copy of the tree against OMX_CONTRACT_INC=<dir>, a contract render with declared values moved (omx-contract's
+# limits and this library's own definitions, moved once by openmixer's rule table). Red names a value the code restates.
+# Run by a nightly job against an unmoved and a moved render, never by make test; it refuses without the dir.
+PERTURB_CONTRACT_TESTS ?= suite negative consumer fx-oracles analysis-oracles
+.PHONY: perturb-contract
+perturb-contract:
+	OMX_CONTRACT_INC="$(OMX_CONTRACT_INC)" BUILD="$(BUILD)" PERTURB_CONTRACT_TESTS="$(PERTURB_CONTRACT_TESTS)" bash tools/perturb-contract.sh
+
 # The graphic EQ's true-mode oracle against seven sabotaged copies of omx_geq_instance.h, each red on
 # its named arm (test/fx/geq-true-sabotage.sh); the real oracle in test-fx is the control.
 geq-true-sabotage: test/fx/geq_true.test.c test/fx/geq-true-sabotage.sh $(LIB_CONTRACTS) $(HEADERS) $(FX_HEADERS) | $(BUILD)
@@ -561,6 +570,8 @@ checks:
 	CC="$(CC)" bash tools/face-descriptor-check.sh --self-test $(BUILD)/face-descriptor-self
 	bash tools/rate-list-check.sh
 	bash tools/rate-list-check.sh --self-test
+	CC="$(CC)" bash tools/ovs-latency-declared-check.sh
+	CC="$(CC)" bash tools/ovs-latency-declared-check.sh --self-test
 	bash tools/ci-matrix-follows-set.sh
 	bash tools/ci-matrix-follows-set.sh --self-test
 	bash tools/no-backcompat-check.sh

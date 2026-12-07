@@ -45,9 +45,15 @@
 #define OMX_ALIGN_MAX_RATE OMX_RT_HARD_TARGET_RATE
 /** @brief The Lagrange order the alignment line constructs (fractional-delay-line §3: strip alignment). */
 #define OMX_ALIGN_ORDER 5
-/** @brief Per-leg ring capacity, samples: MAX_MS at MAX_RATE plus the order-5 kernel's reach — the
- * value of `omx_fdelay_cap_for(19200, OMX_ALIGN_ORDER)`, asserted equal by the align_fdelay oracle. */
-#define OMX_ALIGN_CAP (((OMX_ALIGN_MAX_RATE / 1000) * OMX_ALIGN_MAX_MS) + ((OMX_ALIGN_ORDER - 1) / 2) + 2)
+/** @brief OMX_ALIGN_MAX_MS as whole milliseconds the ring is sized by: the declared travel is continuous (its
+ * step is 0.0001 ms), so its top need not be a whole number, and an array bound must be an integer constant.
+ * The cast of the declared constant itself is one (C11 6.6p6); one millisecond more than its whole part covers
+ * any top, whole or not. */
+#define OMX_ALIGN_MAX_MS_WHOLE ((uint32_t)OMX_ALIGN_MAX_MS + 1u)
+/** @brief Per-leg ring capacity, samples: MAX_MS_WHOLE at MAX_RATE plus the order-5 kernel's reach — the
+ * value of `omx_fdelay_cap_for((MAX_RATE / 1000) * MAX_MS_WHOLE, OMX_ALIGN_ORDER)`, asserted equal by the
+ * align_fdelay oracle. */
+#define OMX_ALIGN_CAP (((OMX_ALIGN_MAX_RATE / 1000u) * OMX_ALIGN_MAX_MS_WHOLE) + ((OMX_ALIGN_ORDER - 1) / 2) + 2)
 /** @brief How fast a re-point moves the read point: samples of delay per sample of time. A ratio, so the
  * pitch excursion during a move (3.1 %) and the time a move takes are the same at every rate. */
 #define OMX_ALIGN_SLEW (1.0f / 32.0f)

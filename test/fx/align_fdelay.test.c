@@ -103,8 +103,10 @@ static void arm(struct omx_align_state *a) {
 /* ---- A: the target --------------------------------------------------------------------- */
 static void arm_a_the_target(void) {
   char what[200];
-  check(OMX_ALIGN_CAP == omx_fdelay_cap_for(19200.0f, OMX_ALIGN_ORDER),
-        "OMX_ALIGN_CAP is the primitive's own ring for 100 ms at 192 kHz");
+  check(OMX_ALIGN_CAP == omx_fdelay_cap_for((float)((OMX_ALIGN_MAX_RATE / 1000u) * OMX_ALIGN_MAX_MS_WHOLE), OMX_ALIGN_ORDER),
+        "OMX_ALIGN_CAP is the primitive's own ring for the declared ceiling, in whole ms, at the hard target rate");
+  check(omx_fdelay_cap_for((float)(OMX_ALIGN_MAX_RATE / 1000) * (float)OMX_ALIGN_MAX_MS, OMX_ALIGN_ORDER) <= OMX_ALIGN_CAP,
+        "OMX_ALIGN_CAP holds the declared ceiling at the hard target rate");
   for (int ri = 0; ri < NRATES; ri++) {
     const float sr = (float)RATE(ri);
     const float ceil_t = omx_align_target((float)OMX_ALIGN_MAX_MS, sr);
