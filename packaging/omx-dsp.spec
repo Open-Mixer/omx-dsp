@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 Name: omx-dsp
-Version: 0.35.1
+Version: 0.36.0
 Release: 1%{?dist}
 License: GPL-3.0-or-later
 Summary: The audio toolbox of the OpenMixer console, as a real-time-safe C library
@@ -199,6 +199,9 @@ npm_config_engine_strict=true %make_install PREFIX=%{_prefix} LIBDIR=%{_libdir} 
 %{_datadir}/omx-dsp/catalogs/
 
 %changelog
+* Tue Dec 08 2026 Pau Aliagas <linuxnow@gmail.com> - 0.36.0-1
+- Wave devel-wave-2026-12-07-n36, one train: Open-Mixer/omx-dsp #230
+
 * Mon Dec 07 2026 Pau Aliagas <linuxnow@gmail.com> - 0.35.1-1
 - A patch raise: devel carries omx-dsp#225 (the contract ratchet) and later
   fixes, and the served 0.35.0 (7a6e0cdc) differs from devel, so the release
