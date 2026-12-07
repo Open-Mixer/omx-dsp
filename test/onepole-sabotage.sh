@@ -28,7 +28,7 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 bash "$PKG/tools/kernels-gen.sh" "$OUT" >/dev/null
 
 sabotage() { # name header (relative to include/omxdsp) sed-expression
-  local name=$1 hdr=$2 expr=$3 d="$OUT/$1" rc=0
+  local name=$1 hdr=$2 expr=$3 d="$OUT/$1${ARM_ID:+.$ARM_ID}" rc=0
   mkdir -p "$d"
   cp -r "$PKG/include/omxdsp" "$d/"
   sed -i "$expr" "$d/omxdsp/$hdr"
@@ -54,9 +54,12 @@ sabotage() { # name header (relative to include/omxdsp) sed-expression
   echo "onepole-sabotage.sh: sabotage '$name': the onepole arm went red on $n checks"
 }
 
+. "$PKG/tools/arms.sh"
+arms_parallel sabotage
 sabotage exponent omx_onepole.h 's|? p : powf(p, ref / sr);|? p : powf(p, sr / ref);|'
 sabotage zerorate omx_onepole.h 's# || !(sr > 0.0f) || sr == ref)# || sr == ref)#'
 sabotage refrate omx_onepole.h 's#p >= 1.0f || !(ref > 0.0f) || #p >= 1.0f || #'
 sabotage tone fx/omx_delay.h 's|  return omx_pole_rescale(p, OMX_FXDELAY_TONE_REFERENCE_RATE, sr);|  return (void)sr, p;|'
 sabotage damp fx/omx_reverb.h 's|  return omx_pole_rescale(p, OMX_REVERB_DAMP_REFERENCE_RATE, sr);|  return omx_pole_rescale(p, sr, OMX_REVERB_DAMP_REFERENCE_RATE);|'
+arms_wait
 echo "onepole-sabotage.sh: the onepole arm sees all five sabotages"

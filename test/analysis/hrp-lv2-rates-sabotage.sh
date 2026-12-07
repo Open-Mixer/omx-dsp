@@ -45,7 +45,7 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 # sabotage <arm> <check text the arm must fail> <sed expression> [<header>]: the sed edits the shell's header, or the
 # named header of include/omxdsp/analysis (omx_live_shell.h, the code the two live shells share)
 sabotage() {
-  local arm="$1" want="$2" expr="$3" dir="$OUT/$1" HDR="include/omxdsp/analysis/${4:-omx_hrp_lv2.h}"
+  local arm="$1" want="$2" expr="$3" dir="$OUT/$1${ARM_ID:+.$ARM_ID}" HDR="include/omxdsp/analysis/${4:-omx_hrp_lv2.h}"
   mkdir -p "$dir/omxdsp/analysis"
   local copy="$dir/omxdsp/analysis/${4:-omx_hrp_lv2.h}"
   cp "$HDR" "$copy"
@@ -70,6 +70,8 @@ sabotage() {
   echo "hrp-lv2-rates-sabotage.sh: $arm: '$want' fails at all $hit rates"
 }
 
+. "$PKG/tools/arms.sh"
+arms_parallel sabotage
 sabotage due "hop - 1 frames: not due" \
   's|^  if (omx_live_unconsumed(&s->written, &s->consumed) < (uint64_t)s->render.cfg.hop) return 0;$|  if (omx_live_unconsumed(\&s->written, \&s->consumed) + 1u < (uint64_t)s->render.cfg.hop) return 0;|'
 sabotage idle "idle shell: one second out byte for byte" \
@@ -105,3 +107,4 @@ sabotage wants "wants follows the snapshot's bypass" \
   's|^  return a ? omx_hrp_lv2_due(s, a->bypass) : 0;$|  return a ? omx_hrp_lv2_due(s, 0) : 0;|'
 sabotage answer "answer installs the snapshot" \
   's|^  omx_hrp_lv2_install_ask(s, a);$|  (void)0;|'
+arms_wait

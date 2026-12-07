@@ -43,7 +43,7 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 
 # sabotage <arm> <vector that must fail> <sed expression>
 sabotage() {
-  local arm="$1" want="$2" expr="$3" dir="$OUT/$1"
+  local arm="$1" want="$2" expr="$3" dir="$OUT/$1${ARM_ID:+.$ARM_ID}"
   mkdir -p "$dir"
   cp "$UNIT" "$dir/unit.c"
   sed -i "$expr" "$dir/unit.c"
@@ -64,6 +64,8 @@ sabotage() {
   echo "fbs-place-sabotage.sh: $arm: $want fails ($(grep -c '^FAIL' "$dir/log") lines)"
 }
 
+. "$PKG/tools/arms.sh"
+arms_parallel sabotage
 sabotage merge-radius merge-across-the-radius 's/<= p->merge_cents;/<= p->merge_cents + 1.0;/'
 sabotage fade-stage staged-fade 's/begin_stage(p, (uint32_t)k, s->stage + 1u);/begin_stage(p, (uint32_t)k, s->stage + 2u);/'
 sabotage pools-swapped pools-fixed-notch-live-bell 's/const int fixed = p->pool == OMX_FBS_POOL_FIXED;/const int fixed = p->pool != OMX_FBS_POOL_FIXED;/'
@@ -84,4 +86,5 @@ sabotage seat-no-adopt seat-a-restored-band 's/^  s->adopt = !fixed;$/  s->adopt
 sabotage adopt-hold seat-a-restored-band 's/^    s->last_ring_ms = p->now_ms;$/    s->last_ring_ms = 0.0;/'
 sabotage fixed-releases tracked-live-retagged-fixed-stops-releasing 's/^  if (origin == OMX_CURVE_ORIGINS_FBS_FIXED) {$/  if (0 \&\& origin == OMX_CURVE_ORIGINS_FBS_FIXED) {/'
 sabotage adopt-origin seat-live-retag-fixed-before-tick 's/^    if (s->origin != OMX_CURVE_ORIGINS_FBS_LIVE) continue;$/    (void)0;/'
+arms_wait
 echo "fbs-place-sabotage.sh: every rule's arm fails its vector"

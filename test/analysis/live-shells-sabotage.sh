@@ -39,7 +39,7 @@ edit() { sed -z -E -i "$2" "$1"; }
 
 # sabotage <arm> <header> <check text the arm must fail> <sed script>
 sabotage() {
-  local arm="$1" hdr="include/omxdsp/analysis/$2" want="$3" dir="$OUT/$1"
+  local arm="$1" hdr="include/omxdsp/analysis/$2" want="$3" dir="$OUT/$1${ARM_ID:+.$ARM_ID}"
   mkdir -p "$dir/omxdsp/analysis"
   local copy="$dir/omxdsp/analysis/$2"
   cp "$hdr" "$copy"
@@ -63,6 +63,8 @@ sabotage() {
 
 F=omx_fbs_lv2.h
 H=omx_hrp_lv2.h
+. "$PKG/tools/arms.sh"
+arms_parallel sabotage
 sabotage fbs-report-cascade $F 'omx-fbs in report passes the audio bit-exact' 's/omx_live_out\(&s->live, s->mode == OMX_FBS_LV2_REPORT,/omx_live_out(\&s->live, 0,/'
 sabotage fbs-analysing $F 'omx-fbs reports analysing 0' 's/(  s->mode = OMX_FBS_MODES_DEFAULT;)/\1\n  s->analysing = 1;/'
 sabotage fbs-mode-default $F 'omx-fbs reads the mode word back as declared' 's/OMX_FBS_MODES_COUNT - 1, OMX_FBS_MODES_DEFAULT\)/OMX_FBS_MODES_COUNT - 1, OMX_FBS_MODES_REPORT)/'
@@ -76,7 +78,7 @@ sabotage hrp-q $H "omx-hrp's set carries the band's Q" 's/out->q\[b\] = \(float\
 
 # the real-time arm: run() reaching the worker's pass is read red by the thread tags (omx-rt-gate's self-run)
 rt() {
-  local arm="$1" hdr="include/omxdsp/analysis/$2" want="$4" tree="$OUT/$1/tree"
+  local arm="$1" hdr="include/omxdsp/analysis/$2" want="$4" tree="$OUT/$1${ARM_ID:+.$ARM_ID}/tree"
   mkdir -p "$tree"
   git ls-files -z --cached --others --exclude-standard | xargs -0 tar -cf - | tar -xf - -C "$tree"
   cp "$hdr" "$tree/$hdr"
@@ -85,17 +87,19 @@ rt() {
     echo "live-shells-sabotage.sh: FAIL — $arm: the code the sabotage targets in $hdr is gone"
     exit 1
   fi
-  if OMX_CONTRACT_INC="$CONTRACT_INC" make -C "$tree" --no-print-directory rt-gate-selfrun-plain > "$OUT/$1/log" 2>&1; then
+  if OMX_CONTRACT_INC="$CONTRACT_INC" make -C "$tree" --no-print-directory rt-gate-selfrun-plain > "$OUT/$1${ARM_ID:+.$ARM_ID}/log" 2>&1; then
     echo "live-shells-sabotage.sh: FAIL — $arm: the rt-gate self-run passes a run() that calls the worker's pass"
     exit 1
   fi
-  if ! grep -q "RT-THREAD $want" "$tree/build/rt-gate/selfrun-plain.out" "$OUT/$1/log" 2>/dev/null; then
+  if ! grep -q "RT-THREAD $want" "$tree/build/rt-gate/selfrun-plain.out" "$OUT/$1${ARM_ID:+.$ARM_ID}/log" 2>/dev/null; then
     echo "live-shells-sabotage.sh: FAIL — $arm: the self-run failed, but not with RT-THREAD $want"
-    tail -20 "$OUT/$1/log"
+    tail -20 "$OUT/$1${ARM_ID:+.$ARM_ID}/log"
     exit 1
   fi
   echo "live-shells-sabotage.sh: $arm: the self-run reads RT-THREAD $want"
 }
+arms_parallel rt
 rt rt-fbs $F 's#(/\*\*\n \* @brief The audio callback.s whole share)#/** @thread worker */\nstatic inline void omx_fbs_lv2_answer(OmxFbsLv2 *s, const OmxFbsLv2Ask *a, OmxFbsLv2Set *out);\n\1#; s#(  omx_live_out\(&s->live, s->mode == OMX_FBS_LV2_REPORT, in, out, n\);)#  { static OmxFbsLv2Set rt_sabotage; omx_fbs_lv2_answer(s, NULL, \&rt_sabotage); }\n\1#' omx_fbs_lv2_answer
 rt rt-hrp $H 's#(/\*\*\n \* THE AUDIO CALLBACK.S WHOLE SHARE OF HRP)#/** @thread worker */\nstatic inline void omx_hrp_lv2_analyse(OmxHrpLv2 *s, int bypass, OmxHrpLv2Set *out);\n\1#; s#(  omx_live_out\(&s->live, s->mode == OMX_HRP_LV2_REPORT, in, out, n\);)#  { static OmxHrpLv2Set rt_sabotage; omx_hrp_lv2_analyse(s, 0, \&rt_sabotage); }\n\1#' omx_hrp_lv2_analyse
+arms_wait
 echo "live-shells-sabotage.sh: every arm fails its check"

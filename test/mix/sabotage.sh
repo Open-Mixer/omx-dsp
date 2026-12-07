@@ -56,7 +56,7 @@ fi
 echo "mix-sabotage: control — $(grep -oE '^omxdsp_suite: [0-9]+ checks, 0 failed' "$ctl/suite.log") in the mix arms"
 
 run() { # $1 = kernel (its digest name), $2 = arm, $3 = header under omxdsp/mix/, $4 = sed expression
-  local dir="$OUT/$1" h="omxdsp/mix/$3"
+  local dir="$OUT/$1${ARM_ID:+.$ARM_ID}" h="omxdsp/mix/$3"
   rm -rf "$dir" && mkdir -p "$dir"
   cp -r "$PKG/include/omxdsp" "$dir/"
   sed -i "$4" "$dir/$h"
@@ -80,7 +80,7 @@ run() { # $1 = kernel (its digest name), $2 = arm, $3 = header under omxdsp/mix/
 
 # a guard that moves no finite digest (a heal of a non-finite input): only the arm must fail
 run_arm() { # $1 = label, $2 = arm, $3 = header under omxdsp/mix/, $4 = sed expression
-  local dir="$OUT/$1" h="omxdsp/mix/$3"
+  local dir="$OUT/$1${ARM_ID:+.$ARM_ID}" h="omxdsp/mix/$3"
   rm -rf "$dir" && mkdir -p "$dir"
   cp -r "$PKG/include/omxdsp" "$dir/"
   sed -i "$4" "$dir/$h"
@@ -98,6 +98,19 @@ run_arm() { # $1 = label, $2 = arm, $3 = header under omxdsp/mix/, $4 = sed expr
 }
 
 # the pair split is the one kernel of the axis and the ring: its sabotage moves the stereo digests AND the surround arm
+# a contract check that only a broken body can trip: the sabotage breaks the body, and the arm must
+# fail with the ledger naming the check (the arm prints what it got)
+run_token() { # $1 = label, $2 = arm, $3 = header under omxdsp/mix/, $4 = sed expression, $5 = "stage kind token"
+  run_arm "$1" "$2" "$3" "$4"
+  if ! grep -qF "got [${5%% *}] ${5#* }" "$OUT/$1${ARM_ID:+.$ARM_ID}/suite.log"; then
+    echo "mix-sabotage: FAIL — the $1 sabotage did not trip $5"
+    exit 1
+  fi
+  echo "mix-sabotage: $1 — the ledger names $5"
+}
+
+. "$PKG/tools/arms.sh"
+arms_parallel run run_arm run_token
 run pan mix_pan_law omx_pan_law.h 's|  \*g_far = sinf(theta);|  *g_far = sinf(theta) * 0.9999f;|'
 run_arm surround_split mix_surround omx_pan_law.h 's|  \*g_far = sinf(theta);|  *g_far = sinf(theta) * 0.9999f;|'
 run lcr mix_pan_law omx_pan_law.h 's|  const float phantom = sqrtf(phantom_sq);|  const float phantom = sqrtf(phantom_sq) * 0.9999f;|'
@@ -114,17 +127,6 @@ run bus_sum mix_bus_sum omx_bus_sum.h 's|  for (uint32_t i = 0; i < n; i++) y\[i
 run bus_sum mix_bus_sum omx_bus_sum.h 's|  for (uint32_t i = 0; i < n; i++) y\[i\] += (a\[i\] + b\[i\]) \* (g0 + step \* (float)i);|  for (uint32_t i = 0; i < n; i++) y[i] += (a[i] + 0.5f * b[i]) * (g0 + step * (float)i);|'
 run_arm bus_sum_heal mix_bus_sum omx_bus_sum.h 's|  const float g1 = isfinite(e->g_cur) ? e->g_cur : 0.0f;|  const float g1 = e->g_cur;|'
 run_arm bus_sum_heal_prev mix_bus_sum omx_bus_sum.h 's|  const float g0 = isfinite(e->g_prev) ? e->g_prev : 0.0f;|  const float g0 = e->g_prev;|'
-# a contract check that only a broken body can trip: the sabotage breaks the body, and the arm must
-# fail with the ledger naming the check (the arm prints what it got)
-run_token() { # $1 = label, $2 = arm, $3 = header under omxdsp/mix/, $4 = sed expression, $5 = "stage kind token"
-  run_arm "$1" "$2" "$3" "$4"
-  if ! grep -qF "got [${5%% *}] ${5#* }" "$OUT/$1/suite.log"; then
-    echo "mix-sabotage: FAIL — the $1 sabotage did not trip $5"
-    exit 1
-  fi
-  echo "mix-sabotage: $1 — the ledger names $5"
-}
-
 run rt_load mix_rt_load omx_rt_load.h 's|#define OMX_RT_LOAD_SMOOTHING 0.9f|#define OMX_RT_LOAD_SMOOTHING 0.8f|'
 run rt_load mix_rt_load omx_rt_load.h 's|  return (seeded \&\& xrun_ns > seen_ns) ? 1u : 0u;|  return (seeded \&\& xrun_ns >= seen_ns) ? 1u : 0u;|'
 run split mix_coef omx_mix_coef.h 's|    omx_pan_gains(l, pan, divergence, img);|    omx_pan_gains(l, -pan, divergence, img);|'
@@ -167,4 +169,5 @@ run slew_hold mix_slew omx_slew.h 's/    if (h < t || xl != 0.0f || xr != 0.0f) 
 run_arm slew_step mix_slew omx_slew.h 's|1000.0f / (ms \* sr)|1000.0f / (ms * (sr + 1000.0f))|'
 run_arm slew_heal_tgt mix_slew omx_slew.h 's|  const float t = tgt - tgt == 0.0f ? tgt : 0.0f;|  const float t = tgt;|'
 run_arm slew_heal_cur mix_slew omx_slew.h 's|  float g = \*cur - \*cur == 0.0f ? \*cur : 0.0f;|  float g = *cur;|'
+arms_wait
 echo "mix-sabotage: every kernel's sabotage turns its oracle and its digests red"

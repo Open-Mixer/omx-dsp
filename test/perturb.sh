@@ -72,7 +72,7 @@ $CC $CFLAGS $PDEFS $CINC -I"$GEN" -DOMX_CONTRACTS -o "$OUT/control" "$HERE/omxds
 # 1/sqrt2, and both tolerances moved to 1e-12 — each a copy of the whole include directory with ONE
 # define changed, each built against the same source with the define naming what moved.
 perturb_one() { # <name> <sed expression> <define>
-  local dir="$OUT/$1"
+  local dir="$OUT/$1${ARM_ID:+.$ARM_ID}"
   rm -rf "$dir" && mkdir -p "$dir/omxdsp"
   cp "$REAL" "$dir/$DEFS"
   sed -i "$2" "$dir/$DEFS"
@@ -81,6 +81,9 @@ perturb_one() { # <name> <sed expression> <define>
   $CC $CFLAGS $PDEFS -I"$dir" $CINC -I"$GEN" -DOMX_CONTRACTS -D"$3"=1 -o "$dir/perturbed" "$HERE/omxdsp_perturb.c" -lm
   "$dir/perturbed"
 }
+. "$PKG/tools/arms.sh"
+arms_parallel perturb_one
 perturb_one xover-q 's|^#define OMX_XOVER_LR4_SECTION_Q_DOUBLE .*|#define OMX_XOVER_LR4_SECTION_Q_DOUBLE 0.6|' OMXDSP_PERTURBED_XOVER_Q
 perturb_one tolerances 's|^#define OMX_ALLPASS_UNITY_TOLERANCE .*|#define OMX_ALLPASS_UNITY_TOLERANCE 1e-12f|; s|^#define OMX_XOVER_PARTITION_TOLERANCE .*|#define OMX_XOVER_PARTITION_TOLERANCE 1e-12f|' OMXDSP_PERTURBED_TOLERANCES
+arms_wait
 echo "perturb.sh: the C followed every perturbed declaration and the control followed the real one"

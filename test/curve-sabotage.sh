@@ -40,7 +40,7 @@ bash "$PKG/tools/kernels-gen.sh" "$OUT/gen" >/dev/null
 H=omxdsp/omx_curve.h
 
 run() { # $1 = name, $2 = sed expression
-  local dir="$OUT/$1"
+  local dir="$OUT/$1${ARM_ID:+.$ARM_ID}"
   rm -rf "$dir" && mkdir -p "$dir"
   cp -r "$PKG/include/omxdsp" "$dir/"
   sed -i "$2" "$dir/$H"
@@ -62,6 +62,8 @@ run() { # $1 = name, $2 = sed expression
   echo "curve-sabotage: $1 — $(grep -cE '^FAIL \[curve(-drive|-time)?\]' "$log") curve checks fail, as they must"
 }
 
+. "$PKG/tools/arms.sh"
+arms_parallel run
 run khz 's|  case OMX_CURVE_UNITS_KHZ: return t->value \* 1000.0;|  case OMX_CURVE_UNITS_KHZ: return t->value * 1024.0;|'
 run band-on 's|    bands\[used\].on = on ? omx_curve_term_value(on) != 0.0 : 1;|    bands[used].on = 1;|'
 run makeup 's|    y\[i\] = lv + (double)g + mk;|    y[i] = lv + (double)g + 0.0 * mk;|'
@@ -82,4 +84,5 @@ run drive-tone 's|tone ? (float)omx_curve_term_value(tone) : -1.0f,|tone ? (floa
 run drive-extents 's|    lo = OMX_CURVE_EXTENTS_DRIVE_LEVEL_MIN_DB;|    lo = -80.0;|'
 run time-feedback 's|      const double lin = wet > 0.0 \&\& f >= 0.0 ? wet \* pow(f, (double)(k - 1u)) : 0.0;|      const double lin = wet > 0.0 \&\& f >= 0.0 ? wet * pow(f, (double)k) : 0.0;|'
 run time-predelay 's|    double lv = t < pre_ms \|\| t >= end_ms ? floor_db : top_db + slope_db_per_ms \* (t - pre_ms);|    double lv = t >= end_ms ? floor_db : top_db + slope_db_per_ms * (t - pre_ms);|'
+arms_wait
 echo "curve-sabotage: all twenty sabotages are caught"

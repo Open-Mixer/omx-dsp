@@ -38,7 +38,7 @@ build "$PKG/include" "$OUT/control"
   || { echo "curve-vectors-sabotage: FAIL — the control (the real headers) is red"; cat "$OUT/control.log"; exit 1; }
 
 run() { # $1 = name, $2 = header under include/omxdsp, $3 = sed expression
-  local dir="$OUT/$1"
+  local dir="$OUT/$1${ARM_ID:+.$ARM_ID}"
   rm -rf "$dir" && mkdir -p "$dir"
   cp -r "$PKG/include/omxdsp" "$dir/"
   sed -i "$3" "$dir/omxdsp/$2"
@@ -63,6 +63,8 @@ run() { # $1 = name, $2 = header under include/omxdsp, $3 = sed expression
   fi
 }
 
+. "$PKG/tools/arms.sh"
+arms_parallel run
 run makeup omx_curve.h 's|    y\[i\] = lv + (double)g + mk;|    y[i] = lv + (double)g + 0.0 * mk;|'
 run limiter-ratio omx_curve.h 's|  const float r = ratio ? (float)omx_curve_term_value(ratio) : INFINITY, k|  const float r = ratio ? (float)omx_curve_term_value(ratio) : 4.0f, k|'
 run soft-knee omx_gaincomp.h 's|  const float k2 = omx_fm_select(soft, 2.0f \* p->knee_db, 1.0f);|  const float k2 = omx_fm_select(soft, p->knee_db, 1.0f);|'
@@ -72,4 +74,5 @@ run time-feedback omx_curve.h 's|      const double lin = wet > 0.0 \&\& f >= 0.
 run pingpong-leg omx_curve.h 's|!pingpong ? OMX_CURVE_LEGS_BOTH : (k \& 1u) ? OMX_CURVE_LEGS_LEFT : OMX_CURVE_LEGS_RIGHT|!pingpong ? OMX_CURVE_LEGS_BOTH : (k \& 1u) ? OMX_CURVE_LEGS_RIGHT : OMX_CURVE_LEGS_LEFT|'
 run precision omx_curve_json.h 's|snprintf(tmp, sizeof tmp, "%.17g", v)|snprintf(tmp, sizeof tmp, "%.6g", v)|'
 run code-word omx_curve_json.h 's|"ok",          "kindUnknown",   "termMissing",|"ok",          "kindUnknown",   "kindUnknown",|'
+arms_wait
 echo "curve-vectors-sabotage: all nine sabotages are caught"

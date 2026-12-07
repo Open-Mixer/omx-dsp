@@ -56,7 +56,7 @@ if [ "$rc" -ne 0 ]; then
 fi
 
 sabotage() { # name header (relative to include/omxdsp) arm sed-expression
-  local name=$1 hdr=$2 arm=$3 expr=$4 d="$OUT/$1" rc n
+  local name=$1 hdr=$2 arm=$3 expr=$4 d="$OUT/$1${ARM_ID:+.$ARM_ID}" rc n
   mkdir -p "$d"
   cp -r "$PKG/include/omxdsp" "$d/"
   sed -i "$expr" "$d/omxdsp/$hdr"
@@ -78,6 +78,8 @@ sabotage() { # name header (relative to include/omxdsp) arm sed-expression
   echo "automix-sabotage.sh: sabotage '$name': $arm went red on $n checks"
 }
 
+. "$PKG/tools/arms.sh"
+arms_parallel sabotage
 sabotage unity mix/omx_automix.h mix_automix 's|    g = sqrtf(q < 1.0f ? q : 1.0f);|    g = 1.0f + 0.0f * q;|'
 sabotage amplitude mix/omx_automix.h mix_automix 's|    g = sqrtf(q < 1.0f ? q : 1.0f);|    g = q < 1.0f ? q : 1.0f;|'
 sabotage release mix/omx_automix.h mix_automix 's|kr = 1.0f - k->release;|kr = 1.0f - k->attack;|'
@@ -87,4 +89,5 @@ sabotage gate mix/omx_loudness_rider.h mix_loudness_rider 's|  const int open = 
 sabotage span mix/omx_loudness_rider.h mix_loudness_rider 's|r->meter.subs - r->open_since, NULL)|OMX_LOUDNESS_SHORT_TERM, NULL)|'
 sabotage deadband mix/omx_loudness_rider.h mix_loudness_rider 's|r->boost, r->hold, r->step_db)|r->boost, 0.0f, r->step_db)|'
 sabotage range mix/omx_loudness_rider.h mix_loudness_rider 's|r->cut, r->boost, r->hold|r->cut, 24.0f, r->hold|'
+arms_wait
 echo "automix-sabotage.sh: the automix and rider arms see all nine sabotages"

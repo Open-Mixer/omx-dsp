@@ -27,7 +27,7 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 
 # sabotage <engine> <file> <sed expression>
 sabotage() {
-  local engine="$1" file="$2" expr="$3" dir="$OUT/$1"
+  local engine="$1" file="$2" expr="$3" dir="$OUT/$1${ARM_ID:+.$ARM_ID}"
   mkdir -p "$dir/omxdsp/analysis"
   local copy="$dir/omxdsp/analysis/$(basename "$file")"
   [ "${file#src/}" != "$file" ] && copy="$dir/$(basename "$file")"
@@ -55,6 +55,8 @@ sabotage() {
   echo "sabotage.sh: $engine: a sabotaged $(basename "$file") moves its digests at all $moved rates"
 }
 
+. "$PKG/tools/arms.sh"
+arms_parallel sabotage
 sabotage fbs src/omx_fbs_detect.c \
   's|^  c.level_db = to_db(m\[bin\]);$|  c.level_db = to_db(m[bin]) + 0.5;|'
 sabotage rta include/omxdsp/analysis/omx_rta.h \
@@ -63,3 +65,4 @@ sabotage render include/omxdsp/analysis/omx_hrp_render.h \
   's|^      if (deviation > r->cfg.baseline.step_db) {$|      if (deviation > 0.0f) {|'
 sabotage live include/omxdsp/analysis/omx_hrp_lv2.h \
   's|^        cand\[n\].freq_hz = f0 \* (float)(k + 1u);$|        cand[n].freq_hz = f0 * (float)(k + 1u) * 1.01f;|'
+arms_wait

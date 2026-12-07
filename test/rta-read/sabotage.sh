@@ -15,7 +15,6 @@ SRC="$HERE/../../tools/omx-rta-read/omx-rta-read.c"
 CC="${CC:-cc}"
 S="$(mktemp -d "${TMPDIR:-/tmp}/rta-read-sabotage.XXXXXX")"
 trap 'rm -rf "$S"' EXIT
-fail=0
 
 run() { # run <name> <expected red checks, space separated> <sed>...
   local name="$1" want="$2"; shift 2
@@ -23,25 +22,28 @@ run() { # run <name> <expected red checks, space separated> <sed>...
   for e in "$@"; do
     cp "$S/$name.c" "$S/$name.prev"
     sed -i "$e" "$S/$name.c"
-    if cmp -s "$S/$name.prev" "$S/$name.c"; then echo "rta-read-sabotage: FAIL $name: a sed matched nothing: $e"; fail=1; return; fi
+    if cmp -s "$S/$name.prev" "$S/$name.c"; then echo "rta-read-sabotage: FAIL $name: a sed matched nothing: $e"; return 1; fi
   done
   # shellcheck disable=SC2086
   if ! $CC $CFLAGS_READ $(pkg-config --cflags jack) -o "$S/$name" "$S/$name.c" -lm $(pkg-config --libs jack) 2> "$S/$name.cc"; then
-    echo "rta-read-sabotage: FAIL $name does not build"; sed 's/^/  /' "$S/$name.cc" | head; fail=1; return
+    echo "rta-read-sabotage: FAIL $name does not build"; sed 's/^/  /' "$S/$name.cc" | head; return 1
   fi
-  bash "$HERE/null-test.sh" "$S/$name" "$F" > "$S/$name.out" 2>&1 && { echo "rta-read-sabotage: FAIL the null test passed with $name"; fail=1; return; }
+  bash "$HERE/null-test.sh" "$S/$name" "$F" > "$S/$name.out" 2>&1 && { echo "rta-read-sabotage: FAIL the null test passed with $name"; return 1; }
   for w in $want; do
-    grep -q "^null-test: FAIL $w" "$S/$name.out" || { echo "rta-read-sabotage: FAIL $name was not caught by the $w check"; fail=1; return; }
+    grep -q "^null-test: FAIL $w" "$S/$name.out" || { echo "rta-read-sabotage: FAIL $name was not caught by the $w check"; return 1; }
   done
   echo "rta-read-sabotage: $name — $(grep -c '^null-test: FAIL' "$S/$name.out") checks fail ($want among them), as they must"
 }
 
 CFLAGS_READ="$*"
+OUT="$S"; ARMS_SLOT_DIR="$S/slots"   # where arms.sh keeps its logs and its slots
+. "$HERE/../../tools/arms.sh"
+arms_parallel run
 run leak "structural audio" \
   's|^static struct tap taps\[TAPS\];|static struct tap taps[TAPS];\nstatic jack_port_t *leak;|' \
   's|^  atomic_store_explicit(&frames_total,|  if (leak) { float *o = jack_port_get_buffer(leak, n); for (jack_nframes_t i = 0; i < n; i++) o[i] = 1e-3f; }\n  atomic_store_explicit(\&frames_total,|' \
   's|^  for (uint32_t l = 0; l < taps\[TAP_PRE\].legs; l++) follow_feeders(c, &taps\[TAP_PRE\].leg\[l\]);|&\n  leak = jack_port_register(c, "leak", JACK_DEFAULT_AUDIO_TYPE, JackPortIsOutput, 0);\n  if (leak \&\& taps[TAP_PRE].legs) jack_connect(c, jack_port_name(leak), taps[TAP_PRE].leg[0].watch);|'
 run offset "instant" \
   's|^      tap_window(&taps\[t\], pos, win.block, n);|      tap_window(\&taps[t], t == TAP_PRE ? pos - 256u : pos, win.block, n);|'
-[ "$fail" -eq 0 ] && echo "rta-read-sabotage: both sabotages are caught"
-exit "$fail"
+arms_wait || exit 1
+echo "rta-read-sabotage: both sabotages are caught"

@@ -30,7 +30,7 @@ one() { # $1 = name, $2 = copy dir, $3 = file under the copy, $4 = sed expressio
 }
 
 run() { # $1 = name, then pairs of (file under the copy, sed expression); SAB_LINK overrides the link flags
-  local name="$1" dir="$OUT/$1"
+  local name="$1" dir="$OUT/$1${ARM_ID:+.$ARM_ID}"
   shift
   rm -rf "$dir" && mkdir -p "$dir"
   cp -r "$PKG/include" "$PKG/door" "$dir/"
@@ -49,11 +49,15 @@ run() { # $1 = name, then pairs of (file under the copy, sed expression); SAB_LI
 
 V=include/omxdsp/mix/omx_meter_view.h
 D=door/omxdsp_meter_view_door.c
+. "$PKG/tools/arms.sh"
+arms_parallel run
 run per-change "$V" 's|  v->elapsed_s += dt_s > 0.0 ? dt_s : 0.0;|  v->elapsed_s += (dt_s > 0.0 \&\& f != v->live) ? dt_s : 0.0;|'
 run clip "$V" 's|  v->clip = v->clip \|\| clip;|  v->clip = clip;|'
 run args "$D" 's|return omx_meter_view_step(v, fill, dt_s, fall_db_per_s, floor_db);|return omx_meter_view_step(v, fill, dt_s, -floor_db, -fall_db_per_s);|'
 run export door/omxdsp-view.map 's|^    omxdsp_meter_view_clip_clear;$|&\n    omxdsp_meter_view_clamp;|' \
   "$D" 's|^OMXDSP_VIEW_API void omxdsp_meter_view_clip_clear(struct omx_meter_view \*v) {$|OMXDSP_VIEW_API double omxdsp_meter_view_clamp(double x);\nOMXDSP_VIEW_API double omxdsp_meter_view_clamp(double x) { return omx_meter_view_clamp(x); }\n&|'
-grep -q '^FAIL \[view_door\] the door exports' "$OUT/export/test.log" || { echo "view-door-sabotage: FAIL — the fifth symbol was not named"; exit 1; }
 SAB_LINK="${LINK//libomxdsp-view.so.0/libomxdsp-view.so.1}" run soname
+arms_wait
+# the export arm's log is its own, named with its arm number
+grep -q '^FAIL \[view_door\] the door exports' "$OUT"/export.*/test.log || { echo "view-door-sabotage: FAIL — the fifth symbol was not named"; exit 1; }
 echo "view-door-sabotage: all five sabotages are caught"

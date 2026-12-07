@@ -28,7 +28,7 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 bash "$PKG/tools/kernels-gen.sh" "$OUT" >/dev/null
 
 sabotage() { # name sed-expression
-  local name=$1 expr=$2 d="$OUT/$1" rc=0
+  local name=$1 expr=$2 d="$OUT/$1${ARM_ID:+.$ARM_ID}" rc=0
   mkdir -p "$d/omxdsp"
   cp -r "$PKG"/include/omxdsp/. "$d/omxdsp/"
   sed -i "$expr" "$d/omxdsp/omx_fdelay.h"
@@ -55,6 +55,8 @@ sabotage() { # name sed-expression
 }
 
 # §1: "The exact branch above is deliberately NOT flushed." Flush it.
+. "$PKG/tools/arms.sh"
+arms_parallel sabotage
 sabotage exact 's|    return l->ring\[idx\];|    return omx_flush(l->ring[idx]);|'
 # §1: the order is a parameter; the runtime instantiation is where order 5 is chosen.
 sabotage order 's|  else omx_fdelay_lagrange_body(order, f, c);|  else omx_fdelay_lagrange_body(order == 5 ? 3 : order, f, c);|'
@@ -62,4 +64,5 @@ sabotage order 's|  else omx_fdelay_lagrange_body(order, f, c);|  else omx_fdela
 sabotage zerotap 's|    if (c\[k\] != 0.0f) acc += c\[k\] \* l->ring\[t\];|    acc += c[k] * l->ring[t];|'
 # #57: tick_pair's second read is the right line's, not the left's again.
 sabotage pair 's|  omx_fdelay_read_pair(a, b, delay, ya, yb);|  omx_fdelay_read_pair(a, a, delay, ya, yb);|'
+arms_wait
 echo "fdelay-sabotage.sh: the fdelay arm sees all four sabotages"

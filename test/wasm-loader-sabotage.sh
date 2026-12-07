@@ -21,7 +21,7 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 "$NODE" "$PKG/tools/wasm-loader-check.mjs" "$SHARE" "$TS" >/dev/null || { echo "wasm-loader-sabotage: FAIL — the control is red"; exit 1; }
 
 run() { # $1 = name, $2 = the sabotage (a shell command on the copy in $dir), $3 = a name the red must carry
-  local dir="$OUT/$1"
+  local dir="$OUT/$1${ARM_ID:+.$ARM_ID}"
   rm -rf "$dir" && mkdir -p "$dir"
   cp -R "$SHARE/." "$dir/"
   (cd "$dir" && eval "$2")
@@ -33,8 +33,11 @@ run() { # $1 = name, $2 = the sabotage (a shell command on the copy in $dir), $3
   echo "wasm-loader-sabotage: $1 — red, naming $3"
 }
 
+. "$PKG/tools/arms.sh"
+arms_parallel run
 run noloader 'rm -rf dist' 'dist/index.js'
 run nomodule 'rm -f wasm/omx-dsp.wasm' 'wasm/omx-dsp.wasm'
 run drift 'printf "\n// hand edit\n" >> dist/index.js' 'dist/index.js: differs from the file npm publishes'
 run extra 'printf "export {};\n" > dist/hand.js' 'dist/hand.js: installed but not published by npm'
+arms_wait
 echo "wasm-loader-sabotage: all four sabotages are caught"

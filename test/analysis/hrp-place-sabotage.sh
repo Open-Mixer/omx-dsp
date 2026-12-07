@@ -44,7 +44,7 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 
 # sabotage <arm> <line that must fail> <sed expression>
 sabotage() {
-  local arm="$1" want="$2" expr="$3" dir="$OUT/$1"
+  local arm="$1" want="$2" expr="$3" dir="$OUT/$1${ARM_ID:+.$ARM_ID}"
   mkdir -p "$dir"
   cp "$UNIT" "$dir/unit.c"
   sed -i "$expr" "$dir/unit.c"
@@ -66,6 +66,8 @@ sabotage() {
   echo "hrp-place-sabotage.sh: $arm: $want fails ($(grep -c '^FAIL' "$dir/log") lines)"
 }
 
+. "$PKG/tools/arms.sh"
+arms_parallel sabotage
 sabotage refuse-q q-nan 's/^  if (!usable(q)) return 1;$/  (void)q;/'
 sabotage refuse-cut cut-negative 's/l->max_cut_db < 0.0) return 1;/l->max_cut_db < -1.0e9) return 1;/'
 sabotage refuse-boost boost-negative 's/l->max_boost_db < 0.0) return 1;/l->max_boost_db < -1.0e9) return 1;/'
@@ -83,4 +85,5 @@ sabotage cap-tie cap-tie-lower-harmonic 's/return a->harmonic < b->harmonic;/ret
 sabotage step-size plant-first-move 's/return current + sign \* (double)OMX_HRP_GAIN_STEP_DB;/return current + sign * 1.5 * (double)OMX_HRP_GAIN_STEP_DB;/'
 sabotage step-float doubles-not-floats 's/return current + sign \* (double)OMX_HRP_GAIN_STEP_DB;/return (double)((float)current + (float)sign * (float)OMX_HRP_GAIN_STEP_DB);/'
 sabotage step-nan nan-target 's/delta < 0.0 ? -1.0 : delta;/delta < 0.0 ? -1.0 : 0.0;/'
+arms_wait
 echo "hrp-place-sabotage.sh: every rule's arm fails its line"

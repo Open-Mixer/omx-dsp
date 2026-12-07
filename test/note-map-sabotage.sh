@@ -30,7 +30,7 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 bash "$PKG/tools/kernels-gen.sh" "$OUT" >/dev/null
 
 sabotage() { # name sed-expression
-  local name=$1 expr=$2 d="$OUT/$1" rc=0
+  local name=$1 expr=$2 d="$OUT/$1${ARM_ID:+.$ARM_ID}" rc=0
   mkdir -p "$d/omxdsp"
   cp -r "$PKG"/include/omxdsp/. "$d/omxdsp/"
   sed -i "$expr" "$d/omxdsp/omx_note_map.h"
@@ -56,6 +56,8 @@ sabotage() { # name sed-expression
   echo "note-map-sabotage.sh: sabotage '$name': the note_map arm went red on $n checks"
 }
 
+. "$PKG/tools/arms.sh"
+arms_parallel sabotage
 sabotage soft 's|out = omx_note_isqrt_round(127 \* v);|out = omx_note_isqrt_round(126 * v);|'
 sabotage hard 's|out = (2 \* v \* v + 127) / 254;|out = (2 * v * v) / 254;|'
 sabotage fixed 's|case OMX_VELOCITY_FIXED: out = fixed;|case OMX_VELOCITY_FIXED: out = fixed > 1 ? fixed - 1 : fixed;|'
@@ -68,4 +70,5 @@ sabotage omni 's|return m->leg.channel == OMX_NOTE_CHANNEL_OMNI \|\| |return |'
 sabotage wrap 's|if (to < 0 \|\| to > 127) {|if (0) {|'
 sabotage count 's|      m->out_of_range++;|      (void)0;|'
 sabotage release 's|      omx_note_map_mark(m, c, k, 0);|      (void)0;|'
+arms_wait
 echo "note-map-sabotage.sh: the note_map arm sees all twelve sabotages"

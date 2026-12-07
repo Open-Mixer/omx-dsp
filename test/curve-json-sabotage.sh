@@ -32,7 +32,7 @@ bash "$PKG/tools/kernels-gen.sh" "$OUT/gen" >/dev/null
 H=omxdsp/omx_curve_json.h
 
 run() { # $1 = name, $2 = sed expression
-  local dir="$OUT/$1"
+  local dir="$OUT/$1${ARM_ID:+.$ARM_ID}"
   rm -rf "$dir" && mkdir -p "$dir"
   cp -r "$PKG/include/omxdsp" "$dir/"
   sed -i -z "$2" "$dir/$H"   # -z: the whole file is one record, so a sabotage may span lines; each targets its first match
@@ -54,6 +54,8 @@ run() { # $1 = name, $2 = sed expression
   echo "curve-json-sabotage: $1 — $(grep -c '^FAIL \[curve-json\]' "$log") curve-json checks fail, as they must"
 }
 
+. "$PKG/tools/arms.sh"
+arms_parallel run
 run trailing 's|  if (c->p != c->end) return (c->bad = 1), 0;|  (void)0;|'
 run leading-zero 's|  if (\*c->p == .0.) {|  if (0) {|'
 run unknown-key 's|rq->tempo_bpm)) return 0;\n      } else {|rq->tempo_bpm)) return 0;\n      } else if (strcmp(key, "x") == 0) {\n        double skip;\n        if (!omx_curve_json_number(c, \&skip)) return 0;\n      } else {|'
@@ -66,4 +68,5 @@ run fraction 's|  if (!(v >= 0.0 \&\& v <= max \&\& v == floor(v))) return (c->b
 run locale-lit 's|  memcpy(o->buf + o->n, s, len);|  memcpy(o->buf + o->n, s, len);\n  for (size_t i = 0; i < len; i++)\n    if (o->buf[o->n + i] == o->point) o->buf[o->n + i] = \x27.\x27;|'
 run dup-key 's|        if (have_terms) return (c->bad = 1), 0;|        (void)0;|'
 run dup-value 's|        if (have_value) return (c->bad = 1), 0;|        (void)0;|'
+arms_wait
 echo "curve-json-sabotage: all twelve sabotages are caught"
