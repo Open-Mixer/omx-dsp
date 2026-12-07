@@ -36,7 +36,7 @@ jobs:
   # The cells the Debian and Fedora jobs below run on: the quick set's alone while OMX_RELEASE_MATRIX is quick, the whole
   # matrix when it is full (check-matrix; each cell carries its image, architecture and runner).
   checks:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.OMX_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     outputs:
       cells: ${{ steps.m.outputs.cells }}
@@ -62,7 +62,7 @@ jobs:
   # tools/test/workflow-lint-job-check.sh holds them here and nowhere else.
   lint:
     name: the licence headers, no ceiling and no hand-kept floor
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.OMX_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -309,7 +309,7 @@ jobs:
   # omx-contract package published on the channel, at the tag of the version installed (no version typed here).
   contract:
     name: data/ read back through omx-contract's reader, the committed header its render
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.OMX_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 10
     container:
       image: fedora:45  # tool image: one run of omx-contract's reader, renderer and proof over data/, the whole repository at once; not a release cell
@@ -391,7 +391,7 @@ jobs:
   # libomx-contract-dev from the channel, found by pkg-config (no version typed).
   fuzz:
     name: fuzz (60 s per harness)
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.OMX_RUNNER || 'ubuntu-latest' }}
     # a backstop: six harnesses of 60 s, their build, and the three proofs, which run seeds only, end well inside this
     timeout-minutes: 30
     # a Debian container: the channel serves Debian, and the job installs omx-contract's header from it
