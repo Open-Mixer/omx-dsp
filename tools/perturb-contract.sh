@@ -6,7 +6,7 @@
 # whose declared values were MOVED somewhere else, and go red where the code restates one (R-094; owner 2026-12-06:
 # every default is a declaration in our contracts, never a literal).
 #
-# <dir> is one include directory: <dir>/omxcontract/ (omx-contract's headers, omx_contract_limits.h moved) and
+# <dir> is one include directory: <dir>/omxcontract/ (omx-contract's headers, omx_contract.h moved) and
 # <dir>/omxdsp/omxdsp_definitions.h (omx-dsp's own definitions, moved). Nothing here moves a value: the move is made
 # once, by the rule table that renders <dir>, and a nightly job runs this target twice, on an unmoved directory (the control) and on
 # the moved one. A red on the moved directory alone names a copy here.
@@ -25,7 +25,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 INC="${OMX_CONTRACT_INC:-}"
 [ -n "$INC" ] || { echo "perturb-contract: OMX_CONTRACT_INC is unset: name the include directory of a (moved) contract render" >&2; exit 2; }
-[ -f "$INC/omxcontract/omx_contract_limits.h" ] || { echo "perturb-contract: OMX_CONTRACT_INC=$INC has no omxcontract/omx_contract_limits.h" >&2; exit 2; }
+[ -f "$INC/omxcontract/omx_contract.h" ] || { echo "perturb-contract: OMX_CONTRACT_INC=$INC has no omxcontract/omx_contract.h" >&2; exit 2; }
 INC="$(cd "$INC" && pwd)"
 BUILD_DIR="${BUILD:-build}"
 case "$BUILD_DIR" in /*) ;; *) BUILD_DIR="$HERE/$BUILD_DIR" ;; esac
