@@ -15,6 +15,9 @@ printf '#!/bin/sh\necho "$@" >> "%s/dnf.log"\nexit 0\n' "$t" > "$t/bin/dnf"
 printf '#!/bin/sh\nexit 1\n' > "$t/bin/pkg-config"
 chmod +x "$t/bin/"*
 echo '[fake-channel]' > "$t/fake.repo"
+# The caller's environment is not the test's: the CI job exports OMX_INSTALL_CONFINED_INNER=1 for the whole job, which would skip
+# the outer (podman) branch, and a declared channel there would leak into the control. Each call below sets what it tests.
+unset OMX_INSTALL_CONFINED_INNER OMX_INSTALL_CONFINED_REPO OMX_INSTALL_CONFINED_CHANNEL_REPO
 fail=0; ck() { if eval "$2"; then echo "ok: $1"; else echo "FAIL: $1"; fail=1; fi; }
 PATH="$t/bin:$PATH" OMX_INSTALL_CONFINED_REPO="$t/fake.repo" bash "$HERE/tools/install-confined.sh" >/dev/null 2>&1
 ck "outer mounts the declared channel repo" 'grep -q -- "-v $t/fake.repo:/etc/yum.repos.d/openmixer-channel.repo:ro" "$t/podman.log"'
