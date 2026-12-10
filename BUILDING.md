@@ -363,5 +363,6 @@ What it cannot see:
 
 `packaging/omx-dsp.spec` (RPM, `omx-dsp-devel`) and `debian/` (`libomxdsp-dev`). A `v<version>`
 tag releases both through the OpenMixer release workflows; the version is
-`OMXDSP_VERSION_*` in `include/omxdsp/omxdsp.h`, the spec's `Version:` and the top of
-`debian/changelog`, and CI refuses them disagreeing.
+`OMXDSP_VERSION_*` in `include/omxdsp/omxdsp.h`, the spec's `Version:`, the top of
+`debian/changelog` and `ts/package.json`: the sites are listed in `version-sites.txt`, ops
+`devel-bump.py` moves every one in a raise, and CI (the `version-sites` action of Open-Mixer/.github) refuses them disagreeing.
