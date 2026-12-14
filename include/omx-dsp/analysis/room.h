@@ -109,6 +109,8 @@ typedef struct {
  * @note Allocation-free, O(n). Thread-safe on distinct buffers.
  * @twin roomTransferAccumulate
  * @thread control
+ * PRE: none (a short run, a shape mismatch, an empty band or no shared energy is a refusal returned).
+ * POST: OMX_ANALYSIS_OK with `out` written in full, or a refusal with `out` unread by the caller.
  */
 enum omx_analysis_refusal omx_room_transfer(const OmxXspec *a, uint32_t min_frames, double low_hz, double high_hz,
                                             OmxRoomAccum *out);

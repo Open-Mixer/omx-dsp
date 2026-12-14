@@ -30,7 +30,7 @@ check() {
       done
     done < <(sed -n 's/^[[:space:]]*#[[:space:]]*include[[:space:]]*["<]\([^">]*\)[">].*/\1/p' "$inc/$f")
   done
-  (cd "$inc" && find omxdsp -name '*.h' | sort) | while IFS= read -r f; do
+  (cd "$inc" && find omx-dsp -name '*.h' | sort) | while IFS= read -r f; do
     [ -z "${seen[$f]:-}" ] || continue
     rel="${f#omx-dsp/}"
     if grep -vE '^[[:space:]]*(#|$)' "$list" | awk -v r="$rel" '

@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 const TS = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = join(TS, '..', 'data', 'kernels');
 const PRIM = join(TS, '..', 'data', 'primitives');
-const HEADER = join(TS, '..', 'include', 'omxdsp', 'definitions.h');
+const HEADER = join(TS, '..', 'include', 'omx-dsp', 'definitions.h');
 const OUT = join(TS, 'src', 'definitions.ts');
 /** data file -> the constants of it a twin reads */
 const CONSTANTS = {
