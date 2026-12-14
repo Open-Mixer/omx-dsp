@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 Name: omx-dsp
-Version: 0.35.1
+Version: 0.36.0
 Release: %{?omx_build}%{!?omx_build:1}%{?dist}
 License: GPL-3.0-or-later
 Summary: The audio toolbox of the OpenMixer console, as a real-time-safe C library
@@ -203,6 +203,15 @@ npm_config_engine_strict=true %make_install PREFIX=%{_prefix} LIBDIR=%{_libdir} 
 %{_datadir}/omx-dsp/catalogs/
 
 %changelog
+* Mon Dec 14 2026 Pau Aliagas <linuxnow@gmail.com> - 0.36.0-1
+- the naming standard (omx-contract docs/naming.md): the headers install under
+  include/omx-dsp/, named without the module's words and guarded by their path
+  (omx-dsp/laws.h, omx-dsp/all.h, omx-dsp/definitions.h); the pc files are
+  omx-dsp, omx-dsp-contracts and omx-dsp-tsan; the view library is
+  libomx-dsp-view; the tools are omx-dsp-rt-gate and omx-dsp-rta-read, their
+  packages obsoleting the old names. An incompatible raise: every consumer
+  spells the new names
+
 * Mon Dec 07 2026 Pau Aliagas <linuxnow@gmail.com> - 0.35.1-1
 - A patch raise: devel carries omx-dsp#225 (the contract ratchet) and later
   fixes, and the served 0.35.0 (7a6e0cdc) differs from devel, so the release
