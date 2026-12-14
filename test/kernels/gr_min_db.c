@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-#include <omxdsp/fx/omx_deesser.h>
-#include <omxdsp/omx_band_dyn.h>
-#include <omxdsp/omx_dyn.h>
-#include <omxdsp/omx_eq_design.h>
+#include <omx-dsp/fx/deesser.h>
+#include <omx-dsp/band_dyn.h>
+#include <omx-dsp/dyn.h>
+#include <omx-dsp/eq_design.h>
 
 /* ---- gr_min_db: the deepest gain a dynamics kernel applied inside its last call ----------------
  * At every declared rate a 1 kHz tone at -6 dBFS primes the kernel for 50 ms, then one 10 ms call

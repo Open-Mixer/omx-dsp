@@ -33,7 +33,7 @@
 #ifdef OMX_REVERSE_RENDER_ENGINE_COPY
 #include "mix_reverse_render.h"
 #else
-#include <omxdsp/fx/omx_reverse_render.h>
+#include <omx-dsp/fx/reverse_render.h>
 #endif
 
 #define OMX_FX_GOLDEN_ORACLE_RATES 1 /* held at the nine oracle rates */

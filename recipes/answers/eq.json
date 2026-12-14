@@ -178,7 +178,7 @@
     {
       "name": "EQ_BAND_TYPES",
       "source": {
-        "origin": "the console engine's EQ band types and their labels; omx-dsp e5267a4 include/omxdsp/fx/omx_eq_instance.h enum omx_eq_lv2_type; omx-plugins 3778732 the eq decls' band type values"
+        "origin": "the console engine's EQ band types and their labels; omx-dsp e5267a4 include/omx-dsp/fx/eq_instance.h enum omx_eq_lv2_type; omx-plugins 3778732 the eq decls' band type values"
       },
       "value": [
         "bell",
@@ -204,7 +204,7 @@
     {
       "name": "FILTER_SLOPES",
       "source": {
-        "origin": "the console engine's EQ filter slopes; omx-dsp e5267a4 include/omxdsp/fx/omx_eq_instance.h enum omx_eq_lv2_slope"
+        "origin": "the console engine's EQ filter slopes; omx-dsp e5267a4 include/omx-dsp/fx/eq_instance.h enum omx_eq_lv2_slope"
       },
       "value": [
         12,
@@ -265,7 +265,7 @@
     {
       "name": "EQ_PASS_FILTER_DEFAULTS",
       "source": {
-        "origin": "the console engine's default EQ state; omx-dsp e5267a4 include/omxdsp/fx/omx_eq_instance.h OMX_EQ_LV2_HPF_FREQ_DEFAULT and OMX_EQ_LV2_LPF_FREQ_DEFAULT"
+        "origin": "the console engine's default EQ state; omx-dsp e5267a4 include/omx-dsp/fx/eq_instance.h OMX_EQ_LV2_HPF_FREQ_DEFAULT and OMX_EQ_LV2_LPF_FREQ_DEFAULT"
       },
       "value": {
         "hpfFreqHz": 80,
@@ -364,7 +364,7 @@
     {
       "name": "EQ_HPF_ONS",
       "source": {
-        "origin": "omx-dsp a624f26 include/omxdsp/fx/omx_eq_instance.h:358-359 the hpf_on word, read at :386 with default 0; the console engine's default EQ state has the high-pass off; omx-plugins 7461cdd plugins/omx-eq8/omx-eq8.decl.json hpf_on (def 0)"
+        "origin": "omx-dsp a624f26 include/omx-dsp/fx/eq_instance.h:358-359 the hpf_on word, read at :386 with default 0; the console engine's default EQ state has the high-pass off; omx-plugins 7461cdd plugins/omx-eq8/omx-eq8.decl.json hpf_on (def 0)"
       },
       "value": [
         "off",
@@ -382,7 +382,7 @@
     {
       "name": "EQ_LPF_ONS",
       "source": {
-        "origin": "omx-dsp a624f26 include/omxdsp/fx/omx_eq_instance.h:358-359 the lpf_on word, read at :389 with default 0; the console engine's default EQ state has the low-pass off; omx-plugins 7461cdd plugins/omx-eq8/omx-eq8.decl.json lpf_on (def 0)"
+        "origin": "omx-dsp a624f26 include/omx-dsp/fx/eq_instance.h:358-359 the lpf_on word, read at :389 with default 0; the console engine's default EQ state has the low-pass off; omx-plugins 7461cdd plugins/omx-eq8/omx-eq8.decl.json lpf_on (def 0)"
       },
       "value": [
         "off",
@@ -400,7 +400,7 @@
     {
       "name": "EQ_BAND_ONS",
       "source": {
-        "origin": "omx-dsp a624f26 include/omxdsp/fx/omx_eq_instance.h:110 struct omx_eq_lv2_band.on, the fifth band word at :360, read at :399 with default 0; the console engine's default EQ bands are on; omx-plugins 7461cdd plugins/omx-eq8/omx-eq8.decl.json b<N>_on (def 0)"
+        "origin": "omx-dsp a624f26 include/omx-dsp/fx/eq_instance.h:110 struct omx_eq_lv2_band.on, the fifth band word at :360, read at :399 with default 0; the console engine's default EQ bands are on; omx-plugins 7461cdd plugins/omx-eq8/omx-eq8.decl.json b<N>_on (def 0)"
       },
       "value": [
         "off",
@@ -418,7 +418,7 @@
     {
       "name": "LOWPASS_HANDOVER",
       "source": {
-        "origin": "omx-dsp 0f23bed include/omxdsp/omx_eq_design.h:44-60 OMX_EQ_LOWPASS_HANDOVER_Q_HI 0.70710678118654752, _Q_LO 0.54119610014619698, _LO_AT_Q_HI 0.6, _HI_AT_Q_HI 0.85, _LO_AT_Q_LO 0.8, _HI_AT_Q_LO 0.9, _Q_PEAK 0.9, _HI_AT_Q_PEAK 0.8; the console engine's core eq.ts:496-498 LOWPASS_HANDOVER_Q_HI, _Q_LO, _Q_PEAK and :509-511 the band ends 0.6, 0.8, 0.85, 0.9 and 0.8 inline"
+        "origin": "omx-dsp 0f23bed include/omx-dsp/eq_design.h:44-60 OMX_EQ_LOWPASS_HANDOVER_Q_HI 0.70710678118654752, _Q_LO 0.54119610014619698, _LO_AT_Q_HI 0.6, _HI_AT_Q_HI 0.85, _LO_AT_Q_LO 0.8, _HI_AT_Q_LO 0.9, _Q_PEAK 0.9, _HI_AT_Q_PEAK 0.8; the console engine's core eq.ts:496-498 LOWPASS_HANDOVER_Q_HI, _Q_LO, _Q_PEAK and :509-511 the band ends 0.6, 0.8, 0.85, 0.9 and 0.8 inline"
       },
       "value": {
         "qHi": 0.7071067811865476,

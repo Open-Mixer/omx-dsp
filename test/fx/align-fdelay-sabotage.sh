@@ -27,13 +27,13 @@ LIBC="${2:?contracts archive}"
 CC="${CC:-cc}"
 CFLAGS="${CFLAGS:--Wall -Wextra -Werror -O2}"
 : "${CONTRACT_INC:=$(sh "$PKG/tools/contract-include.sh")}"   # make exports it
-H=omxdsp/omx_align.h
+H=omx-dsp/align.h
 
 run() { # $1 = name, $2 = the arm, $3 = sed expression, $4… = the FAIL lines the arm must print (EREs)
   local name=$1 arm=$2 expr=$3 dir="$OUT/$1"
   shift 3
   rm -rf "$dir" && mkdir -p "$dir"
-  cp -r "$PKG/include/omxdsp" "$dir/"
+  cp -r "$PKG/include/omx-dsp" "$dir/"
   sed -i "$expr" "$dir/$H"
   if cmp -s "$PKG/include/$H" "$dir/$H"; then
     echo "align-fdelay-sabotage: FAIL — the $name sabotage matched nothing; the line it targets is gone"

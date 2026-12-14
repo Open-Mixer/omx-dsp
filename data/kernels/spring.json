@@ -5,7 +5,7 @@
       "name": "decayS",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_spring_instance.h#dc"
+        "impl": "include/omx-dsp/fx/spring_instance.h#dc"
       },
       "doc": "The time the tail takes to fall 60 dB, seconds.",
       "travel": {
@@ -21,7 +21,7 @@
       "name": "lengthMs",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_spring_instance.h#ln"
+        "impl": "include/omx-dsp/fx/spring_instance.h#ln"
       },
       "doc": "The spring's delay, ms: the time of one trip along it, the first return.",
       "travel": {
@@ -37,7 +37,7 @@
       "name": "tensionPct",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_spring_instance.h#tn"
+        "impl": "include/omx-dsp/fx/spring_instance.h#tn"
       },
       "doc": "How hard the spring is drawn, percent: it sets the dispersion's corner from SPRING_CHIRP_HZ, and with it the drip of the low notes arriving after the high ones.",
       "travel": {
@@ -53,7 +53,7 @@
       "name": "dampHz",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_spring_instance.h#dp"
+        "impl": "include/omx-dsp/fx/spring_instance.h#dp"
       },
       "doc": "The loop's low-pass corner, Hz: the tail darkens as it falls.",
       "travel": {
@@ -69,7 +69,7 @@
       "name": "mixPct",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_spring_instance.h#mx"
+        "impl": "include/omx-dsp/fx/spring_instance.h#mx"
       },
       "doc": "The wet against the dry, percent. It comes up at 0, the input bit for bit.",
       "travel": {
@@ -86,7 +86,7 @@
     "SPRING_SECTIONS": {
       "kind": "scalar",
       "source": {
-        "impl": "include/omxdsp/fx/omx_spring_instance.h#omx_spring_chain_delay"
+        "impl": "include/omx-dsp/fx/spring_instance.h#omx_spring_chain_delay"
       },
       "doc": "The first-order all-pass sections in the loop: enough of them and the low notes come later, the sound of a spring.",
       "unit": "none",
@@ -95,7 +95,7 @@
     "SPRING_CHIRP_HZ": {
       "kind": "list",
       "source": {
-        "impl": "include/omxdsp/fx/omx_spring_instance.h#OMX_SPRING_INSTANCE_CHIRP"
+        "impl": "include/omx-dsp/fx/spring_instance.h#OMX_SPRING_INSTANCE_CHIRP"
       },
       "doc": "The all-pass sections' corner at a tension of 0 and of 100 %, Hz, moved linearly between.",
       "unit": "Hz",
@@ -107,7 +107,7 @@
     "SPRING_RIGHT_RATIO": {
       "kind": "scalar",
       "source": {
-        "impl": "include/omxdsp/fx/omx_spring_instance.h#omx_spring_instance_resolve"
+        "impl": "include/omx-dsp/fx/spring_instance.h#omx_spring_instance_resolve"
       },
       "doc": "The right spring's length against the left's: two springs of different lengths, as a tank carries, so the legs decorrelate.",
       "unit": "none",
@@ -116,7 +116,7 @@
     "SPRING_LOOP_MAX": {
       "kind": "scalar",
       "source": {
-        "impl": "include/omxdsp/fx/omx_spring_instance.h#omx_spring_instance_resolve"
+        "impl": "include/omx-dsp/fx/spring_instance.h#omx_spring_instance_resolve"
       },
       "doc": "The loop gain's ceiling: the tail always decays.",
       "unit": "none",

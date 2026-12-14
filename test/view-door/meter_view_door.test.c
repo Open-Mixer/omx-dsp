@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * meter_view_door.test <libomxdsp-view.so.0> <meter-view.json> — the meter view door (docs/meter-view-door.md) is the
+ * meter_view_door.test <libomx-dsp-view.so.0> <meter-view.json> — the meter view door (docs/meter-view-door.md) is the
  * view law. The object is loaded by its path with dlopen() and each symbol found with dlsym(), as a ctypes caller
  * does; the state is a zeroed block of the size the door names. Every marker of the file's held and fall cases and
  * every clip word of its clip case must come back through the door: the held and fall markers within 1e-12, the clip
@@ -16,7 +16,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/mix/omx_meter_view.h>
+#include <omx-dsp/mix/meter_view.h>
 
 typedef size_t (*size_fn)(void);
 typedef double (*step_fn)(void *, double, double, double, double);
@@ -59,7 +59,7 @@ static int arr(const char *line, const char *key, double *out, int max) {
 
 int main(int argc, char **argv) {
   if (argc != 3) {
-    fprintf(stderr, "usage: meter_view_door.test <libomxdsp-view.so.0> <meter-view.json>\n");
+    fprintf(stderr, "usage: meter_view_door.test <libomx-dsp-view.so.0> <meter-view.json>\n");
     return 2;
   }
   void *h = dlopen(argv[1], RTLD_NOW | RTLD_LOCAL);

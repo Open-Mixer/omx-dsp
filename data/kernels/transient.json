@@ -106,7 +106,7 @@
           "link": "declarations/src/index.ts#TRANSIENT_LIMITS",
           "at": "openmixer@964a798356925f6bc3774459d9904362b9d3f986"
         },
-        "impl": "include/omxdsp/fx/omx_transient.h#omx_transient_resolve"
+        "impl": "include/omx-dsp/fx/transient.h#omx_transient_resolve"
       },
       "doc": "The legal range of each transient-designer field (engineering units). Every kind comes up flat: no per-kind default differs. the engine's limits generator emits each as `OMX_TRANSIENT_<FIELD>_{MIN,MAX,DEFAULT}` for `mix_transient.h`'s resolve; the row publishes them on OPTIONS when it lands."
     }
@@ -119,7 +119,7 @@
           "link": "core/src/strip-dynamics-limits.ts#TRANSIENT_FAST_ATTACK_MS",
           "at": "openmixer@964a798356925f6bc3774459d9904362b9d3f986"
         },
-        "impl": "include/omxdsp/fx/omx_transient.h#fast"
+        "impl": "include/omx-dsp/fx/transient.h#fast"
       },
       "doc": "The fast follower's attack, ms: exactly the dynamics detector's no-oversampling line.",
       "unit": "ms",
@@ -132,7 +132,7 @@
           "link": "core/src/strip-dynamics-limits.ts#TRANSIENT_FAST_RELEASE_MS",
           "at": "openmixer@964a798356925f6bc3774459d9904362b9d3f986"
         },
-        "impl": "include/omxdsp/fx/omx_transient.h#fast"
+        "impl": "include/omx-dsp/fx/transient.h#fast"
       },
       "doc": "The fast follower's release, ms: one 50 Hz cycle held, a 180 bpm sixteenth forgotten.",
       "unit": "ms",
@@ -145,7 +145,7 @@
           "link": "core/src/strip-dynamics-limits.ts#TRANSIENT_REF_DB",
           "at": "openmixer@964a798356925f6bc3774459d9904362b9d3f986"
         },
-        "impl": "include/omxdsp/omx_envelope.h#omx_envdiff_ramp"
+        "impl": "include/omx-dsp/envelope.h#omx_envdiff_ramp"
       },
       "doc": "The contrast, dB, at which a knob reaches its full value.",
       "unit": "dB",
@@ -158,7 +158,7 @@
           "link": "core/src/strip-dynamics-limits.ts#TRANSIENT_FLOOR_LIN",
           "at": "openmixer@964a798356925f6bc3774459d9904362b9d3f986"
         },
-        "impl": "include/omxdsp/fx/omx_transient.h#da"
+        "impl": "include/omx-dsp/fx/transient.h#da"
       },
       "doc": "The detector floor, linear (−100 dBFS): below it both envelopes read the floor and the stage is unity.",
       "unit": "none",

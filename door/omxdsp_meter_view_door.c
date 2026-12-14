@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * libomxdsp-view.so.0, the meter view door (docs/meter-view-door.md): the view law of omx_meter_view.h as plain
+ * libomx-dsp-view.so.0, the meter view door (docs/meter-view-door.md): the view law of omx_meter_view.h as plain
  * symbols, for a caller that cannot compile the header in (Zynthian's Tk panel, through ctypes). Each function is the
  * header's, with its arguments and its result; the caller owns the state, omxdsp_meter_view_size() bytes, zeroed.
- * The version script (omxdsp-view.map) exports these four and nothing else.
+ * The version script (omx-dsp-view.map) exports these four and nothing else.
  */
 #include <stdbool.h>
 #include <stddef.h>
 
-#include <omxdsp/mix/omx_meter_view.h>
+#include <omx-dsp/mix/meter_view.h>
 
 /* Built with -fvisibility=hidden: these four are the only symbols given default visibility, and the version script
  * names the same four. */

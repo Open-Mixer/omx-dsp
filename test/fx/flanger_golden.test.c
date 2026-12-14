@@ -9,7 +9,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 
-#include <omxdsp/fx/omx_flanger.h>
+#include <omx-dsp/fx/flanger.h>
 
 #include "golden.h"
 

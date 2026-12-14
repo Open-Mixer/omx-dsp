@@ -12,16 +12,16 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 PKG="$(cd "$HERE/.." && pwd)"
 OUT="${1:?scratch dir}"
-rm -rf "$OUT" && mkdir -p "$OUT/omxdsp"
-cp "$PKG"/include/omxdsp/*.h "$OUT/omxdsp/"
-sed -i 's|    c\[k\] = (float)(num / den);|    c[k] = (float)(num / den) + (k == 0 ? 0.25f : 0.0f);|' "$OUT/omxdsp/omx_fdelay.h"
-if cmp -s "$PKG/include/omxdsp/omx_fdelay.h" "$OUT/omxdsp/omx_fdelay.h"; then
+rm -rf "$OUT" && mkdir -p "$OUT/omx-dsp"
+cp "$PKG"/include/omx-dsp/*.h "$OUT/omx-dsp/"
+sed -i 's|    c\[k\] = (float)(num / den);|    c[k] = (float)(num / den) + (k == 0 ? 0.25f : 0.0f);|' "$OUT/omx-dsp/fdelay.h"
+if cmp -s "$PKG/include/omx-dsp/fdelay.h" "$OUT/omx-dsp/fdelay.h"; then
   echo "sabotage.sh: FAIL — the kernel line the sabotage targets is gone; the negative POST arm would test nothing"
   exit 1
 fi
-sed -i 's|  const float y = st->s + t;|  const float y = st->s + 1.5f * t;|' "$OUT/omxdsp/omx_allpass.h"
-if cmp -s "$PKG/include/omxdsp/omx_allpass.h" "$OUT/omxdsp/omx_allpass.h"; then
+sed -i 's|  const float y = st->s + t;|  const float y = st->s + 1.5f * t;|' "$OUT/omx-dsp/allpass.h"
+if cmp -s "$PKG/include/omx-dsp/allpass.h" "$OUT/omx-dsp/allpass.h"; then
   echo "sabotage.sh: FAIL — the lattice line the sabotage targets is gone; the all-pass POST arm would test nothing"
   exit 1
 fi
-echo "sabotage.sh: $OUT/omxdsp/omx_fdelay.h carries a kernel that does not sum to one, omx_allpass.h a lattice that is not lossless"
+echo "sabotage.sh: $OUT/omx-dsp/fdelay.h carries a kernel that does not sum to one, omx_allpass.h a lattice that is not lossless"

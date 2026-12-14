@@ -5,7 +5,7 @@
       "name": "bands",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_mbcomp_instance.h#nbf"
+        "impl": "include/omx-dsp/fx/mbcomp_instance.h#nbf"
       },
       "doc": "How many bands the stage splits into, MBC_MIN_BANDS to MBC_MAX_BANDS, one crossover fewer. Three, body, presence and air, comes up.",
       "travel": {
@@ -25,7 +25,7 @@
       "name": "xoverHz",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_mbcomp_instance.h#corner"
+        "impl": "include/omx-dsp/fx/mbcomp_instance.h#corner"
       },
       "doc": "Crossover n's corner, Hz, ascending: the first bands - 1 are in use. A corner at or below the one before it is moved just above it, and a non-finite corner is the come-up corner of the band count (MBC_CROSSOVER_DEFAULTS_<bands>), which is also where a fresh stage starts. A corner at or above MBC_CORNER_MAX_FRACTION of the rate is designed at that line.",
       "travel": {
@@ -40,7 +40,7 @@
       "name": "thresholdDb",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_mbcomp_instance.h#thr"
+        "impl": "include/omx-dsp/fx/mbcomp_instance.h#thr"
       },
       "doc": "The band's threshold, dB of the band's own RMS level.",
       "travel": {
@@ -57,7 +57,7 @@
       "name": "ratio",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_mbcomp_instance.h#rat"
+        "impl": "include/omx-dsp/fx/mbcomp_instance.h#rat"
       },
       "doc": "The band's ratio; a hard knee.",
       "travel": {
@@ -74,7 +74,7 @@
       "name": "attackMs",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_mbcomp_instance.h#att"
+        "impl": "include/omx-dsp/fx/mbcomp_instance.h#att"
       },
       "doc": "The band detector's attack, ms. Below DETECTOR_OVERSAMPLE_AUTO_MS the whole stage takes the 4x control path, every band at one tap.",
       "travel": {
@@ -91,7 +91,7 @@
       "name": "releaseMs",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_mbcomp_instance.h#rel"
+        "impl": "include/omx-dsp/fx/mbcomp_instance.h#rel"
       },
       "doc": "The band detector's release, ms.",
       "travel": {
@@ -108,7 +108,7 @@
       "name": "makeupDb",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_mbcomp_instance.h#mk"
+        "impl": "include/omx-dsp/fx/mbcomp_instance.h#mk"
       },
       "doc": "The band's make-up, dB.",
       "travel": {
@@ -125,7 +125,7 @@
       "name": "solo",
       "kind": "choice",
       "source": {
-        "impl": "include/omxdsp/fx/omx_mbcomp_instance.h#so"
+        "impl": "include/omx-dsp/fx/mbcomp_instance.h#so"
       },
       "doc": "The band's solo: while any band is soloed, only the soloed bands reach the sum. It comes up off.",
       "ids": [
@@ -144,7 +144,7 @@
       "kind": "choice",
       "global": "MBCOMP_BAND_BYPASSES",
       "source": {
-        "impl": "include/omxdsp/fx/omx_mbcomp_instance.h#band_off"
+        "impl": "include/omx-dsp/fx/mbcomp_instance.h#band_off"
       },
       "doc": "The band's bypass: on, the band's compressor is the unity one and the band passes at the gain of the tree at rest. Named bandBypass so it is not the face's own bypass. It comes up off.",
       "ids": [
@@ -162,7 +162,7 @@
       "name": "mixPct",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_mbcomp_instance.h#mix_share"
+        "impl": "include/omx-dsp/fx/mbcomp_instance.h#mix_share"
       },
       "doc": "The share of the compressed bands, percent: each band blends its own input, so the dry signal is the tree at rest and the blend is in phase. 100 is the compressed sum, 0 the tree at rest.",
       "travel": {
@@ -178,7 +178,7 @@
       "name": "outputDb",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_mbcomp_instance.h#out_db"
+        "impl": "include/omx-dsp/fx/mbcomp_instance.h#out_db"
       },
       "doc": "The stage's output gain, dB, after the sum; 0 dB touches no sample.",
       "travel": {
@@ -262,7 +262,7 @@
     "MBC_MIN_BANDS": {
       "kind": "scalar",
       "source": {
-        "impl": "include/omxdsp/fx/omx_mbcomp.h#bands"
+        "impl": "include/omx-dsp/fx/mbcomp.h#bands"
       },
       "doc": "The fewest bands the multiband compressor splits into: one crossover. omx_mbcomp_design and omx_mbcomp_process refuse a band count below it (`band-count-declared`), and a refused count reads as this floor.",
       "unit": "none",
@@ -271,7 +271,7 @@
     "MBC_MAX_BANDS": {
       "kind": "scalar",
       "source": {
-        "impl": "include/omxdsp/fx/omx_mbcomp.h#omx_mbcomp_come_up_hz"
+        "impl": "include/omx-dsp/fx/mbcomp.h#omx_mbcomp_come_up_hz"
       },
       "doc": "The most bands the multiband compressor splits into, and the capacity of its inline state: `struct omx_mbcomp_state` holds this many band compressors and one crossover fewer per leg, so the ceiling and the arrays are one fact.",
       "unit": "none",
@@ -280,7 +280,7 @@
     "MBC_MAX_XOVERS": {
       "kind": "scalar",
       "source": {
-        "impl": "include/omxdsp/fx/omx_mbcomp.h#OMX_MBC_COME_UP_HZ"
+        "impl": "include/omx-dsp/fx/mbcomp.h#OMX_MBC_COME_UP_HZ"
       },
       "doc": "The crossovers of a full tree, one fewer than MBC_MAX_BANDS: the count of the corner control and the capacity of each leg's crossover state.",
       "unit": "none",
@@ -289,7 +289,7 @@
     "MBC_CORNER_MAX_FRACTION": {
       "kind": "scalar",
       "source": {
-        "impl": "include/omxdsp/fx/omx_mbcomp.h#top"
+        "impl": "include/omx-dsp/fx/mbcomp.h#top"
       },
       "doc": "The highest crossover corner the multiband design builds, as a fraction of the live rate: a corner at or above `fraction x rate` is designed AT that line, because the LR4 section degenerates toward Nyquist. omx_mbcomp_design computes the line in double, so a C reader takes OMX_MBC_CORNER_MAX_FRACTION_DOUBLE. A 20 kHz corner is under the line from 48 kHz up; at 44.1 kHz the line is 19845 Hz and a 20 kHz corner is designed there.",
       "unit": "none",
@@ -298,7 +298,7 @@
     "MBC_CROSSOVER_DEFAULTS_2": {
       "kind": "list",
       "source": {
-        "impl": "include/omxdsp/fx/omx_mbcomp.h#OMX_MBC_COME_UP_HZ"
+        "impl": "include/omx-dsp/fx/mbcomp.h#OMX_MBC_COME_UP_HZ"
       },
       "doc": "The come-up crossover corners of a 2-band multiband stage, Hz, ascending: one split at 1 kHz.",
       "unit": "Hz",
@@ -309,7 +309,7 @@
     "MBC_CROSSOVER_DEFAULTS_3": {
       "kind": "list",
       "source": {
-        "impl": "include/omxdsp/fx/omx_mbcomp.h#OMX_MBC_COME_UP_HZ"
+        "impl": "include/omx-dsp/fx/mbcomp.h#OMX_MBC_COME_UP_HZ"
       },
       "doc": "The come-up crossover corners of a 3-band multiband stage, Hz, ascending: body, presence, air.",
       "unit": "Hz",
@@ -321,7 +321,7 @@
     "MBC_CROSSOVER_DEFAULTS_4": {
       "kind": "list",
       "source": {
-        "impl": "include/omxdsp/fx/omx_mbcomp.h#OMX_MBC_COME_UP_HZ"
+        "impl": "include/omx-dsp/fx/mbcomp.h#OMX_MBC_COME_UP_HZ"
       },
       "doc": "The come-up crossover corners of a 4-band multiband stage, Hz, ascending.",
       "unit": "Hz",
@@ -334,7 +334,7 @@
     "MBC_CROSSOVER_DEFAULTS_5": {
       "kind": "list",
       "source": {
-        "impl": "include/omxdsp/fx/omx_mbcomp.h#OMX_MBC_COME_UP_HZ"
+        "impl": "include/omx-dsp/fx/mbcomp.h#OMX_MBC_COME_UP_HZ"
       },
       "doc": "The come-up crossover corners of a 5-band multiband stage, Hz, ascending: two octaves apart.",
       "unit": "Hz",

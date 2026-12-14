@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
 # jack2-env.sh — sourced (bash) by every run that measures against a live JACK: the externals arm's
-# jack_port_get_buffer case, its sabotage and omx-rta-read's null test. They measure jack2, the JACK an audio host
+# jack_port_get_buffer case, its sabotage and omx-dsp-rta-read's null test. They measure jack2, the JACK an audio host
 # such as a Zynthian runs. A system may carry PipeWire's JACK libraries too (a Fedora image does), and the loader then
 # hands jackd PipeWire's libjackserver, which runs no server, and every client PipeWire's libjack. So jack2's libdir,
 # as its jack.pc names it, goes first on LD_LIBRARY_PATH, and each run names the JACK it measured and fails by name

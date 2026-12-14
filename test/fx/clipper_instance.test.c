@@ -13,7 +13,7 @@
 //   E  the legs do not touch: a clip on one leaves the other bit for bit;
 //   F  hostile words land inside the travels, the ledger is clean, nothing allocates.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_clipper_instance.h>
+#include <omx-dsp/fx/clipper_instance.h>
 
 #include "instance_oracle.h"
 #include "instance_no_alloc.h"

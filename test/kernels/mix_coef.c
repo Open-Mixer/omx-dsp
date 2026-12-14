@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-#include <omxdsp/mix/omx_mix_coef.h>
+#include <omx-dsp/mix/coef.h>
 
 /* ---- the coefficients of G (mix/omx_mix_coef.h, FreeMixer/omx-dsp#98). A mono strip's gains are
  * its level times the pan law, bit for bit; a stereo strip's are its level times the linear

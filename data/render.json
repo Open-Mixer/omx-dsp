@@ -3,7 +3,7 @@
   "render": {
     "c": [
       {
-        "header": "omxdsp/omxdsp_definitions.h",
+        "header": "omx-dsp/definitions.h",
         "guard": "OMXDSP_DEFINITIONS_H",
         "project": "omx-dsp",
         "banner": [
@@ -17,7 +17,7 @@
         "brief": "The definitions omx-dsp implements: every kernel's travels, sets, readouts and constants.",
         "includes": [
           "math.h",
-          "omxcontract/omx_contract.h"
+          "omx_contract.h"
         ],
         "scope": "package",
         "limits": {}

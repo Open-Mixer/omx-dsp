@@ -10,7 +10,7 @@
 //   D  re-engaging clears the state: the first block after the edge equals a fresh instance's;
 //   E  the output knob's gain at full scale, within 0.05 dB, and the published latency is zero.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_transient_instance.h>
+#include <omx-dsp/fx/transient_instance.h>
 
 #include "instance_oracle.h"
 

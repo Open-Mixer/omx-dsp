@@ -4,7 +4,7 @@
 #
 # eq-q-range-sabotage.sh — the npm twin's EQ_Q_RANGE and EQ_NOTCH_Q_RANGE are read from the
 # declared range at build time, not a copy of their own (omx-dsp#5). Moved the same way on both
-# sides — a sabotaged copy of include/omxdsp/omxdsp_definitions.h, ahead of the real include
+# sides — a sabotaged copy of include/omx-dsp/definitions.h, ahead of the real include
 # directory (omx_eq_lv2_clamp_q, in omx_eq_instance.h, is header-only: no library rebuild needed),
 # and the same move in a scratch copy of ts/src/definitions.ts — the C kernel's clamp moves and the
 # twin-vs-C agreement test (ts/test/agreement.test.mjs) still passes. Left at the committed value on
@@ -30,9 +30,9 @@ OUT="$(cd "$1" && pwd)"
 
 # the sabotaged header, ahead of the real include directory: OMX_EQ_Q_RANGE_MAX moved from 8 to 9
 HDR="$OUT/hdr"
-mkdir -p "$HDR" && cp -r "$PKG/include/omxdsp" "$HDR/omxdsp"
-sed -i 's/^#define OMX_EQ_Q_RANGE_MAX 8$/#define OMX_EQ_Q_RANGE_MAX 9/' "$HDR/omxdsp/omxdsp_definitions.h"
-if cmp -s "$PKG/include/omxdsp/omxdsp_definitions.h" "$HDR/omxdsp/omxdsp_definitions.h"; then
+mkdir -p "$HDR" && cp -r "$PKG/include/omx-dsp" "$HDR/omx-dsp"
+sed -i 's/^#define OMX_EQ_Q_RANGE_MAX 8$/#define OMX_EQ_Q_RANGE_MAX 9/' "$HDR/omx-dsp/definitions.h"
+if cmp -s "$PKG/include/omx-dsp/definitions.h" "$HDR/omx-dsp/definitions.h"; then
   echo "eq-q-range-sabotage: FAIL — the header sabotage matched nothing"; exit 1
 fi
 export OMXDSP_CFLAGS="$CFLAGS -ffp-contract=off -I$HDR -I$PKG/include"

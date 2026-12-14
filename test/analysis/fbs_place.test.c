@@ -13,8 +13,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/analysis/omx_fbs_place.h>
-#include <omxdsp/omx_curve.h>
+#include <omx-dsp/analysis/fbs_place.h>
+#include <omx-dsp/curve.h>
 
 #define VECTORS "test/analysis/fixtures/fbs_place.vectors"
 #define MAXW 64

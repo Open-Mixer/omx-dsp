@@ -3,7 +3,7 @@
 /* The precision limiter's oracle (omx_limiter.h) at the nine oracle rates — the design.
  * Contracts on; after each rate no violation the rate does not explain (fx_rates.h). */
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omx_contract.h>
+#include <omx-dsp/laws.h>
 
 #include <math.h>
 #include <pthread.h>
@@ -11,7 +11,7 @@
 #include <string.h>
 #include <time.h>
 
-#include <omxdsp/fx/omx_limiter.h>
+#include <omx-dsp/fx/limiter.h>
 
 #include "fx_rates.h"
 

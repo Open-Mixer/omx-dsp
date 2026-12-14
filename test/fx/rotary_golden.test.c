@@ -11,7 +11,7 @@
 
 #include <stdint.h>
 
-#include <omxdsp/fx/omx_rotary.h>
+#include <omx-dsp/fx/rotary.h>
 
 #include "golden.h"
 

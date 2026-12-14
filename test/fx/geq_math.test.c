@@ -22,7 +22,7 @@
  *   make test-fx
  */
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omx_contract.h>
+#include <omx-dsp/laws.h>
 
 #include <math.h>
 #include <stdint.h>
@@ -30,9 +30,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/omxdsp_definitions.h>
-#include <omxdsp/omx_eq_design.h>
-#include <omxdsp/fx/omx_geq.h>
+#include <omx-dsp/definitions.h>
+#include <omx-dsp/eq_design.h>
+#include <omx-dsp/fx/geq.h>
 
 #include "fx_rates.h"
 

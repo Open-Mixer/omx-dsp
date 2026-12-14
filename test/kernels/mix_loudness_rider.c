@@ -3,7 +3,7 @@
 
 #include <float.h>
 
-#include <omxdsp/mix/omx_loudness_rider.h>
+#include <omx-dsp/mix/loudness_rider.h>
 
 /* ---- a bus's loudness rider (mix/omx_loudness_rider.h, omx_loudness.h's gated window and walk). At each
  * of the nine oracle rates, a stereo 997 Hz tone whose level is set in closed form from the K-weighting's

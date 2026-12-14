@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
-# mix-engine-identity.sh — the mix module (include/omxdsp/mix/) gives the same bits as the copies
+# mix-engine-identity.sh — the mix module (include/omx-dsp/mix/) gives the same bits as the copies
 # OpenMixer's engine carries, or carried, in its native sources. Three sets of kernels, each with
 # its own engine build of test/mix/golden.test.c, because the engine dropped each set's copies
 # when it switched to this library for them (five sets):
@@ -41,10 +41,10 @@
 # directory ENGINE_IDENTITY_CONTRACT_INC names, whose header the engine's generated
 # omx_console_limits.h completes. Nothing is downloaded. Every primitive those headers include comes from a copy of this
 # tree's include/ (ENGINE_IDENTITY_INCLUDE=<dir> takes them from another omx-dsp include directory)
-# in which omxdsp/omx_gen.h forwards to mix_dsp.h while the engine still carries its own generators,
+# in which omx-dsp/gen.h forwards to mix_dsp.h while the engine still carries its own generators,
 # so the two copies of their names never meet. The first set's build must never reach the library's
 # mix headers; the rest's (whose engine headers include the library's mix module for everything
-# else) must never reach omxdsp/mix/omx_route_gain.h, and must find each engine copy it calls.
+# else) must never reach omx-dsp/mix/route_gain.h, and must find each engine copy it calls.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PKG="$PWD"
@@ -59,7 +59,7 @@ SETS='first rest strip key pb'
 # The rest's engine copies, one defining line each, in an engine whose mix_dsp.h takes the rest of
 # the mix module from this library (an older engine's own copies of it collide with the library's
 # in one build): file|extended regex
-REST_COPIES='mix_dsp.h|^#include <omxdsp/mix/omx_mix_coef.h>
+REST_COPIES='mix_dsp.h|^#include <omx-dsp/mix/coef.h>
 mix_sum.h|^static inline void omx_sum_main_split\(
 mix_dsp.h|^static inline void omx_fill_gain\(
 mix_dsp.h|^static inline void omx_fold_gain\(
@@ -69,7 +69,7 @@ mix_dsp.h|^static inline bool omx_strip_silent\(
 mix_dsp.h|^#define OMX_CUE_FOLD_CLEV '
 # The bus stages' engine copies, in an engine whose mix_dsp.h takes the rest of the mix module from
 # this library: file|extended regex
-STRIP_COPIES='mix_dsp.h|^#include <omxdsp/mix/omx_route_gain.h>
+STRIP_COPIES='mix_dsp.h|^#include <omx-dsp/mix/route_gain.h>
 mix_dsp.h|^static inline void omx_mix_strip\(
 mix_dsp.h|^static inline void omx_bus_out_gain\(
 mix_dsp.h|^static inline void omx_bus_out_stage\('
@@ -133,7 +133,7 @@ build() {
   shim="$out/include"
   cp -r "$INCLUDE" "$shim"
   if [ -f "$src/mix_dsp.h" ] && grep -qE '^#define OMX_GEN_OSC ' "$src/mix_dsp.h"; then
-    printf '#include "mix_dsp.h"\n' > "$shim/omxdsp/omx_gen.h"
+    printf '#include "mix_dsp.h"\n' > "$shim/omx-dsp/gen.h"
   fi
   local engine_inc="$src"
   if [ "$set" = key ] || [ "$set" = pb ]; then
@@ -145,10 +145,10 @@ build() {
       echo "#include <stddef.h>"
       echo "#include <stdint.h>"
       echo "#include <string.h>"
-      echo "#include <omxdsp/omx_biquad.h>"
-      echo "#include <omxdsp/omx_contract.h>"
-      echo "#include <omxdsp/omx_ramp.h>"
-      echo "#include <omxdsp/mix/omx_rta_tap.h>"
+      echo "#include <omx-dsp/biquad.h>"
+      echo "#include <omx-dsp/laws.h>"
+      echo "#include <omx-dsp/ramp.h>"
+      echo "#include <omx-dsp/mix/rta_tap.h>"
       echo "#undef OMX_CONTRACT_STAGE"
       cut "$set" "$src"
     } > "$engine_inc/$(cut_header "$set")"
@@ -162,7 +162,7 @@ build() {
   fi
   if [ "$set" = key ] || [ "$set" = pb ]; then
     grep -qE "^\.+ $engine_inc/$(cut_header "$set")$" "$out/trace" || { echo "mix-engine-identity: FAIL — the $set program never reached the copies cut out of $src/$(set_headers "$set"), so it compared nothing"; return 1; }
-    if grep -qE "^\.+ .*/omxdsp/mix/$(lib_header "$set")$" "$out/trace"; then
+    if grep -qE "^\.+ .*/omx-dsp/mix/$(lib_header "$set")$" "$out/trace"; then
       echo "mix-engine-identity: FAIL — the $set engine build reached the library's $(lib_header "$set"), so it compared the library with itself"
       return 1
     fi
@@ -172,19 +172,19 @@ build() {
       grep -qE "^\.+ $src/$h$" "$out/trace" || { echo "mix-engine-identity: FAIL — the $set program never reached $src/$h, so it compared nothing"; return 1; }
     done
   fi
-  if [ "$set" = first ] && grep -qE "^\.+ .*/omxdsp/mix/" "$out/trace"; then
+  if [ "$set" = first ] && grep -qE "^\.+ .*/omx-dsp/mix/" "$out/trace"; then
     echo "mix-engine-identity: FAIL — the first engine build reached the library's mix headers, so it compared the library with itself"
     return 1
   fi
   if [ "$set" = rest ]; then
-    if grep -qE "^\.+ .*/omxdsp/mix/omx_route_gain\.h$" "$out/trace"; then
+    if grep -qE "^\.+ .*/omx-dsp/mix/omx_route_gain\.h$" "$out/trace"; then
       echo "mix-engine-identity: FAIL — the rest's engine build reached the library's route gain stages, so it compared the library with itself"
       return 1
     fi
     carries rest "$src" || { echo "mix-engine-identity: FAIL — $src lacks one of the rest's engine copies"; return 1; }
   fi
   if [ "$set" = strip ]; then
-    if grep -qE "^\.+ .*/omxdsp/mix/omx_bus_stage\.h$" "$out/trace"; then
+    if grep -qE "^\.+ .*/omx-dsp/mix/omx_bus_stage\.h$" "$out/trace"; then
       echo "mix-engine-identity: FAIL — the bus stages' engine build reached the library's omx_bus_stage.h, so it compared the library with itself"
       return 1
     fi

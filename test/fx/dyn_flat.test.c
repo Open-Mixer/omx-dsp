@@ -25,7 +25,7 @@ static float counted_powf(float x, float y) { g_powf++; return powf(x, y); }
 #define log10f counted_log10f
 #define powf counted_powf
 
-#include <omxdsp/omx_dyn.h>
+#include <omx-dsp/dyn.h>
 
 #include "fx_rates.h"
 

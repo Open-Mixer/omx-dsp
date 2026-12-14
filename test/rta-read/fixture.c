@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * rta-read-fixture — the JACK clients omx-rta-read's null test (test/rta-read/null-test.sh) runs it among.
+ * rta-read-fixture — the JACK clients omx-dsp-rta-read's null test (test/rta-read/null-test.sh) runs it among.
  *
  *   rta-read-fixture source <name>             one output `out` playing fx(frame): a deterministic function of the
  *                                              absolute frame (three sines and a hashed noise), never a clock

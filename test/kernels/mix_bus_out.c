@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-#include <omxdsp/mix/omx_bus_out.h>
+#include <omx-dsp/mix/bus_out.h>
 
 /* ---- a bus's out stage (mix/omx_bus_out.h, FreeMixer/omx-dsp#98). At each of the nine oracle rates,
  * a 10 ms block of a 0.8 DC bus on both legs through the stage: settled at a target, each leg is

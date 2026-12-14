@@ -5,7 +5,7 @@
 # live-shells-sabotage.sh <dir> — one sabotage per arm of test/analysis/live_shells.test.c: a SABOTAGED COPY of
 # omx_fbs_lv2.h or omx_hrp_lv2.h is placed ahead of the real one, the test is built against it, and it must fail
 # on the check that arm makes. Then the real-time arm: a copy of the tree whose run() calls the worker's pass, and
-# omx-rt-gate's self-run over it must read it red by its thread tags. The tree is never edited, and a sabotage
+# omx-dsp-rt-gate's self-run over it must read it red by its thread tags. The tree is never edited, and a sabotage
 # that matches nothing is a failure, not a skip.
 #
 #   fbs-report-cascade  report still runs the cascade
@@ -39,9 +39,9 @@ edit() { sed -z -E -i "$2" "$1"; }
 
 # sabotage <arm> <header> <check text the arm must fail> <sed script>
 sabotage() {
-  local arm="$1" hdr="include/omxdsp/analysis/$2" want="$3" dir="$OUT/$1${ARM_ID:+.$ARM_ID}"
-  mkdir -p "$dir/omxdsp/analysis"
-  local copy="$dir/omxdsp/analysis/$2"
+  local arm="$1" hdr="include/omx-dsp/analysis/$2" want="$3" dir="$OUT/$1${ARM_ID:+.$ARM_ID}"
+  mkdir -p "$dir/omx-dsp/analysis"
+  local copy="$dir/omx-dsp/analysis/$2"
   cp "$hdr" "$copy"
   edit "$copy" "$4"
   if cmp -s "$hdr" "$copy"; then
@@ -76,9 +76,9 @@ sabotage hrp-compact $H "omx-hrp keeps slot 1's six words in slot 1" 's/out->rep
 sabotage hrp-analysing $H 'omx-hrp reports analysing once a pass is adopted' 's/  s->analysing = 1;\n//'
 sabotage hrp-q $H "omx-hrp's set carries the band's Q" 's/out->q\[b\] = \(float\)OMX_HRP_BAND_Q;/out->q[b] = 0.0f;/'
 
-# the real-time arm: run() reaching the worker's pass is read red by the thread tags (omx-rt-gate's self-run)
+# the real-time arm: run() reaching the worker's pass is read red by the thread tags (omx-dsp-rt-gate's self-run)
 rt() {
-  local arm="$1" hdr="include/omxdsp/analysis/$2" want="$4" tree="$OUT/$1${ARM_ID:+.$ARM_ID}/tree"
+  local arm="$1" hdr="include/omx-dsp/analysis/$2" want="$4" tree="$OUT/$1${ARM_ID:+.$ARM_ID}/tree"
   mkdir -p "$tree"
   git ls-files -z --cached --others --exclude-standard | xargs -0 tar -cf - | tar -xf - -C "$tree"
   cp "$hdr" "$tree/$hdr"

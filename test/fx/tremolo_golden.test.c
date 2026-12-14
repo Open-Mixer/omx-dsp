@@ -8,7 +8,7 @@
  */
 #include <stdint.h>
 
-#include <omxdsp/fx/omx_tremolo.h>
+#include <omx-dsp/fx/tremolo.h>
 
 #include "golden.h"
 

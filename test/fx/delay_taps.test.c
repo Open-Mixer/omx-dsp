@@ -27,14 +27,14 @@
  *   make test-fx
  */
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omx_contract.h>
+#include <omx-dsp/laws.h>
 
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/fx/omx_delay.h>
+#include <omx-dsp/fx/delay.h>
 
 #include "fixtures/delay_one_tap_reference.h"
 #include "fx_rates.h"

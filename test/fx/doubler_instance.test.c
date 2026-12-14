@@ -25,7 +25,7 @@
 //      DOUBLER_WINDOW_MS, linear, and a changed voice hands over linearly across DOUBLER_FADE x
 //      DOUBLER_WINDOW_MS from its held read, both in closed form within a derived rounding bound.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_doubler_instance.h>
+#include <omx-dsp/fx/doubler_instance.h>
 
 #include "instance_oracle.h"
 

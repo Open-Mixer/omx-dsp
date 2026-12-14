@@ -8,7 +8,7 @@
  */
 #include <stdio.h>
 
-#include <omxdsp/omx_curve_json.h>
+#include <omx-dsp/curve_json.h>
 
 int main(void) {
   static char in[OMX_CURVE_JSON_OUT_MAX], out[OMX_CURVE_JSON_OUT_MAX];

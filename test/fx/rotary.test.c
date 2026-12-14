@@ -15,7 +15,7 @@
  * violation the rate does not explain (fx_rates.h).
  */
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omx_contract.h>
+#include <omx-dsp/laws.h>
 
 #include <complex.h>
 #include <math.h>
@@ -23,7 +23,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <omxdsp/fx/omx_rotary.h>
+#include <omx-dsp/fx/rotary.h>
 
 #include "fx_rates.h"
 

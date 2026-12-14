@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
-# forbidden.tbl — the one forbidden list of omx-rt-gate(1). A call to one of these symbols from an
+# forbidden.tbl — the one forbidden list of omx-dsp-rt-gate(1). A call to one of these symbols from an
 # audio or a worker root is red, with the row's code. The worker (LV2 work) takes the audio role's
 # forbidden set on another thread: unbounded in time, but no allocation, lock, I/O or logging.
 #

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
-# sabotage.sh FIXTURE CFLAGS... — the null test (null-test.sh) is not blind. A scratch copy of omx-rta-read is built
+# sabotage.sh FIXTURE CFLAGS... — the null test (null-test.sh) is not blind. A scratch copy of omx-dsp-rta-read is built
 # broken, once per sabotage, and the null test must fail the checks named:
 #   leak    an output port, fed 1e-3 every period and connected to the PRE input it watches: the reader feeds the
 #           mix. Red: structural (an output port) and audio (the capture's samples change);
@@ -11,7 +11,7 @@
 set -uo pipefail
 F="${1:?fixture}"; shift
 HERE="$(cd "$(dirname "$0")" && pwd)"
-SRC="$HERE/../../tools/omx-rta-read/omx-rta-read.c"
+SRC="$HERE/../../tools/omx-dsp-rta-read/omx-dsp-rta-read.c"
 CC="${CC:-cc}"
 S="$(mktemp -d "${TMPDIR:-/tmp}/rta-read-sabotage.XXXXXX")"
 trap 'rm -rf "$S"' EXIT

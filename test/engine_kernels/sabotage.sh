@@ -19,8 +19,8 @@ fail=0
 while IFS='|' read -r kernel header expr; do
   rm -rf "$OUT" && mkdir -p "$OUT"
   cp -r "$PKG/include" "$OUT/include"
-  sed -i "$expr" "$OUT/include/omxdsp/$header"
-  if cmp -s "$PKG/include/omxdsp/$header" "$OUT/include/omxdsp/$header"; then
+  sed -i "$expr" "$OUT/include/omx-dsp/$header"
+  if cmp -s "$PKG/include/omx-dsp/$header" "$OUT/include/omx-dsp/$header"; then
     echo "SABOTAGE $kernel: the edit changed nothing in $header"; fail=1; continue
   fi
   # A sabotaged copy need not be warning-clean: GCC 16 reads the src break's shortened loop as a

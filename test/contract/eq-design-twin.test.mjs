@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
  * The EQ section design's shared data (#86): the biquad kinds, omx-contract's PARAM_FILTER_RESPONSES (#170: omx-dsp
- * types them nowhere), and the low-pass hand-over table LOWPASS_HANDOVER (eq.json). omx-dsp holds both today in include/omxdsp/omx_eq_design.h
+ * types them nowhere), and the low-pass hand-over table LOWPASS_HANDOVER (eq.json). omx-dsp holds both today in include/omx-dsp/eq_design.h
  * (enum omx_eq_kind, :24-33, and OMX_EQ_LOWPASS_HANDOVER_*, :44-60) and the console engine's core holds the same
  * in eq.ts (BiquadKind, :425-434, and the hand-over constants and band ends, :496-511). The values below are the
  * ones both sides hold; a drift in the data turns these red, and a moved value moves every render and turns

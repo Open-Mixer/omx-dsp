@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-#include <omxdsp/mix/omx_bus_stage.h>
+#include <omx-dsp/mix/bus_stage.h>
 
 /* ---- the bus stages (mix/omx_bus_stage.h, FreeMixer/omx-dsp#185). At each of the nine oracle rates,
  * a 10 ms block. omx_mix_strip: a settled source is bus + in × gain on each leg exactly; a 0 → 1

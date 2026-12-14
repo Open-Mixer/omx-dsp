@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-#include <omxdsp/fx/omx_delay.h>
-#include <omxdsp/fx/omx_drive.h>
-#include <omxdsp/fx/omx_reverb.h>
+#include <omx-dsp/fx/delay.h>
+#include <omx-dsp/fx/drive.h>
+#include <omx-dsp/fx/reverb.h>
 
 #include "../fx/fx_rates.h"
 

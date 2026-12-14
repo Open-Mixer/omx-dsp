@@ -14,7 +14,7 @@
 #define OMX_CONTRACT_STORAGE 1
 #include <stdlib.h>
 
-#include <omxdsp/fx/omx_geq_instance.h>
+#include <omx-dsp/fx/geq_instance.h>
 
 #include "instance_oracle.h"
 

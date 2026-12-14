@@ -17,7 +17,7 @@
 //      fed what the listen played keeps the gate's detector state after every sample, for the self key
 //      with no edge and flat (each leg), filtered, tilted, and for the external key plain and filtered.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_gate_instance.h>
+#include <omx-dsp/fx/gate_instance.h>
 
 #include "instance_oracle.h"
 

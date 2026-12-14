@@ -8,8 +8,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/omx_contract.h>
-#include <omxdsp/omxdsp_definitions.h>
+#include <omx-dsp/laws.h>
+#include <omx-dsp/definitions.h>
 
 /** The rates every kernel oracle runs at, whatever the declaration says: a declared list missing
  * one of them stops the suite (exit 2) instead of testing less. */

@@ -23,14 +23,14 @@
  * Pure C, `-lm`, no PipeWire. Built with -DOMX_CONTRACTS: every arm drains the contract log.
  */
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omx_contract.h>
+#include <omx-dsp/laws.h>
 
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 
-#include <omxdsp/fx/omx_tremolo.h>
+#include <omx-dsp/fx/tremolo.h>
 
 static int g_checks = 0, g_failed = 0;
 static void ok(int cond, const char *what, double measured, double limit) {

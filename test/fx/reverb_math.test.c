@@ -21,7 +21,7 @@
  * before the decisions landed, because "the desk's rate does not move" is an identity claim.
  */
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omx_contract.h>
+#include <omx-dsp/laws.h>
 
 #include <complex.h>
 #include <math.h>
@@ -30,9 +30,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/fx/omx_reverb.h>
-#include <omxdsp/omx_biquad.h>
-#include <omxdsp/omx_eq_design.h>
+#include <omx-dsp/fx/reverb.h>
+#include <omx-dsp/biquad.h>
+#include <omx-dsp/eq_design.h>
 
 #include "fx_rates.h"
 #include "fixtures/reverb_96k_render.h"

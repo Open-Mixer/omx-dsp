@@ -1,0 +1,214 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
+ *
+ * omx_pitch_instance.h — the native pitch shifter as a plugin instance: the shell's core, with no
+ * format in it. The same shape as omx_chorus_instance.h (one C core, N shells): the core is
+ * `omx_pitch.h`'s `omx_pitch_process`, THE SAME INLINE the console's pitch stage runs, and this
+ * file adds no DSP to it. It adds what a host's port model needs and the atom does not carry:
+ *
+ *   1. RINGS. `struct omx_pitch_state` reads two rings; the instance OWNS them, inline, sized for
+ *      the window at the highest rate it accepts (OMX_PITCH_INSTANCE_RING_FLOATS per leg), and
+ *      arms the kernel over the first omx_pitch_cap_for(sr) floats of each. Nothing is allocated,
+ *      at init or after. It accepts the contract's nine full-oracle rates, 32 to 192 kHz
+ *      (omx_pitch_instance_rate_ok()): the console's six declared rates and 32, 64 and
+ *      128 kHz, where a host may run it although the console never does. Any other rate, and one
+ *      the inline rings cannot serve, is refused at init.
+ *   2. RESOLVE. omx_pitch_instance_resolve() takes the kernel's contract controls in their
+ *      declared order and user units (semitones, cents, percent), clamps each into its declared
+ *      travel (OMX_PITCH_*, omxdsp_definitions.h; a non-finite word reads as the declared
+ *      default) and hands them to the kernel's own omx_pitch_resolve(). That resolve is `exp2f`
+ *      and a filter design, so it runs only when a clamped control MOVED.
+ *   3. IN -> OUT. The kernel works IN PLACE on two distinct legs; run() copies in to out where
+ *      they differ (they may alias) and runs the kernel on out. Identity when bypassed or not ready.
+ *
+ * Re-engaging from bypass CLEARS the rings and restarts the ramp, so a re-enabled shifter does not
+ * replay audio buffered before the bypass.
+ *
+ * LATENCY IS PUBLISHED: omx_pitch_instance_latency() answers d_min + W/2 frames (the centre
+ * of the window's taps, W = OMX_PITCH_WINDOW_MS at the instance rate) while engaged at 100 % mix,
+ * where the output is the pre-filtered input delayed by that much; and 0 below 100 % (the dry path
+ * is frame-aligned with the input, the window's delay is the effect), while bypassed and when not
+ * ready. The mix crossing 100 % is a latency change, so a host reads it after every resolve. The
+ * audio is the kernel's either way: only the published number depends on the mix.
+ *
+ * No mutable globals: every word of state is in the caller's {@link OmxPitchInstance}. The state
+ * points into the instance's own rings, so an instance is initialised where it lives and is never
+ * copied after init.
+ */
+/**
+ * @file omx_pitch_instance.h
+ * @brief the native pitch shifter as a plugin instance: the shell's core, with no format in it. The same shape as omx_chorus_instance.h (one C core, N shells): the core is `omx_pitch.h`'s `omx_pitch_process`, THE SAME INLINE the console's pitch stage runs, and this file adds no DSP to it.
+ */
+#ifndef OMX_DSP_FX_PITCH_INSTANCE_H
+#define OMX_DSP_FX_PITCH_INSTANCE_H
+
+#include <stdint.h>
+#include <string.h>
+
+#include <omx-dsp/fx/pitch.h>
+#include <omx-dsp/fx/instance_io.h>
+#include <omx-dsp/param.h>
+
+/** @brief Audio legs in and out: TWO, a stereo pair. */
+#define OMX_PITCH_INSTANCE_CHANNELS 2
+
+/** The highest rate, Hz, the inline rings are sized for: the top of the nine accepted rates. */
+#define OMX_PITCH_INSTANCE_RATE_MAX 192000u
+/** Floats per inline ring: the window at OMX_PITCH_INSTANCE_RATE_MAX plus the read's lookbehind
+ * and guard, with room to spare; init refuses a rate whose omx_pitch_cap_for() exceeds it. */
+#define OMX_PITCH_INSTANCE_RING_FLOATS ((uint32_t)OMX_PITCH_WINDOW_MS * (OMX_PITCH_INSTANCE_RATE_MAX / 1000u) + 64u)
+
+/** One instance. It owns its rings; the kernel is armed over the first `cap` floats of each. */
+typedef struct {
+  /** The sample rate init bound the instance to, Hz. */
+  float sr;
+  /** The kernel's controls as resolve() last resolved them; run() hands them to the kernel's process. */
+  struct omx_pitch atom;
+  /** The kernel's running state, carried from block to block and handed to its process with the atom. */
+  struct omx_pitch_state state;
+  /** The left leg's ring, inline; the kernel's left line is armed over its first `cap` floats. */
+  float ring_l[OMX_PITCH_INSTANCE_RING_FLOATS];
+  /** The right leg's ring, inline; the kernel's right line is armed over its first `cap` floats. */
+  float ring_r[OMX_PITCH_INSTANCE_RING_FLOATS];
+  /** The floats of each ring the kernel uses, omx_pitch_instance_cap_for() at `sr`, set by init. */
+  uint32_t cap;
+  /** The clamped controls the atom was last resolved from; `resolved` 0 until the first. */
+  float semitones, cents, mix;
+  /** Non-zero once resolve() ran the kernel's resolve; 0 until the first, which runs whatever the controls hold. */
+  int resolved;
+  /** The previous cycle's engaged flag, so a bypass->engaged edge can clear the rings. */
+  int was_engaged;
+  /** Non-zero once init bound the instance to a usable rate; while zero, resolve() does nothing and run() leaves the output as the input. */
+  int ready;
+} OmxPitchInstance;
+
+/** @var OmxPitchInstance::cents
+ * The cents control as last resolved, -50 to 50 cents. */
+/** @var OmxPitchInstance::mix
+ * The mix control as last resolved, percent, 0 to 100. */
+
+/** The ring, per leg, the window needs at `sr`: the floats of each inline ring the kernel uses.
+ * @param sr The sample rate, Hz.
+ * @return omx_pitch_cap_for() at `sr`, floats per leg.
+ * @thread control */
+static inline uint32_t omx_pitch_instance_cap_for(float sr) { return omx_pitch_cap_for(sr); }
+
+/**
+ * @brief Whether the instance runs at `sr`: one of this library's nine full-oracle rates, 32 to
+ *        192 kHz (they hold every declared rate), so 32, 64 and 128 kHz too. The rule
+ *        omx_pitch_instance_init() applies.
+ * @param sr The sample rate, Hz.
+ * @return 1 when accepted, 0 when not.
+ * @note Thread-safe: a read of a constant table.
+ * @thread audio
+ */
+static inline int omx_pitch_instance_rate_ok(float sr) {
+  return omx_rate_is_oracle_full(sr);
+}
+
+/**
+ * Bind an instance to its rate, over its own rings. Returns 1 when usable, 0 when not (a refused
+ * init leaves `ready` clear and run() is the identity). A rate omx_pitch_instance_rate_ok()
+ * refuses, or whose window the inline rings cannot hold, is refused. Allocates nothing.
+ * @param s The instance; every word of it is written.
+ * @param sr The sample rate, Hz, one omx_pitch_instance_rate_ok() accepts.
+ * @return 1 when usable, 0 when not: a rate the console does not declare (the oracle set, 32 to 192 kHz) is refused, `ready` stays clear and run() is the identity, as is a rate whose window the inline rings cannot hold or a line that cannot be armed.
+ * @thread control
+ */
+static inline int omx_pitch_instance_init(OmxPitchInstance *s, float sr) {
+  if (!omx_instance_bind(s, sizeof(*s), sr)) return 0;
+  const uint32_t cap = omx_pitch_instance_cap_for(sr);
+  if (cap > OMX_PITCH_INSTANCE_RING_FLOATS) return 0;
+  s->sr = sr;
+  s->cap = cap;
+  s->ready = omx_pitch_state_init(&s->state, s->ring_l, s->ring_r, cap) == OMX_FDELAY_OK;
+  return s->ready;
+}
+
+#define OMX_CONTRACT_STAGE "pitch/instance-clear"
+/** Clear the rings and restart the ramp — the re-enable recipe. A bounded memset over the
+ * instance's own rings, no allocation.
+ * @param s The instance; null or not ready is ignored.
+ * @post `cleared-ring-is-silent`: both rings read 0 at their ends and the ramp is back at 0.
+ * @thread audio */
+static inline void omx_pitch_instance_clear(OmxPitchInstance *s) {
+  if (!s || !s->ready) return;
+  omx_instance_rings_clear(s->ring_l, s->ring_r, s->cap);
+  (void)omx_pitch_state_init(&s->state, s->ring_l, s->ring_r, s->cap);
+  OMX_POST(s->ring_l[0] == 0.0f && s->ring_r[s->cap - 1u] == 0.0f && s->state.ramp == 0u,
+           "cleared-ring-is-silent");
+}
+#undef OMX_CONTRACT_STAGE
+
+#define OMX_CONTRACT_STAGE "pitch/instance-resolve"
+/**
+ * Resolve the host's control-port values into the kernel's atom for one cycle. `bypass` non-zero
+ * disables the atom. The arguments are the kernel's contract controls, in their declared order and
+ * user units: `semitones`, `cents` and `mix` (percent), each clamped into its declared travel, a
+ * non-finite word reading as the declared default.
+ * @param s The instance; null or not ready leaves it as it is.
+ * @param bypass Non-zero makes run() the identity.
+ * @param semitones semitones, -12 to 12 st, default 0.
+ * @param cents cents, -50 to 50 cents, default 0.
+ * @param mix mix, 0 to 100 \%, default 100.
+ * @post `atom-meets-the-kernel-preconditions`: the mix inside [0, 1], the step below 2^31, and the ring holds the
+ *       order's shortest delay plus the window.
+ * @thread audio
+ */
+static inline void omx_pitch_instance_resolve(OmxPitchInstance *s, int bypass, float semitones, float cents,
+                                              float mix) {
+  if (!s || !s->ready) return;
+  /* CONTRACT (omx_contract.h). The atom this leaves behind was resolved from controls inside the
+   * declared travel, whatever the host's ports held. */
+  const int engaged = bypass ? 0 : 1;
+  if (engaged && !s->was_engaged) omx_pitch_instance_clear(s);
+  s->was_engaged = engaged;
+  semitones = omx_clamp_or(semitones, OMX_PITCH_SEMITONES_MIN, OMX_PITCH_SEMITONES_MAX,
+                           OMX_PITCH_SEMITONES_DEFAULT);
+  cents = omx_clamp_or(cents, OMX_PITCH_CENTS_MIN, OMX_PITCH_CENTS_MAX, OMX_PITCH_CENTS_DEFAULT);
+  mix = omx_clamp_or(mix, OMX_PITCH_MIX_MIN, OMX_PITCH_MIX_MAX, OMX_PITCH_MIX_DEFAULT);
+  const int moved = !s->resolved || s->semitones != semitones || s->cents != cents || s->mix != mix;
+  if (moved) {
+    omx_pitch_resolve(&s->atom, engaged, semitones, cents, mix, s->sr);
+    s->semitones = semitones;
+    s->cents = cents;
+    s->mix = mix;
+    s->resolved = 1;
+  }
+  s->atom.enabled = engaged;
+  OMX_POST(s->atom.mix >= 0.0f && s->atom.mix <= 1.0f && s->atom.step < 0x80000000u &&
+               omx_fdelay_fits_ring(&s->state.line_l, 1, omx_fdelay_min_delay(OMX_PITCH_ORDER) + s->atom.window),
+           "atom-meets-the-kernel-preconditions");
+}
+#undef OMX_CONTRACT_STAGE
+
+#define OMX_CONTRACT_STAGE "pitch/instance-run"
+/**
+ * THE AUDIO CALLBACK'S WHOLE SHARE: copy in to out where they differ, run the console's kernel
+ * in place on out. `in_*` and `out_*` may alias; `out_l` and `out_r` are distinct. Not ready, or
+ * bypassed, is the identity.
+ * @param s The instance; null, not ready or bypassed leaves `out_*` holding `in_*`.
+ * @param in_l The left input, `n` frames.
+ * @param in_r The right input, `n` frames.
+ * @param out_l The left output, `n` frames, may be `in_l`.
+ * @param out_r The right output, `n` frames, may be `in_r`.
+ * @param n The block length, frames; a null port or 0 touches nothing.
+ * @thread audio
+ */
+static inline void omx_pitch_instance_run(OmxPitchInstance *s, const float *in_l, const float *in_r,
+                                          float *out_l, float *out_r, uint32_t n) {
+  OMX_INSTANCE_RUN_IN_PLACE(s, in_l, in_r, out_l, out_r, n, omx_pitch_process(out_l, out_r, n, &s->atom, &s->state));
+}
+#undef OMX_CONTRACT_STAGE
+
+/** The frames of latency the instance publishes now: d_min + W/2, rounded, while engaged at 100 %
+ * mix; 0 below 100 %, while bypassed or not ready (see the header note).
+ * @param s The instance.
+ * @return d_min + W/2, rounded, while engaged at 100 % mix; 0 below 100 %, while bypassed, not ready or null.
+ * @thread audio */
+static inline uint32_t omx_pitch_instance_latency(const OmxPitchInstance *s) {
+  if (!s || !s->ready || !s->atom.enabled || s->atom.mix < 1.0f) return 0u;
+  return (uint32_t)lroundf(omx_fdelay_min_delay(OMX_PITCH_ORDER) + 0.5f * s->atom.window);
+}
+
+#endif /* OMX_DSP_FX_PITCH_INSTANCE_H */

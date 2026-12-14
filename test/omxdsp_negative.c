@@ -7,7 +7,7 @@
  * POST arm runs a kernel that does not sum to one.
  */
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omxdsp.h>
+#include <omx-dsp/all.h>
 
 #include <stdio.h>
 #include <stdlib.h>

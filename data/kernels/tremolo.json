@@ -10,7 +10,7 @@
           "link": "core/src/strip-fx-limits.ts#TREMOLO_RATE_RANGE",
           "at": "openmixer@9e854a9c85d832905f2b5f93440af37b1fb99f9e"
         },
-        "impl": "include/omxdsp/fx/omx_tremolo_instance.h#lfo_inc"
+        "impl": "include/omx-dsp/fx/tremolo_instance.h#lfo_inc"
       },
       "doc": "The tremolo's LFO rate (the catalogue row's 0.1..20 Hz); 4 Hz is the classic amp tremolo.",
       "travel": {
@@ -30,7 +30,7 @@
           "link": "core/src/strip-fx-limits.ts#TREMOLO_DEPTH_RANGE",
           "at": "openmixer@9e854a9c85d832905f2b5f93440af37b1fb99f9e"
         },
-        "impl": "include/omxdsp/fx/omx_tremolo_instance.h#depth"
+        "impl": "include/omx-dsp/fx/tremolo_instance.h#depth"
       },
       "doc": "The tremolo's modulation depth: the gain's trough is `1 − mix·depth`.",
       "travel": {
@@ -50,7 +50,7 @@
           "link": "core/src/strip-fx-limits.ts#TREMOLO_MIX_RANGE",
           "at": "openmixer@9e854a9c85d832905f2b5f93440af37b1fb99f9e"
         },
-        "impl": "include/omxdsp/fx/omx_tremolo_instance.h#mix"
+        "impl": "include/omx-dsp/fx/tremolo_instance.h#mix"
       },
       "doc": "The tremolo's wet/dry, as an instance of DRIVE_MIX_RANGE: 100 %. The kernel folds the wet/dry into its one gain, so a strip tremolo IS the sound (as the rotary's mix 100 % is).",
       "travel": {

@@ -7,7 +7,7 @@
 // key, bit for bit, stereo and mono, a gate and a comp, on the base path, the 4x control path and
 // across an `auto` handover, in uneven blocks.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omx_dyn.h>
+#include <omx-dsp/dyn.h>
 
 #include "fx_rates.h"
 

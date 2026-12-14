@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * omx_sweep.c — the Farina sweep and its deconvolution (<omxdsp/analysis/omx_sweep.h>), moved from
+ * omx_sweep.c — the Farina sweep and its deconvolution (<omx-dsp/analysis/sweep.h>), moved from
  * OpenMixer core's TypeScript (room-sweep-stimulus.ts).
  *
  * Every reading is in double and in the order core's TypeScript computed it, so the parity table
  * (test/analysis/room_ts.test.c) holds this file to core's answers within the stated tolerances.
  */
-#include <omxdsp/analysis/omx_sweep.h>
+#include <omx-dsp/analysis/sweep.h>
 
 #include <math.h>
 #include <string.h>
 
-#include <omxdsp/omx_contract.h>
-#include <omxdsp/omx_fft.h>
-#include <omxdsp/omx_units.h>
+#include <omx-dsp/laws.h>
+#include <omx-dsp/fft.h>
+#include <omx-dsp/units.h>
 
 #define OMX_CONTRACT_STAGE "analysis/sweep"
 
