@@ -54,7 +54,7 @@ GATE='s|  if (!omx_instance_bind(s, sizeof(\*s), sr)) return 0;|  if (!omx_insta
 pids=()
 for k in drive rotary reverb chorus deesser delay flanger limiter; do
   ld=$WRAP; [ "$k" = rotary ] && ld=''
-  run "$k-declared" "omx-dsp/fx/omx_${k}_instance.h" "${k}_instance" "$ld" "$GATE" \
+  run "$k-declared" "omx-dsp/fx/${k}_instance.h" "${k}_instance" "$ld" "$GATE" \
     '32000 Hz: A: the rate is accepted' '64000 Hz: A: the rate is accepted' \
     '128000 Hz: A: the rate is accepted' & pids+=($!)
 done

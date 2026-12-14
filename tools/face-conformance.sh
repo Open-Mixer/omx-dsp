@@ -136,9 +136,9 @@ check() {
     bad=1
   done
   for k in $REQUIRED; do
-    [ -f "$fx/omx_${k}_instance.h" ] && continue
+    [ -f "$fx/${k}_instance.h" ] && continue
     [ -f "$fx/kernels.h" ] && grep -q "return omx_${k}_desc();" "$fx/kernels.h" && continue
-    echo "face-conformance: $k: no face, neither omx_${k}_instance.h nor a descriptor in kernels.h, and the kernel requires one" >&2
+    echo "face-conformance: $k: no face, neither ${k}_instance.h nor a descriptor in kernels.h, and the kernel requires one" >&2
     bad=1
   done
   [ "$ok" -gt 0 ] || { echo "face-conformance: no face conforms; the check would prove nothing" >&2; return 2; }
