@@ -26,7 +26,7 @@ export const linkage = () => {
     return { from: `OMXDSP_LIBS ${libs}`, flags: `${cflags} -o @ '${SRC}' ${libs}` };
   }
   const archive = join(REPO, 'build', 'libomxdsp.a');
-  if (existsSync(archive) && existsSync(join(REPO, 'include', 'omxdsp'))) return { from: 'tree', flags: `-ffp-contract=off -I'${join(REPO, 'include')}' -o @ '${SRC}' '${archive}' -lm` };
+  if (existsSync(archive) && existsSync(join(REPO, 'include', 'omx-dsp'))) return { from: 'tree', flags: `-ffp-contract=off -I'${join(REPO, 'include')}' -o @ '${SRC}' '${archive}' -lm` };
   const pc = execFileSync('pkg-config', ['--cflags', '--libs', 'omx-dsp'], { encoding: 'utf8' }).trim();
   return { from: `installed omx-dsp ${execFileSync('pkg-config', ['--modversion', 'omx-dsp'], { encoding: 'utf8' }).trim()}`, flags: `-o @ '${SRC}' ${pc}` };
 };

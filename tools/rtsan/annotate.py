@@ -77,7 +77,7 @@ def main(argv):
     if len(args) != 1 or len(argv) - len(args) > 1:
         die('usage: annotate.py <copy of include/> [--control]')
     top = pathlib.Path(args[0]).resolve()
-    root = top / 'omxdsp'
+    root = top / 'omx-dsp'
     if not root.is_dir():
         die('%s has no omx-dsp/: not a copy of include/' % top)
     if (top.parent / '.git').exists():
