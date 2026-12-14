@@ -73,6 +73,11 @@ def plant_control(root):
 
 
 def main(argv):
+    """Annotate a scratch copy of include/ for RTSan: every real-time entry point under its omx-dsp/ marked.
+
+    PRE: none (argv naming anything but one copy of include/ holding omx-dsp/, away from a .git, is a die()).
+    POST: the entry points are marked in place and named on stdout; with --control a blocking call is planted.
+    """
     args = [a for a in argv if a != '--control']
     if len(args) != 1 or len(argv) - len(args) > 1:
         die('usage: annotate.py <copy of include/> [--control]')
