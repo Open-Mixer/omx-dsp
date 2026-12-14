@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
-/** The dB and linear-amplitude twins of omx_units.h (omx_db_to_lin, omx_lin_to_db, omx_lin_to_db_d), moved verbatim from the console (its output routes). */
+/** The dB and linear-amplitude twins of units.h (omx_db_to_lin, omx_lin_to_db, omx_lin_to_db_d), moved verbatim from the console (its output routes). */
 
 /**
  * dB → linear amplitude (0 dB → 1, −6 dB → ~0.501). The trim/fold gain the engine applies.

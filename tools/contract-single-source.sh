@@ -62,7 +62,7 @@ if [ "${1:-}" = --self-test ]; then
   export SCAN_ROOT="$scratch/tree"
   got="$(scan "$scratch/theirs" include src test)"
   bad=0
-  for want in 'omx_chorus.h:.*define OMX_CHORUS_BASE_MS' 'omx_delay.h:.*defined(OMX_FX_DELAY_TIME_RANGE_MAX)' 'staged.c:.*undef OMX_RT_HARD_TARGET_RATE'; do
+  for want in 'chorus.h:.*define OMX_CHORUS_BASE_MS' 'delay.h:.*defined(OMX_FX_DELAY_TIME_RANGE_MAX)' 'staged.c:.*undef OMX_RT_HARD_TARGET_RATE'; do
     grep -q "$want" <<<"$got" || { echo "contract-single-source self-test: '$want' was NOT named" >&2; bad=1; }
   done
   # the untouched copies' own lines and the rendered header are not named: only the three planted ones

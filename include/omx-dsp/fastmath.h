@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_fastmath.h
+ * @file fastmath.h
  * @brief The vector math library calls the per-sample kernels make: tanhf, expf, log10f, powf.
  *
  * glibc ships SIMD versions of these functions in libmvec (`_ZGVbN4v_tanhf` and the like on

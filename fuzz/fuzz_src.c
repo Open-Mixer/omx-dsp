@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-/* libFuzzer harness: the sample-rate converter (omx_src.h): a rate pair reduced to a plan, the
+/* libFuzzer harness: the sample-rate converter (src.h): a rate pair reduced to a plan, the
  * polyphase table designed, a take converted block by block and flushed.
  *
  * Input:  [0..3]  the source rate, u32 LE (any value: 0 and the absurd are refused)
@@ -20,7 +20,7 @@
  *     OMX_SRC_MAX_L;
  *   - the plan is the REDUCED ratio: l/m equals out/in, and gcd(l, m) is 1;
  *   - the coefficients of each phase of the table sum to 1, to float rounding;
- *   - a take never makes more outputs than the capacity omx_src.h gives its input, n * l / m + 2, and a
+ *   - a take never makes more outputs than the capacity src.h gives its input, n * l / m + 2, and a
  *     take run without a flush makes no more than a whole file's n * l / m plus the filter's half
  *     length (the outputs its first samples wait for), and a flushed take at least n * l / m, all by the harness;
  *   - the take is the same however it is cut into blocks: run whole, or in the blocks the input
@@ -156,7 +156,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     FUZZ_SAY("%u -> %u: the take cut into %d blocks is not the take run whole (%u and %u samples)", (unsigned)rin, (unsigned)rout, t.blocks, (unsigned)wa, (unsigned)wb);
     abort();
   }
-  /* The reduced ratio and the two counts of omx_src.h, by the harness's own arithmetic: a whole file of
+  /* The reduced ratio and the two counts of src.h, by the harness's own arithmetic: a whole file of
    * n inputs is n * l / m outputs (omx_src_out_frames), and a call of n inputs has room for at most
    * n * l / m + 2 (omx_src_out_capacity). Neither is read from the library. */
   const uint64_t l_own = rout / gcd(rout, rin), m_own = rin / gcd(rout, rin);
@@ -207,7 +207,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
   for (uint32_t ph = 0; ph < p.l; ph++) {
     double sum = 0.0;
     for (uint32_t k = 0; k < p.taps; k++) sum += (double)coef[(size_t)ph * p.taps + k];
-    /* The coefficients of each phase sum to 1, the rule of the table in omx_src.h. The bound on the
+    /* The coefficients of each phase sum to 1, the rule of the table in src.h. The bound on the
      * outputs above takes its gain from this table, so this is what holds the table's scale.
      * mutant: include/omx-dsp/src.h:208 `*= g;` -> `*= 2.0f * g;`
      * input: 44100-48000 */

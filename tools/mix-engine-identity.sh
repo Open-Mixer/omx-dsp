@@ -13,12 +13,12 @@
 #   rest   (-DOMX_GOLDEN_ENGINE_REST, the engine's mix_dsp.h and mix_sum.h) the factored strip
 #          coefficient, the route gain stages (fill, fold, fold-fill), the strip's post-fader
 #          reading, the settled-silence test and the LCR fold's centre level
-#   strip  (-DOMX_GOLDEN_ENGINE_STRIP, the engine's mix_dsp.h) the bus stages of mix/omx_bus_stage.h:
+#   strip  (-DOMX_GOLDEN_ENGINE_STRIP, the engine's mix_dsp.h) the bus stages of mix/bus_stage.h:
 #          one source summed into a stereo bus, a bus's out gain and its whole out stage, which keep
-#          the engine's names, so the build must never reach the library's omx_bus_stage.h
+#          the engine's names, so the build must never reach the library's bus_stage.h
 #   key    (-DOMX_GOLDEN_ENGINE_KEY, the engine's mix_lane.h) a dynamics slot's key of
-#          mix/omx_key.h: struct omx_key and omx_key_build
-#   pb     (-DOMX_GOLDEN_ENGINE_PB, the engine's mix_pb.h) the source switch of mix/omx_src_blend.h:
+#          mix/key.h: struct omx_key and omx_key_build
+#   pb     (-DOMX_GOLDEN_ENGINE_PB, the engine's mix_pb.h) the source switch of mix/src_blend.h:
 #          omx_src_blend
 #          These two keep the engine's names too. The rest of mix_lane.h needs the engine's plugin
 #          host and mix_pb.h its recorder, so the build does not include those headers: it cuts the
@@ -82,7 +82,7 @@ mix_pb.h|^static inline void omx_src_blend\('
 # the header each cut-out set's build includes in place of the library's, and the library header it
 # must never reach
 cut_header() { case "$1" in key) echo "mix_key_engine.h" ;; pb) echo "mix_src_blend_engine.h" ;; esac; }
-lib_header() { case "$1" in key) echo "omx_key.h" ;; pb) echo "omx_src_blend.h" ;; esac; }
+lib_header() { case "$1" in key) echo "key.h" ;; pb) echo "src_blend.h" ;; esac; }
 
 # cut <set> <engine src dir>: the engine's text of the set's copies, verbatim, on stdout
 cut() {
@@ -185,7 +185,7 @@ build() {
   fi
   if [ "$set" = strip ]; then
     if grep -qE "^\.+ .*/omx-dsp/mix/omx_bus_stage\.h$" "$out/trace"; then
-      echo "mix-engine-identity: FAIL — the bus stages' engine build reached the library's omx_bus_stage.h, so it compared the library with itself"
+      echo "mix-engine-identity: FAIL — the bus stages' engine build reached the library's bus_stage.h, so it compared the library with itself"
       return 1
     fi
     carries strip "$src" || { echo "mix-engine-identity: FAIL — $src lacks one of the bus stages' engine copies"; return 1; }

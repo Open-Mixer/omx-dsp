@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
 # live-shells-sabotage.sh <dir> — one sabotage per arm of test/analysis/live_shells.test.c: a SABOTAGED COPY of
-# omx_fbs_lv2.h or omx_hrp_lv2.h is placed ahead of the real one, the test is built against it, and it must fail
+# fbs_lv2.h or hrp_lv2.h is placed ahead of the real one, the test is built against it, and it must fail
 # on the check that arm makes. Then the real-time arm: a copy of the tree whose run() calls the worker's pass, and
 # omx-dsp-rt-gate's self-run over it must read it red by its thread tags. The tree is never edited, and a sabotage
 # that matches nothing is a failure, not a skip.
@@ -61,8 +61,8 @@ sabotage() {
   echo "live-shells-sabotage.sh: $arm: '$want' fails"
 }
 
-F=omx_fbs_lv2.h
-H=omx_hrp_lv2.h
+F=fbs_lv2.h
+H=hrp_lv2.h
 . "$PKG/tools/arms.sh"
 arms_parallel sabotage
 sabotage fbs-report-cascade $F 'omx-fbs in report passes the audio bit-exact' 's/omx_live_out\(&s->live, s->mode == OMX_FBS_LV2_REPORT,/omx_live_out(\&s->live, 0,/'

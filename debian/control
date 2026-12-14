@@ -28,7 +28,7 @@ Description: audio toolbox of the OpenMixer console, a real-time-safe C library
  .
  This package holds the headers and the static library in three flavours,
  each with its pkg-config file: libomxdsp.a (omx-dsp), libomxdsp-contracts.a
- (omxdsp-contracts, contracts compiled in) and libomxdsp-tsan.a (omxdsp-tsan,
+ (omx-dsp-contracts, contracts compiled in) and libomxdsp-tsan.a (omx-dsp-tsan,
  contracts and ThreadSanitizer). Programs link the library statically; the
  one shared library, libomx-dsp-view0, is the meter view law for a ctypes
  caller.

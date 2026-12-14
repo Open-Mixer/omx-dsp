@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The strip compressor instance's oracle (fx/omx_comp_instance.h), the shell over omx_dyn.h's
+// The strip compressor instance's oracle (fx/comp_instance.h), the shell over dyn.h's
 // omx_dynamics. At every declared rate, contracts on, an empty ledger after each
 // arm:
 //   A  ready: a NULL instance, a zero, negative or NaN rate is refused; a refused instance is the

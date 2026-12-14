@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_denormal.h
+ * @file denormal.h
  * @brief The denormal law: a value-by-value flush and the per-thread flush-to-zero mode.
  */
 #ifndef OMX_DSP_DENORMAL_H

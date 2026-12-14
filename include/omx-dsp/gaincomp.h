@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_gaincomp.h
+ * @file gaincomp.h
  * @brief The dynamics gain computer: the soft-knee static characteristic, above or below a threshold.
  *
  * ABOVE (comp / limiter): unity below the threshold, slope `1/ratio − 1` above it. BELOW (gate /
@@ -134,7 +134,7 @@ static inline OMX_FM_ALWAYS float omx_gaincomp_db(const struct omx_gaincomp_para
 }
 
 /**
- * @brief omx_gaincomp_db() for a vectorised loop: the same float, every select one of bits (omx_fastmath.h).
+ * @brief omx_gaincomp_db() for a vectorised loop: the same float, every select one of bits (fastmath.h).
  * @param p The parameters.
  * @param level_db The detector level, dB; finite.
  * @return The gain, dB.
@@ -288,7 +288,7 @@ static inline float omx_gaincomp_gain_shifted(const struct omx_gaincomp_params *
  * @brief omx_gaincomp_gain_shifted() for a vectorised loop: the same float, with no branch.
  *
  * The line, 0 dB and the knee are all evaluated and one is selected, so a loop of calls has no control
- * flow and the compiler can run it over several samples at once (omx_fastmath.h). Only for
+ * flow and the compiler can run it over several samples at once (fastmath.h). Only for
  * `shift_db != 0` (the caller takes omx_gaincomp_gain() for the centred knee) and in BELOW mode with the
  * preconditions of omx_gaincomp_db_shifted(), which it does not check. The libm calls are the loop's,
  * so with libmvec the value differs from omx_gaincomp_gain_shifted()'s by their ULP bounds only.

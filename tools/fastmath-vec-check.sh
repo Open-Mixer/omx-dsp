@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
-# fastmath-vec-check.sh — the loops omx_fastmath.h exists for really vectorise.
+# fastmath-vec-check.sh — the loops fastmath.h exists for really vectorise.
 #
 #   tools/fastmath-vec-check.sh CC INCFLAGS MVECFLAGS...
 #       compiles test/fx/fastmath_vec.c to assembly with the libmvec flags the build derived and requires

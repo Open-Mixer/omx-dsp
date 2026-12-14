@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
  * The multiband compressor's limits (#62): the band floor and ceiling, the corner line as a fraction of the rate,
- * and the come-up corners for each band count: the render defines the names omx_mbcomp.h reads with the value the
+ * and the come-up corners for each band count: the render defines the names mbcomp.h reads with the value the
  * kernel runs, and the lists are shaped as the kernel's come-up table needs. The corner line is computed in double
  * there, so its value is held against the _DOUBLE define.
  */

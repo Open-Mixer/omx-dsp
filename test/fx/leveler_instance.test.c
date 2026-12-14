@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The one-knob leveler's instance oracle (omx_leveler_instance.h) at each of the nine oracle rates
+// The one-knob leveler's instance oracle (leveler_instance.h) at each of the nine oracle rates
 // (OMX_FX_ORACLE_RATES, 32 to 192 kHz):
 //   A  an amount of 0 is the input, bit for bit, every direction and speed; so are a fresh instance and
 //      a bypassed one;

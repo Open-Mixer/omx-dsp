@@ -107,7 +107,7 @@ function strayIdentifiers(sources) {
 }
 
 /**
- * The C read of this library's data (a data/ of kernels/ and primitives/): omxdsp_definitions.h rendered from it as
+ * The C read of this library's data (a data/ of kernels/ and primitives/): definitions.h rendered from it as
  * tools/definitions-render.sh renders the committed one (both packages installed into one contract directory, then
  * omx-contract's command renders omx-dsp's items), compiled with the kernel; the declared Λ and the kernel's own
  * worst L1 at the declared read order.

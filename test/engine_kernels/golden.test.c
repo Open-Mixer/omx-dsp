@@ -2,8 +2,8 @@
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
  * The golden digests of the kernels moved from the OpenMixer engine: the
- * sample-rate converter (omx_src.h), the generators (omx_gen.h) and the analyser's spectrum
- * readings and half-band decimator (analysis/omx_rta.h), hashed per kernel and per rate at the nine RME
+ * sample-rate converter (src.h), the generators (gen.h) and the analyser's spectrum
+ * readings and half-band decimator (analysis/rta.h), hashed per kernel and per rate at the nine RME
  * rates and compared with test/golden/engine_kernels.sha256.
  *
  *   make test-engine-kernels                      compare

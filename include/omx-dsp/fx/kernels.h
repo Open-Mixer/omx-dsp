@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_fx_kernels.h
- * @brief Every kernel the generic face (omx_fx_face.h) serves, by index and by name: the one list of them.
+ * @file kernels.h
+ * @brief Every kernel the generic face (face.h) serves, by index and by name: the one list of them.
  *
  * A kernel joins the generic face by its descriptor's entry here; tools/face-descriptor-check.sh holds each
  * descriptor to its kernel file and test/fx/face.test.c holds the face over it to its hand-written face while

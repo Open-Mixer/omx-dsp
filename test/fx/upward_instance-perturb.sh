@@ -45,19 +45,19 @@ sabotage() { # <name> <header under include/omx-dsp> <sed expression> <arm>...
   done
 }
 
-sabotage knee omxdsp_definitions.h 's|^#define OMX_UPWARD_KNEE_DB 6$|#define OMX_UPWARD_KNEE_DB 8|' B &
+sabotage knee definitions.h 's|^#define OMX_UPWARD_KNEE_DB 6$|#define OMX_UPWARD_KNEE_DB 8|' B &
 pids+=($!)
-sabotage mode fx/omx_upward_instance.h 's|  d->gc.mode = OMX_DYN_UPWARD;|  d->gc.mode = OMX_DYN_ABOVE;|' B &
+sabotage mode fx/upward_instance.h 's|  d->gc.mode = OMX_DYN_UPWARD;|  d->gc.mode = OMX_DYN_ABOVE;|' B &
 pids+=($!)
-sabotage rms fx/omx_upward_instance.h 's|  d->detect = OMX_DETECT_RMS;|  d->detect = OMX_DETECT_PEAK;|' C &
+sabotage rms fx/upward_instance.h 's|  d->detect = OMX_DETECT_RMS;|  d->detect = OMX_DETECT_PEAK;|' C &
 pids+=($!)
-sabotage rel fx/omx_upward_instance.h 's|  d->release_coeff = omx_pole_from_time_ms(rl, s->sr);|  d->release_coeff = omx_pole_from_time_ms(rl * 2.0f, s->sr);|' D &
+sabotage rel fx/upward_instance.h 's|  d->release_coeff = omx_pole_from_time_ms(rl, s->sr);|  d->release_coeff = omx_pole_from_time_ms(rl * 2.0f, s->sr);|' D &
 pids+=($!)
-sabotage range fx/omx_upward_instance.h 's|  d->gc.range_db = rg;|  d->gc.range_db = 2.0f * rg;|' B &
+sabotage range fx/upward_instance.h 's|  d->gc.range_db = rg;|  d->gc.range_db = 2.0f * rg;|' B &
 pids+=($!)
-sabotage idle fx/omx_upward_instance.h 's|  s->enabled = !bypass \&\& ra > 1.0f \&\& rg > 0.0f;|  s->enabled = !bypass \&\& rg > -1.0f;|' A &
+sabotage idle fx/upward_instance.h 's|  s->enabled = !bypass \&\& ra > 1.0f \&\& rg > 0.0f;|  s->enabled = !bypass \&\& rg > -1.0f;|' A &
 pids+=($!)
-sabotage readout fx/omx_upward_instance.h 's|omx_lin_to_db(after / before) : 0.0f|0.5f * omx_lin_to_db(after / before) : 0.0f|' E &
+sabotage readout fx/upward_instance.h 's|omx_lin_to_db(after / before) : 0.0f|0.5f * omx_lin_to_db(after / before) : 0.0f|' E &
 pids+=($!)
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done

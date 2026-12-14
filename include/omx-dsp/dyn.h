@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_dyn.h
+ * @file dyn.h
  * @brief The dynamics atom, its detector parameters and the dynamics slot's kernel: what a comp,
  *        a gate, a band-dyn band or a de-esser resolves its controls to, the one derivation of
  *        the envelope's parameters from it, and `omx_dynamics_keyed`, which applies it.
@@ -12,7 +12,7 @@
  * strip's gate and comp slots and the keyed gate's plugin run the one kernel here. Pure; the 4x
  * control path calls the archive's omx_oversampler.
  *
- * Not in the omxdsp.h umbrella, as the fx/ headers are not: it depends on omx_envelope.h, which
+ * Not in the all.h umbrella, as the fx/ headers are not: it depends on envelope.h, which
  * includes the umbrella ahead of its own definitions. Include it by name.
  */
 #ifndef OMX_DSP_DYN_H
@@ -37,11 +37,11 @@
  *        lanes, which evaluate every arm, would only be slower than the per-sample functions.
  */
 #define OMX_DYN_LANES 1
-/** @brief A loop over the gain computer: omx_fastmath.h's tiled OMX_FM_MAP, every sample through libmvec. */
+/** @brief A loop over the gain computer: fastmath.h's tiled OMX_FM_MAP, every sample through libmvec. */
 #define OMX_DYN_MAP OMX_FM_MAP
-/** @brief The off-centre knee's gain in a loop: the branch-free lane of omx_gaincomp.h. */
+/** @brief The off-centre knee's gain in a loop: the branch-free lane of gaincomp.h. */
 #define OMX_DYN_GAIN_SHIFTED omx_gaincomp_gain_shifted_lane
-/** @brief The centred knee's gain in a loop: the branch-free lane of omx_gaincomp.h. */
+/** @brief The centred knee's gain in a loop: the branch-free lane of gaincomp.h. */
 #define OMX_DYN_GAIN omx_gaincomp_gain_lane
 #else
 /** @brief 0 here: the loops over the gain computer call the per-sample functions. */
@@ -609,7 +609,7 @@ static inline OMX_FM_ALWAYS float omx_dyn_flat_gain(const struct omx_dyn_flat *f
  *
  * A block whose levels all lie past a bound (the common case: a gate fully open or fully shut)
  * takes the two constants and calls nothing. A block with a level between the bounds runs the gain
- * computer over every sample as one vectorised loop (omx_fastmath.h), the constants selected per
+ * computer over every sample as one vectorised loop (fastmath.h), the constants selected per
  * sample. The loop has no state. Without libmvec it is the scalar loop, bit for bit the
  * per-sample call; with it, log10f and powf differ from the libm's by at most OMX_FM_LOG10F_MAX_ULP
  * and OMX_FM_POWF_MAX_ULP ULP, which `make fastmath-diff` states in dB at the output of the kernel.

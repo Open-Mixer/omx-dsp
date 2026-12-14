@@ -52,31 +52,31 @@ sabotage() { # <name> <header under include/omx-dsp> <sed expression> <arm>...
   done
 }
 
-sabotage tapms omxdsp_definitions.h 's|^#define OMX_REVERB_EARLY_TAP_MS_INIT { 3.1f, 5.3f, 7.9f, 10.7f,|#define OMX_REVERB_EARLY_TAP_MS_INIT { 3.1f, 5.3f, 7.9f, 11.7f,|' B &
+sabotage tapms definitions.h 's|^#define OMX_REVERB_EARLY_TAP_MS_INIT { 3.1f, 5.3f, 7.9f, 10.7f,|#define OMX_REVERB_EARLY_TAP_MS_INIT { 3.1f, 5.3f, 7.9f, 11.7f,|' B &
 pids+=($!)
-sabotage tapgain omxdsp_definitions.h 's|^#define OMX_REVERB_EARLY_TAP_GAINS_INIT { 0.84f,|#define OMX_REVERB_EARLY_TAP_GAINS_INIT { 0.8f,|' B &
+sabotage tapgain definitions.h 's|^#define OMX_REVERB_EARLY_TAP_GAINS_INIT { 0.84f,|#define OMX_REVERB_EARLY_TAP_GAINS_INIT { 0.8f,|' B &
 pids+=($!)
-sabotage sizemin omxdsp_definitions.h 's|^#define OMX_REVERB_EARLY_SIZE_MIN 0.5f$|#define OMX_REVERB_EARLY_SIZE_MIN 0.6f|' B &
+sabotage sizemin definitions.h 's|^#define OMX_REVERB_EARLY_SIZE_MIN 0.5f$|#define OMX_REVERB_EARLY_SIZE_MIN 0.6f|' B &
 pids+=($!)
-sabotage sizemax omxdsp_definitions.h 's|^#define OMX_REVERB_EARLY_SIZE_MAX 1.5f$|#define OMX_REVERB_EARLY_SIZE_MAX 1.4f|' B &
+sabotage sizemax definitions.h 's|^#define OMX_REVERB_EARLY_SIZE_MAX 1.5f$|#define OMX_REVERB_EARLY_SIZE_MAX 1.4f|' B &
 pids+=($!)
-sabotage early fx/omx_reverb.h 's|^        wetL += el\[i\];$|        wetL += 0.0f * el[i];|' B &
+sabotage early fx/reverb.h 's|^        wetL += el\[i\];$|        wetL += 0.0f * el[i];|' B &
 pids+=($!)
-sabotage legs fx/omx_reverb.h 's|for (uint32_t t = 1; t < OMX_REVERB_EARLY_TAPS; t += 2u) b += |for (uint32_t t = 1; t < OMX_REVERB_EARLY_TAPS; t += 2u) a += |' B &
+sabotage legs fx/reverb.h 's|for (uint32_t t = 1; t < OMX_REVERB_EARLY_TAPS; t += 2u) b += |for (uint32_t t = 1; t < OMX_REVERB_EARLY_TAPS; t += 2u) a += |' B &
 pids+=($!)
-sabotage tail fx/omx_reverb.h 's|  const int tail_scaled = ret \&\& x->tail_lin != 1.0f;|  const int tail_scaled = 0;|' B C &
+sabotage tail fx/reverb.h 's|  const int tail_scaled = ret \&\& x->tail_lin != 1.0f;|  const int tail_scaled = 0;|' B C &
 pids+=($!)
-sabotage duck fx/omx_reverb.h 's|  const int ducked = ret \&\& x->duck.depth_db < 0.0f;|  const int ducked = 0;|' D &
+sabotage duck fx/reverb.h 's|  const int ducked = ret \&\& x->duck.depth_db < 0.0f;|  const int ducked = 0;|' D &
 pids+=($!)
-sabotage deess fx/omx_reverb.h 's|  const int deessed = ret \&\& x->deess != NULL \&\& x->deess->enabled;|  const int deessed = 0;|' E &
+sabotage deess fx/reverb.h 's|  const int deessed = ret \&\& x->deess != NULL \&\& x->deess->enabled;|  const int deessed = 0;|' E &
 pids+=($!)
-sabotage ratio omxdsp_definitions.h 's|^#define OMX_DEESS_RATIO_RANGE_DEFAULT 4$|#define OMX_DEESS_RATIO_RANGE_DEFAULT 3|' E &
+sabotage ratio definitions.h 's|^#define OMX_DEESS_RATIO_RANGE_DEFAULT 4$|#define OMX_DEESS_RATIO_RANGE_DEFAULT 3|' E &
 pids+=($!)
-sabotage level omx_band_dyn.h 's/^  const float k = stereo ? 0.5f \* (fabsf(\*bl) + fabsf(\*br)) : fabsf(\*bl);$/  const float k = 0.89f * (stereo ? 0.5f * (fabsf(*bl) + fabsf(*br)) : fabsf(*bl));/' E &
+sabotage level band_dyn.h 's/^  const float k = stereo ? 0.5f \* (fabsf(\*bl) + fabsf(\*br)) : fabsf(\*bl);$/  const float k = 0.89f * (stereo ? 0.5f * (fabsf(*bl) + fabsf(*br)) : fabsf(*bl));/' E &
 pids+=($!)
-sabotage release omxdsp_definitions.h 's|^#define OMX_DEESS_RELEASE_RANGE_DEFAULT 60$|#define OMX_DEESS_RELEASE_RANGE_DEFAULT 30|' E &
+sabotage release definitions.h 's|^#define OMX_DEESS_RELEASE_RANGE_DEFAULT 60$|#define OMX_DEESS_RELEASE_RANGE_DEFAULT 30|' E &
 pids+=($!)
-sabotage whole fx/omx_reverb_instance.h 's|    x->tap_d\[t\] = d < lo ? lo : d > hi ? hi : d;|    x->tap_d[t] = floorf(d + 0.5f) + 0.0f * (lo + hi);|' B &
+sabotage whole fx/reverb_instance.h 's|    x->tap_d\[t\] = d < lo ? lo : d > hi ? hi : d;|    x->tap_d[t] = floorf(d + 0.5f) + 0.0f * (lo + hi);|' B &
 pids+=($!)
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done

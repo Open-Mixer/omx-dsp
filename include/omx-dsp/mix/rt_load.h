@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_rt_load.h
+ * @file rt_load.h
  * @brief The real-time load meter's measure half: one cycle's busy time against its budget, the
  *        smoothed reading, the peak and the overrun, and the graph driver's xrun events counted
  *        from its accumulated xrun time.
@@ -15,7 +15,7 @@
  * Moved from the engine's `omx_rt_busy_ratio`, `omx_rt_load_update` and `omx_rt_xrun_update`
  * (OpenMixer's mix_dsp.h), bit for bit.
  *
- * Header-only. Not in omxdsp.h: include <omx-dsp/mix/rt_load.h>.
+ * Header-only. Not in all.h: include <omx-dsp/mix/rt_load.h>.
  */
 #ifndef OMX_DSP_MIX_RT_LOAD_H
 #define OMX_DSP_MIX_RT_LOAD_H

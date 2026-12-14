@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
 # The curve function as WebAssembly against the native build
 
-One C source (`omx_curve_json.h`) is compiled twice: natively against glibc, and to WebAssembly with clang and wasi-libc
+One C source (`curve_json.h`) is compiled twice: natively against glibc, and to WebAssembly with clang and wasi-libc
 (`tools/wasm-build.sh`), whose libm is musl's. Both are held to the same closed-form vectors
 (`vectors/curve-points.json`, `make curve-vectors-wasm`) within each row's own tolerance, and both pass. Where the two
 doors are put against each other the doubles are not always the same: the difference is REPORTED here and by

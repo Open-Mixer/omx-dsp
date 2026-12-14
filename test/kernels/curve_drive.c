@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-/* ---- the drive's transfer curve (omx_curve.h, family `drive`): a steady level in, the kernel's level out, in dB --
+/* ---- the drive's transfer curve (curve.h, family `drive`): a steady level in, the kernel's level out, in dB --
  *
  * A transfer_curve is dB in to dB out on one axis on every surface, the drive's too: x a steady input level, y the
  * level the drive's static path gives it. The curve is that path, so the oracle is the kernel itself: an instance at

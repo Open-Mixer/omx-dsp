@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_ramp.h
+ * @file ramp.h
  * @brief The per-block linear ramp: affine in the sample index, sanitised ends, exact endpoint.
  *
  * `g(i) = cur + step·i`, `step = (tgt − cur)/n`; a non-finite end reads as 0, and closing the

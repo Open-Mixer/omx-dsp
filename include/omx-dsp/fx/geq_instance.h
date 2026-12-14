@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_geq_instance.h — the native 31-band graphic EQ as a plugin instance: the shell's core, with
+ * geq_instance.h — the native 31-band graphic EQ as a plugin instance: the shell's core, with
  * no format in it.
  *
- * The shape is omx-plugins' omx_delay_instance.h's, under the same HRP shells rule (one C core, N shells). The
- * core here is `omx_geq.h`'s `omx_geq_process` — THE SAME INLINE the console's graphic EQ stage
+ * The shape is omx-plugins' delay_instance.h's, under the same HRP shells rule (one C core, N shells). The
+ * core here is `geq.h`'s `omx_geq_process` — THE SAME INLINE the console's graphic EQ stage
  * runs — and this file adds no sample arithmetic to it. What it adds is what a host's port model
  * needs and the kernel's atom does not carry:
  *
@@ -17,7 +17,7 @@
  *      `ISO_THIRD_OCTAVE_CENTRES_HZ` verbatim) and the declared band Q (OMX_GEQ_BAND_Q_DOUBLE). A
  *      section is redesigned only when ITS gain moved; a static instance designs nothing.
  *   2. CLAMP. Every band gain is clamped into the geq kernel's declared `band` travel
- *      (OMX_GEQ_BAND_RANGE_MIN..MAX, omxdsp_definitions.h) and a non-finite word reads as the
+ *      (OMX_GEQ_BAND_RANGE_MIN..MAX, definitions.h) and a non-finite word reads as the
  *      declared default, 0 dB, flat (omx_clamp_or: a NaN gain carries no position). A band at
  *      exactly 0 dB is skipped by the kernel, so a flat instance is memcmp-identical to bypass.
  *   3. TRUE MODE. `standard` hands each fader to its section (the classic proportional build-up);
@@ -41,7 +41,7 @@
  * delay line, and a host cannot tell "zero" from "never said".
  */
 /**
- * @file omx_geq_instance.h
+ * @file geq_instance.h
  * @brief the native 31-band graphic EQ as a plugin instance: the shell's core, with no format in it.
  */
 #ifndef OMX_DSP_FX_GEQ_INSTANCE_H

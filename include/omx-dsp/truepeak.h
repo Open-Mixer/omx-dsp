@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_truepeak.h
+ * @file truepeak.h
  * @brief The true-peak detector: the largest `|sample|` of each frame's four ×4 images, through the
  *        shared half-band interpolator (ITU-R BS.1770-4's 4× true peak).
  *

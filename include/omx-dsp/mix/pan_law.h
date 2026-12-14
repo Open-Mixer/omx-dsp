@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_pan_law.h
+ * @file pan_law.h
  * @brief The pan law for a MONO source, driven by a speaker layout: pairwise constant power, the
  *        source's position mapped onto the adjacent pair of speakers and split between them by
  *        cosine and sine.
@@ -17,14 +17,14 @@
  * position (its angle mapped onto [-1, +1], first at -1, last at +1), plus an optional discrete
  * centre speaker that takes a share of the source near the middle (the centre window) scaled down
  * by the divergence; whatever power the centre does not take goes pairwise over the axis. The
- * gains, one per speaker, go straight into G (omx_mixmatrix.h).
+ * gains, one per speaker, go straight into G (mixmatrix.h).
  *
  * For the stereo layout this is the engine's `omx_pan_law` (OpenMixer's
  * mix_dsp.h) bit for bit: theta = (pan + 1)·π/4, left cos, right sin.
  * For the LCR layout it is the engine's `omx_lcr_pan` (mix_lcr.h) bit for bit. A stereo SOURCE is
- * not panned but balanced: omx_balance_law.h.
+ * not panned but balanced: balance_law.h.
  *
- * Stateless, pure, header-only. Not in omxdsp.h: include <omx-dsp/mix/pan_law.h>.
+ * Stateless, pure, header-only. Not in all.h: include <omx-dsp/mix/pan_law.h>.
  */
 #ifndef OMX_DSP_MIX_PAN_LAW_H
 #define OMX_DSP_MIX_PAN_LAW_H

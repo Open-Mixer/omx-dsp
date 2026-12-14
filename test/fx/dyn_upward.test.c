@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The dynamics kernel's static law in both directions (omx_gaincomp.h, omx_dyn.h) at each of the nine
+// The dynamics kernel's static law in both directions (gaincomp.h, dyn.h) at each of the nine
 // oracle rates (OMX_FX_ORACLE_RATES, 32 to 192 kHz):
 //   A  the gain computer, written out here: ABOVE is `(1/R - 1)(L - T)` above the threshold and
 //      UPWARD is `(1 - 1/R)(T - L)` below it, capped at the range, each with the quadratic knee across

@@ -9,7 +9,7 @@
 #                                      and the library as it stands must be green
 #
 # tools/clone-check.c lists every file pair of include/omx-dsp and src that shares a run of 30 tokens or more
-# (omxdsp_definitions.h is generated and left out) and every function name two files define. The library
+# (definitions.h is generated and left out) and every function name two files define. The library
 # keeps one copy of each body: shared code lives in one header and the others call it, so the list is empty
 # and any line in it is a copy.
 set -euo pipefail
@@ -20,7 +20,7 @@ trap 'rm -rf "$scratch"' EXIT
 $CC -std=c11 -O2 -Wall -Wextra -Werror -o "$scratch/clone-check" "$HERE/tools/clone-check.c"
 
 scan() { # <tree>: relative paths, so a checkout's location is no part of the result
-  (cd "$1" && find include/omx-dsp src \( -name '*.h' -o -name '*.c' \) ! -name omxdsp_definitions.h | LC_ALL=C sort |
+  (cd "$1" && find include/omx-dsp src \( -name '*.h' -o -name '*.c' \) ! -name definitions.h | LC_ALL=C sort |
     xargs "$scratch/clone-check")
 }
 

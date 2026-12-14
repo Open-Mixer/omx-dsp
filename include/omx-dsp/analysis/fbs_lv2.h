@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_fbs_lv2.h — the feedback corrector AS A LIVE INSERT: omx-fbs's shell core, with no LV2 in it.
+ * fbs_lv2.h — the feedback corrector AS A LIVE INSERT: omx-fbs's shell core, with no LV2 in it.
  *
- * The analogue of omx_hrp_lv2.h (spec 7.7 and 7.16). Plain C over the detector (omx_fbs_detect.h), the
- * placement (omx_fbs_place.h) and the RTA's ring and spectrum (omx_rta.h); the faces (an LV2 and a CLAP
+ * The analogue of hrp_lv2.h (spec 7.7 and 7.16). Plain C over the detector (fbs_detect.h), the
+ * placement (fbs_place.h) and the RTA's ring and spectrum (rta.h); the faces (an LV2 and a CLAP
  * plugin, in omx-plugins) add the ports and the host's worker and nothing else. No buffer is owned here:
  * omx_fbs_lv2_init_block() partitions the caller's one block.
  *
@@ -30,13 +30,13 @@
  * sets `report`, reads it back, and plants the report into an omx-eq upstream of the detector, so the
  * detector hears the cuts it planted.
  *
- * THE REPORT: six read-only words per slot (omx_band_report.h) and `analysing`, read by value on the audio
+ * THE REPORT: six read-only words per slot (band_report.h) and `analysing`, read by value on the audio
  * thread after an adopt. Slot k is the placement's slot k: a merge or a release moves no other slot.
  *
  * MONO, one in and one out, as the console's corrector runs per channel.
  */
 /**
- * @file omx_fbs_lv2.h
+ * @file fbs_lv2.h
  * @brief the feedback corrector AS A LIVE INSERT: omx-fbs's shell core, with no LV2 in it.
  */
 #ifndef OMX_DSP_ANALYSIS_FBS_LV2_H

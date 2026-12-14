@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
 # mbcomp-perturb.sh — test/fx/mbcomp.test.c sees each defect of the multiband stage. Each sabotage
-# is applied to a COPY of fx/omx_mbcomp.h placed ahead of the real include directory, and the oracle
+# is applied to a COPY of fx/mbcomp.h placed ahead of the real include directory, and the oracle
 # built against it must go red in the named arm:
 #   allpass  — no allpass compensation: a band below a later corner skips that corner's allpass, so
 #              the bands no longer share one phase and the sum at rest is not flat (O1, 3 bands up);

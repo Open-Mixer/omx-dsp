@@ -43,15 +43,15 @@ sabotage() { # <name> <header under include/omx-dsp> <sed expression> <arm>...
   done
 }
 
-sabotage refuse omx_dyn.h 's/ || p->topology == OMX_DETECTOR_TOPOLOGY_FEEDBACK) f = 1u;/) f = 1u;/' A &
+sabotage refuse dyn.h 's/ || p->topology == OMX_DETECTOR_TOPOLOGY_FEEDBACK) f = 1u;/) f = 1u;/' A &
 pids+=($!)
-sabotage latency fx/omx_comp_instance.h 's/(float)OMX_OVS_LATENCY_4X : 0.0f;/(float)OMX_OVS_LATENCY_4X : (float)OMX_OVS_LATENCY_4X;/' A C &
+sabotage latency fx/comp_instance.h 's/(float)OMX_OVS_LATENCY_4X : 0.0f;/(float)OMX_OVS_LATENCY_4X : (float)OMX_OVS_LATENCY_4X;/' A C &
 pids+=($!)
-sabotage flush omx_dyn.h 's/st->fb_yl = omx_flush(xl\[i\] \* g);/st->fb_yl = xl[i] * g;/; s/st->fb_yr = omx_flush(xr\[i\] \* g);/st->fb_yr = xr[i] * g;/; s/st->fb_env = omx_flush(step < cap ? step : cap);/st->fb_env = step < cap ? step : cap;/; s/omx_onepole_flush(&st->fb_env, d, fb_pr)/omx_onepole(\&st->fb_env, d, fb_pr)/' B &
+sabotage flush dyn.h 's/st->fb_yl = omx_flush(xl\[i\] \* g);/st->fb_yl = xl[i] * g;/; s/st->fb_yr = omx_flush(xr\[i\] \* g);/st->fb_yr = xr[i] * g;/; s/st->fb_env = omx_flush(step < cap ? step : cap);/st->fb_env = step < cap ? step : cap;/; s/omx_onepole_flush(&st->fb_env, d, fb_pr)/omx_onepole(\&st->fb_env, d, fb_pr)/' B &
 pids+=($!)
-sabotage drive fx/omx_drive.h 's/return p->enabled ? (int)omx_oversampler_latency_for((uint32_t)p->os_factor) : 0;/return p ? 0 : 0;/' C &
+sabotage drive fx/drive.h 's/return p->enabled ? (int)omx_oversampler_latency_for((uint32_t)p->os_factor) : 0;/return p ? 0 : 0;/' C &
 pids+=($!)
-sabotage makeup omx_dyn.h 's/gain\[i\] = g \* p->gc.makeup_lin;/gain[i] = g * p->gc.makeup_lin * p->gc.makeup_lin;/' C &
+sabotage makeup dyn.h 's/gain\[i\] = g \* p->gc.makeup_lin;/gain[i] = g * p->gc.makeup_lin * p->gc.makeup_lin;/' C &
 pids+=($!)
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done

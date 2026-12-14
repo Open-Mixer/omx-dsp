@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_leveler_instance.h — one-knob dynamics as a plugin instance: an amount, a direction and a speed
+ * leveler_instance.h — one-knob dynamics as a plugin instance: an amount, a direction and a speed
  * for a second engineer, a volunteer desk or a speech channel. It mints no DSP: it is two slots of the
  * dynamics kernel (omx_dynamics), a downward compressor and an upward one (omx_dyn's UPWARD law), both
  * on an RMS detector with LEVELER_KNEE_DB of knee, stereo-linked.
@@ -21,7 +21,7 @@
  * is in {@link OmxLevelerInstance}.
  */
 /**
- * @file omx_leveler_instance.h
+ * @file leveler_instance.h
  * @brief one-knob dynamics as a plugin instance: an amount, a direction and a speed for a second engineer, a volunteer desk or a speech channel. It mints no DSP: it is two slots of the dynamics kernel (omx_dynamics), a downward compressor and an upward one (omx_dyn's UPWARD law), both on an RMS detector with LEVELER_KNEE_DB of knee, stereo-linked.
  */
 #ifndef OMX_DSP_FX_LEVELER_INSTANCE_H

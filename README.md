@@ -37,7 +37,7 @@ cc $(pkg-config --cflags omx-dsp) -c my_plugin.c
 cc -shared -o my_plugin.so my_plugin.o $(pkg-config --libs omx-dsp)
 ```
 
-Test builds use `omxdsp-contracts` (or `omxdsp-tsan`) in place of `omxdsp`.
+Test builds use `omx-dsp-contracts` (or `omx-dsp-tsan`) in place of `omx-dsp`.
 
 ## Documentation
 

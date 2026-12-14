@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The dynamics slot's oracle (omx_dyn.h, omx_dynamics_keyed), moved unchanged from the OpenMixer
+// The dynamics slot's oracle (dyn.h, omx_dynamics_keyed), moved unchanged from the OpenMixer
 // engine. At the nine oracle rates, contracts on, and after each arm no violation
 // the rate does not explain (fx_rates.h):
 //   A  a disabled slot is the identity on the audio AND the state, bit for bit;

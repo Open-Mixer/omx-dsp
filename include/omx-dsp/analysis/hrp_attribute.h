@@ -30,7 +30,7 @@
  * Allocation-free, caller-owned buffers, no globals. Never called from the RT callback.
  */
 /**
- * @file omx_hrp_attribute.h
+ * @file hrp_attribute.h
  * @brief HRP spectral attribution: which voice does this energy belong to, and how sure are we?
  */
 #ifndef OMX_DSP_ANALYSIS_HRP_ATTRIBUTE_H
@@ -43,7 +43,7 @@
 
 #include <omx-dsp/analysis/hrp_pitch.h>
 
-/* The attribution window is OMX_HRP_ATTRIBUTION_CENTS from the generated omxdsp_definitions.h (declared
+/* The attribution window is OMX_HRP_ATTRIBUTION_CENTS from the generated definitions.h (declared
  * once, in the declarations package; §11) — two partials closer than it are one spectral event. */
 
 /** @brief What ambiguity does to a measurement's confidence. Not zero: the partial IS there and the

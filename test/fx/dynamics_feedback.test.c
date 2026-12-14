@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * The feedback detector's oracle (omx_dyn.h, `OMX_DETECTOR_TOPOLOGY_FEEDBACK`; omx_gaincomp.h,
+ * The feedback detector's oracle (dyn.h, `OMX_DETECTOR_TOPOLOGY_FEEDBACK`; gaincomp.h,
  * omx_gaincomp_db_fb) against its math (bus compressor design
  * §5: every O-row but O6, which waits for the `auto` release word, and O9, the drive's own latency
  * oracle). Contracts on; after each rate no violation the rate does not explain (fx_rates.h).

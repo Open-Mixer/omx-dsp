@@ -3,7 +3,7 @@
 
 #include <omx-dsp/mix/key.h>
 
-/* ---- a dynamics slot's key (mix/omx_key.h). At each of the nine oracle rates, one second of
+/* ---- a dynamics slot's key (mix/key.h). At each of the nine oracle rates, one second of
  * noise on two legs: no key (a NULL key, a NULL buffer) returns NULL and writes nothing; the self
  * key of a stereo lane is 0.5·(l + r) and of a mono lane the leg, bit for bit, and another lane's
  * block is copied as it is; a listen-only key fills the buffer and returns NULL; the high-pass and

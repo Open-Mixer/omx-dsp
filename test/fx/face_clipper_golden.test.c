@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * The clipper kernel through the generic face (fx/omx_fx_face.h, omx_clipper_desc()) against the clipper
+ * The clipper kernel through the generic face (fx/face.h, omx_clipper_desc()) against the clipper
  * face's own golden digests, test/golden/clipper_instance.sha256, unchanged: the render of
  * test/fx/clipper_instance_golden.test.c with its calls made through the face. A generic face that is not
  * the clipper face bit for bit moves them.

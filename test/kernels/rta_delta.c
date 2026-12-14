@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * The difference of two taps (analysis/omx_rta_bands.h omx_rta_band_delta), held by its closed form: hand-made band
+ * The difference of two taps (analysis/rta_bands.h omx_rta_band_delta), held by its closed form: hand-made band
  * levels whose differences are known exactly, a boost, a cut, a pair of opposite signs, the deadband from both sides,
  * a silent band, a strength past the EQ's gain limit, and too few bands for a pair; then vectors/rta-delta.json, the
  * file the TypeScript twin (ts/src/rta.ts bandDelta) is held to, each case run again from its own inputs. It reads the

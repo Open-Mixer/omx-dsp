@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_gen.h
+ * @file gen.h
  * @brief The test-signal generators: an oscillator (sine, square, saw, triangle), white noise and
  *        pink noise, each behind a click-free level ramp.
  *

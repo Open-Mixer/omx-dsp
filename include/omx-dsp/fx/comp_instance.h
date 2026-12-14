@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_comp_instance.h — the strip compressor as a plugin
+ * comp_instance.h — the strip compressor as a plugin
  * instance: the shell's core, with no format in it. Named after the contract's `comp` kernel, the
  * engine's one spelling (OMX_STAGE_COMP, COMP_LIMITS).
  *
- * The shape is omx-plugins' omx_delay_instance.h's (one C core, N shells). The core here is `omx_dyn.h`'s
+ * The shape is omx-plugins' delay_instance.h's (one C core, N shells). The core here is `dyn.h`'s
  * `omx_dynamics` — the self-detecting dynamics slot, THE SAME kernel the console's comp slot runs
  * — and this file adds no DSP to it. What it adds is what a host's port model needs and the
  * kernel's atom does not carry:
@@ -36,7 +36,7 @@
  *
  * THE KEY. The detector hears the strip's own legs, or the key handed to
  * omx_comp_instance_run_keyed() (keySource), through the gate's key filter (keyHpHz, keyLpHz:
- * omx_gate.h's one Butterworth section per edge, in double) and the tilt (keyTiltDb, omx_tilt.h, about
+ * gate.h's one Butterworth section per edge, in double) and the tilt (keyTiltDb, tilt.h, about
  * KEY_TILT_PIVOT_HZ), on each leg, folded into one level by detectLink: linked the louder leg, mid
  * `(L + R)/2`, side `(L - R)/2`, max the louder of the mid and the side. keyListen puts what the
  * detector hears on the output. At the come-up values (self, both edges out, flat, linked, no listen)
@@ -69,7 +69,7 @@
  * Everything below is plain C; test/fx/comp_instance.test.c drives it with a plain `cc`.
  */
 /**
- * @file omx_comp_instance.h
+ * @file comp_instance.h
  * @brief the strip compressor as a plugin instance: the shell's core, with no format in it. Named after the contract's `comp` kernel, the engine's one spelling (OMX_STAGE_COMP, COMP_LIMITS).
  */
 #ifndef OMX_DSP_FX_COMP_INSTANCE_H

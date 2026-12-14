@@ -1,16 +1,16 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_tremolo_instance.h — the native tremolo / auto-pan as a plugin instance: the shell's core,
- * with no format in it. The same shape as omx_flanger_instance.h (one C core, N shells): the core
- * is `omx_tremolo.h`'s `omx_tremolo_process`, THE SAME INLINE the console's tremolo stage runs,
+ * tremolo_instance.h — the native tremolo / auto-pan as a plugin instance: the shell's core,
+ * with no format in it. The same shape as flanger_instance.h (one C core, N shells): the core
+ * is `tremolo.h`'s `omx_tremolo_process`, THE SAME INLINE the console's tremolo stage runs,
  * and this file adds no DSP to it. It adds what a host's port model needs and the atom does not
  * carry:
  *
  *   1. RESOLVE. omx_tremolo_instance_resolve() turns the operator's units (a mode index, Hz,
  *      percent) into the atom: `lfo_inc = omx_lfo_inc(rate_hz, sr)`, depth and mix over 100, every
  *      knob clamped through omx_param into the declared travel (TREMOLO_*_RANGE,
- *      omxdsp_definitions.h): a foreign host's port is not the console's codec, and a non-finite
+ *      definitions.h): a foreign host's port is not the console's codec, and a non-finite
  *      word reads as the declared default. A mode that is not a member of `enum omx_tremolo_mode`
  *      reads as the tremolo, the stage's come-up mode.
  *   2. IN -> OUT. The kernel works IN PLACE; run() copies in to out where they differ (they may
@@ -24,8 +24,8 @@
  * No mutable globals: every word of state is in the caller's {@link OmxTremoloInstance}.
  */
 /**
- * @file omx_tremolo_instance.h
- * @brief the native tremolo / auto-pan as a plugin instance: the shell's core, with no format in it. The same shape as omx_flanger_instance.h (one C core, N shells): the core is `omx_tremolo.h`'s `omx_tremolo_process`, THE SAME INLINE the console's tremolo stage runs, and this file adds no DSP to it.
+ * @file tremolo_instance.h
+ * @brief the native tremolo / auto-pan as a plugin instance: the shell's core, with no format in it. The same shape as flanger_instance.h (one C core, N shells): the core is `tremolo.h`'s `omx_tremolo_process`, THE SAME INLINE the console's tremolo stage runs, and this file adds no DSP to it.
  */
 #ifndef OMX_DSP_FX_TREMOLO_INSTANCE_H
 #define OMX_DSP_FX_TREMOLO_INSTANCE_H

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_curve.h
+ * @file curve.h
  * @brief One curve function for every surface: the points of a panel description's display from the
  *        description's own role words, the current values and the rate.
  *

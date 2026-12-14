@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The width face's instance oracle (omx_width_instance.h over omx_width.h, FX-11) at each of the nine
+// The width face's instance oracle (width_instance.h over width.h, FX-11) at each of the nine
 // oracle rates (OMX_FX_ORACLE_RATES, 32 to 192 kHz):
 //   A  width 100 % with no pseudo-stereo and no bass mono is the input bit for bit, at any delay and
 //      corner; so are a fresh instance and a bypassed one;

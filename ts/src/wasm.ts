@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * The loader of omx-dsp's curve function: the C of omx_curve_points_json (omx_curve_json.h) compiled to WebAssembly
+ * The loader of omx-dsp's curve function: the C of omx_curve_points_json (curve_json.h) compiled to WebAssembly
  * (wasm/omx_curve_wasm.c, tools/wasm-build.sh), the one implementation every JavaScript runtime runs. `curvePoints` keeps
  * the signature the TypeScript twin had; the arithmetic is no longer here.
  *

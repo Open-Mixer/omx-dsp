@@ -46,21 +46,21 @@ sabotage() { # <name> <header under include/omx-dsp> <sed expression> <arm>...
   done
 }
 
-sabotage band omxdsp_definitions.h 's|^#define OMX_BALANCER_BAND_HZ_INIT { 125,|#define OMX_BALANCER_BAND_HZ_INIT { 150,|' B &
+sabotage band definitions.h 's|^#define OMX_BALANCER_BAND_HZ_INIT { 125,|#define OMX_BALANCER_BAND_HZ_INIT { 150,|' B &
 pids+=($!)
-sabotage q omxdsp_definitions.h 's|^#define OMX_BALANCER_Q_DOUBLE 0.7$|#define OMX_BALANCER_Q_DOUBLE 1|' B &
+sabotage q definitions.h 's|^#define OMX_BALANCER_Q_DOUBLE 0.7$|#define OMX_BALANCER_Q_DOUBLE 1|' B &
 pids+=($!)
-sabotage slope fx/omx_balancer_instance.h 's|(s->slope + (float)OMX_BALANCER_BAND_DB_OCT)|(0.5f * s->slope + (float)OMX_BALANCER_BAND_DB_OCT)|' B C &
+sabotage slope fx/balancer_instance.h 's|(s->slope + (float)OMX_BALANCER_BAND_DB_OCT)|(0.5f * s->slope + (float)OMX_BALANCER_BAND_DB_OCT)|' B C &
 pids+=($!)
-sabotage amount fx/omx_balancer_instance.h 's|  s->amount = am \* 0.01f;|  s->amount = 1.0f + 0.0f * am;|' B &
+sabotage amount fx/balancer_instance.h 's|  s->amount = am \* 0.01f;|  s->amount = 1.0f + 0.0f * am;|' B &
 pids+=($!)
-sabotage range fx/omx_balancer_instance.h 's|    want = want > s->range ? s->range : want < -s->range ? -s->range : want;|    want = want > s->range ? s->range : want;|' D &
+sabotage range fx/balancer_instance.h 's|    want = want > s->range ? s->range : want < -s->range ? -s->range : want;|    want = want > s->range ? s->range : want;|' D &
 pids+=($!)
-sabotage speed fx/omx_balancer_instance.h 's|  s->step_db = sp / (float)OMX_BALANCER_INSTANCE_TICKS_PER_S;|  s->step_db = 2.0f * sp / (float)OMX_BALANCER_INSTANCE_TICKS_PER_S;|' D &
+sabotage speed fx/balancer_instance.h 's|  s->step_db = sp / (float)OMX_BALANCER_INSTANCE_TICKS_PER_S;|  s->step_db = 2.0f * sp / (float)OMX_BALANCER_INSTANCE_TICKS_PER_S;|' D &
 pids+=($!)
-sabotage gate omxdsp_definitions.h 's|^#define OMX_BALANCER_GATE_DBFS -60$|#define OMX_BALANCER_GATE_DBFS -400|' E &
+sabotage gate definitions.h 's|^#define OMX_BALANCER_GATE_DBFS -60$|#define OMX_BALANCER_GATE_DBFS -400|' E &
 pids+=($!)
-sabotage settle fx/omx_balancer_instance.h 's/  if (s->settled < s->settle || mean <=/  if (mean <=/' E &
+sabotage settle fx/balancer_instance.h 's/  if (s->settled < s->settle || mean <=/  if (mean <=/' E &
 pids+=($!)
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done

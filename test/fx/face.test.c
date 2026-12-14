@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The generic face (fx/omx_fx_face.h) over each kernel it serves (fx/omx_fx_kernels.h) against that kernel's
+// The generic face (fx/face.h) over each kernel it serves (fx/kernels.h) against that kernel's
 // hand-written face, or, for a kernel that never had one (align, idelay: docs/generic-face.md, Migration item 6),
 // against the kernel itself driven here from its own calls (omx_align_arm/target/apply, omx_idelay_samples and
 // omx_idelay_pair_apply over rings of this file's), at each of the nine oracle rates:

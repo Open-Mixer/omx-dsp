@@ -5,7 +5,7 @@
 
 #include <omx-dsp/mix/automix.h>
 
-/* ---- gain-sharing automix in groups (mix/omx_automix.h). At each of the nine oracle rates, the walk
+/* ---- gain-sharing automix in groups (mix/automix.h). At each of the nine oracle rates, the walk
  * as an engine runs it: 64-frame blocks, every member's gain read from the LAST block's powers (the
  * parity slot), ramped across the block like a fader, the detector on the member's contribution before
  * the automix gain; member k carries a sine near 500 + 40k Hz, placed on an exact bin of the measuring

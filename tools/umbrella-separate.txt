@@ -1,17 +1,17 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
-# Public headers that omxdsp.h deliberately does not include, relative to include/omxdsp.
+# Public headers that all.h deliberately does not include, relative to include/omx-dsp.
 # A name ending in / stands for the whole directory. tools/umbrella-check.sh reads this list.
 analysis/
 fx/
 mix/
-omx_band_dyn.h
-omx_curve.h
-omx_curve_json.h
-omx_doppler.h
-omx_dsp_vocabulary.h
-omx_duck.h
-omx_dyn.h
-omx_gate.h
-omx_idelay.h
-omx_loudness.h
+band_dyn.h
+curve.h
+curve_json.h
+doppler.h
+vocabulary.h
+duck.h
+dyn.h
+gate.h
+idelay.h
+loudness.h

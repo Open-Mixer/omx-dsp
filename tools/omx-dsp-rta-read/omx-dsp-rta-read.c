@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
  * omx-dsp-rta-read — the spectrum of a JACK signal, read and never fed: a thin JACK shell over omx-dsp's capture ring
- * (omx_rta.h), its tap reading (mix/omx_rta_tap.h) and the band reduction (analysis/omx_rta_bands.h).
+ * (rta.h), its tap reading (mix/rta_tap.h) and the band reduction (analysis/rta_bands.h).
  *
  *   omx-dsp-rta-read [--post <port>]... [--pre <port>]... --bands <n> [--low] [--name <client name>]
  *

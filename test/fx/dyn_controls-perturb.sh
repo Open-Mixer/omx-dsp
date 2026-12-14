@@ -38,8 +38,8 @@ sabotage() { # <arm> <header> <sed expression>
   echo "sabotaged $arm: $(grep -c "^FAIL \[$arm\]" "$dir/oracle.log") $arm checks red"
 }
 
-sabotage hold omx_dyn.h 's|if (vdb >= open_gc.thresh_db) st->hold_left = hold;|if (vdb >= open_gc.thresh_db) st->hold_left = 0u;|'
-sabotage hysteresis omx_dyn.h 's|open_gc.thresh_db = p->gc.thresh_db - p->hyst_db;|open_gc.thresh_db = p->gc.thresh_db;|'
-sabotage knee omx_gaincomp.h 's|const int soft = p->knee_db > 0.0f;|const int soft = 0;|'
-sabotage mix omx_dyn.h 's|if (p->dry > 0.0f) omx_dyn_mix_gain(gain, m, p->dry);|if (p->dry > 2.0f) omx_dyn_mix_gain(gain, m, p->dry);|'
+sabotage hold dyn.h 's|if (vdb >= open_gc.thresh_db) st->hold_left = hold;|if (vdb >= open_gc.thresh_db) st->hold_left = 0u;|'
+sabotage hysteresis dyn.h 's|open_gc.thresh_db = p->gc.thresh_db - p->hyst_db;|open_gc.thresh_db = p->gc.thresh_db;|'
+sabotage knee gaincomp.h 's|const int soft = p->knee_db > 0.0f;|const int soft = 0;|'
+sabotage mix dyn.h 's|if (p->dry > 0.0f) omx_dyn_mix_gain(gain, m, p->dry);|if (p->dry > 2.0f) omx_dyn_mix_gain(gain, m, p->dry);|'
 echo "dyn_controls-perturb: each control's oracle went red when its feature was broken"

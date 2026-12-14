@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-/* libFuzzer harness: the MIDI note map (omx_note_map.h), the one place omx-dsp reads bytes that
+/* libFuzzer harness: the MIDI note map (note_map.h), the one place omx-dsp reads bytes that
  * arrive from outside as they are: a stream of MIDI 1.0 channel messages through a leg's policy
  * (channel, key range, transpose, velocity curve), with the policy changed in the middle of it.
  *

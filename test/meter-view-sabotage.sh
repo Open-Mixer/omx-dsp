@@ -6,11 +6,11 @@
 # blind. The suite is built against a SABOTAGED COPY of the headers, placed ahead of the real include directory, once
 # per sabotage, and each build must fail the mix_meter_view arm:
 #   per-change  the marker falls only when the live fill changes, not by elapsed time (on silence it hangs);
-#   gr-hold     the gain-reduction reading's hold removed (omx_meter.h);
-#   fall        the declared fall one dB per second off, 19 for 18 (omxdsp_definitions.h);
+#   gr-hold     the gain-reduction reading's hold removed (meter.h);
+#   fall        the declared fall one dB per second off, 19 for 18 (definitions.h);
 #   hysteresis  the ladder's hysteresis removed;
 #   clip        the clip word not sticky: it shows this tick's clip only;
-#   floor       the declared floor changed, -54 for -60 dBFS (omxdsp_definitions.h);
+#   floor       the declared floor changed, -54 for -60 dBFS (definitions.h);
 #   decimate    a gain reduction's window keeps the peak, not the deepest.
 # The tree is never edited; a sed that matches nothing is a failure, not a skip. The real suite, run by
 # `make suite`, is the control.

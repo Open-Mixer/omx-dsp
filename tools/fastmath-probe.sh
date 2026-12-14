@@ -8,7 +8,7 @@
 #                                    or nothing; exit 0 either way
 #
 # A function counts only when a loop over it, declared `#pragma omp declare simd notinbranch` exactly as
-# omx_fastmath.h declares it, compiles to a call of its _ZGV vector symbol AND that program links against
+# fastmath.h declares it, compiles to a call of its _ZGV vector symbol AND that program links against
 # -lm -lmvec. A libmvec that lacks the symbol (glibc older than 2.35 on x86-64, 2.40 on aarch64 for tanhf
 # and powf, none on Debian 12 arm64), a compiler that ignores the pragma, or no libmvec at all each give
 # an empty answer for that function, and the build then keeps the libm. OMX_FASTMATH_PROBE_FORCE_NONE=1

@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
 # align-perturb.sh — the alignment stage's tests see a broken slew. Two SABOTAGED copies of
-# omx_align.h: one moves the read point up by twice OMX_ALIGN_SLEW per sample, the other declares
+# align.h: one moves the read point up by twice OMX_ALIGN_SLEW per sample, the other declares
 # the slew 1/31 instead of 1/32 (one step off, #75). Built against each,
 # test/fx/align_fdelay.test.c must go red in its landing arm (a move no longer lands after the
 # declared number of samples) and test/fx/align_golden.test.c must move at every rate it holds.
@@ -23,7 +23,7 @@ sabotage() { # name sed-expression
   cp "$PKG"/include/omx-dsp/*.h "$d/omx-dsp/"
   sed -i "$expr" "$d/omx-dsp/align.h"
   if cmp -s "$PKG/include/omx-dsp/align.h" "$d/omx-dsp/align.h"; then
-    echo "align-perturb: FAIL — the $name sabotage matched nothing in omx_align.h"; exit 1
+    echo "align-perturb: FAIL — the $name sabotage matched nothing in align.h"; exit 1
   fi
   # shellcheck disable=SC2086 # CFLAGS is a flag list
   $CC -I"$d" -I"$PKG/include" -isystem "$CONTRACT_INC" -I"$PKG/test/fx" $CFLAGS -DOMX_CONTRACTS -pthread \

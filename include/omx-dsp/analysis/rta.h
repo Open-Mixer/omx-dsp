@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_rta.h — the RTA's capture ring and its magnitude spectrum, the two pieces every analysis
+ * rta.h — the RTA's capture ring and its magnitude spectrum, the two pieces every analysis
  * engine reads its audio through: the ring an audio callback writes a block into, and the one
  * windowed FFT that turns a window of it into the linear magnitudes FBS and HRP measure.
  *
@@ -15,11 +15,11 @@
  *
  * The analyser's other readings sit here too, also moved from mix_dsp.h: the complex spectrum
  * (omx_rta_spectrum_complex()) and the half-band ÷2 decimator the low-frequency zoom runs
- * (omx_decimate_halfband()), whose table and interior dot product are omx_oversampler.h's.
- * Not in the umbrella header: omx_fft.h includes the umbrella. Include this header by name.
+ * (omx_decimate_halfband()), whose table and interior dot product are oversampler.h's.
+ * Not in the umbrella header: fft.h includes the umbrella. Include this header by name.
  */
 /**
- * @file omx_rta.h
+ * @file rta.h
  * @brief the RTA's capture ring and its magnitude spectrum, the two pieces every analysis engine reads its audio through: the ring an audio callback writes a block into, and the one windowed FFT that turns a window of it into the linear magnitudes FBS and HRP measure.
  */
 #ifndef OMX_DSP_ANALYSIS_RTA_H
@@ -45,11 +45,11 @@
  * passages smear away (1.46 Hz/bin ⇒ 683 ms ⇒ 34 of 236 note events survive). The FFT
  * LENGTH is therefore derived from the graph rate (omx_rta_fft_size_for()) — pinning
  * the length instead was how moving the rig to 96 kHz silently halved the resolution.
- * OMX_RTA_TARGET_BIN_HZ comes from the generated omxdsp_definitions.h (declared once, in core). */
+ * OMX_RTA_TARGET_BIN_HZ comes from the generated definitions.h (declared once, in core). */
 
 /** The largest FFT the buffers hold: 192 kHz — the console's declared rate ceiling
  * — at the target resolution. A power of two. OMX_RTA_FFT_SIZE_MAX comes from the generated
- * omxdsp_definitions.h (declared once, in core). */
+ * definitions.h (declared once, in core). */
 
 /** @brief The FFT length for `rate`: the smallest power of two whose bins are at or under
  * OMX_RTA_TARGET_BIN_HZ (44.1/48 kHz → 8192, 88.2/96 kHz → 16384, 176.4/192 kHz →

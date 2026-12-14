@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_reverse_render.h
+ * @file reverse_render.h
  * @brief The PRE-HIT reverse swell, offline, over a whole region.
  *
  * The pre-hit reverse is an offline render lane: it must not affect anything if not enabled. The
@@ -19,7 +19,7 @@
  *
  * ## The same kernel, and the exact word for "the same"
  *
- * The network is `fx/omx_reverb.h`'s, driven through `omx_reverb_process` with `mix: 1` so what
+ * The network is `fx/reverb.h`'s, driven through `omx_reverb_process` with `mix: 1` so what
  * comes back is wet only — no second reverberator, no second summing, no FFT. What is NOT reused
  * is `OMX_REVERB_REVERSE`'s ring: that output stage mirrors inside a causal kernel, and using it
  * on an already-reversed buffer would mirror TWICE and lay a forward-decaying tail before the

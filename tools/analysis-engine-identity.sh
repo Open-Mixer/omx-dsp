@@ -11,8 +11,8 @@
 #                                                                       (test/golden/analysis.sha256)
 #   tools/analysis-engine-identity.sh --self-test <openmixer checkout>  a sabotaged engine copy must go red
 #
-# test/analysis/golden.test.c is compiled with <omx-dsp/analysis/rta.h>, omx_hrp_render.h and
-# omx_hrp_lv2.h answered by the engine's headers, and its digests are compared with
+# test/analysis/golden.test.c is compiled with <omx-dsp/analysis/rta.h>, hrp_render.h and
+# hrp_lv2.h answered by the engine's headers, and its digests are compared with
 # test/golden/analysis.sha256, the file make test-analysis holds this tree's headers to. The other
 # analysis headers the engine already reads from omx-dsp. A desk check (the engine is another
 # repository), not part of make test; it has nothing to compare once the engine drops its copies.

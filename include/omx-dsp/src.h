@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_src.h
+ * @file src.h
  * @brief Sample-rate conversion, offline only: a Kaiser-windowed-sinc polyphase resampler.
  *
  * Not for a process callback: it allocates nothing, but its work per call is unbounded and its

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The tone face's instance oracle (omx_tone_instance.h) at each of the nine oracle rates
+// The tone face's instance oracle (tone_instance.h) at each of the nine oracle rates
 // (OMX_FX_ORACLE_RATES, 32 to 192 kHz):
 //   A  flat and open is the input, bit for bit: a span of 0 and a filter of 0 at any pivot and
 //      resonance, a fresh instance, and a bypassed one at any setting;

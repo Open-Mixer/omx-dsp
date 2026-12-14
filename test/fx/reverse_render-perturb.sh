@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
 # reverse_render-perturb.sh — the reverse render's tests see a missing leading block. A SABOTAGED
-# copy of fx/omx_reverse_render.h starts the Bartlett grid at 0 instead of -H, so the region's last
+# copy of fx/reverse_render.h starts the Bartlett grid at 0 instead of -H, so the region's last
 # H samples render under a triangle still ramping up; built against it,
 # test/fx/reverse_render.test.c must go red in its last-sample arm and
 # test/fx/reverse_render_golden.test.c must move at every rate it holds. The tree is never edited;
@@ -19,7 +19,7 @@ rm -rf "$OUT" && mkdir -p "$OUT/omx-dsp/fx"
 cp "$PKG/include/omx-dsp/fx/reverse_render.h" "$OUT/omx-dsp/fx/"
 sed -i 's|for (int64_t start = -(int64_t)h; start < (int64_t)n; start += (int64_t)h) {|for (int64_t start = 0; start < (int64_t)n; start += (int64_t)h) {|' "$OUT/omx-dsp/fx/reverse_render.h"
 if cmp -s "$PKG/include/omx-dsp/fx/reverse_render.h" "$OUT/omx-dsp/fx/reverse_render.h"; then
-  echo "reverse_render-perturb: FAIL — the leading-block sabotage matched nothing in fx/omx_reverse_render.h"; exit 1
+  echo "reverse_render-perturb: FAIL — the leading-block sabotage matched nothing in fx/reverse_render.h"; exit 1
 fi
 # shellcheck disable=SC2086 # CFLAGS is a flag list
 $CC -I"$OUT" -I"$PKG/include" -isystem "$CONTRACT_INC" -I"$PKG/test/fx" $CFLAGS \

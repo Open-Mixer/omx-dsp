@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_loudness_rider.h
+ * @file loudness_rider.h
  * @brief A bus's loudness rider: a slow gain at the head of a bus that holds the bus at a target
  *        loudness, read feed-forward from the bus's own sum before the gain.
  *
@@ -20,7 +20,7 @@
  * (a loudness measurement of up to two legs, without its true-peak detectors) is caller-owned and
  * armed on the control thread at the graph's rate.
  *
- * Header-only. Not in omxdsp.h: include <omx-dsp/mix/loudness_rider.h>.
+ * Header-only. Not in all.h: include <omx-dsp/mix/loudness_rider.h>.
  */
 #ifndef OMX_DSP_MIX_LOUDNESS_RIDER_H
 #define OMX_DSP_MIX_LOUDNESS_RIDER_H

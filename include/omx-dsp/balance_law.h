@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_balance_law.h
+ * @file balance_law.h
  * @brief THE stereo balance law: pan attenuates the FAR leg linearly and never boosts, so a stereo
  *        source stays unity per leg at centre — MAIN's one stereo law, shared by the engine's
  *        strips and master, the rotary's horn/drum split and the tremolo's pan mode.

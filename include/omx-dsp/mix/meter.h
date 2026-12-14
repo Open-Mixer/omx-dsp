@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_meter.h
+ * @file meter.h
  * @brief The measure half of the console's meters: a block's peak, a level meter's dBFS reading,
  *        the per-leg post-coefficient peaks, the sustained-over clip run, the peak hold's
  *        comparison, and the gain-reduction reading's hold and recovery.
@@ -15,7 +15,7 @@
  * level reading is moved unchanged from the `g_level_db` the omx-plugins faces carry (omx-comp,
  * omx-deesser).
  *
- * Pure, header-only. Not in omxdsp.h: include <omx-dsp/mix/meter.h>.
+ * Pure, header-only. Not in all.h: include <omx-dsp/mix/meter.h>.
  */
 #ifndef OMX_DSP_MIX_METER_H
 #define OMX_DSP_MIX_METER_H

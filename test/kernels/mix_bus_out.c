@@ -3,7 +3,7 @@
 
 #include <omx-dsp/mix/bus_out.h>
 
-/* ---- a bus's out stage (mix/omx_bus_out.h, FreeMixer/omx-dsp#98). At each of the nine oracle rates,
+/* ---- a bus's out stage (mix/bus_out.h, FreeMixer/omx-dsp#98). At each of the nine oracle rates,
  * a 10 ms block of a 0.8 DC bus on both legs through the stage: settled at a target, each leg is
  * in × gain exactly and the measured peak is 0.8 × gain; at centre balance the gain is the fader
  * on both legs; the linear balance never boosts a leg above the fader across a sweep; the mute

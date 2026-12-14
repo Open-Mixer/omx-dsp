@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_lookahead.h
+ * @file lookahead.h
  * @brief The look-ahead ring: the cursor law of an exact integer delay, `out[n] = in[n − D]`, the
  *        ring that carries it, and its hold, the minimum of the last `W` pushes.
  *

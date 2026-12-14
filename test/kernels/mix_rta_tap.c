@@ -3,7 +3,7 @@
 
 #include <omx-dsp/mix/rta_tap.h>
 
-/* ---- one analyser tap's reading (mix/omx_rta_tap.h, FreeMixer/omx-dsp#98). At each of the nine
+/* ---- one analyser tap's reading (mix/rta_tap.h, FreeMixer/omx-dsp#98). At each of the nine
  * oracle rates, at the rate's own window: a bin-aligned 0.5 sine on both legs reads 0.5 in its bin;
  * the same sine against its own inverse on the other leg sums to silence and reads 0 in every bin;
  * a 0.5 sine bin-aligned on the low zoom's grid reads 0.5 in its low bin after the three ÷2

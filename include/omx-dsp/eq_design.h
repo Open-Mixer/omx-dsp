@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_eq_design.h
+ * @file eq_design.h
  * @brief The EQ section design in C, the twin of core's `rbjSection` (eq.ts): each kind's
  *        design, matched-Z or cookbook, is the one its `omx_eq_kind` member names.
  *

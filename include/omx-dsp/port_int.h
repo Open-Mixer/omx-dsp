@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_port_int.h — a float control word read as an INTEGER, the one reader every plugin face uses
+ * port_int.h — a float control word read as an INTEGER, the one reader every plugin face uses
  * for a port its TTL marks `lv2:integer` (an enum member, a slope, a factor, a band budget).
  *
  * Converting a NaN, an infinity or a float outside an int's range to an int is undefined
@@ -14,7 +14,7 @@
  * Oracle: test/kernels/port_int.c (the face-level oracle stays the engine's src/lv2_int_ports.test.c).
  */
 /**
- * @file omx_port_int.h
+ * @file port_int.h
  * @brief a float control word read as an INTEGER, the one reader every plugin face uses for a port its TTL marks `lv2:integer` (an enum member, a slope, a factor, a band budget).
  */
 #ifndef OMX_DSP_PORT_INT_H

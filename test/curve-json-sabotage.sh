@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
 # curve-json-sabotage.sh <dir> <libomxdsp-contracts.a> — the curve-json arm (test/kernels/curve_json.c) is not blind.
-# The suite is built against a SABOTAGED COPY of omx_curve_json.h, placed ahead of the real include directory, once per
+# The suite is built against a SABOTAGED COPY of curve_json.h, placed ahead of the real include directory, once per
 # sabotage, and each build must fail the curve-json arm:
 #   trailing      text after the document ignored;
 #   leading-zero  a number with a leading zero read (JSON has none);

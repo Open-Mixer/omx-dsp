@@ -56,10 +56,10 @@ sabotage() { # name header (relative to include/omx-dsp) sed-expression
 
 . "$PKG/tools/arms.sh"
 arms_parallel sabotage
-sabotage exponent omx_onepole.h 's|? p : powf(p, ref / sr);|? p : powf(p, sr / ref);|'
-sabotage zerorate omx_onepole.h 's# || !(sr > 0.0f) || sr == ref)# || sr == ref)#'
-sabotage refrate omx_onepole.h 's#p >= 1.0f || !(ref > 0.0f) || #p >= 1.0f || #'
-sabotage tone fx/omx_delay.h 's|  return omx_pole_rescale(p, OMX_FXDELAY_TONE_REFERENCE_RATE, sr);|  return (void)sr, p;|'
-sabotage damp fx/omx_reverb.h 's|  return omx_pole_rescale(p, OMX_REVERB_DAMP_REFERENCE_RATE, sr);|  return omx_pole_rescale(p, sr, OMX_REVERB_DAMP_REFERENCE_RATE);|'
+sabotage exponent onepole.h 's|? p : powf(p, ref / sr);|? p : powf(p, sr / ref);|'
+sabotage zerorate onepole.h 's# || !(sr > 0.0f) || sr == ref)# || sr == ref)#'
+sabotage refrate onepole.h 's#p >= 1.0f || !(ref > 0.0f) || #p >= 1.0f || #'
+sabotage tone fx/delay.h 's|  return omx_pole_rescale(p, OMX_FXDELAY_TONE_REFERENCE_RATE, sr);|  return (void)sr, p;|'
+sabotage damp fx/reverb.h 's|  return omx_pole_rescale(p, OMX_REVERB_DAMP_REFERENCE_RATE, sr);|  return omx_pole_rescale(p, sr, OMX_REVERB_DAMP_REFERENCE_RATE);|'
 arms_wait
 echo "onepole-sabotage.sh: the onepole arm sees all five sabotages"

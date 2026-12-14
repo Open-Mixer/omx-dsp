@@ -42,13 +42,13 @@ sabotage() { # <name> <header under include/omx-dsp> <sed expression> <arm>...
   done
 }
 
-sabotage swap fx/omx_transient.h 's|    st->attack_gain_db = ga;|    st->attack_gain_db = gs;|' B &
+sabotage swap fx/transient.h 's|    st->attack_gain_db = ga;|    st->attack_gain_db = gs;|' B &
 pids+=($!)
-sabotage stale fx/omx_transient.h 's|    st->sustain_gain_db = gs;|    (void)gs;|' B C &
+sabotage stale fx/transient.h 's|    st->sustain_gain_db = gs;|    (void)gs;|' B C &
 pids+=($!)
-sabotage range omxdsp_definitions.h 's|^#define OMX_TRANSIENT_READOUT_ATTACK_GAIN_DB_MIN -24.0f$|#define OMX_TRANSIENT_READOUT_ATTACK_GAIN_DB_MIN -20.0f|' C &
+sabotage range definitions.h 's|^#define OMX_TRANSIENT_READOUT_ATTACK_GAIN_DB_MIN -24.0f$|#define OMX_TRANSIENT_READOUT_ATTACK_GAIN_DB_MIN -20.0f|' C &
 pids+=($!)
-sabotage rates fx/omx_transient_instance.h 's|  if (!omx_instance_bind(s, sizeof(\*s), sr)) return 0;|  if (!omx_instance_bind(s, sizeof(*s), sr) \|\| !OMX_RATE_IS_DECLARED(sr)) return 0;|' B &
+sabotage rates fx/transient_instance.h 's|  if (!omx_instance_bind(s, sizeof(\*s), sr)) return 0;|  if (!omx_instance_bind(s, sizeof(*s), sr) \|\| !OMX_RATE_IS_DECLARED(sr)) return 0;|' B &
 pids+=($!)
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done

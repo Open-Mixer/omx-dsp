@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_instance_io.h
+ * @file instance_io.h
  * @brief What every plugin instance does with a host's block before and after its kernel: the copy of
  *        in to out where they differ, and the check that a block came out as it went in.
  *

@@ -5,8 +5,8 @@
 # sabotage.sh <dir> <meter_view_door.test> <cflags> <link flags> — the meter view door's test (door-test.sh) is not
 # blind. The door is built from a SABOTAGED COPY of its source, its version script or the view header, once per
 # sabotage, and door-test.sh must fail on each:
-#   per-change  the marker falls only when the live fill changes, not by elapsed time (omx_meter_view.h);
-#   clip        the clip word not sticky: it shows this tick's clip only (omx_meter_view.h);
+#   per-change  the marker falls only when the live fill changes, not by elapsed time (meter_view.h);
+#   clip        the clip word not sticky: it shows this tick's clip only (meter_view.h);
 #   args        the fall and the floor swapped at the door (omxdsp_meter_view_door.c);
 #   export      a fifth symbol exported (omx-dsp-view.map and the source);
 #   soname      the soname's major 1, not 0 (the link flags).

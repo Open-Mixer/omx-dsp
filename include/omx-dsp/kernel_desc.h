@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_kernel_desc.h
+ * @file kernel_desc.h
  * @brief A kernel's descriptor: its controls, readouts and state as data, and the functions the generic face
- *        (fx/omx_fx_face.h) calls through.
+ *        (fx/face.h) calls through.
  *
  * A kernel publishes one, built from its kernel file (data/kernels/width.json for the width) through the render
- * (omxdsp_definitions.h): each control's name, kind, range and default, its unit as a PARAM_UNITS id
+ * (definitions.h): each control's name, kind, range and default, its unit as a PARAM_UNITS id
  * (omx_vocabulary.h), each readout, and the kernel's init, set, process, clear, latency and
  * meter functions. tools/face-descriptor-check.sh holds every served descriptor to its kernel file
  * (docs/generic-face.md).

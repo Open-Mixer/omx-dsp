@@ -9,7 +9,7 @@
 
 #include "fixtures/meter_view_scenarios.h"
 
-/* ---- the meter view law (mix/omx_meter_view.h, spec 7.9), against vectors/meter-view.json, the one file every copy
+/* ---- the meter view law (mix/meter_view.h, spec 7.9), against vectors/meter-view.json, the one file every copy
  * of the law reads. Each case of the file is run again here from the same scenario (fixtures/meter_view_scenarios.h)
  * and must answer the same numbers: the held burst at the nine oracle rates and quanta 32 to 1024 (its peak, fill and
  * marker at each 50 Hz read), the gain-reduction reading over the same grid, the fall at draw rates 5 to 60 Hz, the

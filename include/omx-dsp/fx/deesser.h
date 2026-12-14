@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * omx_deesser.h — the native DE-ESSER stage: a band-limited detector driving the COMPRESSOR's own
+ * deesser.h — the native DE-ESSER stage: a band-limited detector driving the COMPRESSOR's own
  * gain computer.
  *
  * THIS FILE MINTS NO DSP MECHANISM, and that is its whole design. Its detect/gain/split step is
@@ -62,7 +62,7 @@
  * has no buffers, so unlike mix_drive.h there is nothing to calloc and nothing that can be NULL.
  */
 /**
- * @file omx_deesser.h
+ * @file deesser.h
  * @brief the native DE-ESSER stage: a band-limited detector driving the COMPRESSOR's own gain computer.
  */
 #ifndef OMX_DSP_FX_DEESSER_H

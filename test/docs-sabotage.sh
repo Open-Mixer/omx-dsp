@@ -152,7 +152,7 @@ check cond red
 names cond '@cond' 'conditional doc command'
 
 copy nofile
-sed -i 's/@file omx_instance_io.h/the file/' "$OUT/nofile/$HEADER"
+sed -i 's/@file instance_io.h/the file/' "$OUT/nofile/$HEADER"
 probe_row | add_rows "$OUT/nofile"
 check nofile red
 names nofile "$HEADER" 'without a doc-comment @file'

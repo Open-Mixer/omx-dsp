@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_trim.h
+ * @file trim.h
  * @brief The trim kernel: the lane's head gain, a de-zippered ramp from the gain the last block ended on to
  *        the one resolved now, both legs from the same start, and its descriptor for the generic face.
  *
- * The arithmetic is omx_ramp.h's: `out[i] = in[i] * omx_ramp_at(r, i)`, run once per leg from the same
+ * The arithmetic is ramp.h's: `out[i] = in[i] * omx_ramp_at(r, i)`, run once per leg from the same
  * start gain, as the engine's trim-gain fill. The one control is `trimDb` (TRIM_RANGE), turned into a
  * linear gain with omx_db_to_lin. A fresh state's gain is unity; a bypassed block holds the ramp where it
  * was, so re-engaging glides from the gain the last engaged block ended on. No latency, no allocation.

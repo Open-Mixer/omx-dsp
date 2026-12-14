@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
  * THE BAND REDUCTION TWIN AGREES WITH ITS KERNEL: aggregateSpectrumBands (dist/, the published code) against
- * vectors/rta-bands.json, which tools/rta-bands-golden.c writes from omx_rta_bands (analysis/omx_rta_bands.h) and the
+ * vectors/rta-bands.json, which tools/rta-bands-golden.c writes from omx_rta_bands (analysis/rta_bands.h) and the
  * suite's rta_bands arm reads back. Each case's spectrum is built again here exactly as
  * test/kernels/fixtures/rta_bands_scenarios.h builds it (float arithmetic: a Float32Array rounds every store), and
  * every band must agree within 0.01 dB, silence with silence. A twin whose sabotage stays green would be decoration:
@@ -28,7 +28,7 @@ import {
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VECTORS = JSON.parse(readFileSync(join(HERE, '..', '..', 'vectors', 'rta-bands.json'), 'utf8'));
 const DB_TOL = 0.01;
-/** omx_rta.h's low zoom: OMX_RTA_LOW_FFT_SIZE points at the rate over OMX_RTA_LOW_DECIM_FACTOR. A wrong copy here
+/** rta.h's low zoom: OMX_RTA_LOW_FFT_SIZE points at the rate over OMX_RTA_LOW_DECIM_FACTOR. A wrong copy here
  * reads the tiers cases at the wrong bins and the file turns this test red. */
 const LOW_FFT_SIZE = 8192;
 const LOW_DECIM = 8;

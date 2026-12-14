@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
-# umbrella-check.sh — every public header under include/omx-dsp is reached from omxdsp.h, or is named in
+# umbrella-check.sh — every public header under include/omx-dsp is reached from all.h, or is named in
 # tools/umbrella-separate.txt as deliberately separate (FreeMixer/omx-dsp#74). A header that neither
 # the umbrella includes nor the list names is easy to miss, so a new one has to be put in one place.
 # Part of `make lint`.
@@ -58,8 +58,8 @@ fi
 
 found="$(check "${1:-$HERE/include}" "${2:-$HERE/tools/umbrella-separate.txt}")"
 if [ -n "$found" ]; then
-  echo "umbrella-check: these public headers are neither included by omxdsp.h nor listed in tools/umbrella-separate.txt:" >&2
+  echo "umbrella-check: these public headers are neither included by all.h nor listed in tools/umbrella-separate.txt:" >&2
   printf '  %s\n' $found >&2
   exit 1
 fi
-echo "umbrella-check: every public header is reached from omxdsp.h or listed as separate"
+echo "umbrella-check: every public header is reached from all.h or listed as separate"

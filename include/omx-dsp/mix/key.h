@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_key.h
+ * @file key.h
  * @brief A dynamics slot's key: the detector's own copy of a signal, filtered, never the audio
  *        (struct omx_key, omx_key_build()).
  *
@@ -15,7 +15,7 @@
  * Moved from OpenMixer's engine (its mix_lane.h) with the same names, fields, arithmetic and
  * contract stage and tokens (`lane/key-build`), bit for bit.
  *
- * Header-only. Not in omxdsp.h: include <omx-dsp/mix/key.h>.
+ * Header-only. Not in all.h: include <omx-dsp/mix/key.h>.
  */
 #ifndef OMX_DSP_MIX_KEY_H
 #define OMX_DSP_MIX_KEY_H

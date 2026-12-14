@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_chorus_instance.h — the native chorus as a plugin instance: the shell's core, with no
- * format in it. The same shape as omx-plugins' omx_delay_instance.h (one C core, N shells): the core is
- * `omx_chorus.h`'s `omx_chorus_process`, THE SAME INLINE the console's chorus stage runs, and
+ * chorus_instance.h — the native chorus as a plugin instance: the shell's core, with no
+ * format in it. The same shape as omx-plugins' delay_instance.h (one C core, N shells): the core is
+ * `chorus.h`'s `omx_chorus_process`, THE SAME INLINE the console's chorus stage runs, and
  * this file adds no DSP to it. It adds what a host's port model needs and the atom does not carry:
  *
  *   1. RINGS. `struct omx_chorus_state` reads two rings; the instance OWNS them, inline, sized for
@@ -14,7 +14,7 @@
  *      declared order and user units (turns, Hz, ms, a voice count, percent) and turns them into
  *      the atom, the same conversions resolve_fx_chorus (mixer_rt.c) makes, with every knob
  *      clamped through omx_param into the declared travel (CHORUS_*_RANGE,
- *      omxdsp_definitions.h): a foreign host's port is not the console's codec, and a non-finite
+ *      definitions.h): a foreign host's port is not the console's codec, and a non-finite
  *      word reads as the declared default.
  *   3. IN -> OUT. The kernel works IN PLACE; run() copies in to out where they differ (they may
  *      alias) and runs the kernel on out. Identity when bypassed or not ready.
@@ -28,8 +28,8 @@
  * copied after init.
  */
 /**
- * @file omx_chorus_instance.h
- * @brief the native chorus as a plugin instance: the shell's core, with no format in it. The same shape as omx-plugins' omx_delay_instance.h (one C core, N shells): the core is `omx_chorus.h`'s `omx_chorus_process`, THE SAME INLINE the console's chorus stage runs, and this file adds no DSP to it.
+ * @file chorus_instance.h
+ * @brief the native chorus as a plugin instance: the shell's core, with no format in it. The same shape as omx-plugins' delay_instance.h (one C core, N shells): the core is `chorus.h`'s `omx_chorus_process`, THE SAME INLINE the console's chorus stage runs, and this file adds no DSP to it.
  */
 #ifndef OMX_DSP_FX_CHORUS_INSTANCE_H
 #define OMX_DSP_FX_CHORUS_INSTANCE_H

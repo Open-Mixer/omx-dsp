@@ -21,9 +21,9 @@
  *      -o build/fx_idelay_golden_engine test/fx/idelay_golden.test.c build/libomxdsp.a -lm
  *   build/fx_idelay_golden_engine --write > test/golden/idelay.sha256
  *
- *   make test-fx                     compare omx_idelay.h with them
+ *   make test-fx                     compare idelay.h with them
  *
- * The 32, 64 and 128 kHz lines were added later by omx_idelay.h itself (`--write`), with the six
+ * The 32, 64 and 128 kHz lines were added later by idelay.h itself (`--write`), with the six
  * the engine wrote unchanged.
  */
 #include <math.h>

@@ -48,23 +48,23 @@ sabotage() { # <name> <header under include/omx-dsp> <sed expression> <arm>...
   done
 }
 
-sabotage detunes omxdsp_definitions.h 's|^#define OMX_DOUBLER_VOICE_DETUNES_INIT { 1, -1,|#define OMX_DOUBLER_VOICE_DETUNES_INIT { 0.9f, -1,|' B &
+sabotage detunes definitions.h 's|^#define OMX_DOUBLER_VOICE_DETUNES_INIT { 1, -1,|#define OMX_DOUBLER_VOICE_DETUNES_INIT { 0.9f, -1,|' B &
 pids+=($!)
-sabotage delays omxdsp_definitions.h 's|^#define OMX_DOUBLER_VOICE_DELAYS_INIT { 1, 1.31f,|#define OMX_DOUBLER_VOICE_DELAYS_INIT { 1.05f, 1.31f,|' C &
+sabotage delays definitions.h 's|^#define OMX_DOUBLER_VOICE_DELAYS_INIT { 1, 1.31f,|#define OMX_DOUBLER_VOICE_DELAYS_INIT { 1.05f, 1.31f,|' C &
 pids+=($!)
-sabotage pans omxdsp_definitions.h 's|^#define OMX_DOUBLER_VOICE_PANS_INIT { -1, 1,|#define OMX_DOUBLER_VOICE_PANS_INIT { -0.9f, 1,|' E &
+sabotage pans definitions.h 's|^#define OMX_DOUBLER_VOICE_PANS_INIT { -1, 1,|#define OMX_DOUBLER_VOICE_PANS_INIT { -0.9f, 1,|' E &
 pids+=($!)
-sabotage window omxdsp_definitions.h 's|^#define OMX_DOUBLER_WINDOW_MS 20$|#define OMX_DOUBLER_WINDOW_MS 18|' B &
+sabotage window definitions.h 's|^#define OMX_DOUBLER_WINDOW_MS 20$|#define OMX_DOUBLER_WINDOW_MS 18|' B &
 pids+=($!)
-sabotage fade omxdsp_definitions.h 's|^#define OMX_DOUBLER_FADE 0.25f$|#define OMX_DOUBLER_FADE 0.3f|' I &
+sabotage fade definitions.h 's|^#define OMX_DOUBLER_FADE 0.25f$|#define OMX_DOUBLER_FADE 0.3f|' I &
 pids+=($!)
-sabotage drift fx/omx_doubler_instance.h 's|omx_lfo_at(\&s->lfo, (float)k / (float)s->nv)|omx_lfo_at(\&s->lfo, 0.0f * (float)k)|' D &
+sabotage drift fx/doubler_instance.h 's|omx_lfo_at(\&s->lfo, (float)k / (float)s->nv)|omx_lfo_at(\&s->lfo, 0.0f * (float)k)|' D &
 pids+=($!)
-sabotage count fx/omx_doubler_instance.h 's|    s->gl\[k\] = bl / (float)s->nv;|    s->gl[k] = bl;|' E &
+sabotage count fx/doubler_instance.h 's|    s->gl\[k\] = bl / (float)s->nv;|    s->gl[k] = bl;|' E &
 pids+=($!)
-sabotage jump fx/omx_doubler_instance.h 's|    omx_doppler_hand_over(\&s->head\[k\], \&s->hs\[k\], s->hand_len > 1.0f ? s->hand_len : 1.0f);|    omx_doppler_start(\&s->head[k], \&s->hs[k]);|' G &
+sabotage jump fx/doubler_instance.h 's|    omx_doppler_hand_over(\&s->head\[k\], \&s->hs\[k\], s->hand_len > 1.0f ? s->hand_len : 1.0f);|    omx_doppler_start(\&s->head[k], \&s->hs[k]);|' G &
 pids+=($!)
-sabotage margin fx/omx_doubler_instance.h 's|    const float room = s->next_mean\[k\] - s->depth - reach - 1.0f;|    const float room = s->next_mean[k] - s->depth - reach;|' H &
+sabotage margin fx/doubler_instance.h 's|    const float room = s->next_mean\[k\] - s->depth - reach - 1.0f;|    const float room = s->next_mean[k] - s->depth - reach;|' H &
 pids+=($!)
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done

@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
 /* libFuzzer harness: the instance faces of every effect (include/omx-dsp/fx/omx_*_instance.h), and the
- * generic face (fx/omx_fx_face.h) over each kernel that has no hand-written one, align and idelay:
+ * generic face (fx/face.h) over each kernel that has no hand-written one, align and idelay:
  * the code a host's audio callback runs: init at a rate, resolve the control ports, run a block.
  *
  * Input:  [0]     which effect (modulo the table below)
@@ -174,7 +174,7 @@ FX_STD(upward, OmxUpwardInstance,
 FX_STD(width, OmxWidthInstance,
        { float w = F(); int ps = I(); float pm = F(); int bm = I(); float bh = F();
          omx_width_instance_resolve(s, bypass, w, ps, pm, bm, bh); })
-/* A kernel the generic face serves (fx/omx_fx_face.h): the face and the kernel's state as one row, its ports the
+/* A kernel the generic face serves (fx/face.h): the face and the kernel's state as one row, its ports the
  * descriptor's controls in their declared order, one raw float word each, the face resolving them. */
 #define FX_FACE(k) \
   struct face_##k { struct omx_fx_face f; struct omx_##k##_kernel st; }; \

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_eq_defaults.h
+ * @file eq_defaults.h
  * @brief THE default rule for the bands of a fresh EQ, whatever the strip, the host or the band
  *        count: one rule, no override, for the console, omx-plugins and any other host.
  *

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_band_dyn.h
+ * @file band_dyn.h
  * @brief The band-dynamics word: a constant section `B` whose output the compressor's gain computer
  *        scales, `y = u + (g − 1)·B(u)` — the dynamic EQ band, and the de-esser's split form.
  *

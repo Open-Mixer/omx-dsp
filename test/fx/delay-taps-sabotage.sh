@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
 # delay-taps-sabotage.sh <dir> <archive> — the FX delay's read-tap oracle (test/fx/delay_taps.test.c)
-# is not blind. It is built once per sabotage against a SABOTAGED COPY of omx_delay.h placed ahead of
+# is not blind. It is built once per sabotage against a SABOTAGED COPY of delay.h placed ahead of
 # the real include directory, and each build must fail the arm named beside it:
 #   wet-plus-zero  the wet sum starts at +0, so a -0 tap reads back +0                       (A)
 #   tap-at-zero    every tap k >= 1 reads tap 0's delay                                       (B)

@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
 # note-map-sabotage.sh <dir> — the note map's suite arm, proven able to SEE each defect it guards.
-# Each sabotage is applied to a COPY of omx_note_map.h placed ahead of the real include directory;
+# Each sabotage is applied to a COPY of note_map.h placed ahead of the real include directory;
 # the suite is built against it and must go red on its note_map arm:
 #   soft, hard, fixed — a curve off its closed form (fixed: one below velocityFixed);
 #   vel0      — a velocity-0 note on no longer read as a note off;

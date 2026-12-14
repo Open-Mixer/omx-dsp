@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * eq_default_bands.c — THE default EQ rule's C spelling (omx_eq_defaults.h) against its JavaScript
+ * eq_default_bands.c — THE default EQ rule's C spelling (eq_defaults.h) against its JavaScript
  * spelling (tools/eq-defaults-golden.mjs, the rule omx-contract carried until 3.0.0), the oracle
  * omx-contract's test/eq-defaults.test.mjs was, moved beside the functions:
  *   - for every count 1..62 the golden lists (test/golden/eq_default_bands.txt), the centres equal

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
-/** The twins of omx_rta.h omx_rta_fft_size_for and omx_rta_bands.h omx_rta_bands and omx_rta_band_delta, moved verbatim from the console (its spectrum bands and its EQ curve's delta wedges); every limit is omx-dsp's own (data/kernels/rta.json) or omx-contract's (EQ_GAIN_RANGE). */
+/** The twins of rta.h omx_rta_fft_size_for and rta_bands.h omx_rta_bands and omx_rta_band_delta, moved verbatim from the console (its spectrum bands and its EQ curve's delta wedges); every limit is omx-dsp's own (data/kernels/rta.json) or omx-contract's (EQ_GAIN_RANGE). */
 
 import {
   RTA_TARGET_BIN_HZ,
@@ -123,7 +123,7 @@ export function spectrumBandCentres(
 }
 
 /**
- * The twin of omx_rta_bands (analysis/omx_rta_bands.h), moved from the console unchanged: reduce `high` (and
+ * The twin of omx_rta_bands (analysis/rta_bands.h), moved from the console unchanged: reduce `high` (and
  * `low`, for a band centred under RTA_TIER_CROSSOVER_HZ) to `nBands` log-spaced bands. `db` is the RMS across
  * a band's bins, `peakDb` its loudest bin, never tier-corrected; when no band rises above RTA_BAND_GATE_DB
  * every band reads as silence (-Infinity). `nBands` below 1 answers an empty set. Held to the kernel by
@@ -174,7 +174,7 @@ export interface BandDelta {
 }
 
 /**
- * The twin of omx_rta_bands.h's `omx_rta_band_delta`: POST − PRE of two tap readings' band levels (dB, silence
+ * The twin of rta_bands.h's `omx_rta_band_delta`: POST − PRE of two tap readings' band levels (dB, silence
  * -Infinity), NaN where either band is silent; then one wedge per pair of neighbouring bands whose larger |difference|
  * reaches RTA_DELTA_DEADBAND_DB, none across a silent band: a boost when the pair sums to zero or more, else a cut, its
  * strength the larger |difference| over EQ_GAIN_RANGE's maximum, clamped to 1. The two readings must have as many

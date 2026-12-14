@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_trim_instance.h — the console's input trim as a plugin instance: the lane's head gain, a
+ * trim_instance.h — the console's input trim as a plugin instance: the lane's head gain, a
  * de-zippered ramp from the gain the last block ended on to the one resolved now, both legs from
  * the same start. No format in it.
  *
@@ -9,14 +9,14 @@
  *
  * On the desk a lane is "trim-gain fill -> [ordered stages] -> level/pan/mute" (mix_lane.h): the
  * fill is the engine's `omx_fill_gain`, `out[i] = in[i] *
- * omx_ramp_at(r, i)` over omx_ramp.h's ramp, run once per leg from the same start gain
+ * omx_ramp_at(r, i)` over ramp.h's ramp, run once per leg from the same start gain
  * (mixer_rt.c, the trim-gain block). This face is that arithmetic, in place on the plugin's
  * output: `omx_ramp_begin` / `omx_ramp_at` / `omx_ramp_end`, the library's one ramp.
  *
  * The HPF and the LPF are NOT here. On the desk they are sections of the channel EQ's cascade
  * (`eqCoeffs` appends them after the bands; the contract declares hpfOn..lpfSlope as the eq
  * kernel's controls), so a plugin that wants them before its other stages runs the eq face
- * (omx_eq_instance.h) with every band off: one home per fact. Trim and that eq face, in that
+ * (eq_instance.h) with every band off: one home per fact. Trim and that eq face, in that
  * order, are omx-strip's input stage bit for bit (test/fx/trim_instance.test.c, arm C, and the
  * golden digests).
  *
@@ -25,7 +25,7 @@
  *
  * ## The control
  *
- * `trim_db`, the trim kernel's one control `trimDb` (TRIM_RANGE, omxdsp_definitions.h), in dB:
+ * `trim_db`, the trim kernel's one control `trimDb` (TRIM_RANGE, definitions.h), in dB:
  * clamped into its declared travel, a non-finite word reading as its declared default (0 dB), and
  * turned into a linear gain with omx_db_to_lin. Bypass is the identity and holds the ramp where it
  * was, so re-engaging glides from the gain the last engaged block ended on. A fresh instance's
@@ -34,7 +34,7 @@
  * {@link OmxTrimInstance}.
  */
 /**
- * @file omx_trim_instance.h
+ * @file trim_instance.h
  * @brief the console's input trim as a plugin instance: the lane's head gain, a de-zippered ramp from the gain the last block ended on to the one resolved now, both legs from the same start. No format in it.
  */
 #ifndef OMX_DSP_FX_TRIM_INSTANCE_H

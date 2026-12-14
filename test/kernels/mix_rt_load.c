@@ -3,7 +3,7 @@
 
 #include <omx-dsp/mix/rt_load.h>
 
-/* ---- the real-time load meter's measure half (mix/omx_rt_load.h, FreeMixer/omx-dsp#98). At each
+/* ---- the real-time load meter's measure half (mix/rt_load.h, FreeMixer/omx-dsp#98). At each
  * of the nine oracle rates, over a 10 ms quantum: half the budget reads 0.5, the whole budget reads 1
  * and overruns, just under it does not; a cycle with no frames or no rate reads 0; the smoothed
  * reading starts on the first ratio, holds a constant input, and after k cycles of a unit step

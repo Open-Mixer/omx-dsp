@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * face_idelay.test.c — the per-destination output delay through the generic face (fx/omx_fx_face.h over
- * omx_idelay_desc(), found by name in fx/omx_fx_kernels.h), every arm at every rate of the nine oracle
+ * face_idelay.test.c — the per-destination output delay through the generic face (fx/face.h over
+ * omx_idelay_desc(), found by name in fx/kernels.h), every arm at every rate of the nine oracle
  * rates (OMX_FX_ORACLE_RATES, 32 to 192 kHz; the six declared ones are among them). The kernel has no
  * hand-written face (docs/generic-face.md, Migration item 6): these are its oracles, held through the face:
  *   A  a rate outside the nine is refused and the face is the identity; the published latency is zero;

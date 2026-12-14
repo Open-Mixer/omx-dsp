@@ -139,7 +139,7 @@ static int h_eq_magnitude_sum_db(const double *in, int n, double *out) {
 }
 
 /* curve_points: kind family rate points has_extents x_min x_max nterms { role index value unit shape }*nterms
- *               -> code count { x y }*count (shape -1 for none; the enums are omx_curve.h's, by value) */
+ *               -> code count { x y }*count (shape -1 for none; the enums are curve.h's, by value) */
 static int h_curve_points(const double *in, int n, double *out) {
   if (n < 8) return -1;
   const int nt = (int)in[7];

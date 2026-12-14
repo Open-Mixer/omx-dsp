@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_gate_instance.h — the strip gate as a plugin instance: the shell's core, with no format in it.
+ * gate_instance.h — the strip gate as a plugin instance: the shell's core, with no format in it.
  *
- * The shape is omx-plugins' omx_delay_instance.h's (one C core, N shells). The core here is `omx_gate.h` — its
+ * The shape is omx-plugins' delay_instance.h's (one C core, N shells). The core here is `gate.h` — its
  * `omx_gate_resolve` (the console's gateStateToNativeDyn as control reads) and its `omx_gate_run`
  * (the host's block through fixed scratch by `omx_dynamics_keyed`, THE SAME kernel the console's
  * gate slot runs) — and this file adds no DSP to it. What it adds is what a host's port model
- * needs and `omx_gate.h`'s pointer-per-port face does not carry:
+ * needs and `gate.h`'s pointer-per-port face does not carry:
  *
  *   1. READY. omx_gate_instance_init() binds the instance to its rate and refuses a rate
  *      that is not positive. A refused instance is the identity in omx_gate_instance_run()
@@ -39,7 +39,7 @@
  * Everything below is plain C; test/fx/gate_instance.test.c drives it with a plain `cc`.
  */
 /**
- * @file omx_gate_instance.h
+ * @file gate_instance.h
  * @brief the strip gate as a plugin instance: the shell's core, with no format in it.
  */
 #ifndef OMX_DSP_FX_GATE_INSTANCE_H
@@ -121,7 +121,7 @@ static inline int omx_gate_instance_init(OmxGateInstance *s, float sr) {
  * @param ratio The expansion ratio.
  * @param hp_hz The key filter's high-pass corner, Hz; 0 is out.
  * @param lp_hz The key filter's low-pass corner, Hz; 0 is out.
- * @param key_listen A GATE_KEY_LISTENS index: `on` puts what the detector reads on the outputs (omx_gate.h);
+ * @param key_listen A GATE_KEY_LISTENS index: `on` puts what the detector reads on the outputs (gate.h);
  *        anything else reads as `off`.
  * @param key_tilt_db The key's tilt, dB per octave at KEY_TILT_PIVOT_HZ, clamped into
  *        GATE_KEY_TILT_DB_RANGE, a non-finite word reading as 0 (flat).

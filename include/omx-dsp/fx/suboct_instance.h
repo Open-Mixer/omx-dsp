@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_suboct_instance.h — the sub-octaver as a plugin instance (the FX-17 design): a
+ * suboct_instance.h — the sub-octaver as a plugin instance (the FX-17 design): a
  * zero-crossing divider armed by hysteresis and fired at the crossing, gating a low-passed copy. It mints
  * no word: the divider is omx_divider, the bands the EQ's own sections (omx_eq_design), the level the
  * dynamics envelope (omx_env_step, peak).
@@ -23,7 +23,7 @@
  * is allocated; every word of state is in {@link OmxSuboctInstance}.
  */
 /**
- * @file omx_suboct_instance.h
+ * @file suboct_instance.h
  * @brief the sub-octaver as a plugin instance (the FX-17 design): a zero-crossing divider armed by hysteresis and fired at the crossing, gating a low-passed copy. It mints no word: the divider is omx_divider, the bands the EQ's own sections (omx_eq_design), the level the dynamics envelope (omx_env_step, peak).
  */
 #ifndef OMX_DSP_FX_SUBOCT_INSTANCE_H

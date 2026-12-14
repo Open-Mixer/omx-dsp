@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_glue_instance.h
+ * @file glue_instance.h
  * @brief A glue compressor for a bus: the compressor's detents, its detector kept off the low end.
  *
- * It mints no DSP: one comp slot (fx/omx_comp_instance.h) resolved from fixed detents (GLUE_RATIO_VALUES,
+ * It mints no DSP: one comp slot (fx/comp_instance.h) resolved from fixed detents (GLUE_RATIO_VALUES,
  * GLUE_ATTACK_MS, GLUE_RELEASE_MS, the program release), RMS, stereo-linked, with GLUE_KNEE_DB of knee.
  * keyHpHz is the slot's key filter on its own legs. mixPct is the slot's parallel mix. A bypass is the
  * identity; a mix of 0 is the dry bus, bit for bit.
  *
  * detectorTopology (appended last, default feedforward, so an older session resolves to the glue it saved; the comp
- * slot's own DETECTOR_TOPOLOGY, which glue.json uses, not a copy) picks where the slot's detector listens: `feedforward` hears the bus; `feedback` runs omx_dyn.h's loop, the
+ * slot's own DETECTOR_TOPOLOGY, which glue.json uses, not a copy) picks where the slot's detector listens: `feedforward` hears the bus; `feedback` runs dyn.h's loop, the
  * detector hearing the slot's own pre-make-up output one sample late through ONE stage whose attack pole is
  * floored at (R - 1)/R (omx_dyn_fb_attack_pole), the VCA bus compressor's character (ssl-bus-compressor
  * §1-§4). The loop hears the full band: a key filter makes the slot keyed and a keyed slot detects

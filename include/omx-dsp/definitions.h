@@ -1279,7 +1279,7 @@
 /** OMX_EQ_GAIN_RANGE_STEP as a double literal. */
 #define OMX_EQ_GAIN_RANGE_STEP_DOUBLE 0.5
 /// @}
-/** The maximum number of parametric bands a channel EQ may hold — the operator can add up to this many. Rendered into `omx-dsp/definitions.h` as `OMX_EQ_MAX_BANDS`, which `omx_biquad.h` reads (the engine's conformance test reads the header): the native lane allocates exactly this many biquad slots per channel and silently clamps above it, so the model, the wire, and the DSP agree by test, not by memory. (none) */
+/** The maximum number of parametric bands a channel EQ may hold — the operator can add up to this many. Rendered into `omx-dsp/definitions.h` as `OMX_EQ_MAX_BANDS`, which `biquad.h` reads (the engine's conformance test reads the header): the native lane allocates exactly this many biquad slots per channel and silently clamps above it, so the model, the wire, and the DSP agree by test, not by memory. (none) */
 #define OMX_EQ_MAX_BANDS 24
 /**
  * @name EQ_NOTCH_Q_RANGE
@@ -1547,7 +1547,7 @@
 /// @}
 /**
  * @name FX_DELAY_TAPS_RANGE
- * How many integer read taps of the FX delay's one ring are engaged. 1 is the one-tap delay, bit for bit; `max` is the tap-array ceiling the kernel sizes its arrays by, so the arrays and the travel are one fact. An array extent is an integer constant: the C reader takes OMX_FX_DELAY_TAPS_RANGE_MAX (4) for `OMX_FXDELAY_MAX_TAPS` in `omx_delay.h`.
+ * How many integer read taps of the FX delay's one ring are engaged. 1 is the one-tap delay, bit for bit; `max` is the tap-array ceiling the kernel sizes its arrays by, so the arrays and the travel are one fact. An array extent is an integer constant: the C reader takes OMX_FX_DELAY_TAPS_RANGE_MAX (4) for `OMX_FXDELAY_MAX_TAPS` in `delay.h`.
  */
 /// @{
 /** The `default` of FX_DELAY_TAPS_RANGE. */
@@ -1561,7 +1561,7 @@
 /// @}
 /**
  * @name FX_DELAY_TIME_RANGE
- * The FX delay's time travel. `max` is the NATIVE ring's ceiling — the same number as `OMX_FXDELAY_MAX_MS` in `omx_delay.h`, pinned to it by the engine's conformance test. Distinct from the per-route ALIGNMENT delay (`OUTPUT_DELAY_RANGE`, 1 s, `OMX_DELAY_MAX_MS`): one is a musical echo with feedback and mix, the other is a pure latency. Two facts, two rings, two ceilings — sharing the word "delay" is why they keep being confused for each other.
+ * The FX delay's time travel. `max` is the NATIVE ring's ceiling — the same number as `OMX_FXDELAY_MAX_MS` in `delay.h`, pinned to it by the engine's conformance test. Distinct from the per-route ALIGNMENT delay (`OUTPUT_DELAY_RANGE`, 1 s, `OMX_DELAY_MAX_MS`): one is a musical echo with feedback and mix, the other is a pure latency. Two facts, two rings, two ceilings — sharing the word "delay" is why they keep being confused for each other.
  */
 /// @{
 /** The `default` of FX_DELAY_TIME_RANGE. */
@@ -1841,7 +1841,7 @@
 #define OMX_HRP_MAX_VOICES 8
 /**
  * @name INPUT_ALIGN_DELAY_RANGE
- * The input alignment delay travel: how far one microphone is pushed back to meet another on the same source. Not the FX delay (FX_DELAY_TIME_RANGE, a musical echo) and not the output delay (OUTPUT_DELAY_RANGE, a loudspeaker zone). max is the alignment ring's ceiling, the same number as OMX_ALIGN_MAX_MS in omx-dsp's omx_align.h: 100 ms is 34 m of air, further apart than two microphones on one source can be. The step is fine enough to carry what the fractional read applies: 0.0001 ms is under a hundredth of a sample at 96 kHz.
+ * The input alignment delay travel: how far one microphone is pushed back to meet another on the same source. Not the FX delay (FX_DELAY_TIME_RANGE, a musical echo) and not the output delay (OUTPUT_DELAY_RANGE, a loudspeaker zone). max is the alignment ring's ceiling, the same number as OMX_ALIGN_MAX_MS in omx-dsp's align.h: 100 ms is 34 m of air, further apart than two microphones on one source can be. The step is fine enough to carry what the fractional read applies: 0.0001 ms is under a hundredth of a sample at 96 kHz.
  */
 /// @{
 /** The `max` of INPUT_ALIGN_DELAY_RANGE. */
@@ -2185,7 +2185,7 @@
 /// @}
 /**
  * @name OUTPUT_DELAY_RANGE
- * The per-destination output delay travel, the whole-sample delay a route leg or a bus output is aligned with (omx-dsp's omx_idelay.h). max is the delay ring's ceiling: 1000 ms is the live-console norm and a distance ceiling, about 343 m of throw. A surface that offered more than the ring holds would draw travel the DSP clamps away.
+ * The per-destination output delay travel, the whole-sample delay a route leg or a bus output is aligned with (omx-dsp's idelay.h). max is the delay ring's ceiling: 1000 ms is the live-console norm and a distance ceiling, about 343 m of throw. A surface that offered more than the ring holds would draw travel the DSP clamps away.
  */
 /// @{
 /** The `max` of OUTPUT_DELAY_RANGE. */
@@ -3913,7 +3913,7 @@ enum omx_delay_modes {
 #define OMX_DELAY_MODES_COUNT 3u
 /** The id DELAY_MODES names as its default. */
 #define OMX_DELAY_MODES_DEFAULT OMX_DELAY_MODES_DIGITAL
-/** The FX delay's PING-PONG switch: on cross-feeds the two legs' feedback, so each leg's repeats come from the other leg's damped tap and the echoes bounce L\<-\>R (`omx_delay.h`'s `struct omx_fx_delay.pingpong`, read where the feedback is formed). A live control on the console's delay row (`DelayState.pingpong`) and on the omx-delay plugin. It comes up off. A named id's value is its position. */
+/** The FX delay's PING-PONG switch: on cross-feeds the two legs' feedback, so each leg's repeats come from the other leg's damped tap and the echoes bounce L\<-\>R (`delay.h`'s `struct omx_fx_delay.pingpong`, read where the feedback is formed). A live control on the console's delay row (`DelayState.pingpong`) and on the omx-delay plugin. It comes up off. A named id's value is its position. */
 enum omx_delay_pingpongs {
   OMX_DELAY_PINGPONGS_OFF = 0, ///< Off
   OMX_DELAY_PINGPONGS_ON = 1, ///< On
@@ -4004,7 +4004,7 @@ enum omx_detector_topology {
 #define OMX_DETECTOR_TOPOLOGY_COUNT 2u
 /** The id DETECTOR_TOPOLOGY names as its default. */
 #define OMX_DETECTOR_TOPOLOGY_DEFAULT OMX_DETECTOR_TOPOLOGY_FEEDFORWARD
-/** The drive's AUTO-GAIN switch: on, the stage measures its own level change and matches it out (`omx_drive.h`'s `struct omx_drive.auto_gain`), so turning the drive up adds colour rather than loudness. A field of the console's drive row (`DriveState.autoGain`), on at come-up there and in omx-dsp's drive face. A named id's value is its position. */
+/** The drive's AUTO-GAIN switch: on, the stage measures its own level change and matches it out (`drive.h`'s `struct omx_drive.auto_gain`), so turning the drive up adds colour rather than loudness. A field of the console's drive row (`DriveState.autoGain`), on at come-up there and in omx-dsp's drive face. A named id's value is its position. */
 enum omx_drive_auto_gains {
   OMX_DRIVE_AUTO_GAINS_OFF = 0, ///< Off
   OMX_DRIVE_AUTO_GAINS_ON = 1, ///< On
@@ -4035,7 +4035,7 @@ enum omx_drive_curves {
 #define OMX_DRIVE_CURVES_COUNT 4u
 /** The id DRIVE_CURVES names as its default. */
 #define OMX_DRIVE_CURVES_DEFAULT OMX_DRIVE_CURVES_SOFT
-/** The drive's post-curve HIGH-FREQUENCY ROLL-OFF: `off` (the section does not run: `omx_drive.h`'s `struct omx_drive.hf_on` is 0), `12000` or `16000`, each carrying its corner in Hz as its value and `off` none (operator ruling, 2026-10-13: the choice is an enumeration and the frequency is data of each member, so no 0 Hz doubles as a sentinel). The ids are the console's drive-row wire vocabulary (`DriveState.hfRolloff`, what the drive row's OPTIONS publishes and a session stores), so the console re-exports this set; a kernel reads the corner from the id's value. It comes up off, as omx-dsp's drive face does. A named id's value is its position. */
+/** The drive's post-curve HIGH-FREQUENCY ROLL-OFF: `off` (the section does not run: `drive.h`'s `struct omx_drive.hf_on` is 0), `12000` or `16000`, each carrying its corner in Hz as its value and `off` none (operator ruling, 2026-10-13: the choice is an enumeration and the frequency is data of each member, so no 0 Hz doubles as a sentinel). The ids are the console's drive-row wire vocabulary (`DriveState.hfRolloff`, what the drive row's OPTIONS publishes and a session stores), so the console re-exports this set; a kernel reads the corner from the id's value. It comes up off, as omx-dsp's drive face does. A named id's value is its position. */
 enum omx_drive_hf_rolloffs {
   OMX_DRIVE_HF_ROLLOFFS_OFF = 0, ///< Off
   OMX_DRIVE_HF_ROLLOFFS_12000 = 1, ///< 12 kHz
@@ -4064,7 +4064,7 @@ static inline int omx_drive_hf_rolloffs_value(int id, float *out) {
   default: return 0;
   }
 }
-/** The drive's OVERSAMPLING factor: the shaper runs inside the console's one oversampler at 1x, 2x or 4x, and the id is the factor (`omx_drive.h`'s `omx_drive_factor_of` member set, `struct omx_drive.os_factor`). A field of the console's drive row (`DriveState.oversample`, the console's DRIVE_OVERSAMPLE_FACTORS; the set is named for its control), 4 at come-up there and in omx-dsp's drive face (OMX_DRIVE_INSTANCE_FACTOR, the oversampler's largest). A numeric id is its own value. */
+/** The drive's OVERSAMPLING factor: the shaper runs inside the console's one oversampler at 1x, 2x or 4x, and the id is the factor (`drive.h`'s `omx_drive_factor_of` member set, `struct omx_drive.os_factor`). A field of the console's drive row (`DriveState.oversample`, the console's DRIVE_OVERSAMPLE_FACTORS; the set is named for its control), 4 at come-up there and in omx-dsp's drive face (OMX_DRIVE_INSTANCE_FACTOR, the oversampler's largest). A numeric id is its own value. */
 enum omx_drive_oversamples {
   OMX_DRIVE_OVERSAMPLES_1 = 1, ///< 1x
   OMX_DRIVE_OVERSAMPLES_2 = 2, ///< 2x
@@ -4074,7 +4074,7 @@ enum omx_drive_oversamples {
 #define OMX_DRIVE_OVERSAMPLES_COUNT 3u
 /** The id DRIVE_OVERSAMPLES names as its default. */
 #define OMX_DRIVE_OVERSAMPLES_DEFAULT OMX_DRIVE_OVERSAMPLES_4
-/** The drive's STEREO LINK switch: on, ONE auto-gain path is driven by both legs' summed energy, so the image cannot shift under the level match; off, each leg matches its own (`omx_drive.h`'s `struct omx_drive.stereo_link`). A field of the console's drive row (`DriveState.stereoLink`), on at come-up there and in omx-dsp's drive face. A named id's value is its position. */
+/** The drive's STEREO LINK switch: on, ONE auto-gain path is driven by both legs' summed energy, so the image cannot shift under the level match; off, each leg matches its own (`drive.h`'s `struct omx_drive.stereo_link`). A field of the console's drive row (`DriveState.stereoLink`), on at come-up there and in omx-dsp's drive face. A named id's value is its position. */
 enum omx_drive_stereo_links {
   OMX_DRIVE_STEREO_LINKS_OFF = 0, ///< Off
   OMX_DRIVE_STEREO_LINKS_ON = 1, ///< On
@@ -4341,7 +4341,7 @@ enum omx_meter_kinds {
 };
 /** The number of ids of METER_KINDS. */
 #define OMX_METER_KINDS_COUNT 2u
-/** The measurement of a `level` meter: the sample peak (`peak`, dBFS), the true peak (`truePeak`, dBTP), and the loudness measures of omx_loudness.h: momentary, short-term and integrated loudness (`lufsM`, `lufsS`, `lufsI`, LUFS) and the loudness range (`lra`, LU). The wire spells them `peak`, `true-peak`, `lufs-m`, `lufs-s`, `lufs-i` and `lra`. A foreign meter's measurement is null, never guessed. (since 3.0.0) A named id's value is its position. */
+/** The measurement of a `level` meter: the sample peak (`peak`, dBFS), the true peak (`truePeak`, dBTP), and the loudness measures of loudness.h: momentary, short-term and integrated loudness (`lufsM`, `lufsS`, `lufsI`, LUFS) and the loudness range (`lra`, LU). The wire spells them `peak`, `true-peak`, `lufs-m`, `lufs-s`, `lufs-i` and `lra`. A foreign meter's measurement is null, never guessed. (since 3.0.0) A named id's value is its position. */
 enum omx_meter_measurements {
   OMX_METER_MEASUREMENTS_PEAK = 0, ///< The id `peak`.
   OMX_METER_MEASUREMENTS_TRUE_PEAK = 1, ///< The id `truePeak`.

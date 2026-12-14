@@ -33,7 +33,7 @@
  * worker, which is the only place it is called from.
  */
 /**
- * @file omx_hrp_pitch.h
+ * @file hrp_pitch.h
  * @brief HRP multi-f0 estimation: a magnitude spectrum in, a SET of musical voices out.
  */
 #ifndef OMX_DSP_ANALYSIS_HRP_PITCH_H
@@ -54,7 +54,7 @@
  * (`omx_hrp_detect` breaks out below `min_confidence`), so a monophonic channel does the same
  * work at eight as it did at four.
  *
- * OMX_HRP_MAX_VOICES itself comes from the generated omxdsp_definitions.h (declared once, in
+ * OMX_HRP_MAX_VOICES itself comes from the generated definitions.h (declared once, in
  * the declarations package) — one number, no twin. */
 /** @brief §9: H1..H12 per voice. 8 × 12 = 96 potential components, from which correction stays sparse.
  * The count is the contract's HRP_HARMONIC_COUNT. */

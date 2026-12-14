@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_plosive_instance.h — the plosive and consonant tamer as a plugin instance (the FX-13 design): a
+ * plosive_instance.h — the plosive and consonant tamer as a plugin instance (the FX-13 design): a
  * transient detector listening to two bands and cutting only them. It mints no
  * word: the detector is omx_envdiff_step with the transient designer's fast follower and its ramp
  * omx_envdiff_ramp at an offset, the pop split is omx_allpass1's power-complementary pair, the
@@ -29,7 +29,7 @@
  * LATENCY IS ZERO (L1). Nothing is allocated; every word of state is in {@link OmxPlosiveInstance}.
  */
 /**
- * @file omx_plosive_instance.h
+ * @file plosive_instance.h
  * @brief the plosive and consonant tamer as a plugin instance (the FX-13 design): a transient detector listening to two bands and cutting only them.
  */
 #ifndef OMX_DSP_FX_PLOSIVE_INSTANCE_H

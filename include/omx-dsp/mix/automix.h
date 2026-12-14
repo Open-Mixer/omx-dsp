@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_automix.h
+ * @file automix.h
  * @brief Gain-sharing automix in groups: each member's share of one open microphone, in power.
  *
  * For each group G and each member i in role `auto`, with detected power `p_i`, weight `w_i` and the
@@ -31,7 +31,7 @@
  * and every other member as `mute` (omx_automix_role()).
  *
  * Pure, allocation-free, no lock; the coefficient constructors call libm and run on the control
- * thread. Header-only. Not in omxdsp.h: include <omx-dsp/mix/automix.h>.
+ * thread. Header-only. Not in all.h: include <omx-dsp/mix/automix.h>.
  */
 #ifndef OMX_DSP_MIX_AUTOMIX_H
 #define OMX_DSP_MIX_AUTOMIX_H

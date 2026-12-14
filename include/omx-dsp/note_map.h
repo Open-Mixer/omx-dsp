@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_note_map.h
+ * @file note_map.h
  * @brief The note map: one MIDI 1.0 channel message through a note leg's policy (a channel
  *        filter, a key split, a transpose and a velocity curve), with a held-note table so a note
  *        off always ends the note its note on started.

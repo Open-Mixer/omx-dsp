@@ -21,9 +21,9 @@
  *      -o build/fx_reverse_render_golden_engine test/fx/reverse_render_golden.test.c build/libomxdsp.a -lm
  *   build/fx_reverse_render_golden_engine --write > test/golden/reverse_render.sha256
  *
- *   make test-fx                     compare fx/omx_reverse_render.h with them
+ *   make test-fx                     compare fx/reverse_render.h with them
  *
- * The 32, 64 and 128 kHz lines were added later by fx/omx_reverse_render.h itself (`--write`), with
+ * The 32, 64 and 128 kHz lines were added later by fx/reverse_render.h itself (`--write`), with
  * the six the engine wrote unchanged.
  */
 #include <stdint.h>

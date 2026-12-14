@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * deesser_instance.test.c — the de-esser instance core (omx_deesser_instance.h), every arm at
+ * deesser_instance.test.c — the de-esser instance core (deesser_instance.h), every arm at
  * every rate of the nine oracle rates (OMX_FX_ORACLE_RATES, 32 to 192 kHz; the six declared ones are among them):
  *   A  a refused init (no rate, a rate outside the nine) is the identity; each of the
  *      nine rates is accepted; the published latency is zero;

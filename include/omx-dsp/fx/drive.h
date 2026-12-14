@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * omx_drive.h — the native DRIVE stage: one waveshaper, run inside the console's ONE oversampler.
+ * drive.h — the native DRIVE stage: one waveshaper, run inside the console's ONE oversampler.
  *
- * It takes `omx_oversampler.h` — the shared element — rather than carrying a rate changer of its
+ * It takes `oversampler.h` — the shared element — rather than carrying a rate changer of its
  * own. Both were written the same night in different lanes and collided at the merge; the
  * element on the integration branch is the one that stands, and what this lane measured about
  * its FILTER is filed as a measured recommendation rather than as a second implementation
  * (the oversampler filter quality notes).
  *
- * Same contract as the primitives and omx_delay.h: NO PipeWire, NO napi, NO allocation on the RT
+ * Same contract as the primitives and delay.h: NO PipeWire, NO napi, NO allocation on the RT
  * thread, NO libc beyond <math.h>/<string.h>. Controls (`struct omx_drive`) are a word-atomic
  * snapshot the RT reads once per block; the working state (`struct omx_drive_state`) is ONE
  * plain struct the CONTROL thread callocs on first enable and keeps until the mixer is
@@ -58,7 +58,7 @@
  * all twelve combinations rather than at the one the author happened to try.
  */
 /**
- * @file omx_drive.h
+ * @file drive.h
  * @brief the native DRIVE stage: one waveshaper, run inside the console's ONE oversampler.
  */
 #ifndef OMX_DSP_FX_DRIVE_H
@@ -319,7 +319,7 @@ static inline OMX_FM_ALWAYS float omx_drive_shape(int curve, float u) {
  * and refused: it puts the operating point at 0.7071*drive, past the swing of any input below
  * -3 dBFS, so the waveform never crosses back — a 1 kHz tone at -6 dBFS with 18 dB of drive came
  * out 40 dB down, a channel the operator would hear go silent. OMX_DRIVE_BIAS_MAX comes from the
- * generated omxdsp_definitions.h (declared once, in core's drive-shaper).
+ * generated definitions.h (declared once, in core's drive-shaper).
  */
 
 /* The shaper's per-block constants for one `character`: the bias, and the offset+scale that
@@ -377,7 +377,7 @@ static inline OMX_FM_ALWAYS float omx_drive_sample(int curve, float u, const str
 #ifdef OMX_FASTMATH_MVEC_TANHF
 /** @brief 1 when the build declared libmvec's tanhf: the SOFT and EXCITER loop of omx_drive_shape_block() runs vectorised. */
 #define OMX_DRIVE_LANES 1
-/** @brief The tanhf loop: omx_fastmath.h's tiled OMX_FM_MAP, every sample through libmvec. */
+/** @brief The tanhf loop: fastmath.h's tiled OMX_FM_MAP, every sample through libmvec. */
 #define OMX_DRIVE_TANH_MAP OMX_FM_MAP
 #else
 /** @brief 0 here: the build has no vector tanhf, and the SOFT and EXCITER loop is the scalar one. */
@@ -393,7 +393,7 @@ static inline OMX_FM_ALWAYS float omx_drive_sample(int curve, float u, const str
  * The curve switch is taken once, outside the loop, and each curve's loop is a straight line of
  * arithmetic with no per-sample state, so the compiler vectorises it (libmvec's tanhf for SOFT and
  * EXCITER when the build declared it, OMX_DRIVE_LANES; vector divides and square roots for TAPE and TUBE when
- * the build declared any libmvec function, omx_fastmath.h). Without it the loop is the scalar one and the result is bit for bit what the
+ * the build declared any libmvec function, fastmath.h). Without it the loop is the scalar one and the result is bit for bit what the
  * per-sample call gives. With libmvec the tanhf of SOFT and EXCITER differs from the libm's by at
  * most OMX_FM_TANHF_MAX_ULP ULP, which `make fastmath-diff` states in dB at the output of the stage.
  * @param curve OMX_DRIVE_TAPE, OMX_DRIVE_TUBE, OMX_DRIVE_SOFT or OMX_DRIVE_EXCITER.
@@ -581,7 +581,7 @@ static inline void omx_drive_leg_chunk(struct omx_drive_leg *g, const struct omx
  * so no arrangement of inputs can turn this into a fader.
  */
 /* The detector window, as a TIME — the number the prose above quotes, now where the prose is and
- * in the units the tier's one pole constructor takes (`omx_pole_from_time_ms`, omx_envelope.h). It was
+ * in the units the tier's one pole constructor takes (`omx_pole_from_time_ms`, envelope.h). It was
  * a bare `0.05f` seconds inside `resolve_drive()` in mixer_rt.c, which is the file that clocks it,
  * not the file that owns it. */
 /** The auto-gain detectors' window, ms. */
@@ -744,7 +744,7 @@ static inline void omx_drive_process(float *l, float *r, uint32_t n, const struc
       gr = r ? omx_drive_auto_gain(&s->ag_r, p, ir, orr, c) : 1.0f;
     }
 
-    /* RAMPED, not stepped, via omx_ramp.h's omx_ramp — the same click discipline omx_fill_gain
+    /* RAMPED, not stepped, via ramp.h's omx_ramp — the same click discipline omx_fill_gain
      * and omx_mix_strip already keep, and its isfinite guard is what a poisoned auto-gain (a
      * NaN/Inf block earlier) recovers from instead of carrying the poison forward forever. */
     const float trim = p->trim_lin;

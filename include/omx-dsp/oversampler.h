@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_oversampler.h
+ * @file oversampler.h
  * @brief The one streaming rate changer: ×2 and ×4 polyphase half-band, up and down, with the
  *        history a block boundary needs; and the one half-band table and dot every consumer reads.
  *

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_rta_bands.h — a magnitude spectrum reduced to log-spaced display bands: the reduction every
+ * rta_bands.h — a magnitude spectrum reduced to log-spaced display bands: the reduction every
  * surface that draws a spectrum shares. Its TypeScript twin is ts/src/rta.ts aggregateSpectrumBands,
  * held to it by vectors/rta-bands.json. The numbers are data/kernels/rta.json's: the band edges
  * (OMX_RTA_BAND_F_MIN, OMX_RTA_BAND_F_MAX_CAP), the tier crossover and the quiet gate.
@@ -19,7 +19,7 @@
  * runs on a control thread, never in an audio callback.
  */
 /**
- * @file omx_rta_bands.h
+ * @file rta_bands.h
  * @brief a magnitude spectrum reduced to log-spaced display bands: the reduction every surface that draws a spectrum shares. Its TypeScript twin is ts/src/rta.ts aggregateSpectrumBands, held to it by vectors/rta-bands.json. The numbers are data/kernels/rta.json's: the band edges (OMX_RTA_BAND_F_MIN, OMX_RTA_BAND_F_MAX_CAP), the tier crossover and the quiet gate.
  */
 #ifndef OMX_DSP_ANALYSIS_RTA_BANDS_H

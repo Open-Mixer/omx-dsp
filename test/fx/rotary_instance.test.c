@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * rotary_instance.test.c — the rotary speaker instance core (omx_rotary_instance.h), every arm at
+ * rotary_instance.test.c — the rotary speaker instance core (rotary_instance.h), every arm at
  * every rate of the nine oracle rates (OMX_FX_ORACLE_RATES, 32 to 192 kHz; the six declared ones are among them):
  *   A  a refused init (no rate, a non-finite rate, a rate outside the nine) is the
  *      identity; the published latency is zero;
@@ -33,7 +33,7 @@
 /* One latency figure: omx_rotary_instance_latency(). A constant beside it would be a second figure,
  * and a face reading the constant would report 0 where the instance reports the sweep's shortest read. */
 #ifdef OMX_ROTARY_INSTANCE_LATENCY_FRAMES
-#error "omx_rotary_instance.h defines OMX_ROTARY_INSTANCE_LATENCY_FRAMES beside omx_rotary_instance_latency()"
+#error "rotary_instance.h defines OMX_ROTARY_INSTANCE_LATENCY_FRAMES beside omx_rotary_instance_latency()"
 #endif
 
 /* Outside the console's declaration each call below records its kernels' `rate-is-declared`; the ledger is taken after every call. */

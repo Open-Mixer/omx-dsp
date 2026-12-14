@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_gate.h
+ * @file gate.h
  * @brief The keyed gate's DSP: its controls resolved to the dynamics atom inside the declared
  *        travel, its latency, and a host's block run through fixed scratch by the one dynamics
  *        kernel.
@@ -11,7 +11,7 @@
  * stereo I/O binding stay with the plugin; a plugin hands this header the pointers its ports were
  * connected to, NULL for an unconnected one.
  *
- * Every sample of gain is computed by `omx_dynamics_keyed` (omx_dyn.h) — the SAME kernel the
+ * Every sample of gain is computed by `omx_dynamics_keyed` (dyn.h) — the SAME kernel the
  * console's gate slot runs, with the SAME resolved parameters the console pushes: ACT-BELOW mode,
  * peak detector, unity make-up, detector oversampling on `auto`. A second transcription of the
  * gain computer is how two gates would quietly stop being the same gate, so there is none.
@@ -35,12 +35,12 @@
  *
  * `omx_gate_resolve` leaves HOLD, HYSTERESIS and the KNEE at their neutral values (0, 0, a hard
  * knee); the kernel runs all three (`omx_dyn.hold_frames`, `hyst_db`, and `gc.knee_db` with
- * `knee_shift_db` set by omx_gate_knee()), and fx/omx_gate_instance.h is the face that sets
+ * `knee_shift_db` set by omx_gate_knee()), and fx/gate_instance.h is the face that sets
  * them from the contract's controls (omx-contract#21).
  *
  * ## The key's tilt and the key listen
  *
- * After the key filter the key may tilt (omx_gate_key_tilt(), omx_tilt.h about KEY_TILT_PIVOT_HZ,
+ * After the key filter the key may tilt (omx_gate_key_tilt(), tilt.h about KEY_TILT_PIVOT_HZ,
  * a slope in dB per octave), the compressor's own key tilt, run in double like the filter. A tilt of 0
  * is flat and the key path is as it was. While the key listen is on, the outputs carry what the
  * detector reads, sample for sample, and the gate runs underneath on the legs as before. A keyed
@@ -78,7 +78,7 @@
  * `omx_gate_resolve`, and only for an edge that moved. Chunking the host's block through fixed scratch changes nothing observable:
  * the kernel's state is continuous across calls.
  *
- * Not in the omxdsp.h umbrella, as omx_dyn.h is not. Include it by name.
+ * Not in the all.h umbrella, as dyn.h is not. Include it by name.
  */
 #ifndef OMX_DSP_GATE_H
 #define OMX_DSP_GATE_H

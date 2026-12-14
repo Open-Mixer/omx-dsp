@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * omx_delay.h — native stereo FX delay line (send/return or channel insert), pure-C, RT-safe.
+ * delay.h — native stereo FX delay line (send/return or channel insert), pure-C, RT-safe.
  *
  * Same contract as the primitives: NO PipeWire, NO allocation, NO libc beyond <math.h>. The ring buffers
  * live in `struct omx_fx_delay_state` and are allocated by the CALLER off the RT thread (on insert),
@@ -14,7 +14,7 @@
  * cross-feeds the two legs' feedback so echoes bounce L<->R.
  */
 /**
- * @file omx_delay.h
+ * @file delay.h
  * @brief native stereo FX delay line (send/return or channel insert), pure-C, RT-safe.
  */
 #ifndef OMX_DSP_FX_DELAY_H
@@ -193,7 +193,7 @@ static inline float omx_fxdelay_tone_pole(float tone, float sr) {
  * @post `tap-is-within-the-ring-capacity`.
  *
  * ONE derivation, read by both shells that own a `struct omx_fx_delay`: the console's
- * `resolve_fx_delay` (mixer_rt.c) and the LV2 plugin's port resolve (omx-plugins' omx_delay_instance.h) — so a
+ * `resolve_fx_delay` (mixer_rt.c) and the LV2 plugin's port resolve (omx-plugins' delay_instance.h) — so a
  * millisecond means the same tap on the desk and in a foreign host, and the LV2 shell carries
  * no second copy of the conversion. The clamp happens in FLOAT before the uint32 cast: a
  * huge/NaN/negative ms (a bad tempo-sync division resolved at a low BPM) would make the

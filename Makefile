@@ -43,16 +43,16 @@
 #   make eq-q-range-sabotage  the twin-vs-C agreement test passes when EQ_Q_RANGE moves on both
 #               sides together and fails when the twin is left at the old literal (omx-dsp#5)
 #   make eq-sabotage  the EQ bank, head filter and curve arms fail against nine sabotages
-#   make curve-sabotage  the one curve function's arm (omx_curve.h) fails against twelve sabotages
-#   make curve-json-sabotage  the curve-json arm (omx_curve_json.h) fails against nine sabotages
+#   make curve-sabotage  the one curve function's arm (curve.h) fails against twelve sabotages
+#   make curve-json-sabotage  the curve-json arm (curve_json.h) fails against nine sabotages
 #   make curve-vectors  vectors/curve-points.json through the native door: needs python3 and node;
 #               make curve-vectors-write rewrites it, make curve-vectors-sabotage breaks the library nine ways
 #   make wasm  build/wasm/omx-dsp.wasm, the curve function as WebAssembly (clang, lld, wasi-libc; tools/wasm-build.sh);
 #               make wasm-check holds it to the loader's contract (node), make install-wasm installs the npm package tree (npm-stage) with the loader, make wasm-loader-check proves the installed loader loads the module, make wasm-sabotage and wasm-loader-sabotage break them
 #   make curve-golden  test/kernels/fixtures/curve_golden.h rewritten from omx_curve_points() (tools/curve-golden.c)
-#   make meter-view-sabotage  the meter view arm (mix/omx_meter_view.h) fails against seven sabotages
+#   make meter-view-sabotage  the meter view arm (mix/meter_view.h) fails against seven sabotages
 #   make meter-view-golden  vectors/meter-view.json rewritten from the meter view law (tools/meter-view-golden.c)
-#   make rta-bands-sabotage  the band reduction and delta arms (analysis/omx_rta_bands.h) fail against twelve sabotages
+#   make rta-bands-sabotage  the band reduction and delta arms (analysis/rta_bands.h) fail against twelve sabotages
 #   make rta-bands-golden  vectors/rta-bands.json rewritten from the band reduction (tools/rta-bands-golden.c)
 #   make rta-delta-golden  vectors/rta-delta.json rewritten from the difference of two taps (tools/rta-delta-golden.c)
 #   make geq-true-sabotage  the graphic EQ's true-mode oracle fails against seven sabotages
@@ -120,7 +120,7 @@ FPFLAGS  = -ffp-contract=off
 override CFLAGS := $(filter-out $(FPFLAGS) -fopenmp-simd -fno-math-errno -DOMX_FASTMATH_MVEC_%,$(CFLAGS))
 override CFLAGS += $(FPFLAGS)
 # libmvec, found by a build-time probe (tools/fastmath-probe.sh): the functions this toolchain can call
-# vectorised, each declared to the compiler by omx_fastmath.h under its OMX_FASTMATH_MVEC_<F> macro. Never
+# vectorised, each declared to the compiler by fastmath.h under its OMX_FASTMATH_MVEC_<F> macro. Never
 # -ffast-math. FASTMATH=off keeps the libm; FASTMATH=auto (the default) takes what the probe finds.
 # CFLAGS_PLAIN is the flags without it: the golden digests are built with it, on the libm, so they read
 # the same on every glibc, with or without libmvec.
@@ -332,7 +332,7 @@ bandwidth-q-sabotage: $(BUILD)/eq_bandwidth_q_table
 	done
 	@echo "bandwidth-q-sabotage: 4 ULP passes, 5 ULP either way is refused, Fedora 45's table passes"
 
-# THE default EQ rule (omx_eq_defaults.h, moved from omx-contract's C render at 3.0.0) against its
+# THE default EQ rule (eq_defaults.h, moved from omx-contract's C render at 3.0.0) against its
 # JavaScript spelling's answers (tools/eq-defaults-golden.mjs writes the golden; no node here).
 $(BUILD)/eq_default_bands: test/eq_default_bands.c $(HEADERS) | $(BUILD)
 	$(CC) $(CFLAGS) $(INC) -o $@ $< -lm
@@ -377,21 +377,21 @@ $(BUILD)/rta_delta_golden: tools/rta-delta-golden.c test/kernels/fixtures/rta_ba
 rta-delta-golden: $(BUILD)/rta_delta_golden
 	./$(BUILD)/rta_delta_golden > vectors/rta-delta.json
 
-# The band reduction arm fails against six sabotages of omx_rta_bands.h and the declared numbers
+# The band reduction arm fails against six sabotages of rta_bands.h and the declared numbers
 # (test/rta-bands-sabotage.sh); the real suite is the control.
 rta-bands-sabotage: test/omxdsp_suite.c test/rta-bands-sabotage.sh $(KERNELS) vectors/rta-bands.json vectors/rta-delta.json $(LIB_CONTRACTS) $(HEADERS) $(ANALYSIS_HEADERS) | $(BUILD)
 	CC="$(CC)" CFLAGS="$(CFLAGS)" bash test/rta-bands-sabotage.sh $(BUILD)/rta-bands-sabotage $(LIB_CONTRACTS)
 
-# The meter view arm fails against seven sabotages of omx_meter_view.h, omx_meter.h and the declared numbers
+# The meter view arm fails against seven sabotages of meter_view.h, meter.h and the declared numbers
 # (test/meter-view-sabotage.sh); the real suite is the control.
 meter-view-sabotage: test/omxdsp_suite.c test/meter-view-sabotage.sh $(KERNELS) vectors/meter-view.json $(LIB_CONTRACTS) $(HEADERS) $(MIX_HEADERS) | $(BUILD)
 	CC="$(CC)" CFLAGS="$(CFLAGS)" bash test/meter-view-sabotage.sh $(BUILD)/meter-view-sabotage $(LIB_CONTRACTS)
 
-# The curve arm fails against twelve sabotages of omx_curve.h (test/curve-sabotage.sh); the real suite is the control.
+# The curve arm fails against twelve sabotages of curve.h (test/curve-sabotage.sh); the real suite is the control.
 curve-sabotage: test/omxdsp_suite.c test/curve-sabotage.sh $(KERNELS) $(LIB_CONTRACTS) $(HEADERS) | $(BUILD)
 	CC="$(CC)" CFLAGS="$(CFLAGS)" bash test/curve-sabotage.sh $(BUILD)/curve-sabotage $(LIB_CONTRACTS)
 
-# The curve function with JSON text on both sides (omx_curve_json.h): its arm is in the suite; the sabotages of the
+# The curve function with JSON text on both sides (curve_json.h): its arm is in the suite; the sabotages of the
 # header's reader and writer, and the native door of the shared vectors (below), are built here.
 curve-json-sabotage: test/omxdsp_suite.c test/curve-json-sabotage.sh $(KERNELS) $(LIB_CONTRACTS) $(HEADERS) | $(BUILD)
 	CC="$(CC)" CFLAGS="$(CFLAGS)" bash test/curve-json-sabotage.sh $(BUILD)/curve-json-sabotage $(LIB_CONTRACTS)
@@ -482,17 +482,17 @@ PERTURB_CONTRACT_TESTS ?= suite negative consumer fx-oracles analysis-oracles
 perturb-contract:
 	OMX_CONTRACT_INC="$(OMX_CONTRACT_INC)" BUILD="$(BUILD)" PERTURB_CONTRACT_TESTS="$(PERTURB_CONTRACT_TESTS)" bash tools/perturb-contract.sh
 
-# The graphic EQ's true-mode oracle against seven sabotaged copies of omx_geq_instance.h, each red on
+# The graphic EQ's true-mode oracle against seven sabotaged copies of geq_instance.h, each red on
 # its named arm (test/fx/geq-true-sabotage.sh); the real oracle in test-fx is the control.
 geq-true-sabotage: test/fx/geq_true.test.c test/fx/geq-true-sabotage.sh $(LIB_CONTRACTS) $(HEADERS) $(FX_HEADERS) | $(BUILD)
 	CC="$(CC)" CFLAGS="$(CFLAGS)" bash test/fx/geq-true-sabotage.sh $(BUILD)/geq-true-sabotage $(LIB_CONTRACTS)
 
-# The FX delay's read-tap oracle against ten sabotaged copies of omx_delay.h, each red on its named
+# The FX delay's read-tap oracle against ten sabotaged copies of delay.h, each red on its named
 # arm (test/fx/delay-taps-sabotage.sh); the real oracle in test-fx is the control.
 delay-taps-sabotage: test/fx/delay_taps.test.c test/fx/delay-taps-sabotage.sh $(LIB_CONTRACTS) $(HEADERS) $(FX_HEADERS) | $(BUILD)
 	CC="$(CC)" CFLAGS="$(CFLAGS)" bash test/fx/delay-taps-sabotage.sh $(BUILD)/delay-taps-sabotage $(LIB_CONTRACTS)
 
-# The strip alignment stage's oracle against five sabotaged copies of omx_align.h (the target's
+# The strip alignment stage's oracle against five sabotaged copies of align.h (the target's
 # rounding, its 88.2 kHz edge, the slew, the moving read point, the exact-copy branch), each red on
 # its named arm (test/fx/align-fdelay-sabotage.sh); the real oracle in test-fx is the control.
 align-fdelay-sabotage: test/fx/align_fdelay.test.c test/fx/align-fdelay-sabotage.sh $(LIB_CONTRACTS) $(HEADERS) $(FX_HEADERS) | $(BUILD)
@@ -510,17 +510,17 @@ pitch-rates-sabotage: test/fx/pitch_instance.test.c test/fx/pitch_math.test.c te
 instance-rates-sabotage: $(foreach k,drive rotary reverb chorus deesser delay eq flanger limiter,test/fx/$(k)_instance.test.c) test/fx/instance-rates-sabotage.sh $(LIB_CONTRACTS) $(HEADERS) $(FX_HEADERS) | $(BUILD)
 	CC="$(CC)" CFLAGS="$(CFLAGS)" bash test/fx/instance-rates-sabotage.sh $(BUILD)/instance-rates-sabotage $(LIB_CONTRACTS)
 
-# The fractional delay line's suite arm against four sabotaged copies of omx_fdelay.h: each must
+# The fractional delay line's suite arm against four sabotaged copies of fdelay.h: each must
 # go red on that arm (test/fdelay-sabotage.sh). The tree is never edited.
 fdelay-sabotage: $(HEADERS) $(KERNELS) $(SRC) test/fdelay-sabotage.sh tools/kernels-gen.sh | $(BUILD)
 	CC="$(CC)" CFLAGS="$(CFLAGS)" bash test/fdelay-sabotage.sh $(BUILD)/fdelay-sabotage
 
-# The Doppler head's suite arm against three sabotaged copies of omx_doppler.h, its fade and its
+# The Doppler head's suite arm against three sabotaged copies of doppler.h, its fade and its
 # hand-over: each must go red on that arm (test/doppler-sabotage.sh). The tree is never edited.
 doppler-sabotage: $(HEADERS) $(KERNELS) $(SRC) test/doppler-sabotage.sh tools/kernels-gen.sh | $(BUILD)
 	CC="$(CC)" CFLAGS="$(CFLAGS)" bash test/doppler-sabotage.sh $(BUILD)/doppler-sabotage
 
-# The note map's suite arm against twelve sabotaged copies of omx_note_map.h: each must go red on
+# The note map's suite arm against twelve sabotaged copies of note_map.h: each must go red on
 # that arm (test/note-map-sabotage.sh). The tree is never edited.
 note-map-sabotage: $(HEADERS) $(KERNELS) $(SRC) test/note-map-sabotage.sh tools/kernels-gen.sh | $(BUILD)
 	CC="$(CC)" CFLAGS="$(CFLAGS)" bash test/note-map-sabotage.sh $(BUILD)/note-map-sabotage
@@ -532,7 +532,7 @@ onepole-sabotage: $(HEADERS) $(FX_HEADERS) $(KERNELS) $(SRC) test/onepole-sabota
 	CC="$(CC)" CFLAGS="$(CFLAGS)" bash test/onepole-sabotage.sh $(BUILD)/onepole-sabotage
 
 # The automix and loudness-rider arms (test/kernels/mix_automix.c, mix_loudness_rider.c) against nine
-# sabotages of mix/omx_automix.h and mix/omx_loudness_rider.h, each on a copy of the include tree, with
+# sabotages of mix/automix.h and mix/loudness_rider.h, each on a copy of the include tree, with
 # those two arms alone: each must go red on its arm (test/automix-sabotage.sh). The tree is never edited.
 automix-sabotage: $(HEADERS) $(MIX_HEADERS) $(SRC) test/kernels/mix_automix.c test/kernels/mix_loudness_rider.c test/automix-sabotage.sh | $(BUILD)
 	CC="$(CC)" CFLAGS="$(CFLAGS)" bash test/automix-sabotage.sh $(BUILD)/automix-sabotage
@@ -626,9 +626,9 @@ filter-responses-check:
 	node -e 'const fs = require("fs"); const w = JSON.parse(fs.readFileSync(process.argv[1] + "/contract.d/param/param.json", "utf8")).components.schemas.PARAM_FILTER_RESPONSES.oneOf.map((x) => x.const); fs.writeFileSync(process.argv[2], JSON.stringify({ $$schema: "../../schema/omx-contract.schema.json", BIQUAD_KINDS: { kind: "set", doc: "planted", ids: w } }, null, 2) + "\n")' $(OMX_CONTRACT) $(BUILD)/filter-responses-sabotage/data/primitives/biquad-kinds.json
 	node tools/filter-responses-check.mjs $(OMX_CONTRACT) $(BUILD)/filter-responses-sabotage/data include/omx-dsp/eq_design.h > $(BUILD)/filter-responses-sabotage/data.out 2>&1; \
 	  rc=$$?; cat $(BUILD)/filter-responses-sabotage/data.out; test $$rc = 1 && grep -q 'biquad-kinds.json#/BIQUAD_KINDS/ids: holds every word of PARAM_FILTER_RESPONSES again' $(BUILD)/filter-responses-sabotage/data.out
-	sed 's/^  OMX_EQ_NOTCH = OMX_FILTER_RESPONSE_NOTCH,/  OMX_EQ_NOTCH = 5,/' include/omx-dsp/eq_design.h > $(BUILD)/filter-responses-sabotage/omx_eq_design.h
-	grep -q '^  OMX_EQ_NOTCH = 5,' $(BUILD)/filter-responses-sabotage/omx_eq_design.h
-	node tools/filter-responses-check.mjs $(OMX_CONTRACT) data $(BUILD)/filter-responses-sabotage/omx_eq_design.h > $(BUILD)/filter-responses-sabotage/header.out 2>&1; \
+	sed 's/^  OMX_EQ_NOTCH = OMX_FILTER_RESPONSE_NOTCH,/  OMX_EQ_NOTCH = 5,/' include/omx-dsp/eq_design.h > $(BUILD)/filter-responses-sabotage/eq_design.h
+	grep -q '^  OMX_EQ_NOTCH = 5,' $(BUILD)/filter-responses-sabotage/eq_design.h
+	node tools/filter-responses-check.mjs $(OMX_CONTRACT) data $(BUILD)/filter-responses-sabotage/eq_design.h > $(BUILD)/filter-responses-sabotage/header.out 2>&1; \
 	  rc=$$?; cat $(BUILD)/filter-responses-sabotage/header.out; test $$rc = 1 && grep -q 'OMX_EQ_NOTCH = 5: a kind takes its code from omx-contract' $(BUILD)/filter-responses-sabotage/header.out
 
 # The exports file a consumer's copy check reads, generated from the headers and the compiled unit.
@@ -829,7 +829,7 @@ golden-write: $(foreach k,$(FX_KERNELS),$(BUILD)/fx_$(k)_golden) $(foreach k,$(F
 
 # ---- the analysis engines ---------------------------------------------------------------------
 # FBS feedback detection and HRP read a spectrum and answer what rings and what to cut; they run on
-# a control thread, never in the audio callback. omx_rta.h is the capture ring
+# a control thread, never in the audio callback. rta.h is the capture ring
 # and the spectrum they read. Each test/analysis/<t>.test.c is one program at
 # release flags against the plain archive; -Isrc lets a test include the compiled unit it checks.
 # rates runs the HRP chain at the nine oracle rates and counts allocations through wrapped allocators;
@@ -839,13 +839,13 @@ golden-write: $(foreach k,$(FX_KERNELS),$(BUILD)/fx_$(k)_golden) $(foreach k,$(F
 # the engine's own copies and compares them (tools/analysis-engine-identity.sh), a desk check.
 # test/analysis/sabotage.sh breaks one line of each kernel (fbs, rta, render, live) in a scratch copy
 # and requires the golden digests of that kernel to move.
-# fbs_place holds the feedback corrector's placement (omx_fbs_place.h) to the shared vector file
+# fbs_place holds the feedback corrector's placement (fbs_place.h) to the shared vector file
 # test/analysis/fixtures/fbs_place.vectors, (no TypeScript twin: the vectors and the C are the one source);
 # test/analysis/fbs-place-sabotage.sh breaks each placement rule once and requires its vector to fail.
-# hrp_place holds the harmonic resonance processor's placement and stepping (omx_hrp_place.h) to the shared vector
+# hrp_place holds the harmonic resonance processor's placement and stepping (hrp_place.h) to the shared vector
 # file test/analysis/fixtures/hrp_place.vectors, which the console's addon is held to as well (omx-dsp.pc hrpplacevectors);
 # test/analysis/hrp-place-sabotage.sh breaks each rule once and requires its line to fail.
-# live_shells holds both correctors' live-shell cores (omx_fbs_lv2.h, omx_hrp_lv2.h) by value: a host with no
+# live_shells holds both correctors' live-shell cores (fbs_lv2.h, hrp_lv2.h) by value: a host with no
 # worker, the mode word, report bit-exact against cut, omx-fbs's staged fade at the nine rates and its quanta,
 # slots keeping their finds; test/analysis/live-shells-sabotage.sh breaks each once, and makes run() call the
 # worker's pass to require omx-dsp-rt-gate's self-run to read it red by the thread tags.

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_width_instance.h — stereo width and pseudo-stereo as a plugin instance (FX-11): a mono keyboard
+ * width_instance.h — stereo width and pseudo-stereo as a plugin instance (FX-11): a mono keyboard
  * or playback made wide on the PA, a monitor mix narrowed. It adds no DSP to the omx_width word.
  *
  *   RESOLVE. omx_width_instance_resolve() takes the width kernel's contract controls in their
@@ -17,7 +17,7 @@
  * Nothing is allocated: the word's ring is inline in {@link OmxWidthInstance}.
  */
 /**
- * @file omx_width_instance.h
+ * @file width_instance.h
  * @brief stereo width and pseudo-stereo as a plugin instance (FX-11): a mono keyboard or playback made wide on the PA, a monitor mix narrowed. It adds no DSP to the omx_width word.
  */
 #ifndef OMX_DSP_FX_WIDTH_INSTANCE_H

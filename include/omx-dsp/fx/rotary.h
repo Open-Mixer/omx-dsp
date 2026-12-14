@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_rotary.h
+ * @file rotary.h
  * @brief The ROTARY SPEAKER stage: a drum rotor on the low band and a horn rotor on the high band
  *        of one complementary split, weighed by the balance law, mixed with the dry signal.
  *

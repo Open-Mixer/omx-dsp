@@ -133,7 +133,7 @@ Its documentation is on openmixer.org.
 Everything you need to build against libomxdsp: the headers under
 include/omx-dsp and the static library in three flavours, each with its
 pkg-config file: libomxdsp.a (omx-dsp), libomxdsp-contracts.a
-(omxdsp-contracts, contracts compiled in) and libomxdsp-tsan.a (omxdsp-tsan,
+(omx-dsp-contracts, contracts compiled in) and libomxdsp-tsan.a (omx-dsp-tsan,
 contracts and ThreadSanitizer). Programs link the library statically; no shared
 library exists.
 Its documentation is on openmixer.org.

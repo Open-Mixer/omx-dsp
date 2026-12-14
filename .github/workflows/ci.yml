@@ -606,7 +606,7 @@ jobs:
       - name: A consumer builds against libomxdsp-dev
         run: |
           set -euo pipefail
-          apt-get -o Dpkg::Options::=--force-unsafe-io install -y --no-install-recommends ./debs/libomxdsp-dev_*.deb ./debs/omx-dsp-contract_*.deb ./debs/omx-rt-gate_*.deb
+          apt-get -o Dpkg::Options::=--force-unsafe-io install -y --no-install-recommends ./debs/libomxdsp-dev_*.deb ./debs/omx-dsp-contract_*.deb ./debs/omx-dsp-rt-gate_*.deb
           dpkg -L libomxdsp-dev > listing.txt   # read from a file: see the RPM job's listing
           # the contract directory is omx-dsp-contract's (omx-contract#150)
           ! grep -q '^/usr/share/omx-contract/' listing.txt

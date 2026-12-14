@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
 # doppler-sabotage.sh <dir> — the Doppler head's suite arm (test/kernels/doppler.c) sees each
-# defect of its fade and its hand-over. Each sabotage is applied to a COPY of omx_doppler.h placed
+# defect of its fade and its hand-over. Each sabotage is applied to a COPY of doppler.h placed
 # ahead of the real include directory, the suite is built against it and must go red on its doppler
 # arm:
 #   curve    — the head's crossfade weight squared, not linear: the fade law;

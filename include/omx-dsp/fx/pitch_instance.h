@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_pitch_instance.h — the native pitch shifter as a plugin instance: the shell's core, with no
- * format in it. The same shape as omx_chorus_instance.h (one C core, N shells): the core is
- * `omx_pitch.h`'s `omx_pitch_process`, THE SAME INLINE the console's pitch stage runs, and this
+ * pitch_instance.h — the native pitch shifter as a plugin instance: the shell's core, with no
+ * format in it. The same shape as chorus_instance.h (one C core, N shells): the core is
+ * `pitch.h`'s `omx_pitch_process`, THE SAME INLINE the console's pitch stage runs, and this
  * file adds no DSP to it. It adds what a host's port model needs and the atom does not carry:
  *
  *   1. RINGS. `struct omx_pitch_state` reads two rings; the instance OWNS them, inline, sized for
@@ -15,7 +15,7 @@
  *      the inline rings cannot serve, is refused at init.
  *   2. RESOLVE. omx_pitch_instance_resolve() takes the kernel's contract controls in their
  *      declared order and user units (semitones, cents, percent), clamps each into its declared
- *      travel (OMX_PITCH_*, omxdsp_definitions.h; a non-finite word reads as the declared
+ *      travel (OMX_PITCH_*, definitions.h; a non-finite word reads as the declared
  *      default) and hands them to the kernel's own omx_pitch_resolve(). That resolve is `exp2f`
  *      and a filter design, so it runs only when a clamped control MOVED.
  *   3. IN -> OUT. The kernel works IN PLACE on two distinct legs; run() copies in to out where
@@ -36,8 +36,8 @@
  * copied after init.
  */
 /**
- * @file omx_pitch_instance.h
- * @brief the native pitch shifter as a plugin instance: the shell's core, with no format in it. The same shape as omx_chorus_instance.h (one C core, N shells): the core is `omx_pitch.h`'s `omx_pitch_process`, THE SAME INLINE the console's pitch stage runs, and this file adds no DSP to it.
+ * @file pitch_instance.h
+ * @brief the native pitch shifter as a plugin instance: the shell's core, with no format in it. The same shape as chorus_instance.h (one C core, N shells): the core is `pitch.h`'s `omx_pitch_process`, THE SAME INLINE the console's pitch stage runs, and this file adds no DSP to it.
  */
 #ifndef OMX_DSP_FX_PITCH_INSTANCE_H
 #define OMX_DSP_FX_PITCH_INSTANCE_H

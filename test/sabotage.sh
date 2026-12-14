@@ -24,4 +24,4 @@ if cmp -s "$PKG/include/omx-dsp/allpass.h" "$OUT/omx-dsp/allpass.h"; then
   echo "sabotage.sh: FAIL — the lattice line the sabotage targets is gone; the all-pass POST arm would test nothing"
   exit 1
 fi
-echo "sabotage.sh: $OUT/omx-dsp/fdelay.h carries a kernel that does not sum to one, omx_allpass.h a lattice that is not lossless"
+echo "sabotage.sh: $OUT/omx-dsp/fdelay.h carries a kernel that does not sum to one, allpass.h a lattice that is not lossless"

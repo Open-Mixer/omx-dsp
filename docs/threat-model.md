@@ -13,8 +13,8 @@ Consumers link it at build time: the OpenMixer engine and the omx LV2/CLAP plugi
 Most of the code runs on a host's audio thread. Functions carry a `@thread audio`, `control` or
 `worker` tag. The library does no allocation, takes no lock and makes no system call: every buffer
 and state is owned by the caller (`omx_instance_bind()` in `include/omx-dsp/fx/instance_io.h`,
-"Allocates nothing"; the rings of `omx_fdelay.h` are "allocated on insert, never here"). The
-analysis shells (`include/omx-dsp/analysis/hrp_lv2.h`, `omx_fbs_lv2.h`) split their work so FFTs
+"Allocates nothing"; the rings of `fdelay.h` are "allocated on insert, never here"). The
+analysis shells (`include/omx-dsp/analysis/hrp_lv2.h`, `fbs_lv2.h`) split their work so FFTs
 and detectors run in the host's worker, never in `run()`. A grep of `include/` and `src/` finds no
 `malloc`, `free`, `fopen` or `pthread_` call.
 
@@ -33,11 +33,11 @@ The devel package also installs two developer tools (`packaging/omx-dsp.spec`):
 | MIDI 1.0 channel messages (`omx_note_map_*`) | any MIDI source the host routes in | untrusted |
 | Note-map leg policy (key range, transpose, velocity curve) | the controller or user of the consumer | untrusted |
 | SRC rate pair (`omx_src_plan_of`) | the host or the engine's configuration | untrusted |
-| Delay order, ring size and delay word (`omx_fdelay.h`, `omx_idelay.h`) | the consumer (ring) and any port (delay) | ring: trusted; delay: untrusted |
+| Delay order, ring size and delay word (`fdelay.h`, `idelay.h`) | the consumer (ring) and any port (delay) | ring: trusted; delay: untrusted |
 | EQ bank (up to 24 bands, kinds, gains, Q, frequencies) | port values from a host or controller | untrusted |
 | Mix-matrix entries (`omx_mixmatrix_sparse`, strip/output indices) | the engine's routing code | trusted (caller contract) |
 | Analysis inputs (sweeps, room captures, RTA frames, FBS/HRP shells) | audio from the graph; parameters from a controller | untrusted |
-| Compiled tables and definitions (`data/*.json` rendered to `omxdsp_definitions.h`) | the maintainer and the packager, at build time | trusted |
+| Compiled tables and definitions (`data/*.json` rendered to `definitions.h`) | the maintainer and the packager, at build time | trusted |
 | Presets, saved state, data files | none: the library has no parser of any serialised format (`fuzz/README.md`) | n/a |
 | Source trees read by `omx-dsp-copy-check` and `omx-dsp-rt-gate` | the local user running the tool on their own checkout | trusted |
 
@@ -79,7 +79,7 @@ for 60 s (`.github/workflows/ci.yml`, job `fuzz`).
 
 | untrusted input | harness |
 |---|---|
-| Port words, sample blocks (finite and hostile) and rates of all 31 instance faces in `include/omx-dsp/fx/*_instance.h`, and of the generic face (`fx/omx_fx_face.h`) over align and idelay | `fuzz/fuzz_fx.c` |
+| Port words, sample blocks (finite and hostile) and rates of all 31 instance faces in `include/omx-dsp/fx/*_instance.h`, and of the generic face (`fx/face.h`) over align and idelay | `fuzz/fuzz_fx.c` |
 | Port words through the scalar laws (clamps, dB/linear, pan, balance, fader, ramp, slew, wet/dry, one-pole) | `fuzz/fuzz_laws.c` |
 | EQ bank (up to 24 bands), design rate, blocks through the cascade | `fuzz/fuzz_eq.c` |
 | SRC rate pair, polyphase table, blocks | `fuzz/fuzz_src.c` |
@@ -90,7 +90,7 @@ for 60 s (`.github/workflows/ci.yml`, job `fuzz`).
 
 - The analysis code is not fuzzed: `src/omx_room.c`, `src/omx_sweep.c`, `src/omx_align_fit.c`,
   `src/omx_fbs_detect.c`, `src/omx_fbs_place.c`, `src/omx_hrp_place.c`, and the headers under `include/omx-dsp/analysis/`
-  (HRP, FBS and RTA shells, `omx_live_shell.h`). These take audio from the graph.
+  (HRP, FBS and RTA shells, `live_shell.h`). These take audio from the graph.
 - `src/omx_oversampler.c` and most of `include/omx-dsp/mix/` (bus stage and sum, meter, route gain,
   mix coefficients, pan law, key) have no harness of their own; some are reached only through the
   instance faces.

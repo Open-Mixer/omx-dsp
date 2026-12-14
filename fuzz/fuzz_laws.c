@@ -2,9 +2,9 @@
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
 /* libFuzzer harness: the scalar laws every control port goes through before a kernel reads it:
- * omx_clampf / omx_clamp_or / omx_unit (omx_param.h), the dB and linear conversions
- * (omx_units.h), the pan, balance and fader laws, the ramp a block applies a changed value
- * through, the wet/dry mix and cross-fade, and the one-pole constructors (omx_onepole.h).
+ * omx_clampf / omx_clamp_or / omx_unit (param.h), the dB and linear conversions
+ * (units.h), the pan, balance and fader laws, the ramp a block applies a changed value
+ * through, the wet/dry mix and cross-fade, and the one-pole constructors (onepole.h).
  *
  * Input: a sequence of calls, each a u8 selector and the words its call reads (raw floats: any
  * value a host, an atom or a knob can carry, NaN and the infinities included, wherever the
@@ -247,7 +247,7 @@ static void call_ramp(struct fuzz_in *in) {
   for (uint32_t i = 0; i < n; i++) {
     const float x = omx_ramp_at(r, i);
     const double want = (double)start + ((double)end - (double)start) * (double)i / (double)n; /* the rule, in double */
-    /* Each sample of a ramp is the rule of omx_ramp.h, start + (end - start) * i / n, to rounding.
+    /* Each sample of a ramp is the rule of ramp.h, start + (end - start) * i / n, to rounding.
      * mutant: include/omx-dsp/ramp.h:43 `/ (float)n` -> `/ (float)(2u * n)`
      * input: ramp */
     if (!(fabs((double)x - want) <= (double)slack)) {

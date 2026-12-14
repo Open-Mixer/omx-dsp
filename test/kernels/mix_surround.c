@@ -3,7 +3,7 @@
 
 #include <omx-dsp/mix/coef.h>
 
-/* ---- the surround law (mix/omx_pan_law.h ring layouts, surround
+/* ---- the surround law (mix/pan_law.h ring layouts, surround
  * mains). The layouts: 5.1 is BS.775 (L −30, R +30, C 0, LFE, Ls −110, Rs +110), 7.1 is BS.2051
  * System I (sides ±90, rears ±150), in SMPTE slot order. At each of the nine oracle rates, one second
  * of a pad sweep (x = 1.1·sin(2π·3·i/sr), y = 1.1·cos(2π·5·i/sr), the clamp on the path) and of an

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * The trim kernel through the generic face (fx/omx_fx_face.h, omx_trim_desc()) against the trim face's
+ * The trim kernel through the generic face (fx/face.h, omx_trim_desc()) against the trim face's
  * own golden digests, test/golden/trim_instance.sha256, unchanged: the render of
  * test/fx/trim_instance_golden.test.c with the trim's three calls made through the face, the eq face
  * after it as there. A generic face that is not the trim face bit for bit moves them.

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-/* ---- the time_response (omx_curve.h, families `delay` and `reverb`): what the kernels do on an impulse ----------
+/* ---- the time_response (curve.h, families `delay` and `reverb`): what the kernels do on an impulse ----------
  *
  * The picture omx-panel renders (its time_response: stems from the floor to a level at a time, an envelope polyline,
  * one axis in ms from 0 and dB with the floor at CURVE_EXTENTS timeFloorDb) is answered here, and the oracle is the

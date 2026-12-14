@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_limiter_instance.h — the precision limiter as a plugin instance: the shell's core, with no
- * format in it. The same shape as omx_chorus_instance.h (one C core, N shells): the core is
- * `omx_limiter.h`'s `omx_limiter_process`, THE SAME INLINE the console's limiter stage runs, and
+ * limiter_instance.h — the precision limiter as a plugin instance: the shell's core, with no
+ * format in it. The same shape as chorus_instance.h (one C core, N shells): the core is
+ * `limiter.h`'s `omx_limiter_process`, THE SAME INLINE the console's limiter stage runs, and
  * this file adds no DSP to it. It adds what a host's port model needs and the atom does not carry:
  *
  *   1. MEMORY. `struct omx_limiter_state` reads four rings and an index ring; the instance OWNS
@@ -13,7 +13,7 @@
  *      the inline rings cannot serve is refused at init.
  *   2. RESOLVE. omx_limiter_instance_resolve() takes the kernel's contract controls in their
  *      declared order and user units (dBFS, ms, ms) and clamps each into its declared travel
- *      (OMX_LIMITER_*, omxdsp_definitions.h; a non-finite word reads as the declared default).
+ *      (OMX_LIMITER_*, definitions.h; a non-finite word reads as the declared default).
  *      The look-ahead is the state's geometry, not an atom word: when it moves by a frame the
  *      state is re-armed (omx_limiter_init: a bounded pass over the instance's rings, no
  *      allocation), the gain restarts at unity and the latency changes.
@@ -30,8 +30,8 @@
  * copied after init.
  */
 /**
- * @file omx_limiter_instance.h
- * @brief the precision limiter as a plugin instance: the shell's core, with no format in it. The same shape as omx_chorus_instance.h (one C core, N shells): the core is `omx_limiter.h`'s `omx_limiter_process`, THE SAME INLINE the console's limiter stage runs, and this file adds no DSP to it.
+ * @file limiter_instance.h
+ * @brief the precision limiter as a plugin instance: the shell's core, with no format in it. The same shape as chorus_instance.h (one C core, N shells): the core is `limiter.h`'s `omx_limiter_process`, THE SAME INLINE the console's limiter stage runs, and this file adds no DSP to it.
  */
 #ifndef OMX_DSP_FX_LIMITER_INSTANCE_H
 #define OMX_DSP_FX_LIMITER_INSTANCE_H
