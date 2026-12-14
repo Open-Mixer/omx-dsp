@@ -24,4 +24,4 @@ Description: DSP primitives and effect kernels of OpenMixer, linked statically (
 Version: @VERSION@
 Requires: omx-contract
 Cflags: -I${includedir} @FPFLAGS@@CFLAGS@
-Libs: -L${libdir} -l@NAME@@LIBS@ -lm
+Libs: -L${libdir} -l@LIB@@LIBS@ -lm
