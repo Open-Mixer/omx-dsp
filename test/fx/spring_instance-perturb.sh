@@ -45,19 +45,19 @@ sabotage() { # <name> <header under include/omx-dsp> <sed expression> <arm>...
   done
 }
 
-sabotage ratio omxdsp_definitions.h 's|^#define OMX_SPRING_RIGHT_RATIO_DOUBLE 1.13$|#define OMX_SPRING_RIGHT_RATIO_DOUBLE 1.05|' B &
+sabotage ratio definitions.h 's|^#define OMX_SPRING_RIGHT_RATIO_DOUBLE 1.13$|#define OMX_SPRING_RIGHT_RATIO_DOUBLE 1.05|' B &
 pids+=($!)
-sabotage sections omxdsp_definitions.h 's|^#define OMX_SPRING_SECTIONS 40$|#define OMX_SPRING_SECTIONS 30|' C &
+sabotage sections definitions.h 's|^#define OMX_SPRING_SECTIONS 40$|#define OMX_SPRING_SECTIONS 30|' C &
 pids+=($!)
-sabotage chirp omxdsp_definitions.h 's|^#define OMX_SPRING_CHIRP_HZ_INIT { 1200,|#define OMX_SPRING_CHIRP_HZ_INIT { 1500,|' C &
+sabotage chirp definitions.h 's|^#define OMX_SPRING_CHIRP_HZ_INIT { 1200,|#define OMX_SPRING_CHIRP_HZ_INIT { 1500,|' C &
 pids+=($!)
-sabotage decay fx/omx_spring_instance.h 's|pow(10.0, -3.0 \* (((double)l->d + chain)|pow(10.0, -1.5 * (((double)l->d + chain)|' D &
+sabotage decay fx/spring_instance.h 's|pow(10.0, -3.0 \* (((double)l->d + chain)|pow(10.0, -1.5 * (((double)l->d + chain)|' D &
 pids+=($!)
-sabotage length fx/omx_spring_instance.h 's|  const uint32_t d0 = (uint32_t)lrint((double)ln \* 0.001|  const uint32_t d0 = (uint32_t)lrint((double)ln * 0.0011|' B &
+sabotage length fx/spring_instance.h 's|  const uint32_t d0 = (uint32_t)lrint((double)ln \* 0.001|  const uint32_t d0 = (uint32_t)lrint((double)ln * 0.0011|' B &
 pids+=($!)
-sabotage clear fx/omx_spring_instance.h 's/  if (s->enabled \&\& (!was || moved)) {/  if (0 \&\& s->enabled \&\& (!was || moved)) {/' F &
+sabotage clear fx/spring_instance.h 's/  if (s->enabled \&\& (!was || moved)) {/  if (0 \&\& s->enabled \&\& (!was || moved)) {/' F &
 pids+=($!)
-sabotage bypass fx/omx_spring_instance.h 's|  s->enabled = !bypass \&\& mx > 0.0f;|  s->enabled = !bypass;|' F &
+sabotage bypass fx/spring_instance.h 's|  s->enabled = !bypass \&\& mx > 0.0f;|  s->enabled = !bypass;|' F &
 pids+=($!)
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done

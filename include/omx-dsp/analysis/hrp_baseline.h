@@ -36,7 +36,7 @@
  * the RT callback.
  */
 /**
- * @file omx_hrp_baseline.h
+ * @file hrp_baseline.h
  * @brief HRP per-note harmonic baseline: what THIS instrument's harmonics normally are, at THIS pitch.
  */
 #ifndef OMX_DSP_ANALYSIS_HRP_BASELINE_H

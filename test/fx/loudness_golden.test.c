@@ -13,7 +13,7 @@
  * inverted at a quarter of the left's level and a full-scale click every 1.3 s. The readings are
  * hashed in energy, never in LUFS, so no libm log10 enters the digests.
  *
- *   make test-fx       compare omx_loudness.h with test/golden/loudness.sha256
+ *   make test-fx       compare loudness.h with test/golden/loudness.sha256
  *   make golden-write  rewrite it (only in a commit that bumps the minor version)
  */
 #define OMX_FX_GOLDEN_ORACLE_RATES 1

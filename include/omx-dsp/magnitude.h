@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_magnitude.h
+ * @file magnitude.h
  * @brief The magnitude of a designed section or cascade, `|H(e^jω)|` in dB at the frequencies a
  *        caller passes: the curve a surface draws, from the coefficients the cascade runs.
  *

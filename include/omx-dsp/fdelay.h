@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_fdelay.h
+ * @file fdelay.h
  * @brief The fractional delay line: one caller-owned ring read between samples through a
  *        Lagrange kernel whose ORDER (3 or 5) is a constructor parameter.
  *

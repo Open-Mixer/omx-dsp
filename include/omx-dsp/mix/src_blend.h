@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_src_blend.h
+ * @file src_blend.h
  * @brief The source switch: a strip crossfaded from its live input to a recorded track, in place
  *        on the track buffer, over one block (omx_src_blend()).
  *
@@ -15,7 +15,7 @@
  * Moved from OpenMixer's engine (its mix_pb.h) with the same name, arguments, arithmetic and
  * contract stage and tokens (`pb/src-blend`), bit for bit.
  *
- * Header-only. Not in omxdsp.h: include <omx-dsp/mix/src_blend.h>.
+ * Header-only. Not in all.h: include <omx-dsp/mix/src_blend.h>.
  */
 #ifndef OMX_DSP_MIX_SRC_BLEND_H
 #define OMX_DSP_MIX_SRC_BLEND_H

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_hrp_render.h — HRP over a WHOLE RECORDED TRACK: the offline render kernel.
+ * hrp_render.h — HRP over a WHOLE RECORDED TRACK: the offline render kernel.
  *
  * HRP+ renders offline, beside the
  * originals — "whole-file analysis with the same C engine, no live budget: polyphonic,
@@ -66,7 +66,7 @@
  * whose meaning depends on which phase the caller is in.
  */
 /**
- * @file omx_hrp_render.h
+ * @file hrp_render.h
  * @brief HRP over a WHOLE RECORDED TRACK: the offline render kernel.
  */
 #ifndef OMX_DSP_ANALYSIS_HRP_RENDER_H

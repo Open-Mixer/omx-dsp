@@ -9,15 +9,15 @@
 #   centre       a band answered at its arithmetic centre, not its geometric one;
 #   nyquist      the cap never clamped to the Nyquist;
 #   low-gain     the low tier's correction dropped (the bin-density ratio not applied);
-#   crossover    the declared crossover moved, 250 for 300 Hz (omxdsp_definitions.h);
-#   gate         the declared gate moved, -80 for -60 dB (omxdsp_definitions.h).
+#   crossover    the declared crossover moved, 250 for 300 Hz (definitions.h);
+#   gate         the declared gate moved, -80 for -60 dB (definitions.h).
 # and each build must fail the rta_delta arm (test/kernels/rta_delta.c, the difference of two taps):
 #   deadband        a difference of exactly the deadband no longer draws (<= for <);
 #   sign            a pair's sign taken from its first band, not from the sum of the two;
 #   clamp           the strength not clamped to 1;
 #   silence         a silent band's difference not made NAN (the arithmetic of -INFINITY left to draw);
 #   full-scale      the strength over 12 dB, not the EQ's gain limit;
-#   deadband-moved  the declared deadband moved, 0.5 for 0.4 dB (omxdsp_definitions.h).
+#   deadband-moved  the declared deadband moved, 0.5 for 0.4 dB (definitions.h).
 # The tree is never edited; a sed that matches nothing is a failure, not a skip. The real suite, run by `make suite`,
 # is the control.
 # Usage: CC=… CFLAGS=… CONTRACT_INC=… rta-bands-sabotage.sh <scratch-dir> <libomxdsp-contracts.a>

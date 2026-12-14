@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The upward face (fx/omx_upward_instance.h) at each of the nine oracle rates:
+// The upward face (fx/upward_instance.h) at each of the nine oracle rates:
 //   A  a ratio of 1, a range of 0 and a bypass are the input, bit for bit, on noise; a rate outside the set
 //      is refused;
 //   B  the settled gain on a held level is the closed form, written out here: (1 - 1/R)(T - L) under the

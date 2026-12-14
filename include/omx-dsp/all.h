@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omxdsp.h
+ * @file all.h
  * @brief libomxdsp: the umbrella header, the version and the state-layout export.
  *
  * Every primitive is a `static inline` function over caller-owned state in its own header;

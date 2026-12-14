@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_xover.h
+ * @file xover.h
  * @brief The Linkwitz-Riley crossover, LR2 and LR4: two bands in phase whose magnitudes sum to one
  *        and whose sum is an all-pass.
  *

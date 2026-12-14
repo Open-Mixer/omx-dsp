@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_live_shell.h — what every corrector's live shell (omx_hrp_lv2.h, omx_fbs_lv2.h) does the same way, once:
+ * live_shell.h — what every corrector's live shell (hrp_lv2.h, fbs_lv2.h) does the same way, once:
  * the audio passed bit-exact, the input fed to the analysis ring and counted, the pass counters a face reads as
  * "in flight", the unconsumed audio a pass is due on, and a report slot read by value.
  */
 /**
- * @file omx_live_shell.h
- * @brief what every corrector's live shell (omx_hrp_lv2.h, omx_fbs_lv2.h) does the same way, once: the audio passed bit-exact, the input fed to the analysis ring and counted, the pass counters a face reads as "in flight", the unconsumed audio a pass is due on, and a report slot read by value.
+ * @file live_shell.h
+ * @brief what every corrector's live shell (hrp_lv2.h, fbs_lv2.h) does the same way, once: the audio passed bit-exact, the input fed to the analysis ring and counted, the pass counters a face reads as "in flight", the unconsumed audio a pass is due on, and a report slot read by value.
  */
 #ifndef OMX_DSP_ANALYSIS_LIVE_SHELL_H
 #define OMX_DSP_ANALYSIS_LIVE_SHELL_H

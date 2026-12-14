@@ -1,16 +1,16 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_phaser_instance.h — the native phaser as a plugin instance: the shell's core, with no format
- * in it. The same shape as omx_tremolo_instance.h (one C core, N shells): the core is
- * `omx_phaser.h`'s `omx_phaser_process`, THE SAME INLINE the console's phaser stage runs, and this
+ * phaser_instance.h — the native phaser as a plugin instance: the shell's core, with no format
+ * in it. The same shape as tremolo_instance.h (one C core, N shells): the core is
+ * `phaser.h`'s `omx_phaser_process`, THE SAME INLINE the console's phaser stage runs, and this
  * file adds no DSP to it. It adds what a host's port model needs and the atom does not carry:
  *
  *   1. RESOLVE. omx_phaser_instance_resolve() takes the kernel's contract controls in their
  *      declared order and user units (Hz, Hz, octaves, a section count, a signed resonance,
  *      percent) and turns them into the atom: `lfo_inc = omx_lfo_inc(rate_hz, sr)`, the section
  *      count rounded to the nearest even member, mix over 100. Every knob is clamped through
- *      omx_param into its declared travel (PHASER_*_RANGE, omxdsp_definitions.h): a foreign
+ *      omx_param into its declared travel (PHASER_*_RANGE, definitions.h): a foreign
  *      host's port is not the console's codec, and a non-finite word reads as the declared default.
  *   2. IN -> OUT. The kernel works IN PLACE; run() copies in to out where they differ (they may
  *      alias) and runs the kernel on out. Identity when bypassed or not ready.
@@ -22,8 +22,8 @@
  * No mutable globals: every word of state is in the caller's {@link OmxPhaserInstance}.
  */
 /**
- * @file omx_phaser_instance.h
- * @brief the native phaser as a plugin instance: the shell's core, with no format in it. The same shape as omx_tremolo_instance.h (one C core, N shells): the core is `omx_phaser.h`'s `omx_phaser_process`, THE SAME INLINE the console's phaser stage runs, and this file adds no DSP to it.
+ * @file phaser_instance.h
+ * @brief the native phaser as a plugin instance: the shell's core, with no format in it. The same shape as tremolo_instance.h (one C core, N shells): the core is `phaser.h`'s `omx_phaser_process`, THE SAME INLINE the console's phaser stage runs, and this file adds no DSP to it.
  */
 #ifndef OMX_DSP_FX_PHASER_INSTANCE_H
 #define OMX_DSP_FX_PHASER_INSTANCE_H

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_tilt.h
+ * @file tilt.h
  * @brief The tilt: a first-order low shelf and its complementary high shelf about one pivot, one
  *        section, unity at the pivot, `1/a` at DC and `a` at Nyquist.
  *

@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_reverb_instance.h — the native reverb as a plugin instance: the shell's core, with no
- * format in it. The same shape as omx-plugins' omx_delay_instance.h (one C core, N shells): the core is
- * `omx_reverb.h`'s `omx_reverb_process`, THE SAME INLINE the console's reverb stage runs, and
+ * reverb_instance.h — the native reverb as a plugin instance: the shell's core, with no
+ * format in it. The same shape as omx-plugins' delay_instance.h (one C core, N shells): the core is
+ * `reverb.h`'s `omx_reverb_process`, THE SAME INLINE the console's reverb stage runs, and
  * this file adds no DSP to it. It adds what a host's port model needs and the atom does not carry:
  *
  *   1. POOL. `struct omx_reverb_state` binds a pool; the instance OWNS it, inline
@@ -13,7 +13,7 @@
  *   2. RESOLVE. omx_reverb_instance_resolve() takes the kernel's thirteen contract controls
  *      in their declared order and the row's own units (resolve_fx_reverb, mixer_rt.c, loads them
  *      unconverted) into the atom, every travel clamped through omx_param into its declared range
- *      (REVERB_*_RANGE, omxdsp_definitions.h) and a non-finite word reading as the declared
+ *      (REVERB_*_RANGE, definitions.h) and a non-finite word reading as the declared
  *      default — a foreign host's port is not the console's codec. The algorithm is the
  *      REVERB_ALGORITHMS index; any other value reads as ROOM.
  *   3. IN -> OUT. The kernel works IN PLACE; run() copies in to out where they differ (they may
@@ -29,8 +29,8 @@
  * copied after init.
  */
 /**
- * @file omx_reverb_instance.h
- * @brief the native reverb as a plugin instance: the shell's core, with no format in it. The same shape as omx-plugins' omx_delay_instance.h (one C core, N shells): the core is `omx_reverb.h`'s `omx_reverb_process`, THE SAME INLINE the console's reverb stage runs, and this file adds no DSP to it.
+ * @file reverb_instance.h
+ * @brief the native reverb as a plugin instance: the shell's core, with no format in it. The same shape as omx-plugins' delay_instance.h (one C core, N shells): the core is `reverb.h`'s `omx_reverb_process`, THE SAME INLINE the console's reverb stage runs, and this file adds no DSP to it.
  */
 #ifndef OMX_DSP_FX_REVERB_INSTANCE_H
 #define OMX_DSP_FX_REVERB_INSTANCE_H

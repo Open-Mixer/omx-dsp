@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The graphic EQ's instance oracle (omx_geq_instance.h), at every declared rate:
+// The graphic EQ's instance oracle (geq_instance.h), at every declared rate:
 //   A  the instance IS the kernel: bit-identical to omx_eq_design at the ISO centres and the
 //      declared Q + omx_geq_set + omx_geq_process, in odd block sizes, separate and aliased buffers;
 //   B  every hostile band word (±Inf, NaN, far outside the travel) is clamped before the design:

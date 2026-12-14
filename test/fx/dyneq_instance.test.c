@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The dynamic EQ's instance oracle (omx_dyneq_instance.h) at each of the nine oracle rates
+// The dynamic EQ's instance oracle (dyneq_instance.h) at each of the nine oracle rates
 // (OMX_FX_ORACLE_RATES, 32 to 192 kHz):
-//   A  with every band's dynamics off, the output is the EQ face's (omx_eq_instance.h) at the same
+//   A  with every band's dynamics off, the output is the EQ face's (eq_instance.h) at the same
 //      bands, memcmp-equal on both legs, in odd block sizes, separate and aliased buffers, with bells,
 //      shelves, parked 0 dB bands and bands that are off;
 //   B  the static law: a steady sine at a bell's centre, level L at the band's detector, comes out at

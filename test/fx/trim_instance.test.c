@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * trim_instance.test.c — the input trim's instance core (omx_trim_instance.h), every arm at every
+ * trim_instance.test.c — the input trim's instance core (trim_instance.h), every arm at every
  * rate in OMX_DECLARED_RATES:
  *   A  a refused init (no rate, a non-finite rate) is the identity; the latency is zero;
  *   B  bypassed is the identity byte for byte, in place and out of place;

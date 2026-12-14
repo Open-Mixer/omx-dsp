@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The delay's tempo sync, colour modes and wet duck (omx_delay.h, omx_delay_instance.h) at each of the
+// The delay's tempo sync, colour modes and wet duck (delay.h, delay_instance.h) at each of the
 // nine oracle rates (OMX_FX_ORACLE_RATES, 32 to 192 kHz):
 //   A  the come-up values (free, digital, no duck) are omx_fx_delay_process bit for bit, ping-pong and
 //      feedback engaged, and the kernel's colour path with a NULL colour is the taps path bit for bit;

@@ -27,7 +27,7 @@ Needs a C11 compiler, GNU make, binutils, awk, sed, grep and diffutils.
 | `make rt-gate` | omx-dsp-rt-gate, the one static real-time gate (`omx-dsp-rt-gate(1)`): its class table measured by the externals arm, its planted fixtures read red at their place and path and their clean twins green, its load refusals, the `@thread` tag of every function of the shipped headers under three sets of flags, the self-run (every tagged audio and worker function a root, joined to the compiled units' graphs, nothing red), and the installed gate judging a consumer joined to the shipped graphs; `make rt-gate-sabotage` breaks each guard in turn (part of `make test`) |
 | `make engine-kernels-identity OPENMIXER=<checkout>` | renders those digests again through the copies OpenMixer's engine still carries (`mix_src.h`, `mix_dsp.h`), and checks that each of its sabotages goes red; a desk check, not run in CI |
 | `make test-mix` | the mix module's golden digests at the nine oracle rates (`test/golden/mix.sha256`, written by the engine's own copies), and a break in each kernel and in each of the bus stages' contract checks that must turn its arm red; alone |
-| `make mix-engine-identity OPENMIXER=<checkout>` | renders the mix digests again through each set of copies OpenMixer's engine still carries (the bus stages' `omx_mix_strip`, `omx_bus_out_gain` and `omx_bus_out_stage` in `mix_dsp.h`, under the same names as `mix/omx_bus_stage.h`), and checks that each of its sabotages goes red; a desk check, not run in CI |
+| `make mix-engine-identity OPENMIXER=<checkout>` | renders the mix digests again through each set of copies OpenMixer's engine still carries (the bus stages' `omx_mix_strip`, `omx_bus_out_gain` and `omx_bus_out_stage` in `mix_dsp.h`, under the same names as `mix/bus_stage.h`), and checks that each of its sabotages goes red; a desk check, not run in CI |
 | `make strip-input-identity OMX_PLUGINS=<checkout>` | renders omx-plugins' channel strip's own input stage (`plugins/omx-strip/omx_strip.h`) and requires the trim face's golden digests, then its sabotage; a desk check, not run in CI |
 | `make analysis-engine-identity OPENMIXER=<checkout>` | builds the analysis golden against the engine's own `mix_dsp.h`, `hrp_render.h` and `hrp_lv2.h` and requires the committed digests, then its sabotage; a desk check, not run in CI |
 | `make eq-sabotage` | the EQ bank, head-filter and drawn-curve arms (`eq-curve`, `eq-design-ts`) against nine sabotaged copies of the headers; each must fail both arms (part of `make test`) |
@@ -153,8 +153,8 @@ expected, and every other law must hold. Their golden digest files carry all nin
 
 ## The engine's copies
 
-The sample-rate converter (`omx_src.h`), the generators (`omx_gen.h`) and the analyser's spectrum
-readings and half-band decimator (`analysis/omx_rta.h`) moved here from OpenMixer's engine unchanged in
+The sample-rate converter (`src.h`), the generators (`gen.h`) and the analyser's spectrum
+readings and half-band decimator (`analysis/rta.h`) moved here from OpenMixer's engine unchanged in
 behaviour. Their oracles are suite arms (`test/kernels/src.c`, `gen.c`,
 `rta.c`); `test/engine_kernels/golden.test.c` hashes their output per kernel at the nine oracle rates,
 and `test/golden/engine_kernels.sha256` holds the digests the engine's own copies gave, written by
@@ -174,8 +174,8 @@ engine's coefficients passes `OMX_SRC_ROLLOFF_DOUBLE` to `omx_src_design`.
 ## The channel strip's input stage
 
 omx-plugins' channel strip ran its input trim and the trim's ramp as arithmetic of its own. That
-stage is now two faces: `fx/omx_trim_instance.h` (the trim kernel's one control, the console's
-de-zippered head gain) and `fx/omx_eq_instance.h` with every band off (the HPF and the LPF, which
+stage is now two faces: `fx/trim_instance.h` (the trim kernel's one control, the console's
+de-zippered head gain) and `fx/eq_instance.h` with every band off (the HPF and the LPF, which
 the console runs as sections of its channel EQ). `test/golden/trim_instance.sha256` was written by
 `make strip-input-identity OMX_PLUGINS=<checkout>` (`tools/strip-input-identity.sh`) from the
 plugin's own `omx_strip.h`, and `test/fx/trim_instance_golden.test.c` holds the two faces to it at
@@ -185,10 +185,10 @@ when the strip is generated from these faces and holds no arithmetic of its own.
 ## Room analysis and the alignment fit
 
 OpenMixer's room analysis and Smart Alignment's fit moved here from TypeScript:
-`analysis/omx_align_fit.h` (the cross-spectrum accumulator, the
-delay and polarity fit, the correction), `analysis/omx_room.h` (the H1 transfer and coherence,
+`analysis/align_fit.h` (the cross-spectrum accumulator, the
+delay and polarity fit, the correction), `analysis/room.h` (the H1 transfer and coherence,
 the impulse response and its early reflections, RT60 per octave band, the mode finder and the
-mode-EQ proposal) and `analysis/omx_sweep.h` (the Farina sweep, its inverse and the
+mode-EQ proposal) and `analysis/sweep.h` (the Farina sweep, its inverse and the
 deconvolution), compiled in `src/omx_align_fit.c`, `src/omx_room.c` and `src/omx_sweep.c`. They
 run on a control thread, never in the audio callback: every buffer and scratch array is the
 caller's, sized as each function states, and nothing is allocated, locked or kept between calls.
@@ -249,7 +249,7 @@ functions to closed forms.
 
 ## Loudness
 
-`omx_loudness.h` measures EBU R 128 loudness the way ITU-R BS.1770-4 defines it. The engine measures and accumulates; it reads the figures and publishes
+`loudness.h` measures EBU R 128 loudness the way ITU-R BS.1770-4 defines it. The engine measures and accumulates; it reads the figures and publishes
 them, and no other code computes them.
 
 - **K-weighting.** Two sections designed for the rate at init, in double, from the analogue

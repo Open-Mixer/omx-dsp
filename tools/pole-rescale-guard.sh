@@ -11,7 +11,7 @@
 #   tools/pole-rescale-guard.sh --self-test   a restored copy must be named, the word itself must not
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
-HOME_FILE=omx_onepole.h
+HOME_FILE=onepole.h
 
 scan() { # <dir>...: every `powf(…, … / sr)` outside the word's own header
   grep -rnE --include='*.h' --include='*.c' --include='*.inc' 'powf\([^;]*/ *sr *\)' "$@" 2>/dev/null |

@@ -1,15 +1,15 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_rotary_instance.h — the native rotary speaker as a plugin instance: the shell's core, with no
- * format in it. The same shape as omx_tremolo_instance.h (one C core, N shells): the core is
- * `omx_rotary.h`'s `omx_rotary_process`, THE SAME INLINE the console's rotary stage runs, and this
+ * rotary_instance.h — the native rotary speaker as a plugin instance: the shell's core, with no
+ * format in it. The same shape as tremolo_instance.h (one C core, N shells): the core is
+ * `rotary.h`'s `omx_rotary_process`, THE SAME INLINE the console's rotary stage runs, and this
  * file adds no DSP to it. It adds what a host's port model needs and the atom does not carry:
  *
  *   1. RESOLVE. omx_rotary_instance_resolve() takes the kernel's contract controls in their
  *      declared order and user units (four rotor rates in Hz, an accel scale, a balance and a mix
  *      in percent, the speed as its ROTARY_SPEEDS index), clamps each into its declared travel
- *      (ROTARY_*_RANGE, omxdsp_definitions.h; a non-finite word reads as the declared default),
+ *      (ROTARY_*_RANGE, definitions.h; a non-finite word reads as the declared default),
  *      and hands them to the kernel's own omx_rotary_resolve() with balance and mix over 100. That
  *      resolve reads the rotors' present rates (the accel/decel choice), so it runs every cycle,
  *      as the console's does.
@@ -25,8 +25,8 @@
  * No mutable globals: every word of state is in the caller's {@link OmxRotaryInstance}.
  */
 /**
- * @file omx_rotary_instance.h
- * @brief the native rotary speaker as a plugin instance: the shell's core, with no format in it. The same shape as omx_tremolo_instance.h (one C core, N shells): the core is `omx_rotary.h`'s `omx_rotary_process`, THE SAME INLINE the console's rotary stage runs, and this file adds no DSP to it.
+ * @file rotary_instance.h
+ * @brief the native rotary speaker as a plugin instance: the shell's core, with no format in it. The same shape as tremolo_instance.h (one C core, N shells): the core is `rotary.h`'s `omx_rotary_process`, THE SAME INLINE the console's rotary stage runs, and this file adds no DSP to it.
  */
 #ifndef OMX_DSP_FX_ROTARY_INSTANCE_H
 #define OMX_DSP_FX_ROTARY_INSTANCE_H

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_duck.h
+ * @file duck.h
  * @brief The wet ducker: an effect's return pulled down while its dry key is loud, so repeats and
  *        tails sit in the gaps of the phrase.
  *

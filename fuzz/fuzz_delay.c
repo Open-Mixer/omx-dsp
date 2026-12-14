@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-/* libFuzzer harness: the two delay lines, the fractional one (omx_fdelay.h, a Lagrange kernel
- * over a caller-owned ring) and the integer one (omx_idelay.h, a ring with a cross-fade between
+/* libFuzzer harness: the two delay lines, the fractional one (fdelay.h, a Lagrange kernel
+ * over a caller-owned ring) and the integer one (idelay.h, a ring with a cross-fade between
  * two delays).
  *
  * Input:  [0]     bit 0: the line is fractional, else integer; bit 1: the order is 5, else 3

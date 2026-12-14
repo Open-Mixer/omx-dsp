@@ -4,7 +4,7 @@
 // fastmath_blocks.test.c — the block size is not observable on the libmvec path either.
 //
 // dynamics_keyed.test.c's arm D holds "uneven blocks are one block, bit for bit", but it runs with
-// contracts on, where omx_dyn.h takes no lane (OMX_DYN_LANES needs contracts compiled out). A consumer
+// contracts on, where dyn.h takes no lane (OMX_DYN_LANES needs contracts compiled out). A consumer
 // builds the kernels with contracts out and omx-dsp.pc's libmvec flags, and there a vectorised loop
 // over n samples ran its last n mod W samples through the libm's scalar call: a sample's gain then
 // depended on where the caller's block ended, and an engine that hands a strip 1, 3 or 65 frames

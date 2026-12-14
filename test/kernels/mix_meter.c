@@ -4,7 +4,7 @@
 #include <omx-dsp/mix/meter.h>
 #include <omx-dsp/mix/coef.h>
 
-/* ---- the meters' measure half (mix/omx_meter.h, FreeMixer/omx-dsp#98). At each of the nine RME
+/* ---- the meters' measure half (mix/meter.h, FreeMixer/omx-dsp#98). At each of the nine RME
  * rates, one second of a 0.7 sine at 1 kHz with one placed sample of −0.95: the block peak is
  * exactly 0.95 on either leg and with a NULL or aliased second leg; the per-leg peaks are each
  * leg's own peak times its own coefficient; a run of two full-scale samples is no clip, a run of

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_loudlevel_instance.h
- * @brief A leveler to a loudness target: a hand on a fader, reading BS.1770 loudness (omx_loudness.h).
+ * @file loudlevel_instance.h
+ * @brief A leveler to a loudness target: a hand on a fader, reading BS.1770 loudness (loudness.h).
  *
  * The input is measured K-weighted, over the chosen window; every 10 ms (a loudness sub-block) the gain
  * wants `target − L`, inside ±rangeDb, and walks there at speedDbPerS. Under gateLufs, or before the

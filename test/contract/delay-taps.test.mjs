@@ -3,7 +3,7 @@
 /**
  * The FX delay's read taps: the tap-count travel (FX_DELAY_TAPS_RANGE, rendered as the integer
  * OMX_FX_DELAY_TAPS_RANGE_MAX the kernel sizes its tap arrays by), the flat DELAY_TAP_LIMITS sheet keyed by the delay
- * row's own field, and the tap factor set as two integer lists in member order, which omx_delay_instance.h takes from
+ * row's own field, and the tap factor set as two integer lists in member order, which delay_instance.h takes from
  * the render. (omx-contract held these over its 2.14.0 copy of this data, against a 0f23bed excerpt of the kernel's
  * own lists; the kernel now reads the render.)
  */

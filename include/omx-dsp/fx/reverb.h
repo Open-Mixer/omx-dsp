@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * omx_reverb.h — native algorithmic reverb, ONE Schroeder-Moorer comb+allpass kernel (Freeverb
+ * reverb.h — native algorithmic reverb, ONE Schroeder-Moorer comb+allpass kernel (Freeverb
  * lineage) serving TWO configurations (OMX_REVERB_ROOM, OMX_REVERB_HALL — same omx_fv_comb /
  * omx_fv_allpass functions, each with its own delay-line lengths + feedback/damping curve) plus a
  * second, structurally different kernel, OMX_REVERB_PLATE (Dattorro figure-8 plate tank: input
@@ -13,7 +13,7 @@
  * are flushed to zero so a long tail never falls into denormal-slow math. mix=0 is bit-identical dry.
  */
 /**
- * @file omx_reverb.h
+ * @file reverb.h
  * @brief native algorithmic reverb: ONE Schroeder-Moorer comb+allpass kernel (Freeverb lineage) serving the ROOM and HALL configurations, and a second kernel, the Dattorro figure-8 PLATE tank.
  */
 #ifndef OMX_DSP_FX_REVERB_H
@@ -866,7 +866,7 @@ static inline void omx_reverb_process_return(float *l, float *r, uint32_t n, con
   uint32_t pre = pre_f > 0.0f ? (pre_f < (float)s->pre_cap ? (uint32_t)pre_f : s->pre_cap) : 0u;
   if (pre >= s->pre_cap) pre = s->pre_cap - 1;
   /* The wet path's two cuts, as POLES — the same word the damping filter is said in, made by the
-   * tier's one constructor (`omx_pole_from_cutoff_hz`, omx_onepole.h). These corners are set in Hz, so
+   * tier's one constructor (`omx_pole_from_cutoff_hz`, onepole.h). These corners are set in Hz, so
    * they are RATE-FREE and convert at the live rate: R-058's reference-rate exponent is for the
    * UNIT-RANGE damping knob and applies to it alone. A corner of 0 Hz or at/above Nyquist is not a
    * filter, so the branch is off rather than a pole of 0. */

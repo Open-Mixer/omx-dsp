@@ -1,16 +1,16 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_drive_design.h — the drive stage's four biquad sections, designed in C.
+ * drive_design.h — the drive stage's four biquad sections, designed in C.
  *
- * Inside the console every coefficient `omx_drive.h` runs is designed in TypeScript
+ * Inside the console every coefficient `drive.h` runs is designed in TypeScript
  * (the console's `driveStateToNativeDrive` over core's
  * `rbjSection`) and the C only RUNS it. A foreign LV2 host has no TypeScript in its process, so
  * the drive's third shell (mix_drive_lv2.h, the `omx-drive.lv2` bundle) needs the same four
  * designs reachable from C — exactly the position HRP's live shell was in, and this file is the
  * drive's `omx_hrp_peaking_coeffs`: a TWIN of the console's designer, not a second opinion.
  *
- * Held equal to the TypeScript by `omx_drive_design_corpus.h`, which both sides check:
+ * Held equal to the TypeScript by `drive_design_corpus.h`, which both sides check:
  * `test/fx/drive_math.test.c` runs these functions over every row, and
  * the console's drive-design twin test parses the same file and runs
  * `driveStateToNativeDrive` over it. Editing either designer's arithmetic turns one red.
@@ -28,7 +28,7 @@
  * non-positive Q becomes 1e-3. Q is always SQRT1_2 here, the one value the console passes.
  */
 /**
- * @file omx_drive_design.h
+ * @file drive_design.h
  * @brief the drive stage's four biquad sections, designed in C.
  */
 #ifndef OMX_DSP_FX_DRIVE_DESIGN_H

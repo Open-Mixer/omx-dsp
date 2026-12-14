@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_mix_coef.h
+ * @file coef.h
  * @brief The coefficients of the summing matrix G: a strip's gains per speaker (level × pan or
  *        balance, or the two factors apart), the mono fold's gain, the fillers that turn them into
  *        omx_mixmatrix_sparse() entries, the silent-source test and the settled-silence test.
@@ -16,7 +16,7 @@
  * `omx_sum_main_split` (mix_sum.h), the fold's `tgt × fold_coef` (mix_bus.h, mixer_rt.c) and the
  * settled-silence test `omx_strip_silent` (mix_dsp.h).
  *
- * Stateless, pure, header-only. Not in omxdsp.h: include <omx-dsp/mix/coef.h>.
+ * Stateless, pure, header-only. Not in all.h: include <omx-dsp/mix/coef.h>.
  */
 #ifndef OMX_DSP_MIX_COEF_H
 #define OMX_DSP_MIX_COEF_H

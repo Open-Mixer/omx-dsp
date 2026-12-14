@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_doubler_instance.h — the vocal doubler as a plugin instance: one to four voices of the input,
+ * doubler_instance.h — the vocal doubler as a plugin instance: one to four voices of the input,
  * each a little later, a little detuned and drifting, spread across the stereo field. It mints no
  * DSP: every voice is an omx_doppler read head on one fractional delay line (omx_fdelay, Lagrange
  * order 3) fed the mono sum `(l + r) / 2`, the detune is the Doppler of the head's moving delay (no
@@ -28,7 +28,7 @@
  * the highest rate, so an instance is initialised where it lives and is never copied after init.
  */
 /**
- * @file omx_doubler_instance.h
+ * @file doubler_instance.h
  * @brief the vocal doubler as a plugin instance: one to four voices of the input, each a little later, a little detuned and drifting, spread across the stereo field.
  */
 #ifndef OMX_DSP_FX_DOUBLER_INSTANCE_H

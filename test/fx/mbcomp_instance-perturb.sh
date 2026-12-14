@@ -5,8 +5,8 @@
 # mbcomp_instance-perturb.sh — test/fx/mbcomp_instance.test.c sees each moved multiband declaration and
 # each defect of the face. Each sabotage is applied to a COPY of the include directory placed ahead of
 # the real one, and the oracle built against it must go red in the named arm:
-#   minbands  — MBC_MIN_BANDS moved from 2 to 3 in omxdsp_definitions.h: arm F;
-#   maxbands  — MBC_MAX_BANDS moved from 5 to 4: the build is refused by omx_mbcomp.h's assertion that
+#   minbands  — MBC_MIN_BANDS moved from 2 to 3 in definitions.h: arm F;
+#   maxbands  — MBC_MAX_BANDS moved from 5 to 4: the build is refused by mbcomp.h's assertion that
 #               the come-up table has one row per band count up to 5, and the log must name it;
 #   xovers    — MBC_MAX_XOVERS moved from 4 to 5: arm F;
 #   fraction  — MBC_CORNER_MAX_FRACTION moved from 0.45 to 0.4: arms C and F;
@@ -60,7 +60,7 @@ sabotage() { # <name> <header under include/omx-dsp> <sed expression> <arm>...
   done
 }
 
-D=omxdsp_definitions.h
+D=definitions.h
 sabotage minbands $D 's|^#define OMX_MBC_MIN_BANDS 2$|#define OMX_MBC_MIN_BANDS 3|' F &
 pids+=($!)
 sabotage maxbands $D 's|^#define OMX_MBC_MAX_BANDS 5$|#define OMX_MBC_MAX_BANDS 4|' refused &
@@ -71,13 +71,13 @@ sabotage fraction $D 's|^#define OMX_MBC_CORNER_MAX_FRACTION_DOUBLE 0.45$|#defin
 pids+=($!)
 sabotage comeup $D 's|^#define OMX_MBC_CROSSOVER_DEFAULTS_3_INIT { 200, 2000 }$|#define OMX_MBC_CROSSOVER_DEFAULTS_3_INIT { 250, 2000 }|' F &
 pids+=($!)
-sabotage solo fx/omx_mbcomp.h 's|        if (m->muted >> k \& 1u) continue;|        (void)0;|' D &
+sabotage solo fx/mbcomp.h 's|        if (m->muted >> k \& 1u) continue;|        (void)0;|' D &
 pids+=($!)
-sabotage pastcount fx/omx_mbcomp_instance.h 's|^  soloed \&= (1u << nb) - 1u;$|  (void)0;|' D &
+sabotage pastcount fx/mbcomp_instance.h 's|^  soloed \&= (1u << nb) - 1u;$|  (void)0;|' D &
 pids+=($!)
-sabotage mix fx/omx_mbcomp_instance.h 's|    d->dry = omx_dyn_dry_share(mix_share);|    d->dry = 0.0f * mix_share;|' E &
+sabotage mix fx/mbcomp_instance.h 's|    d->dry = omx_dyn_dry_share(mix_share);|    d->dry = 0.0f * mix_share;|' E &
 pids+=($!)
-sabotage rising fx/omx_mbcomp_instance.h 's|    hz\[k\] = k > 0u \&\& !(corner > hz\[k - 1u\]) ? nextafterf(hz\[k - 1u\], INFINITY) : corner;|    hz[k] = corner;|' F &
+sabotage rising fx/mbcomp_instance.h 's|    hz\[k\] = k > 0u \&\& !(corner > hz\[k - 1u\]) ? nextafterf(hz\[k - 1u\], INFINITY) : corner;|    hz[k] = corner;|' F &
 pids+=($!)
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done

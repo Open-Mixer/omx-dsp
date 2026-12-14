@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_fader_law.h
+ * @file fader_law.h
  * @brief THE fader law: fader dB, pan, send, mute and DCA resolve to ONE linear coefficient — the
  *        engine, the fader plugin and the channel-strip plugin share this and nothing else.
  *
  * Operator decision 2026-10-04: the fader, the pan law, a send and a DCA never touch audio on
- * their own; each only sets one entry of the summing matrix G (omx_mixmatrix.h). This header is
+ * their own; each only sets one entry of the summing matrix G (mixmatrix.h). This header is
  * that entry's one definition: `g = fader · pan · send · dca · mute · dca_mute`. Stateless, pure.
  */
 #ifndef OMX_DSP_FADER_LAW_H

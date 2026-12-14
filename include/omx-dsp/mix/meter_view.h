@@ -1,22 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_meter_view.h
+ * @file meter_view.h
  * @brief The view half of the console's meters: how a measured value is drawn, the same on every surface.
  *
- * The measure half is omx_meter.h: a block's peak, the slot that holds it until read, the gain-reduction reading.
+ * The measure half is meter.h: a block's peak, the slot that holds it until read, the gain-reduction reading.
  * This is what a surface does with a value once it has it: the fill of a dB scale from the floor to 0 dBFS, the
  * peak marker that takes a louder value at once and falls by elapsed time, the clip word that stays lit until it
  * is cleared, the stepped count of an LED ladder with its hysteresis (a bar has no release, it follows the live
  * fill), the gain-reduction reading recovered over the time elapsed at the reader's tick, and what a subscriber
  * that decimates keeps of the frames it drops. The numbers are declared once in data/primitives/meter.json
- * (METER_VIEW, METER_KINDS, METER_DECIMATION) and read here from omxdsp_definitions.h.
+ * (METER_VIEW, METER_KINDS, METER_DECIMATION) and read here from definitions.h.
  *
  * The marker falls by elapsed time, never per frame or per change: the same seconds give the same fall at any
  * draw rate, and a marker over silence falls although nothing new arrives. Moved from the console's meter law
  * (meterFill, meterRelease, meterStep, meterBarStep), its per-frame release replaced by the declared fall.
  *
- * Pure, header-only. Not in omxdsp.h: include <omx-dsp/mix/meter_view.h>.
+ * Pure, header-only. Not in all.h: include <omx-dsp/mix/meter_view.h>.
  */
 #ifndef OMX_DSP_MIX_METER_VIEW_H
 #define OMX_DSP_MIX_METER_VIEW_H

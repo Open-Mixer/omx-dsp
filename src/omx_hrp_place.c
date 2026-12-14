@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_hrp_place.c — the HRP placement and stepping (omx_hrp_place.h), one function per rule so
+ * omx_hrp_place.c — the HRP placement and stepping (hrp_place.h), one function per rule so
  * test/analysis/hrp-place-sabotage.sh can break each once. The console's harmonicBands and stepToward, term for
  * term: the same comparisons in the same order, in doubles, so the shared vectors hold both to the bit.
  */

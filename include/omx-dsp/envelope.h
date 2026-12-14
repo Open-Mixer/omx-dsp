@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_envelope.h
+ * @file envelope.h
  * @brief The envelope detector: a cascade of one-poles with an attack and a release pole.
  *
  * `OMX_DYN_ENV_STAGES` one-poles in series, each stage taking the attack pole while its input

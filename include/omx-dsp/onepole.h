@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_onepole.h
+ * @file onepole.h
  * @brief The one-pole smoother, one convention: the parameter is the POLE `p` in [0, 1).
  *
  * `y = x·(1−p) + y·p`; DC gain 1 for every `p < 1`; corner `−ln(p)·sr/2π`; time constant

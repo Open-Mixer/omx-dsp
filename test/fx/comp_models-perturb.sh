@@ -41,11 +41,11 @@ sabotage() { # <name> <header under include/omx-dsp> <sed expression> <arm>...
   done
 }
 
-sabotage stages omx_envelope.h 's|for (int s = 1; s < OMX_DYN_ENV_STAGES; s++) { a \*= e->attack_pole;|for (int s = 1; s < 1; s++) { a *= e->attack_pole;|' A B C &
+sabotage stages envelope.h 's|for (int s = 1; s < OMX_DYN_ENV_STAGES; s++) { a \*= e->attack_pole;|for (int s = 1; s < 1; s++) { a *= e->attack_pole;|' A B C &
 pids+=($!)
-sabotage release omx_envelope.h 's|r_ \*= e->release_pole;|r_ *= e->attack_pole;|; s|\*rc = powf(e->release_pole, x);|*rc = powf(e->attack_pole, x);|' B &
+sabotage release envelope.h 's|r_ \*= e->release_pole;|r_ *= e->attack_pole;|; s|\*rc = powf(e->release_pole, x);|*rc = powf(e->attack_pole, x);|' B &
 pids+=($!)
-sabotage attack omx_envelope.h 's|a \*= e->attack_pole;|a *= e->release_pole;|; s|\*ac = powf(e->attack_pole, x);|*ac = powf(e->release_pole, x);|' C &
+sabotage attack envelope.h 's|a \*= e->attack_pole;|a *= e->release_pole;|; s|\*ac = powf(e->attack_pole, x);|*ac = powf(e->release_pole, x);|' C &
 pids+=($!)
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done

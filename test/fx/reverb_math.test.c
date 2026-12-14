@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * The reverb family (omx_reverb.h) against its MATH, at the four floor rates fx_rates.h requires.
+ * The reverb family (reverb.h) against its MATH, at the four floor rates fx_rates.h requires.
  *
  *   make test-fx
  *

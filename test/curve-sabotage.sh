@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
 # curve-sabotage.sh <dir> <libomxdsp-contracts.a> — the curve arms (test/kernels/curve.c, curve_drive.c) are not blind. The suite
-# is built against a SABOTAGED COPY of omx_curve.h, placed ahead of the real include directory, once per sabotage,
+# is built against a SABOTAGED COPY of curve.h, placed ahead of the real include directory, once per sabotage,
 # and each build must fail the curve arm:
 #   khz       a kHz term read as 1024 Hz, not 1000;
 #   band-on   a band's switch ignored, so a band switched off is drawn;

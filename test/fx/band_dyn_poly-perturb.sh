@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
 # band_dyn_poly-perturb.sh — test/fx/band_dyn_poly.test.c sees each defect of the libm-free
-# band-dynamics loop. Each sabotage is applied to a COPY of omx_band_dyn.h placed ahead of the real
+# band-dynamics loop. Each sabotage is applied to a COPY of band_dyn.h placed ahead of the real
 # include directory, and the oracle built against it must go red in the named arm:
 #   level  — the level is read 0.1 % hot in dB before the characteristic: the gain and output arms;
 #   unity  — the gain is 1e-5 relative low, inside the output bound but never exactly 1: the unity arm;
@@ -26,7 +26,7 @@ sabotage() { # name sed-expression arm...
   cp "$PKG"/include/omx-dsp/*.h "$d/omx-dsp/"
   sed -i "$expr" "$d/omx-dsp/band_dyn.h"
   if cmp -s "$PKG/include/omx-dsp/band_dyn.h" "$d/omx-dsp/band_dyn.h"; then
-    echo "band_dyn_poly-perturb: FAIL — sabotage '$name' matched nothing in omx_band_dyn.h"; exit 1
+    echo "band_dyn_poly-perturb: FAIL — sabotage '$name' matched nothing in band_dyn.h"; exit 1
   fi
   # shellcheck disable=SC2086 # CFLAGS is a flag list
   $CC -I"$d" -I"$PKG/include" -isystem "$CONTRACT_INC" -I"$PKG/test/fx" $CFLAGS \

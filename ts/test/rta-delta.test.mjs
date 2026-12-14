@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
  * THE DIFFERENCE TWIN AGREES WITH ITS KERNEL: bandDelta (dist/, the published code) against vectors/rta-delta.json,
- * which tools/rta-delta-golden.c writes from omx_rta_band_delta (analysis/omx_rta_bands.h) and the suite's rta_delta
+ * which tools/rta-delta-golden.c writes from omx_rta_band_delta (analysis/rta_bands.h) and the suite's rta_delta
  * arm reads back. Each case is run again from its own inputs (preDb, postDb; null is silence): every difference must
  * agree within 1e-9 dB (null with NaN) and every wedge exactly in band and sign and within 1e-12 in strength. Then the
  * closed form the C arm checks, and five copies of the built twin, each with one rule broken, must each disagree.

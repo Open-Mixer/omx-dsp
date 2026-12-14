@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_route_gain.h
+ * @file route_gain.h
  * @brief The gain stages of an output route: a leg copied at a ramped gain, a stereo bus folded
  *        into one mono buffer at a ramped gain, and a stereo bus folded in place onto both legs.
  *
@@ -12,9 +12,9 @@
  * engine keeps the cursors, the route selection and the delay lines; these are the arithmetic.
  * Moved from the engine's `omx_fill_gain`, `omx_fold_gain` and `omx_fold_fill` (OpenMixer's
  * mix_dsp.h), bit for bit: the same operations in the same order, including omx_route_fold_fill()'s
- * own accumulated step where the other two use omx_ramp.h.
+ * own accumulated step where the other two use ramp.h.
  *
- * Header-only. Not in omxdsp.h: include <omx-dsp/mix/route_gain.h>.
+ * Header-only. Not in all.h: include <omx-dsp/mix/route_gain.h>.
  */
 #ifndef OMX_DSP_MIX_ROUTE_GAIN_H
 #define OMX_DSP_MIX_ROUTE_GAIN_H

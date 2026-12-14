@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_drive_instance.h — the DRIVE stage as a live insert for other
+ * drive_instance.h — the DRIVE stage as a live insert for other
  * hosts: the shell's core, with no format in it.
  *
  * Under the HRP shells rule (one C core, several shells — what
@@ -11,7 +11,7 @@
  *
  * ## The face: init, resolve, run, latency
  *
- * Everything below is plain C over `omx_drive.h` and knows nothing about a plugin format. Its shape
+ * Everything below is plain C over `drive.h` and knows nothing about a plugin format. Its shape
  * is every instance face's: omx_drive_instance_init() binds an instance to a declared rate,
  * omx_drive_instance_resolve() takes the drive kernel's contract controls in their declared
  * order and user units (`amount` dB, `character`, `band_freq` Hz, `mix` %, `trim` dB, then the
@@ -66,7 +66,7 @@
  * leg; the other runs on silence at no audible cost.
  */
 /**
- * @file omx_drive_instance.h
+ * @file drive_instance.h
  * @brief the DRIVE stage as a live insert for other hosts: the shell's core, with no format in it.
  */
 #ifndef OMX_DSP_FX_DRIVE_INSTANCE_H

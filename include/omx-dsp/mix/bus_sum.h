@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_bus_sum.h
+ * @file bus_sum.h
  * @brief One source's contribution to a summing bus, as entries of the mix matrix G: the level
  *        split across the legs by the source's image, a mono bus's fold of both legs into one,
  *        and the silent-and-settled skip.
  *
  * A bus is `bus[n] = Σ coef(s) · tap(s)[n]`. Each contribution here is one or two entries of G
- * (`struct omx_mixmatrix_entry`, omx_mixmatrix.h): the coefficient at the start of the block
+ * (`struct omx_mixmatrix_entry`, mixmatrix.h): the coefficient at the start of the block
  * (the leg's ramp cursor) and at its end (the target), every non-finite end taken as 0. The
  * entries are ACCUMULATED into a bus the caller has zeroed (`bus[i] += g(i) · x[i]`), with the
- * ramp `g(i) = g_prev + step · i` that omx_ramp.h and omx_mixmatrix_sparse() both use, so a caller
+ * ramp `g(i) = g_prev + step · i` that ramp.h and omx_mixmatrix_sparse() both use, so a caller
  * that collects the entries of a whole bus may run them through omx_mixmatrix_sparse() instead.
  *
  * The engine keeps the summing structure: which sources feed which bus, the zeroing of the
@@ -18,7 +18,7 @@
  * from the engine's `omx_bus_add_ramp` (OpenMixer's mix_bus.h) and the stereo summing loop it
  * calls, `omx_mix_strip` (its mix_dsp.h), bit for bit.
  *
- * Header-only. Not in omxdsp.h: include <omx-dsp/mix/bus_sum.h>.
+ * Header-only. Not in all.h: include <omx-dsp/mix/bus_sum.h>.
  */
 #ifndef OMX_DSP_MIX_BUS_SUM_H
 #define OMX_DSP_MIX_BUS_SUM_H

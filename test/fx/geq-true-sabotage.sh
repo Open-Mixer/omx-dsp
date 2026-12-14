@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
 # geq-true-sabotage.sh <dir> <archive> — the graphic EQ's `true` mode oracle (test/fx/geq_true.test.c)
-# is not blind. It is built once per sabotage against a SABOTAGED COPY of omx_geq_instance.h placed
+# is not blind. It is built once per sabotage against a SABOTAGED COPY of geq_instance.h placed
 # ahead of the real include directory, and each build must fail the arm named beside it:
 #   one-pass     the second pass is skipped: the first pass's gains are the design      (T)
 #   no-solve     `true` hands the faders through unsolved                               (T, K)

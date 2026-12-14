@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * The reverb kernel's oracle (omx_reverb.h), every arm at each of the nine oracle rates (OMX_FX_ORACLE_RATES, 32 to 192 kHz; the six declared ones are among them). The
+ * The reverb kernel's oracle (reverb.h), every arm at each of the nine oracle rates (OMX_FX_ORACLE_RATES, 32 to 192 kHz; the six declared ones are among them). The
  * arms' frame counts are written at 48 kHz and read through at(), so a window is the same stretch
  * of time at every rate:
  *   make test-fx

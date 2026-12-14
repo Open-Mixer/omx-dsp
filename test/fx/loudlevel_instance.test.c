@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The leveler to a loudness target (fx/omx_loudlevel_instance.h) at each of the nine oracle rates:
+// The leveler to a loudness target (fx/loudlevel_instance.h) at each of the nine oracle rates:
 //   A  a range of 0 and a bypass are the input, bit for bit; a rate outside the set is refused;
 //   B  on a steady stereo 997 Hz sine, whose loudness is -0.691 + 10 log10(2 |K|^2 A^2 / 2), |K| from the
 //      K-weighting's two sections, the gain settles on target - L (0.02 dB) up and down, and an independent

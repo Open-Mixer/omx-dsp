@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_slew.h
+ * @file slew.h
  * @brief A gain that moves at a declared rate, so a fade lasts the same TIME at every rate and quantum.
  *
- * omx_ramp.h, omx_route_fill_gain() and omx_route_fold_fill() cross exactly one block, so their
+ * ramp.h, omx_route_fill_gain() and omx_route_fold_fill() cross exactly one block, so their
  * length is the quantum's. Here the caller gives a time: omx_slew_step() turns it into a step per
  * sample at the live rate, and the cursor walks to its target by that step across as many blocks
  * as it takes: 5 ms is four blocks at 48 kHz and n = 64, and lands inside one at 44.1 kHz and
@@ -20,7 +20,7 @@
  * silence would let the first real sample through at full level. Silence times any gain is
  * silence, so waiting costs nothing audible; the way down moves every sample.
  *
- * Header-only. Not in omxdsp.h: include <omx-dsp/mix/slew.h>.
+ * Header-only. Not in all.h: include <omx-dsp/mix/slew.h>.
  */
 #ifndef OMX_DSP_MIX_SLEW_H
 #define OMX_DSP_MIX_SLEW_H

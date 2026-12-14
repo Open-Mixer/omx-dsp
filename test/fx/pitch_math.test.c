@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * The dual-tap pitch shifter (omx_pitch.h) against the closed forms of its own splice, at each of
+ * The dual-tap pitch shifter (pitch.h) against the closed forms of its own splice, at each of
  * the nine oracle rates (OMX_FX_ORACLE_RATES, 32 to 192 kHz, from the contract header — never this
  * file's own list; the six declared rates are among them). Every
  * number the stage declares is read from OMX_PITCH_*; the oracle's formulas are the design's, in

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_mbcomp.h
+ * @file mbcomp.h
  * @brief The multiband compressor: a Linkwitz-Riley 4 crossover tree splitting each leg into
  *        2 to OMX_MBC_MAX_BANDS in-phase bands, one compressor per band, the bands summed.
  *

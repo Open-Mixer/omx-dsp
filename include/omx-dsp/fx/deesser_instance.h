@@ -1,15 +1,15 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_deesser_instance.h — the native de-esser as a plugin instance: the shell's core, with no
- * format in it. The same shape as omx_rotary_instance.h (one C core, N shells): the core is
- * `omx_deesser.h`'s `omx_deess_process`, THE SAME INLINE the console's de-esser stage runs (the
- * band-dynamics word, omx_band_dyn.h, with the detector on the band), and this file adds no DSP to
+ * deesser_instance.h — the native de-esser as a plugin instance: the shell's core, with no
+ * format in it. The same shape as rotary_instance.h (one C core, N shells): the core is
+ * `deesser.h`'s `omx_deess_process`, THE SAME INLINE the console's de-esser stage runs (the
+ * band-dynamics word, band_dyn.h, with the detector on the band), and this file adds no DSP to
  * it. It adds what a host's port model needs and the atom does not carry:
  *
  *   1. RESOLVE. omx_deesser_instance_resolve() takes the kernel's contract controls in their
  *      declared order and user units (Hz, octaves, dB, a ratio, dB, ms, ms, the DEESS_MODES
- *      index), clamps each into its declared travel (DEESS_*_RANGE, omxdsp_definitions.h; a
+ *      index), clamps each into its declared travel (DEESS_*_RANGE, definitions.h; a
  *      non-finite word reads as the declared default) and fills the atom as the console's
  *      resolve_fx_deess (mixer_rt.c) does: ABOVE, PEAK detection, unity make-up, no oversampling,
  *      the stage's knee (DEESS_KNEE_DB), the attack and release poles through
@@ -28,7 +28,7 @@
  * No mutable globals: every word of state is in the caller's {@link OmxDeesserInstance}.
  */
 /**
- * @file omx_deesser_instance.h
+ * @file deesser_instance.h
  * @brief the native de-esser as a plugin instance: the shell's core, with no format in it.
  */
 #ifndef OMX_DSP_FX_DEESSER_INSTANCE_H

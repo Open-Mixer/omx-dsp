@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_bus_out.h
+ * @file bus_out.h
  * @brief A bus's out stage: its fader × mute split across the legs by the balance law, applied in
  *        place with a click-free linear ramp, and the post-fader per-leg peaks measured.
  *
@@ -10,7 +10,7 @@
  * itself (the publish half). Moved from the engine's `omx_bus_out_stage` and `omx_apply_master`
  * (OpenMixer's mix_dsp.h), bit for bit.
  *
- * Header-only. Not in omxdsp.h: include <omx-dsp/mix/bus_out.h>.
+ * Header-only. Not in all.h: include <omx-dsp/mix/bus_out.h>.
  */
 #ifndef OMX_DSP_MIX_BUS_OUT_H
 #define OMX_DSP_MIX_BUS_OUT_H

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * drive_instance.test.c — the drive instance face (omx_drive_instance.h), every arm at every rate
+ * drive_instance.test.c — the drive instance face (drive_instance.h), every arm at every rate
  * of the nine oracle rates (OMX_FX_ORACLE_RATES, 32 to 192 kHz; the six declared ones are among them):
  *   A  a rate outside the nine is refused and the face is the identity; init resolves
  *      the contract's defaults: engaged, the default factor (4x), the latency the kernel declares;

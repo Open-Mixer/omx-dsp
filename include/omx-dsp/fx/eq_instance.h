@@ -1,15 +1,15 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_eq_instance.h — the console's channel EQ as a plugin instance: ONE shim over the native EQ
+ * eq_instance.h — the console's channel EQ as a plugin instance: ONE shim over the native EQ
  * stage (`OMX_STAGE_EQ`, mix_lane.h), with the band count a COMPILE-TIME constant, and no format
  * in it.
  *
- * Moved unchanged from the OpenMixer engine's eq_lv2.h, the strip EQ anchor of the instance headers (omx-plugins' omx_delay_instance.h's shape): the
- * includes now name the library's own headers (`omx_biquad_cascade` is omx_biquad.h's, the travels
- * omxdsp_definitions.h's), and the control-word processing eq_lv2.c's run() did is here as
+ * Moved unchanged from the OpenMixer engine's eq_lv2.h, the strip EQ anchor of the instance headers (omx-plugins' delay_instance.h's shape): the
+ * includes now name the library's own headers (`omx_biquad_cascade` is biquad.h's, the travels
+ * definitions.h's), and the control-word processing eq_lv2.c's run() did is here as
  * omx_eq_lv2_set_controls(), so a shell carries ports across its host boundary and nothing
- * more. The `omx_eq_lv2_*` names are kept, as omx-plugins' omx_delay_instance.h keeps `omx_delay_lv2_*`.
+ * more. The `omx_eq_lv2_*` names are kept, as omx-plugins' delay_instance.h keeps `omx_delay_lv2_*`.
  *
  * Decision: LV2 has no variable
  * port count, so the EQ ships as THREE bundles — omx-eq8, omx-eq16, omx-eq32 — from this one
@@ -57,7 +57,7 @@
  * plugin's control words arrive on its ports.
  */
 /**
- * @file omx_eq_instance.h
+ * @file eq_instance.h
  * @brief the console's channel EQ as a plugin instance: ONE shim over the native EQ stage (`OMX_STAGE_EQ`, mix_lane.h), with the band count a COMPILE-TIME constant, and no format in it.
  */
 #ifndef OMX_DSP_FX_EQ_INSTANCE_H
@@ -115,7 +115,7 @@ enum omx_eq_lv2_slope {
 
 /* The declared travels are `@freemixer/declarations`' EQ_FREQ_RANGE, EQ_GAIN_RANGE, EQ_Q_RANGE,
  * EQ_NOTCH_Q_RANGE, HPF_FREQ_RANGE and LPF_FREQ_RANGE, read as the generated
- * OMX_<NAME>_MIN/_MAX of omxdsp_definitions.h (dsp-primitives §7's scalar door) — this face types
+ * OMX_<NAME>_MIN/_MAX of definitions.h (dsp-primitives §7's scalar door) — this face types
  * none of them (audit 2026-09-29 C-1). */
 
 /** The pass filters' share of the bank: two Butterworth sections each for the HPF and the LPF. */
@@ -187,7 +187,7 @@ static inline int omx_eq_lv2_band_is_identity(const struct omx_eq_lv2_band *b) {
 
 /** @brief The design kind of a band type.
  * @param type An ::omx_eq_lv2_type value; anything else designs as a bell.
- * @return The omx_eq_design.h kind the type is designed with.
+ * @return The eq_design.h kind the type is designed with.
  * @thread audio */
 static inline enum omx_eq_kind omx_eq_lv2_kind(int type) {
   switch (type) {
@@ -436,7 +436,7 @@ static inline void omx_eq_lv2_run(struct omx_eq_lv2 *e, const float *in, float *
 
 /* The defaults a word reads when its port is not connected (eq_lv2.c's `ctl(…, dflt)` arguments),
  * all declared in data/kernels/eq.json: the pass filters' corners, a band's gain and Q, all off. A band's
- * type and centre are the one default rule for a bank of OMX_EQ_LV2_BANDS bands (omx_eq_defaults.h:
+ * type and centre are the one default rule for a bank of OMX_EQ_LV2_BANDS bands (eq_defaults.h:
  * omx_eq_default_type, omx_eq_default_centres). */
 /** The HPF corner an unconnected port reads, Hz: EQ_PASS_FILTER_DEFAULTS. */
 #define OMX_EQ_LV2_HPF_FREQ_DEFAULT ((float)OMX_EQ_PASS_FILTER_DEFAULTS_HPF_FREQ_HZ)
@@ -535,7 +535,7 @@ static inline void omx_eq_lv2_set_controls(struct omx_eq_lv2 *e, const struct om
  *
  * Every travel is clamped into its declared range, a non-finite word reading as the declared
  * default (the pass filters' corners EQ_PASS_FILTER_DEFAULTS, a band's gain and Q
- * EQ_BAND_DEFAULTS, its centre the default rule for the band count (omx_eq_defaults.h)); a switch, slope or
+ * EQ_BAND_DEFAULTS, its centre the default rule for the band count (eq_defaults.h)); a switch, slope or
  * type outside its ids reads as its declared default (off, 12 dB/oct, bell). The setters redesign a
  * section only when it moved. Bypass empties the bank (a wire); the section histories are kept
  * across it, as the mono core keeps them. LATENCY IS ZERO.

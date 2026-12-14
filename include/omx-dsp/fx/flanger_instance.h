@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_flanger_instance.h — the native flanger as a plugin instance: the shell's core, with no
- * format in it. The same shape as omx-plugins' omx_delay_instance.h (one C core, N shells): the core is
- * `omx_flanger.h`'s `omx_flanger_process`, THE SAME INLINE the console's flanger stage runs, and
+ * flanger_instance.h — the native flanger as a plugin instance: the shell's core, with no
+ * format in it. The same shape as omx-plugins' delay_instance.h (one C core, N shells): the core is
+ * `flanger.h`'s `omx_flanger_process`, THE SAME INLINE the console's flanger stage runs, and
  * this file adds no DSP to it. It adds what a host's port model needs and the atom does not carry:
  *
  *   1. RINGS. `struct omx_flanger_state` reads two rings; the instance OWNS them, inline, sized for
@@ -14,7 +14,7 @@
  *      declared order and user units (Hz, ms, a signed feedback, percent) and turns them into the
  *      atom, the same conversions resolve_fx_flanger (mixer_rt.c)
  *      makes, with every knob clamped through omx_param into the declared travel
- *      (FLANGER_*_RANGE, omxdsp_definitions.h): a foreign host's port is not the console's codec,
+ *      (FLANGER_*_RANGE, definitions.h): a foreign host's port is not the console's codec,
  *      and a non-finite word reads as the declared default.
  *   3. IN -> OUT. The kernel works IN PLACE; run() copies in to out where they differ (they may
  *      alias) and runs the kernel on out. Identity when bypassed or not ready.
@@ -28,8 +28,8 @@
  * copied after init.
  */
 /**
- * @file omx_flanger_instance.h
- * @brief the native flanger as a plugin instance: the shell's core, with no format in it. The same shape as omx-plugins' omx_delay_instance.h (one C core, N shells): the core is `omx_flanger.h`'s `omx_flanger_process`, THE SAME INLINE the console's flanger stage runs, and this file adds no DSP to it.
+ * @file flanger_instance.h
+ * @brief the native flanger as a plugin instance: the shell's core, with no format in it. The same shape as omx-plugins' delay_instance.h (one C core, N shells): the core is `flanger.h`'s `omx_flanger_process`, THE SAME INLINE the console's flanger stage runs, and this file adds no DSP to it.
  */
 #ifndef OMX_DSP_FX_FLANGER_INSTANCE_H
 #define OMX_DSP_FX_FLANGER_INSTANCE_H

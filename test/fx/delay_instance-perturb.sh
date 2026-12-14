@@ -42,13 +42,13 @@ sabotage() { # <name> <header under include/omx-dsp> <sed expression> <arm>...
   done
 }
 
-sabotage pan fx/omx_delay_instance.h 's|omx_fxdelay_tap_legs(gk\[k\], pk\[k\], |omx_fxdelay_tap_legs(gk[k], 0.0f * pk[k], |' I &
+sabotage pan fx/delay_instance.h 's|omx_fxdelay_tap_legs(gk\[k\], pk\[k\], |omx_fxdelay_tap_legs(gk[k], 0.0f * pk[k], |' I &
 pids+=($!)
-sabotage factor fx/omx_delay_instance.h 's|OMX_DELAY_INSTANCE_TAP_NUMS\[fk\[k\]\], OMX_DELAY_INSTANCE_TAP_DENS\[fk\[k\]\]|OMX_DELAY_INSTANCE_TAP_DENS[fk[k]], OMX_DELAY_INSTANCE_TAP_NUMS[fk[k]]|' I &
+sabotage factor fx/delay_instance.h 's|OMX_DELAY_INSTANCE_TAP_NUMS\[fk\[k\]\], OMX_DELAY_INSTANCE_TAP_DENS\[fk\[k\]\]|OMX_DELAY_INSTANCE_TAP_DENS[fk[k]], OMX_DELAY_INSTANCE_TAP_NUMS[fk[k]]|' I &
 pids+=($!)
-sabotage unread fx/omx_delay_instance.h 's|\&s->taps, \&s->color|NULL, \&s->color|' I &
+sabotage unread fx/delay_instance.h 's|\&s->taps, \&s->color|NULL, \&s->color|' I &
 pids+=($!)
-sabotage default omxdsp_definitions.h 's|^#define OMX_DELAY_TAP1_FACTORS_DEFAULT OMX_DELAY_TAP1_FACTORS_HALF$|#define OMX_DELAY_TAP1_FACTORS_DEFAULT OMX_DELAY_TAP1_FACTORS_THIRD|' I &
+sabotage default definitions.h 's|^#define OMX_DELAY_TAP1_FACTORS_DEFAULT OMX_DELAY_TAP1_FACTORS_HALF$|#define OMX_DELAY_TAP1_FACTORS_DEFAULT OMX_DELAY_TAP1_FACTORS_THIRD|' I &
 pids+=($!)
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done

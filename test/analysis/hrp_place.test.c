@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * hrp_place.test.c — the HRP placement and stepping in C (omx_hrp_place.h) held to the shared vector file,
+ * hrp_place.test.c — the HRP placement and stepping in C (hrp_place.h) held to the shared vector file,
  * test/analysis/fixtures/hrp_place.vectors, which is its one source and which a consumer's binding is held to. Every value is judged exactly; test/analysis/hrp-place-sabotage.sh breaks
  * each rule once in a copy of src/omx_hrp_place.c and requires this program to fail on that rule's line.
  *

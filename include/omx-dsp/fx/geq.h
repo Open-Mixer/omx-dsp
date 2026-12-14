@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_geq.h
+ * @file geq.h
  * @brief The 31-band graphic EQ kernel: OMX_GEQ_BANDS peaking sections at the ISO
  *        third-octave centres, in their OWN section array, run by the library's double cascade.
  *
@@ -34,7 +34,7 @@
 
 /**
  * @brief The graphic EQ's section count, the ISO third-octave set's length. OMX_GEQ_BANDS comes
- *        from the generated omxdsp_definitions.h (declared once, in core's eq.ts).
+ *        from the generated definitions.h (declared once, in core's eq.ts).
  */
 
 /** @brief The graphic EQ's resolved controls: one coefficient set and one live byte per section. */

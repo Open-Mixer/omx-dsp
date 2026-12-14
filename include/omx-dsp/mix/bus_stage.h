@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_bus_stage.h
+ * @file bus_stage.h
  * @brief The three bus stages a console calls by name, with their contracts: one source summed
  *        into a stereo bus with a click-free ramp (omx_mix_strip()), a bus's out gain
  *        (omx_bus_out_gain()) and a bus's whole out stage with its meter hold
  *        (omx_bus_out_stage()).
  *
- * Each is a call over the rest of the mix module (omx_bus_sum.h, omx_bus_out.h, omx_meter.h) that
+ * Each is a call over the rest of the mix module (bus_sum.h, bus_out.h, meter.h) that
  * states, under its own contract stage, what the console relies on: a non-finite coefficient is
  * recorded and the contribution mutes (`bus/mix-strip`), the ramp cursors heal to finite, the
  * balance stays inside its declared range and the out gain never inverts or exceeds the fader
@@ -15,7 +15,7 @@
  * Moved from OpenMixer's engine (its mix_dsp.h) with the same names, arguments, arithmetic and
  * contract stages and tokens, bit for bit.
  *
- * Header-only. Not in omxdsp.h: include <omx-dsp/mix/bus_stage.h>.
+ * Header-only. Not in all.h: include <omx-dsp/mix/bus_stage.h>.
  */
 #ifndef OMX_DSP_MIX_BUS_STAGE_H
 #define OMX_DSP_MIX_BUS_STAGE_H

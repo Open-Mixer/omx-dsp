@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_dyneq_instance.h — the dynamic EQ as a plugin instance: six EQ bands, each with its own
+ * dyneq_instance.h — the dynamic EQ as a plugin instance: six EQ bands, each with its own
  * dynamics, and no format in it. It mints no DSP: every band's static section is the EQ face's own
- * (fx/omx_eq_instance.h: its design, its clamps, its parking, its bank and its state), and every
- * band's dynamics are the band-dynamics word (omx_band_dyn.h), the word the de-esser runs.
+ * (fx/eq_instance.h: its design, its clamps, its parking, its bank and its state), and every
+ * band's dynamics are the band-dynamics word (band_dyn.h), the word the de-esser runs.
  *
  *   1. RESOLVE. omx_dyneq_instance_resolve() takes the dyneq kernel's contract controls in
  *      their declared order (data/kernels/dyneq.json), one array per band control and the mix. The
@@ -34,8 +34,8 @@
  * whole state is inline in {@link OmxDyneqInstance}.
  */
 /**
- * @file omx_dyneq_instance.h
- * @brief the dynamic EQ as a plugin instance: six EQ bands, each with its own dynamics, and no format in it. It mints no DSP: every band's static section is the EQ face's own (fx/omx_eq_instance.h: its design, its clamps, its parking, its bank and its state), and every band's dynamics are the band-dynamics word (omx_band_dyn.h), the word the de-esser runs.
+ * @file dyneq_instance.h
+ * @brief the dynamic EQ as a plugin instance: six EQ bands, each with its own dynamics, and no format in it. It mints no DSP: every band's static section is the EQ face's own (fx/eq_instance.h: its design, its clamps, its parking, its bank and its state), and every band's dynamics are the band-dynamics word (band_dyn.h), the word the de-esser runs.
  */
 #ifndef OMX_DSP_FX_DYNEQ_INSTANCE_H
 #define OMX_DSP_FX_DYNEQ_INSTANCE_H

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_clipper_instance.h
+ * @file clipper_instance.h
  * @brief A peak clipper with a ceiling: a drive, a ceiling and a softness, per sample, no memory.
  *
  * `u = drive·x`. Below the knee `a = c·(1 − span·softness)` a sample is `u`; above it

@@ -12,7 +12,7 @@
 # the moved one. A red on the moved directory alone names a copy here.
 #
 # The tree is never edited: it is copied (without build/ and .git) into <BUILD>/perturb-contract/tree, the moved
-# omxdsp_definitions.h replaces the copy's include/omx-dsp/definitions.h (the committed render the C reads
+# definitions.h replaces the copy's include/omx-dsp/definitions.h (the committed render the C reads
 # first, through -Iinclude), and the copy's make runs PERTURB_CONTRACT_TESTS with OMX_CONTRACT_INC=<dir> (so
 # tools/contract-include.sh hands <dir> to every compile). The tests are the C that reads declared values: the suite
 # (every primitive's arm at every declared rate), the negative and consumer arms, the kernels' oracles and the
@@ -37,8 +37,8 @@ tar -C "$HERE" --exclude=./build --exclude=./.git -cf - . | tar -C "$TREE" -xf -
 DEFS=include/omx-dsp/definitions.h
 if [ -f "$INC/omx-dsp/definitions.h" ]; then
   cp "$INC/omx-dsp/definitions.h" "$TREE/$DEFS" || exit 1
-  cmp -s "$HERE/$DEFS" "$TREE/$DEFS" && echo "perturb-contract: omxdsp_definitions.h: the render's equals the tree's" \
-    || echo "perturb-contract: omxdsp_definitions.h: the render's replaces the tree's ($(diff "$HERE/$DEFS" "$TREE/$DEFS" | grep -c '^>') lines moved)"
+  cmp -s "$HERE/$DEFS" "$TREE/$DEFS" && echo "perturb-contract: definitions.h: the render's equals the tree's" \
+    || echo "perturb-contract: definitions.h: the render's replaces the tree's ($(diff "$HERE/$DEFS" "$TREE/$DEFS" | grep -c '^>') lines moved)"
 fi
 echo "perturb-contract: OMX_CONTRACT_INC=$INC, tests: $TESTS"
 # shellcheck disable=SC2086

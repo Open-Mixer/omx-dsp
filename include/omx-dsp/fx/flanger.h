@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * omx_flanger.h — the native FLANGER stage: one modulated fractional delay with FEEDBACK.
+ * flanger.h — the native FLANGER stage: one modulated fractional delay with FEEDBACK.
  *
  * The flanger half of the chorus and flanger pair. The primitives are
  * `mix_fdelay.h` at order 3 and `mix_lfo.h`, the same two the chorus takes; the difference is the
  * feedback path and the delay region, and those are the declared facts that make this a stage of
  * its own rather than a mode of the chorus.
  *
- * Same contract as omx_delay.h: NO PipeWire, NO napi, NO allocation. The rings are allocated by
+ * Same contract as delay.h: NO PipeWire, NO napi, NO allocation. The rings are allocated by
  * the CALLER on insert; controls are a word-atomic snapshot resolved once per block.
  *
  * ## What it IS
@@ -46,7 +46,7 @@
  *     the BUS's fact.
  */
 /**
- * @file omx_flanger.h
+ * @file flanger.h
  * @brief the native FLANGER stage: one modulated fractional delay with FEEDBACK.
  */
 #ifndef OMX_DSP_FX_FLANGER_H

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_fft.h
+ * @file fft.h
  * @brief The Hann window and the radix-2 FFTs: complex f32 forward, real f32 forward (n/2 bins
  *        from one half-length complex transform) and complex f64 forward and inverse.
  *

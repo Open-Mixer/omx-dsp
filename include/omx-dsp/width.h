@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_width.h
+ * @file width.h
  * @brief The stereo width word: the M/S matrix at a width, a complementary comb or a Haas delay for a
  *        mono source, and the low end summed to mono through an LR4 split of the side.
  *
@@ -34,7 +34,7 @@
 #include <omx-dsp/definitions.h>
 
 /** @brief The delay ring, samples: WIDTH_MAX_DELAY_MS at 192 kHz and one more, to a power of two. The
- *         comb's gain is OMX_WIDTH_COMB_GAIN, WIDTH_COMB_GAIN, from omxdsp_definitions.h. */
+ *         comb's gain is OMX_WIDTH_COMB_GAIN, WIDTH_COMB_GAIN, from definitions.h. */
 #define OMX_WIDTH_RING 8192u
 _Static_assert(OMX_WIDTH_MAX_DELAY_MS * 192 + 1 <= OMX_WIDTH_RING, "the ring holds the longest delay at 192 kHz");
 

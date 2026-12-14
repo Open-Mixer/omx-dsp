@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_align_fit.h — the cross-spectrum two microphones share, and the delay and polarity it
+ * align_fit.h — the cross-spectrum two microphones share, and the delay and polarity it
  * implies: Smart Alignment's fit, moved from OpenMixer core's TypeScript (smart-align.ts).
  *
  * A run of paired complex spectra (target and reference, both windows taken in one pass) is
  * folded into one cross-spectrum accumulator, {@link OmxXspec}: per bin `Sxy = Σ T·conj(R)`,
  * `Pxx = Σ|T|²`, `Pyy = Σ|R|²`. Two readers build on it: omx_align_fit() reduces it to a
- * delay, a polarity, a coherence and a residual; the room transfer (omx_room.h) keeps it per bin.
+ * delay, a polarity, a coherence and a residual; the room transfer (room.h) keeps it per bin.
  *
  * The fit, as core computed it:
  *   - coherence is |Sxy|²/(Pxx·Pyy) per bin, weighted by sqrt(Pxx·Pyy) across the band;
@@ -31,7 +31,7 @@
  * lock, no global state, no I/O, so any number of threads may run fits on their own buffers.
  */
 /**
- * @file omx_align_fit.h
+ * @file align_fit.h
  * @brief the cross-spectrum two microphones share, and the delay and polarity it implies: Smart Alignment's fit, moved from OpenMixer core's TypeScript (smart-align.ts).
  */
 #ifndef OMX_DSP_ANALYSIS_ALIGN_FIT_H

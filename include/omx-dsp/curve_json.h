@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_curve_json.h
+ * @file curve_json.h
  * @brief omx_curve_points_marked() with JSON text on both sides: the call every runtime that cannot hold a C
  *        struct makes (the WebAssembly build, a binding over a shared library), one call shape, no struct across.
  *

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_upward_instance.h
+ * @file upward_instance.h
  * @brief An upward compressor as a plugin instance: what is quiet comes up, what is loud is left alone.
  *
  * It mints no DSP: one slot of the dynamics kernel (omx_dynamics) on omx_dyn's UPWARD law, an RMS

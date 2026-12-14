@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_fx_face.h
+ * @file face.h
  * @brief The generic face: one plugin instance surface for every kernel, from its descriptor
- *        (omx_kernel_desc.h), in place of a hand-written instance face (omx_width_instance.h and its kin). No format in it.
+ *        (kernel_desc.h), in place of a hand-written instance face (width_instance.h and its kin). No format in it.
  *
  * Five calls: init, resolve, run, clear and latency, and the meter read. The face resolves the host's
  * values the way every hand-written face does, from the descriptor's rows: a travel clamped into its

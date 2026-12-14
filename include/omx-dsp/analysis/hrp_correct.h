@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_hrp_correct.h — the correcting half of HRP, in C: what a shell needs to turn the render
+ * hrp_correct.h — the correcting half of HRP, in C: what a shell needs to turn the render
  * engine's MEASUREMENTS into a filter, when there is no TypeScript on the other side of the
  * boundary to do it.
  *
@@ -31,7 +31,7 @@
  *
  * ## What this is NOT
  *
- * NOT a second EQ (§1). The filter is `omx_biquad_cascade`'s, from `omx_biquad.h`, exactly as the
+ * NOT a second EQ (§1). The filter is `omx_biquad_cascade`'s, from `biquad.h`, exactly as the
  * RT lane's and the render's are. What is added here is the DESIGN of one section shape — the
  * peaking bell, the only curve HRP has ever planted — not a bank, not a filter, not a slot.
  *
@@ -47,7 +47,7 @@
  * agree rather than a comment asking someone to remember.
  */
 /**
- * @file omx_hrp_correct.h
+ * @file hrp_correct.h
  * @brief the correcting half of HRP, in C: what a shell needs to turn the render engine's MEASUREMENTS into a filter, when there is no TypeScript on the other side of the boundary to do it.
  */
 #ifndef OMX_DSP_ANALYSIS_HRP_CORRECT_H
@@ -70,13 +70,13 @@
  * by `hrp-native-twins.test.ts` rather than by anyone noticing. */
 
 /** Largest automatic cut, positive dB magnitude. Declared as `HRP_MAX_CUT_DB`. */
-/* OMX_HRP_MAX_CUT_DB: read from omxdsp_definitions.h (the declaration's own door). */
+/* OMX_HRP_MAX_CUT_DB: read from definitions.h (the declaration's own door). */
 
 /** The bell's Q for every planted band. Declared as `HRP_BAND_Q`. */
-/* OMX_HRP_BAND_Q: read from omxdsp_definitions.h (the declaration's own door). */
+/* OMX_HRP_BAND_Q: read from definitions.h (the declaration's own door). */
 
 /** Deviation below which a partial is expression, not resonance. Declared as `HRP_EXCESS_THRESHOLD_DB`. */
-/* OMX_HRP_EXCESS_THRESHOLD_DB: read from omxdsp_definitions.h (the declaration's own door). */
+/* OMX_HRP_EXCESS_THRESHOLD_DB: read from definitions.h (the declaration's own door). */
 
 /** @brief Two candidates closer than this are the same spectral REGION and one of them is discarded
  * (§30). Declared as `HRP_COLLISION_CENTS`.
@@ -90,7 +90,7 @@
  * they overlap over most of their travel. Different laws, different derivations, different
  * numbers; they shared a name for one commit and the build now refuses that (-Werror on the
  * two binaries that include both headers). */
-#define OMX_HRP_SELECT_COLLISION_CENTS OMX_HRP_COLLISION_CENTS /* the declaration, through omxdsp_definitions.h */
+#define OMX_HRP_SELECT_COLLISION_CENTS OMX_HRP_COLLISION_CENTS /* the declaration, through definitions.h */
 
 /** How far ONE pass may move a band's gain, dB — §48's smoothing, at the control level because
  * §48 forbids interpolating in the native biquad. Declared as `HRP_GAIN_STEP_DB`.
@@ -98,10 +98,10 @@
  * A correction ENTERS by deepening from silence and LEAVES by walking to exactly 0 dB, the
  * provable parked identity, from which removal is bit-identical. An unbounded step is a
  * waveform discontinuity — the click heard live on 2026-08-20. */
-/* OMX_HRP_GAIN_STEP_DB: read from omxdsp_definitions.h (the declaration's own door). */
+/* OMX_HRP_GAIN_STEP_DB: read from definitions.h (the declaration's own door). */
 
 /** The channel's band budget across ALL voices (§29). Declared as `HRP_DEFAULT_MAX_AUTO_BANDS`. */
-/* OMX_HRP_DEFAULT_MAX_AUTO_BANDS: read from omxdsp_definitions.h (the declaration's own door). */
+/* OMX_HRP_DEFAULT_MAX_AUTO_BANDS: read from definitions.h (the declaration's own door). */
 
 /** @brief The corrector's default strength, 0..1. Twin of `makeHrpChannelState().amount`. */
 #define OMX_HRP_DEFAULT_AMOUNT OMX_HRP_AMOUNT_RANGE_DEFAULT

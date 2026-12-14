@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The transient designer's instance oracle (omx_transient_instance.h), at each of the nine oracle rates:
+// The transient designer's instance oracle (transient_instance.h), at each of the nine oracle rates:
 //   A  the instance IS the kernel: bit-identical to omx_transient_resolve + omx_transient_process
 //      over the same controls, in odd block sizes, with separate and aliased in/out buffers;
 //   B  every hostile port word (±Inf, NaN, far outside the travel) is clamped before the kernel:

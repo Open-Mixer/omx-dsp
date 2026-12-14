@@ -3,7 +3,7 @@
 
 #include <omx-dsp/mix/meter.h>
 
-/* ---- the gain-reduction reading's hold and recovery (mix/omx_meter.h, FreeMixer/omx-dsp#98). At
+/* ---- the gain-reduction reading's hold and recovery (mix/meter.h, FreeMixer/omx-dsp#98). At
  * each of the nine oracle rates, in 10 ms blocks with a 500 ms release pole: a deeper block shows at
  * once; the reading stays put for the declared hold, a shallower block never lifts it and a deeper
  * one replaces it; once the hold is spent the linear gain closes on the block by pole^n per block,

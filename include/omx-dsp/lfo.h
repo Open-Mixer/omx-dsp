@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_lfo.h
+ * @file lfo.h
  * @brief The low-frequency oscillator: a phase accumulator in TURNS and one shape, the parabola
  *        `4t(1−|t|)`, `t = 2u−1`, which is −sin(2πu) to within 0.0561.
  *

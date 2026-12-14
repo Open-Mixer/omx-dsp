@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * tremolo_instance.test.c — the tremolo instance core (omx_tremolo_instance.h), every arm at every
+ * tremolo_instance.test.c — the tremolo instance core (tremolo_instance.h), every arm at every
  * rate in OMX_DECLARED_RATES:
  *   A  a refused init (no rate, a non-finite rate) is the identity;
  *   B  bypassed is the identity byte for byte, in place and out of place;

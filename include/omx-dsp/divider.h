@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_divider.h
+ * @file divider.h
  * @brief The zero-crossing divider: a sign word `q` armed below `−h`, toggled at the next upward
  *        zero crossing, and the product `q·v`.
  *

@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_transient_instance.h — the native transient designer as a plugin instance: the shell's core,
+ * transient_instance.h — the native transient designer as a plugin instance: the shell's core,
  * with no format in it.
  *
- * The shape is omx-plugins' omx_delay_instance.h's, under the same HRP shells rule (one C core, N shells). The
- * core here is `omx_transient.h`'s `omx_transient_process` — THE SAME INLINE the console's
+ * The shape is omx-plugins' delay_instance.h's, under the same HRP shells rule (one C core, N shells). The
+ * core here is `transient.h`'s `omx_transient_process` — THE SAME INLINE the console's
  * transient stage runs — and this file adds no DSP to it. What it adds is the three things a
  * host's port model needs and the kernel's atom does not carry:
  *
@@ -13,7 +13,7 @@
  *      inline floats, so the instance holds it whole; there is nothing to hand in.
  *   2. RESOLVE. A host publishes control ports as floats in the operator's units (dB, ms).
  *      omx_transient_instance_resolve() clamps every word into the declared travel
- *      (omxdsp_definitions.h's OMX_TRANSIENT_*) BEFORE the kernel's own resolve sees it, because
+ *      (definitions.h's OMX_TRANSIENT_*) BEFORE the kernel's own resolve sees it, because
  *      a foreign host's port is not the console's codec and nothing upstream has clamped it: the
  *      three gains read any non-finite word as their declared default, 0 dB (omx_clamp_or — a
  *      NaN gain carries no position), the two times read NaN as the floor and ±Inf as the ends
@@ -34,7 +34,7 @@
  * (omx_transient_latency()), and a host cannot tell "zero" from "never said".
  */
 /**
- * @file omx_transient_instance.h
+ * @file transient_instance.h
  * @brief the native transient designer as a plugin instance: the shell's core, with no format in it.
  */
 #ifndef OMX_DSP_FX_TRANSIENT_INSTANCE_H

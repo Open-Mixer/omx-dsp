@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_allpass.h
+ * @file allpass.h
  * @brief The all-pass sections: the first-order Gray–Markel lattice (DECIDED 2026-09-23)
  *        and the second-order design.
  *

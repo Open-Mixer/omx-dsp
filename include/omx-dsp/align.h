@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_align.h
+ * @file align.h
  * @brief The input alignment delay: one microphone pushed back to meet another.
  *
  * A per-STRIP input-stage latency: 100 % wet, no feedback, applied beside trim and polarity so
  * everything downstream (the tap points, the analyser rings the measurement reads, EQ, dynamics,
- * the sends) sees the corrected signal. It is not the FX delay (fx/omx_delay.h, a musical echo)
+ * the sends) sees the corrected signal. It is not the FX delay (fx/delay.h, a musical echo)
  * and not the console's output delay (a loudspeaker zone, per destination).
  *
  * It is an ORDER-5 FRACTIONAL line ({@link omx_fdelay}), not a whole-sample ring
@@ -246,7 +246,7 @@ static inline void omx_align_apply(struct omx_align_state *a, float *l, float *r
 }
 #undef OMX_CONTRACT_STAGE
 
-/** @brief The alignment as the generic face (fx/omx_fx_face.h) serves it: the strip's two lines over two rings
+/** @brief The alignment as the generic face (fx/face.h) serves it: the strip's two lines over two rings
  * of its own, inline, so the full travel is reachable at every oracle rate and nothing is allocated. The state
  * points into its own rings: it is bound where it lives and never copied after. */
 struct omx_align_kernel {

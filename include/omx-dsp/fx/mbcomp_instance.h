@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_mbcomp_instance.h — the multiband compressor as a plugin instance: the shell's core, with no
- * format in it. The core is fx/omx_mbcomp.h's `omx_mbcomp_process`, the LR4 tree with one RMS
+ * mbcomp_instance.h — the multiband compressor as a plugin instance: the shell's core, with no
+ * format in it. The core is fx/mbcomp.h's `omx_mbcomp_process`, the LR4 tree with one RMS
  * compressor per band, and this file adds no DSP to it. It adds what a host's port model needs:
  *
  *   1. RESOLVE. omx_mbcomp_instance_resolve() takes the mbcomp kernel's contract controls in
@@ -27,8 +27,8 @@
  * compressors at the new one. Nothing is allocated.
  */
 /**
- * @file omx_mbcomp_instance.h
- * @brief the multiband compressor as a plugin instance: the shell's core, with no format in it. The core is fx/omx_mbcomp.h's `omx_mbcomp_process`, the LR4 tree with one RMS compressor per band, and this file adds no DSP to it.
+ * @file mbcomp_instance.h
+ * @brief the multiband compressor as a plugin instance: the shell's core, with no format in it. The core is fx/mbcomp.h's `omx_mbcomp_process`, the LR4 tree with one RMS compressor per band, and this file adds no DSP to it.
  */
 #ifndef OMX_DSP_FX_MBCOMP_INSTANCE_H
 #define OMX_DSP_FX_MBCOMP_INSTANCE_H

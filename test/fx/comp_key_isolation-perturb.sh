@@ -39,9 +39,9 @@ sabotage() { # <name> <header under include/omx-dsp> <sed expression> <arm>...
   done
 }
 
-sabotage leak mix/omx_key.h 's|^    memcpy(kb, k->src, n \* sizeof(float));$|    memcpy(kb, k->src, n * sizeof(float)); memcpy((float *)l, kb, n * sizeof(float));|' K &
+sabotage leak mix/key.h 's|^    memcpy(kb, k->src, n \* sizeof(float));$|    memcpy(kb, k->src, n * sizeof(float)); memcpy((float *)l, kb, n * sizeof(float));|' K &
 pids+=($!)
-sabotage shared mix/omx_key.h 's|^  k->built = 1;$|  { static float carry; kb[0] += carry; carry = 0.5f * kb[n - 1u]; } k->built = 1;|' T &
+sabotage shared mix/key.h 's|^  k->built = 1;$|  { static float carry; kb[0] += carry; carry = 0.5f * kb[n - 1u]; } k->built = 1;|' T &
 pids+=($!)
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done

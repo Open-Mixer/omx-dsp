@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * omx_chorus.h — the native CHORUS stage: N voices reading ONE modulated fractional delay line.
+ * chorus.h — the native CHORUS stage: N voices reading ONE modulated fractional delay line.
  *
  * The chorus half of the chorus and flanger pair. The primitives are
  * `mix_fdelay.h` at order 3 (the fdelay decision's own row for this consumer) and `mix_lfo.h`;
  * nothing here is a kernel of its own.
  *
- * Same contract as omx_delay.h: NO PipeWire, NO napi, NO allocation. The rings live in
+ * Same contract as delay.h: NO PipeWire, NO napi, NO allocation. The rings live in
  * `struct omx_chorus_state` and are allocated by the CALLER off the RT thread (on insert), never
  * here. Controls are a word-atomic snapshot the RT thread resolves once per block.
  *
@@ -43,7 +43,7 @@
  *     an early return rather than as arithmetic.
  */
 /**
- * @file omx_chorus.h
+ * @file chorus.h
  * @brief the native CHORUS stage: N voices reading ONE modulated fractional delay line.
  */
 #ifndef OMX_DSP_FX_CHORUS_H
@@ -82,7 +82,7 @@
 /**
  * The resolved control atom — built once per block by the caller from the word-atomic controls,
  * with every time already converted to SAMPLES at the live rate (the same division of labour
- * `omx_delay.h` uses: the kernel never sees a millisecond).
+ * `delay.h` uses: the kernel never sees a millisecond).
  */
 struct omx_chorus {
   int enabled;         /**< 0 → passthrough, before a sample or a state word is touched */

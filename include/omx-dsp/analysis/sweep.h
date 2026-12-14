@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_sweep.h — the exponential sine sweep, its Farina inverse filter, and the deconvolution that
+ * sweep.h — the exponential sine sweep, its Farina inverse filter, and the deconvolution that
  * recovers a room's impulse response from a swept capture. Moved from OpenMixer core's
  * TypeScript (room-sweep-stimulus.ts).
  *
@@ -17,7 +17,7 @@
  * callback: no allocation (every buffer and scratch is the caller's), no lock, no global state.
  */
 /**
- * @file omx_sweep.h
+ * @file sweep.h
  * @brief the exponential sine sweep, its Farina inverse filter, and the deconvolution that recovers a room's impulse response from a swept capture. Moved from OpenMixer core's TypeScript (room-sweep-stimulus.ts).
  */
 #ifndef OMX_DSP_ANALYSIS_SWEEP_H

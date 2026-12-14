@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_drive_design_corpus.h — GENERATED. The frozen contract between the two languages that
+ * drive_design_corpus.h — GENERATED. The frozen contract between the two languages that
  * design the drive stage's four biquad sections.
  *
  * Inside the console, the console's `driveStateToNativeDrive` designs
  * them over core's `rbjSection` and pushes them across N-API; in a foreign LV2
- * host, omx_drive_design.h designs them in C because there is no TypeScript in that process.
+ * host, drive_design.h designs them in C because there is no TypeScript in that process.
  * Two languages, one bank — held equal by something mechanical, exactly as hrp_peaking_corpus.h
  * holds HRP's one curve.
  *
@@ -24,7 +24,7 @@
  * Tolerance is float32's: the C returns `float` and the TS returns `double`.
  */
 /**
- * @file omx_drive_design_corpus.h
+ * @file drive_design_corpus.h
  * @brief GENERATED. The frozen contract between the two languages that design the drive stage's four biquad sections.
  */
 #ifndef OMX_DSP_FX_DRIVE_DESIGN_CORPUS_H

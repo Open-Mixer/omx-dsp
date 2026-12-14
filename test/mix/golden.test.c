@@ -59,7 +59,7 @@
  *                0.5, NaN) in its four arguments
  *   lcr_clev     the LCR fold's centre level, and a level times the cue's fold switch times it
  *
- * The bus stages (mix/omx_bus_stage.h) have a third engine build, -DOMX_GOLDEN_ENGINE_STRIP: the
+ * The bus stages (mix/bus_stage.h) have a third engine build, -DOMX_GOLDEN_ENGINE_STRIP: the
  * engine copies of these three outlived all the rest (OpenMixer's mix_dsp.h at engine commit
  * 108aa0952, which takes everything else from this library), and they keep the same names here, so
  * only the header differs between the two builds:
@@ -73,7 +73,7 @@
  *   bus_out_stage  the same run through the whole out stage, the meter slots held across blocks and
  *                  cleared every fifth: both legs, the cursors and both slots
  *
- * A dynamics slot's key (mix/omx_key.h) and the source switch (mix/omx_src_blend.h) each have an
+ * A dynamics slot's key (mix/key.h) and the source switch (mix/src_blend.h) each have an
  * engine build of their own, -DOMX_GOLDEN_ENGINE_KEY and -DOMX_GOLDEN_ENGINE_PB: the engine's
  * omx_key_build (OpenMixer's mix_lane.h) and omx_src_blend (its mix_pb.h), cut out of those
  * headers by tools/mix-engine-identity.sh into the header the build includes in place of the
@@ -94,7 +94,7 @@
  *   level  blocks of noise from silence to +10 dB, NaN and infinite samples among them, an empty
  *          block, at five display minimums: each reading, in double
  *
- * The slew (omx_slew.h) has no engine copy to move yet; its digests are the library's own:
+ * The slew (slew.h) has no engine copy to move yet; its digests are the library's own:
  *
  *   slew_gain  noise through omx_slew_gain over a run of blocks, the target and the time moving between
  *              them, NaN targets among them: the output and the cursor

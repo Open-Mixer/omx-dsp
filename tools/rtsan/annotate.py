@@ -30,7 +30,7 @@ NAME = re.compile(r'^(static inline )((?:[A-Za-z_0-9]+\s+)*?\**\s*)'
 SKIP = re.compile(r'init|reset|bytes|floats|_ok|same|finite|absmax|peak|_db|confidence|config|duty|excess|f0|report'
                   r'|rewind|voice|feed')
 MARK = '__attribute__((nonblocking)) '
-CONTROL_HEADER = 'omx_gate.h'
+CONTROL_HEADER = 'gate.h'
 CONTROL_FUNCTION = 'omx_gate_run'
 
 

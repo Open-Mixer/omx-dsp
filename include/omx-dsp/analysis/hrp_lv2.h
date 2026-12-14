@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_hrp_lv2.h — HRP+ AS A LIVE INSERT: the third shell's core, with no LV2 in it.
+ * hrp_lv2.h — HRP+ AS A LIVE INSERT: the third shell's core, with no LV2 in it.
  *
  * The third shell of one C core ("one C core, three shells": the console, a CLI, and an LV2
  * plugin for sound hosts), over the HRP design, whose laws bind here in FULL —
@@ -72,7 +72,7 @@
  * hoping to detect it. {@link OMX_HRP_LV2_CHANNELS} is the number, and it is 1 for that reason.
  */
 /**
- * @file omx_hrp_lv2.h
+ * @file hrp_lv2.h
  * @brief HRP+ AS A LIVE INSERT: the third shell's core, with no LV2 in it.
  */
 #ifndef OMX_DSP_ANALYSIS_HRP_LV2_H

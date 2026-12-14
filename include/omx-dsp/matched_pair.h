@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_matched_pair.h
+ * @file matched_pair.h
  * @brief One conjugate pair placed by the matched-Z map `z = exp(sT)`, the primitive every
  *        matched biquad design is built from; the C twin of core's `matchedPair` (eq.ts).
  *

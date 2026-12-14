@@ -5,7 +5,7 @@
 
 #include <omx-dsp/mix/route_gain.h>
 
-/* ---- an output route's gain stages (mix/omx_route_gain.h). At each of the nine oracle rates, 10 ms
+/* ---- an output route's gain stages (mix/route_gain.h). At each of the nine oracle rates, 10 ms
  * blocks of a 997 Hz tone through a run of gain moves (up, down, through zero to a polarity
  * invert, held): each sample is the closed form in·(cur + i·(tgt − cur)/n) within 4 ulp of the
  * product, the gains are linear across the block (equal steps within float rounding), and every

@@ -50,27 +50,27 @@ sabotage() { # <name> <header under include/omx-dsp> <sed expression> <arm>...
   done
 }
 
-sabotage gain omxdsp_definitions.h 's|^#define OMX_WIDTH_COMB_GAIN 0.5f$|#define OMX_WIDTH_COMB_GAIN 0.6f|' C &
+sabotage gain definitions.h 's|^#define OMX_WIDTH_COMB_GAIN 0.5f$|#define OMX_WIDTH_COMB_GAIN 0.6f|' C &
 pids+=($!)
-sabotage sign omx_width.h 's|      s += OMX_WIDTH_COMB_GAIN \* st->ring|      s -= OMX_WIDTH_COMB_GAIN * st->ring|' C &
+sabotage sign width.h 's|      s += OMX_WIDTH_COMB_GAIN \* st->ring|      s -= OMX_WIDTH_COMB_GAIN * st->ring|' C &
 pids+=($!)
-sabotage round omx_width.h 's|  const uint32_t d = (uint32_t)lrintf(ms \* 0.001f \* sr);|  const uint32_t d = (uint32_t)(ms * 0.001f * sr);|' C D &
+sabotage round width.h 's|  const uint32_t d = (uint32_t)lrintf(ms \* 0.001f \* sr);|  const uint32_t d = (uint32_t)(ms * 0.001f * sr);|' C D &
 pids+=($!)
-sabotage order omx_width.h 's|  if (p->bass_mono) omx_xover_design(\&p->x, 4u, bass_hz, sr);|  if (p->bass_mono) omx_xover_design(\&p->x, 2u, bass_hz, sr);|' E &
+sabotage order width.h 's|  if (p->bass_mono) omx_xover_design(\&p->x, 4u, bass_hz, sr);|  if (p->bass_mono) omx_xover_design(\&p->x, 2u, bass_hz, sr);|' E &
 pids+=($!)
-sabotage scale fx/omx_width_instance.h 's|s->wpct \* 0.01f|s->wpct * 0.005f|' B &
+sabotage scale fx/width_instance.h 's|s->wpct \* 0.01f|s->wpct * 0.005f|' B &
 pids+=($!)
-sabotage haasleg omx_width.h 's|      st->ring\[st->pos\] = r\[i\];|      st->ring[st->pos] = l[i];|' D &
+sabotage haasleg width.h 's|      st->ring\[st->pos\] = r\[i\];|      st->ring[st->pos] = l[i];|' D &
 pids+=($!)
-sabotage active omx_width.h 's|  p->active = w != 1.0f \|\| p->pseudo != OMX_WIDTH_OFF \|\| p->bass_mono;|  p->active = 1;|' A &
+sabotage active width.h 's|  p->active = w != 1.0f \|\| p->pseudo != OMX_WIDTH_OFF \|\| p->bass_mono;|  p->active = 1;|' A &
 pids+=($!)
-sabotage bassdefault omxdsp_definitions.h 's|^#define OMX_WIDTH_BASS_MONO_HZ_RANGE_DEFAULT 120$|#define OMX_WIDTH_BASS_MONO_HZ_RANGE_DEFAULT 130|' F &
+sabotage bassdefault definitions.h 's|^#define OMX_WIDTH_BASS_MONO_HZ_RANGE_DEFAULT 120$|#define OMX_WIDTH_BASS_MONO_HZ_RANGE_DEFAULT 130|' F &
 pids+=($!)
-sabotage mstop omxdsp_definitions.h 's|^#define OMX_WIDTH_PSEUDO_MS_RANGE_MAX 30$|#define OMX_WIDTH_PSEUDO_MS_RANGE_MAX 25|' F &
+sabotage mstop definitions.h 's|^#define OMX_WIDTH_PSEUDO_MS_RANGE_MAX 30$|#define OMX_WIDTH_PSEUDO_MS_RANGE_MAX 25|' F &
 pids+=($!)
-sabotage ringkeep omx_width.h 's|    if (p->pseudo != was_pseudo [|][|] p->d != was_d) {|    if (0 \&\& (p->pseudo != was_pseudo \|\| p->d != was_d)) {|' G &
+sabotage ringkeep width.h 's|    if (p->pseudo != was_pseudo [|][|] p->d != was_d) {|    if (0 \&\& (p->pseudo != was_pseudo \|\| p->d != was_d)) {|' G &
 pids+=($!)
-sabotage engagekeep omx_width.h 's|  if (\*enabled [\&][\&] p->active [\&][\&] !was_live) {|  if (0 \&\& !was_live) {|' G &
+sabotage engagekeep width.h 's|  if (\*enabled [\&][\&] p->active [\&][\&] !was_live) {|  if (0 \&\& !was_live) {|' G &
 pids+=($!)
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done

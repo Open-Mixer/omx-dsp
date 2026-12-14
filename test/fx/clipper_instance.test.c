@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The clipper face (fx/omx_clipper_instance.h) against its closed form, written out here in double, at
+// The clipper face (fx/clipper_instance.h) against its closed form, written out here in double, at
 // each of the nine oracle rates:
 //   A  the come-up values pass a signal under full scale bit for bit, on both legs, aliased or not; a
 //      bypass and a block under the ceiling and the knee likewise; a rate outside the set is refused;

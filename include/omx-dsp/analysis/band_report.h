@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_band_report.h — what a corrector's live shell reports per slot: six read-only words.
+ * band_report.h — what a corrector's live shell reports per slot: six read-only words.
  *
  * Spec 7.7 and 7.16 (one-panel derivation): omx-fbs and omx-hrp report each slot as read-only
  * controls, read by value by any host — frequency, depth, Q, on, origin and shape. They are not
@@ -15,7 +15,7 @@
  * number zero.
  */
 /**
- * @file omx_band_report.h
+ * @file band_report.h
  * @brief what a corrector's live shell reports per slot: six read-only words.
  */
 #ifndef OMX_DSP_ANALYSIS_BAND_REPORT_H

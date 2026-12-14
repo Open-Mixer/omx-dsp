@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_pitch.h
+ * @file pitch.h
  * @brief The native PITCH SHIFTER: one fractional delay line per leg read twice, half a ramp apart,
  *        crossfaded by the ramp's own phase.
  *
  * Composed from
- * libomxdsp words only: `omx_fdelay.h` at order 3, `omx_lfo.h` (its parabola is the crossfade;
- * the ramp is a fixed-point turn counter), `omx_eq_design.h`'s low-pass and `omx_biquad.h` (the pre-filter),
- * `omx_denormal.h`. Every declared number is read from `OMX_PITCH_*` (the console's pitch kernel declaration).
+ * libomxdsp words only: `fdelay.h` at order 3, `lfo.h` (its parabola is the crossfade;
+ * the ramp is a fixed-point turn counter), `eq_design.h`'s low-pass and `biquad.h` (the pre-filter),
+ * `denormal.h`. Every declared number is read from `OMX_PITCH_*` (the console's pitch kernel declaration).
  *
  *     d_A = d_min + W·p          (down)      d_A = d_min + W·(1 − p)          (up)
  *     d_B = d_min + W·wrap(p+½)  (down)      d_B = d_min + W·(1 − wrap(p+½))  (up)

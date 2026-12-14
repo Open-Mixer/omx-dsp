@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
 # hrp-lv2-rates-sabotage.sh <dir> — one sabotage per arm of test/analysis/hrp_lv2_rates.test.c: a
-# SABOTAGED COPY of omx_hrp_lv2.h is placed ahead of the real one, the oracle is built against it,
+# SABOTAGED COPY of hrp_lv2.h is placed ahead of the real one, the oracle is built against it,
 # and it must fail, at every rate, on the check that arm makes. The tree is never edited, and a sed
 # that matches nothing is a failure, not a skip.
 #
@@ -43,7 +43,7 @@ nrates="$(printf '#include <omx-dsp/definitions.h>\nOMX_ORACLE_FULL_RATES_COUNT\
 rm -rf "$OUT" && mkdir -p "$OUT"
 
 # sabotage <arm> <check text the arm must fail> <sed expression> [<header>]: the sed edits the shell's header, or the
-# named header of include/omx-dsp/analysis (omx_live_shell.h, the code the two live shells share)
+# named header of include/omx-dsp/analysis (live_shell.h, the code the two live shells share)
 sabotage() {
   local arm="$1" want="$2" expr="$3" dir="$OUT/$1${ARM_ID:+.$ARM_ID}" HDR="include/omx-dsp/analysis/${4:-omx_hrp_lv2.h}"
   mkdir -p "$dir/omx-dsp/analysis"
@@ -96,7 +96,7 @@ sabotage asked "answered: not in flight" \
   's|^  if (s) omx_live_count(&s->asked);$|  if (s) { omx_live_count(\&s->asked); omx_live_count(\&s->asked); }|'
 sabotage in-flight "wrapped counters: in flight" \
   's|^  return atomic_load_explicit(asked, memory_order_acquire) != atomic_load_explicit(answered, memory_order_acquire);$|  return atomic_load_explicit(asked, memory_order_acquire) > atomic_load_explicit(answered, memory_order_acquire);|' \
-  omx_live_shell.h
+  live_shell.h
 sabotage clear "cleared: the cascade is empty" \
   '/^static inline void omx_hrp_lv2_clear(OmxHrpLv2 \*s) {$/,/^}$/ s|^  omx_hrp_cascade_init(&s->live);$|  (void)s;|'
 sabotage restart-slots "restart: every slot free" \

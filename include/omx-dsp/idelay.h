@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_idelay.h
+ * @file idelay.h
  * @brief The integer delay line: a whole-sample delay over a caller-owned ring whose re-point
  *        cross-fades from the old tap to the new one across one block.
  *
- * The write-then-read cursor law of omx_lookahead.h, `out[n] = in[n − D]`, applied to a block in
+ * The write-then-read cursor law of lookahead.h, `out[n] = in[n − D]`, applied to a block in
  * place: D = 0 reads the sample just written, an exact passthrough. When the delay moves, the
  * block reads both the old and the new tap and blends them linearly across its length, so the
  * move never clicks; after that block the applied delay is the new one. Never a fractional read:
- * a delay between samples is omx_fdelay.h's.
+ * a delay between samples is fdelay.h's.
  *
  * The console aligns a loudspeaker with it: the output delay of a route leg or a bus, per
  * destination, after the trim and fold. The ring's size, the ceiling and the rate it is sized
@@ -178,7 +178,7 @@ static inline void omx_idelay_pair_apply(float *l, float *r, uint32_t n, struct 
 }
 #undef OMX_CONTRACT_STAGE
 
-/** @brief The output delay as the generic face (fx/omx_fx_face.h) serves it: a pair over two rings of its own,
+/** @brief The output delay as the generic face (fx/face.h) serves it: a pair over two rings of its own,
  * inline, OMX_IDELAY_CAP floats each, so the full travel is reachable at every oracle rate and nothing is
  * allocated. The pair points into its own rings: the state is bound where it lives and never copied after. */
 struct omx_idelay_kernel {

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_spring_instance.h
+ * @file spring_instance.h
  * @brief A spring reverb: a delay, a chain of all-pass sections and a darkening loop, per leg.
  *
  * Each leg's loop is `w = x + g·LP(A(z)^N·z^−d·w)`, the wet being the loop's read: SPRING_SECTIONS

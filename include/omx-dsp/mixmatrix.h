@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_mixmatrix.h
+ * @file mixmatrix.h
  * @brief The summing matrix multiply, `Y = G·X`: dense and sparse, ramped where a coefficient
  *        moves inside the block.
  *
  * Operator decision 2026-10-04: the console's summing is one matrix multiply — X holds the strip
  * blocks, Y the output blocks (main, buses, sends, post-fader taps), G one coefficient per
- * strip×output, each entry the fader law's doing (omx_fader_law.h) and nothing else's. This header
+ * strip×output, each entry the fader law's doing (fader_law.h) and nothing else's. This header
  * is the ONLY place that touches audio for it.
  *
- * `g(s,o,i) = g_prev(s,o) + step(s,o)·i`, `step = (g_cur − g_prev)/n` — omx_ramp.h's own
+ * `g(s,o,i) = g_prev(s,o) + step(s,o)·i`, `step = (g_cur − g_prev)/n` — ramp.h's own
  * `g(i) = cur + step·i`, inlined rather than called so the per-sample line stays one multiply-add
  * and the compiler's auto-vectoriser sees a plain loop; an entry that does not move (`g_prev ==
  * g_cur`) takes the plain `g_cur·x[i]` path and never pays the ramp's divide. Both forms OVERWRITE

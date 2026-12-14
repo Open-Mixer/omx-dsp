@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_rotor.h
+ * @file rotor.h
  * @brief The ROTOR: one oscillator whose phase drives a Doppler read of a fractional delay line
  *        and an amplitude swing a quarter-turn apart, its rate a one-pole state moving toward a
  *        target — the word the rotary-speaker stage runs twice.
  *
- * Composed of `omx_fdelay.h` at order
- * 3, `omx_lfo.h` and `omx_onepole.h`; the constants are `OMX_ROTARY_*` from the generated
- * `omxdsp_definitions.h`. No allocation: the lines are the caller's.
+ * Composed of `fdelay.h` at order
+ * 3, `lfo.h` and `onepole.h`; the constants are `OMX_ROTARY_*` from the generated
+ * `definitions.h`. No allocation: the lines are the caller's.
  */
 #ifndef OMX_DSP_FX_ROTOR_H
 #define OMX_DSP_FX_ROTOR_H

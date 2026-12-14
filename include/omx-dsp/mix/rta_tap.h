@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_rta_tap.h
+ * @file rta_tap.h
  * @brief One analyser tap's reading: the mono sum of its two legs, then one spectrum of the
  *        rate's window and, when the zoom is asked for, three half-band decimations and the low
  *        zoom's spectrum.
  *
- * The entry point over analysis/omx_rta.h. The engine keeps the handover between threads: it reads
+ * The entry point over analysis/rta.h. The engine keeps the handover between threads: it reads
  * the tap's rings, passes the legs to omx_rta_tap_mono_sum() into a window it owns, and runs omx_rta_tap_read() on whichever thread it
  * chooses. Both are pure arithmetic over caller-owned buffers: no ring, no atomic, no allocation.
  * Moved from the engine's `omx_rta_tap_snapshot_from` (its sum) and `omx_rta_tap_compute`
  * (OpenMixer's mix_dsp.h), bit for bit.
  *
- * Header-only. Not in omxdsp.h: include <omx-dsp/mix/rta_tap.h>.
+ * Header-only. Not in all.h: include <omx-dsp/mix/rta_tap.h>.
  */
 #ifndef OMX_DSP_MIX_RTA_TAP_H
 #define OMX_DSP_MIX_RTA_TAP_H

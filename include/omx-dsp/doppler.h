@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_doppler.h
+ * @file doppler.h
  * @brief The Doppler read head: a read on a fractional delay line whose delay moves at a constant
  *        rate, so the signal comes out detuned with no pitch shifter, re-centred by a crossfade.
  *

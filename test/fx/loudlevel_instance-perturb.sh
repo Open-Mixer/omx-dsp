@@ -46,21 +46,21 @@ sabotage() { # <name> <header under include/omx-dsp> <sed expression> <arm>...
   done
 }
 
-sabotage target omx_loudness.h 's|    want = target - lufs;|    want = target - lufs + 0.5f;|' B &
+sabotage target loudness.h 's|    want = target - lufs;|    want = target - lufs + 0.5f;|' B &
 pids+=($!)
-sabotage range omx_loudness.h 's|    want = want > boost ? boost : want < -cut ? -cut : want;|    want = want > boost ? boost : want;|' C &
+sabotage range loudness.h 's|    want = want > boost ? boost : want < -cut ? -cut : want;|    want = want > boost ? boost : want;|' C &
 pids+=($!)
-sabotage speed fx/omx_loudlevel_instance.h 's|  s->step_db = sp / (float)OMX_LOUDNESS_SUBBLOCKS_PER_S;|  s->step_db = 2.0f * sp / (float)OMX_LOUDNESS_SUBBLOCKS_PER_S;|' D &
+sabotage speed fx/loudlevel_instance.h 's|  s->step_db = sp / (float)OMX_LOUDNESS_SUBBLOCKS_PER_S;|  s->step_db = 2.0f * sp / (float)OMX_LOUDNESS_SUBBLOCKS_PER_S;|' D &
 pids+=($!)
-sabotage gate fx/omx_loudlevel_instance.h 's/ s->ticks >= full \&\& s->lufs > s->gate, / s->ticks >= full, /' E &
+sabotage gate fx/loudlevel_instance.h 's/ s->ticks >= full \&\& s->lufs > s->gate, / s->ticks >= full, /' E &
 pids+=($!)
-sabotage fill fx/omx_loudlevel_instance.h 's/ s->ticks >= full \&\& s->lufs > s->gate, / s->lufs > s->gate, /' E &
+sabotage fill fx/loudlevel_instance.h 's/ s->ticks >= full \&\& s->lufs > s->gate, / s->lufs > s->gate, /' E &
 pids+=($!)
-sabotage ramp fx/omx_loudlevel_instance.h 's|      const float g = s->gain_lin + s->ramp_step \* (float)(done + i);|      const float g = s->ramp_end + 0.0f * (float)done;|' F &
+sabotage ramp fx/loudlevel_instance.h 's|      const float g = s->gain_lin + s->ramp_step \* (float)(done + i);|      const float g = s->ramp_end + 0.0f * (float)done;|' F &
 pids+=($!)
-sabotage kweight omx_loudness.h 's|^#define OMX_LOUDNESS_OFFSET_LU OMX_BS1770_LOUDNESS_OFFSET_LU_DOUBLE$|#define OMX_LOUDNESS_OFFSET_LU (OMX_BS1770_LOUDNESS_OFFSET_LU_DOUBLE - 1.0)|' B &
+sabotage kweight loudness.h 's|^#define OMX_LOUDNESS_OFFSET_LU OMX_BS1770_LOUDNESS_OFFSET_LU_DOUBLE$|#define OMX_LOUDNESS_OFFSET_LU (OMX_BS1770_LOUDNESS_OFFSET_LU_DOUBLE - 1.0)|' B &
 pids+=($!)
-sabotage window fx/omx_loudlevel_instance.h 's/const double ms = s->win == (int)OMX_LOUDLEVEL_WINDOWS_MOMENTARY ? /const double ms = 1 ? /' E &
+sabotage window fx/loudlevel_instance.h 's/const double ms = s->win == (int)OMX_LOUDLEVEL_WINDOWS_MOMENTARY ? /const double ms = 1 ? /' E &
 pids+=($!)
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done

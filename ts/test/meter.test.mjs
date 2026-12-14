@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * THE METER VIEW TWIN AGREES WITH ITS KERNEL AND WITH THE VECTORS: meter.ts (dist/) against mix/omx_meter_view.h through
+ * THE METER VIEW TWIN AGREES WITH ITS KERNEL AND WITH THE VECTORS: meter.ts (dist/) against mix/meter_view.h through
  * the oracle, on the held and gain-reduction reads of vectors/meter-view.json (the nine oracle rates, quanta 32 to
  * 1024) and on grids of its own, and against the file itself, the one every copy of the law reads. Each word of the law
  * has a sabotage arm that must go red: the marker stepped per change, the fall one dB per second off, the hysteresis

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-/* libFuzzer harness: the EQ's design and run path (omx_eq_design.h, omx_biquad.h,
- * omx_magnitude.h): a bank of bands designed at a rate from engineering values, the head
+/* libFuzzer harness: the EQ's design and run path (eq_design.h, biquad.h,
+ * magnitude.h): a bank of bands designed at a rate from engineering values, the head
  * pass filters, then a block through the cascade and the bank's magnitude.
  *
  * Input:  [0]     bit 0: the rate is any rate from 8 to 768 kHz (u16 over that span), else one
@@ -22,7 +22,7 @@
  *     designs has finite coefficients and both poles inside the unit circle;
  *   - the same sections are stable as the harness computes it from the coefficients, and the bank has at most as many sections as bands (a band that is off is
  *     not in it);
- *   - section i belongs to the i-th band that is on: its gain at DC is the one omx_eq_design.h
+ *   - section i belongs to the i-th band that is on: its gain at DC is the one eq_design.h
  *     gives that band's kind and gain, to a tolerance, a peaking section from 20 Hz and up to Q 100 has at least
  *     its band's gain at its centre, and at most 5 % more there up to an eighth of the rate, and a high shelf a quarter of it at Nyquist, each on the gain's side of
  *     0 dB, and it is parked exactly when the harness's own rule finds a peaking or shelf band at 0 dB;
@@ -60,7 +60,7 @@ static int parked(const struct omx_eq_band *b) {
   return (b->kind == OMX_EQ_PEAKING || b->kind == OMX_EQ_LOWSHELF || b->kind == OMX_EQ_HIGHSHELF) && b->gain_db == 0.0;
 }
 
-/* A section's gain at DC by its band, as the comments of omx_eq_design.h give it: a low shelf
+/* A section's gain at DC by its band, as the comments of eq_design.h give it: a low shelf
  * 10^(gain/20), a high-pass and a band-pass none, and every other kind unity. */
 static double dc_gain(const struct omx_eq_band *b) {
   if (b->kind == OMX_EQ_LOWSHELF) return pow(10.0, b->gain_db / 20.0);

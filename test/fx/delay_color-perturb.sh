@@ -52,31 +52,31 @@ sabotage() { # <name> <header under include/omx-dsp> <sed expression> <arm>...
   done
 }
 
-sabotage tapelp omxdsp_definitions.h 's|^#define OMX_DELAY_TAPE_LP_HZ 6000$|#define OMX_DELAY_TAPE_LP_HZ 7000|' C &
+sabotage tapelp definitions.h 's|^#define OMX_DELAY_TAPE_LP_HZ 6000$|#define OMX_DELAY_TAPE_LP_HZ 7000|' C &
 pids+=($!)
-sabotage analoglp omxdsp_definitions.h 's|^#define OMX_DELAY_ANALOG_LP_HZ 3000$|#define OMX_DELAY_ANALOG_LP_HZ 3500|' E &
+sabotage analoglp definitions.h 's|^#define OMX_DELAY_ANALOG_LP_HZ 3000$|#define OMX_DELAY_ANALOG_LP_HZ 3500|' E &
 pids+=($!)
-sabotage wowhz omxdsp_definitions.h 's|^#define OMX_DELAY_TAPE_WOW_HZ 0.4f$|#define OMX_DELAY_TAPE_WOW_HZ 0.5f|' D &
+sabotage wowhz definitions.h 's|^#define OMX_DELAY_TAPE_WOW_HZ 0.4f$|#define OMX_DELAY_TAPE_WOW_HZ 0.5f|' D &
 pids+=($!)
-sabotage wowms omxdsp_definitions.h 's|^#define OMX_DELAY_TAPE_WOW_MS 0.3f$|#define OMX_DELAY_TAPE_WOW_MS 0.4f|' D &
+sabotage wowms definitions.h 's|^#define OMX_DELAY_TAPE_WOW_MS 0.3f$|#define OMX_DELAY_TAPE_WOW_MS 0.4f|' D &
 pids+=($!)
-sabotage notempo fx/omx_delay_instance.h 's|sync == OMX_DELAY_SYNCS_TEMPO \&\& s->bpm > 0.0f ? 1 : 0;|sync == OMX_DELAY_SYNCS_TEMPO ? 1 : 0;|' B &
+sabotage notempo fx/delay_instance.h 's|sync == OMX_DELAY_SYNCS_TEMPO \&\& s->bpm > 0.0f ? 1 : 0;|sync == OMX_DELAY_SYNCS_TEMPO ? 1 : 0;|' B &
 pids+=($!)
-sabotage invent fx/omx_delay_instance.h 's|bpm - bpm == 0.0f ? bpm : 0.0f;|bpm - bpm == 0.0f ? bpm : 120.0f;|' B G &
+sabotage invent fx/delay_instance.h 's|bpm - bpm == 0.0f ? bpm : 0.0f;|bpm - bpm == 0.0f ? bpm : 120.0f;|' B G &
 pids+=($!)
-sabotage beats omxdsp_definitions.h 's|0.5f, 0.75f, 0.3333333333333333f|0.5f, 0.8f, 0.3333333333333333f|' B &
+sabotage beats definitions.h 's|0.5f, 0.75f, 0.3333333333333333f|0.5f, 0.8f, 0.3333333333333333f|' B &
 pids+=($!)
-sabotage beats32 omxdsp_definitions.h 's|0.125f, 0.1875f, 0.08333333333333333f|0.125f, 0.2f, 0.08333333333333333f|' B &
+sabotage beats32 definitions.h 's|0.125f, 0.1875f, 0.08333333333333333f|0.125f, 0.2f, 0.08333333333333333f|' B &
 pids+=($!)
-sabotage attack omxdsp_definitions.h 's|^#define OMX_FX_DUCK_ATTACK_MS 5$|#define OMX_FX_DUCK_ATTACK_MS 6|' F &
+sabotage attack definitions.h 's|^#define OMX_FX_DUCK_ATTACK_MS 5$|#define OMX_FX_DUCK_ATTACK_MS 6|' F &
 pids+=($!)
-sabotage loop fx/omx_delay.h 's|  const float lp = (tape \|\| analog) ? c->loop_pole : 0.0f;|  const float lp = analog ? c->loop_pole : 0.0f;|' C &
+sabotage loop fx/delay.h 's|  const float lp = (tape \|\| analog) ? c->loop_pole : 0.0f;|  const float lp = analog ? c->loop_pole : 0.0f;|' C &
 pids+=($!)
-sabotage wow fx/omx_delay.h 's|  const int wow = tape \&\& c->wow_depth > 0.0f;|  const int wow = 0;|' D &
+sabotage wow fx/delay.h 's|  const int wow = tape \&\& c->wow_depth > 0.0f;|  const int wow = 0;|' D &
 pids+=($!)
-sabotage soft fx/omx_delay.h 's|static inline float omx_fxdelay_soft(float x) { return x / (1.0f + fabsf(x)); }|static inline float omx_fxdelay_soft(float x) { return x; }|' E &
+sabotage soft fx/delay.h 's|static inline float omx_fxdelay_soft(float x) { return x / (1.0f + fabsf(x)); }|static inline float omx_fxdelay_soft(float x) { return x; }|' E &
 pids+=($!)
-sabotage duck fx/omx_delay.h 's|  const int ducked = col \&\& c->duck.depth_db < 0.0f;|  const int ducked = 0;|' F &
+sabotage duck fx/delay.h 's|  const int ducked = col \&\& c->duck.depth_db < 0.0f;|  const int ducked = 0;|' F &
 pids+=($!)
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done

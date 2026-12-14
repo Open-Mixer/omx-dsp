@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The gate's key listen and key tilt (omx_gate.h, omx_gate_instance.h) at each of the nine oracle rates
+// The gate's key listen and key tilt (gate.h, gate_instance.h) at each of the nine oracle rates
 // (OMX_FX_ORACLE_RATES, 32 to 192 kHz). Off and flat are the gate that shipped: its golden digests
 // (gate_instance, gate_knee, gate_keyfilter) do not move. Here:
 //   A  the tilt's magnitude, heard through the listen, is the first-order pair's closed form

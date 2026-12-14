@@ -3,7 +3,7 @@
 
 #include <omx-dsp/mix/bus_sum.h>
 
-/* ---- one source's contribution to a summing bus (mix/omx_bus_sum.h, FreeMixer/omx-dsp#98). At
+/* ---- one source's contribution to a summing bus (mix/bus_sum.h, FreeMixer/omx-dsp#98). At
  * each of the nine oracle rates, a 10 ms block: a settled send into a stereo bus is in × level per
  * leg exactly, and a second send adds to it; a move from 0 to 1 ramps linearly across the block;
  * a hard-left image leaves the right leg alone; a correlated source folded into a mono bus at

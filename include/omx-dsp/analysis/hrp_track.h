@@ -32,7 +32,7 @@
  * Allocation-free, no globals, caller owns the tracker. Never called from the RT callback.
  */
 /**
- * @file omx_hrp_track.h
+ * @file hrp_track.h
  * @brief HRP voice tracking: the same singer, frame after frame.
  */
 #ifndef OMX_DSP_ANALYSIS_HRP_TRACK_H

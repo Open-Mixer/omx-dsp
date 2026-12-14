@@ -8,9 +8,9 @@
 # edited, and a sed that matches nothing is a failure, not a skip.
 #
 #   fbs     src/omx_fbs_detect.c   a candidate's level reads 0.5 dB high
-#   rta     omx_rta.h              the spectrum's Hann gain correction is halved
-#   render  omx_hrp_render.h       a window counts as hot at any positive deviation, not past the step
-#   live    omx_hrp_lv2.h          a band is placed 1 % above the partial it was measured on
+#   rta     rta.h              the spectrum's Hann gain correction is halved
+#   render  hrp_render.h       a window counts as hot at any positive deviation, not past the step
+#   live    hrp_lv2.h          a band is placed 1 % above the partial it was measured on
 #
 # CC, CFLAGS and CONTRACT_INC from the environment (make exports CONTRACT_INC).
 set -euo pipefail

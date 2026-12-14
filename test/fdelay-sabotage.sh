@@ -5,7 +5,7 @@
 # fdelay-sabotage.sh <dir> — the fractional delay line's suite arm, proven able to SEE its own
 # defects (fractional delay line design, moved from the engine's
 # fractional-delay sabotage harness). Each sabotage is applied
-# to a COPY of omx_fdelay.h placed ahead of the real include directory, the suite is built against
+# to a COPY of fdelay.h placed ahead of the real include directory, the suite is built against
 # it and must go red on its fdelay arm:
 #   exact    — §1's exact-copy branch made to flush its result (arm A feeds words below the flush
 #              floor on purpose, so bit-exactness breaks);

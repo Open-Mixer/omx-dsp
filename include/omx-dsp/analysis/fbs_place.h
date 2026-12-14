@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_fbs_place.h — the feedback corrector's PLACEMENT in C: what a confirmed ring becomes.
+ * fbs_place.h — the feedback corrector's PLACEMENT in C: what a confirmed ring becomes.
  *
  * Spec 7.7: omx-fbs carries both pools with the staged fade, and its placement is C, held equal to
  * the console's by a twin test. This is the port of the console's feedback corrector rules (with its
@@ -49,7 +49,7 @@
  * Worker thread only: no allocation, no lock, no I/O, bounded loops over OMX_FBS_PLACE_SLOTS.
  */
 /**
- * @file omx_fbs_place.h
+ * @file fbs_place.h
  * @brief the feedback corrector's PLACEMENT in C: what a confirmed ring becomes.
  */
 #ifndef OMX_DSP_ANALYSIS_FBS_PLACE_H

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_phaser.h
+ * @file phaser.h
  * @brief The native PHASER stage: `N` identical first-order all-pass sections swept in octaves by
  *        one LFO, a feedback path with a unit delay around the chain, and a convex wet/dry.
  *

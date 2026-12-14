@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
-/* ---- the tilt's span (omx_tilt.h): a = 10^(span/40), -span/2 at DC, +span/2 at Nyquist ------ */
+/* ---- the tilt's span (tilt.h): a = 10^(span/40), -span/2 at DC, +span/2 at Nyquist ------ */
 
 static void arm_tilt_span(void) {
   g_arm = "tilt_span";

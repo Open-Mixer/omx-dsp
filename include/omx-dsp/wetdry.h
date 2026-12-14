@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_wetdry.h
+ * @file wetdry.h
  * @brief The convex wet/dry, `y = (1 − mix)·x + mix·w`, and the loop stages' per-sample tail
  *        that flushes each leg's feedback word before it mixes.
  */

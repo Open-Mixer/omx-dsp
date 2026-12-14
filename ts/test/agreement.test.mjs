@@ -52,7 +52,7 @@ describe('the rate grid is the library\'s', () => {
   });
 });
 
-describe('the dB and linear twins agree with omx_units.h', () => {
+describe('the dB and linear twins agree with units.h', () => {
   const LIN = [1e-12, 1e-10, 1e-9, 3e-9, 1e-7, 1e-5, 1e-3, 0.01, 0.1, 0.25, 0.5, 0.7071, 1, 1.5, 2, 10, 1000];
   it('linearToDbFloored is omx_lin_to_db_d for silence, negatives, every floor and loud values', () => {
     const rows = [-240, -120, -100, -60, -20].flatMap((f) => [0, -1, -1e-30, ...LIN].map((x) => [x, 10 ** (f / 20)]));

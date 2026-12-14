@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_balancer_instance.h
+ * @file balancer_instance.h
  * @brief A spectral balancer: four wide bands, measured against a target tone, walked slowly toward it.
  *
  * The mono sum runs through each band's bandpass (BALANCER_BAND_HZ, BALANCER_Q); its power, averaged

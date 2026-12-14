@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
-# transient-perturb.sh — omx_transient.h reads its travels from the generated
-# omxdsp_definitions.h, never a copy (R-094; the design). A PERTURBED header (the slow
+# transient-perturb.sh — transient.h reads its travels from the generated
+# definitions.h, never a copy (R-094; the design). A PERTURBED header (the slow
 # attack's floor moved from its declared value to 20 ms) is written into a directory searched ahead
 # of include/, and test/fx/transient.test.c is built against it: its declared-travel arm must now
 # RECORD a 10 ms slow attack and clamp it to 20 ms. The same source against the real header is the

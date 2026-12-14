@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_biquad.h
+ * @file biquad.h
  * @brief The biquad section (direct form I) and the cascade over a block.
  *
  * Direct form I keeps the raw input and output history as its state, so a coefficient set
@@ -20,7 +20,7 @@
 /**
  * @brief The most sections one cascade carries: the joint budget of the strip EQ (9), the
  *        feedback corrector (6) and HRP at full polyphony (8), plus one spare. OMX_EQ_MAX_BANDS
- *        comes from the generated omxdsp_definitions.h (declared once, in the declarations package).
+ *        comes from the generated definitions.h (declared once, in the declarations package).
  */
 
 /**

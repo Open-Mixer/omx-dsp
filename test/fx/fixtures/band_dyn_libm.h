@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
  * band_dyn_libm.h — the band-dynamics loop as it ran on the libm pair (omx_lin_to_db() and
- * omx_db_to_lin(), one log10f and one powf per sample), frozen verbatim from omx_band_dyn.h at
+ * omx_db_to_lin(), one log10f and one powf per sample), frozen verbatim from band_dyn.h at
  * omx-dsp 0.20 with its words renamed `ref_*`. test/fx/band_dyn_poly.test.c holds the library's
  * libm-free loop to it within the declared bound. Never edit the arithmetic: this file is the
  * reference, not a second implementation.

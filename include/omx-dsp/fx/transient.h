@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_transient.h
+ * @file transient.h
  * @brief The native transient designer: a gain driven by two envelope contrasts, with no threshold.
  *
  * `g_dB = attackDb·min(1, ΔA/REF) + sustainDb·min(1, ΔS/REF) + outputDb` (omx_envdiff_ramp() at

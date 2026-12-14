@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_hrp_place.h — the harmonic resonance processor's PLACEMENT and STEPPING in C: which bands a voice's
+ * hrp_place.h — the harmonic resonance processor's PLACEMENT and STEPPING in C: which bands a voice's
  * per-harmonic gains become, and how far one move takes a band toward its depth.
  *
  * The console placed HRP bands in its own TypeScript (core's harmonicBands, the server planter's stepToward);
  * this is that placement in C, which the console's server calls through its native addon. This library's HRP
- * insert (omx_hrp_lv2.h) keeps its own pass for now: it works in float cut magnitudes over omx_hrp_select's
+ * insert (hrp_lv2.h) keeps its own pass for now: it works in float cut magnitudes over omx_hrp_select's
  * candidates, and it has no range drop, so moving it onto this placement changes what the insert cuts.
  * It has no TypeScript twin: test/analysis/fixtures/hrp_place.vectors is the one vector file, read by the C test and
  * installed (omx-dsp.pc hrpplacevectors) for a consumer that holds its binding to the kernel.
@@ -32,7 +32,7 @@
  * Worker thread or the console's server: no allocation, no lock, no I/O, one pass over the gains plus the cap's.
  */
 /**
- * @file omx_hrp_place.h
+ * @file hrp_place.h
  * @brief the harmonic resonance processor's PLACEMENT and STEPPING in C: which bands a voice's per-harmonic gains become, and how far one move takes a band toward its depth.
  */
 #ifndef OMX_DSP_ANALYSIS_HRP_PLACE_H

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * The gain computer twin: omx_gaincomp_db (omx_gaincomp.h), kept for the console's tests that draw against it;
+ * The gain computer twin: omx_gaincomp_db (gaincomp.h), kept for the console's tests that draw against it;
  * omx_gaincomp_db_shifted and omx_gate_knee have no twin,
  * the static characteristic a dynamics curve draws. The kernel is float; each step here is rounded to float by
  * Math.fround as the kernel rounds it (every operation is one IEEE single operation, and a double result rounded
@@ -13,7 +13,7 @@
 const f = Math.fround;
 
 /** The gain computer's mode: act ABOVE the threshold (comp, limiter), BELOW it (gate, expander), or raise the
- *  signal below it (UPWARD). omx_gaincomp.h's OMX_DYN_ABOVE, OMX_DYN_BELOW and OMX_DYN_UPWARD. */
+ *  signal below it (UPWARD). gaincomp.h's OMX_DYN_ABOVE, OMX_DYN_BELOW and OMX_DYN_UPWARD. */
 export type GaincompMode = 'above' | 'below' | 'upward';
 
 /** The gain computer's parameters, omx_gaincomp_params: each value is narrowed to float as the kernel stores it. */

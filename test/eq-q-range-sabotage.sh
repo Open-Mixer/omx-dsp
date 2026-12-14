@@ -5,7 +5,7 @@
 # eq-q-range-sabotage.sh — the npm twin's EQ_Q_RANGE and EQ_NOTCH_Q_RANGE are read from the
 # declared range at build time, not a copy of their own (omx-dsp#5). Moved the same way on both
 # sides — a sabotaged copy of include/omx-dsp/definitions.h, ahead of the real include
-# directory (omx_eq_lv2_clamp_q, in omx_eq_instance.h, is header-only: no library rebuild needed),
+# directory (omx_eq_lv2_clamp_q, in eq_instance.h, is header-only: no library rebuild needed),
 # and the same move in a scratch copy of ts/src/definitions.ts — the C kernel's clamp moves and the
 # twin-vs-C agreement test (ts/test/agreement.test.mjs) still passes. Left at the committed value on
 # the TypeScript side while the kernel moved — a stale literal, what a hand-typed copy becomes the

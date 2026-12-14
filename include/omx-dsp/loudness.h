@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_loudness.h
+ * @file loudness.h
  * @brief EBU R 128 loudness, as ITU-R BS.1770-4 defines it: the K-weighting, the momentary,
  *        short-term and gated integrated loudness, the loudness range of EBU Tech 3342 and the
  *        ×4 true peak.

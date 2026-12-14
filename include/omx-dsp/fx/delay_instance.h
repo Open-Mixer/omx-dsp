@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_delay_instance.h — the native FX delay as a plugin instance: the shell's core, with no format
- * in it. The core is `omx_delay.h`'s `omx_fx_delay_process` — THE SAME INLINE the console's delay
+ * delay_instance.h — the native FX delay as a plugin instance: the shell's core, with no format
+ * in it. The core is `delay.h`'s `omx_fx_delay_process` — THE SAME INLINE the console's delay
  * stage runs (mix_lane.h step OMX_STAGE_DELAY) — and this file adds no DSP to it. It adds what a
  * host's port model needs and the kernel's atom does not carry:
  *
@@ -37,12 +37,12 @@
  * LATENCY IS ZERO, AND PUBLISHED: the delay IS the effect a host must not compensate away, and the
  * dry path is frame-aligned with the input.
  *
- * Moved from omx-plugins' plugins/omx-delay/omx_delay_instance.h (the caller-ring form), into the
+ * Moved from omx-plugins' plugins/omx-delay/delay_instance.h (the caller-ring form), into the
  * instance face's shape.
  */
 /**
- * @file omx_delay_instance.h
- * @brief the native FX delay as a plugin instance: the shell's core, with no format in it. The core is `omx_delay.h`'s `omx_fx_delay_process` — THE SAME INLINE the console's delay stage runs (mix_lane.h step OMX_STAGE_DELAY) — and this file adds no DSP to it.
+ * @file delay_instance.h
+ * @brief the native FX delay as a plugin instance: the shell's core, with no format in it. The core is `delay.h`'s `omx_fx_delay_process` — THE SAME INLINE the console's delay stage runs (mix_lane.h step OMX_STAGE_DELAY) — and this file adds no DSP to it.
  */
 #ifndef OMX_DSP_FX_DELAY_INSTANCE_H
 #define OMX_DSP_FX_DELAY_INSTANCE_H

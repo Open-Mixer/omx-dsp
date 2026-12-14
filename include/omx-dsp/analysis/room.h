@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_room.h — ROOM ANALYSIS: the transfer curve, the impulse response and its early reflections,
+ * room.h — ROOM ANALYSIS: the transfer curve, the impulse response and its early reflections,
  * RT60 per octave band, the room-mode finder and the narrow cut a confirmed mode proposes. Moved
  * from OpenMixer core's TypeScript (room-transfer.ts, room-impulse.ts, room-rt60.ts, room-modes.ts
  * and room-mode-eq.ts).
  *
  *   transfer   the H1 estimate `Sxy/Pyy` and the coherence `|Sxy|²/(Pxx·Pyy)` per bin of the band,
- *              from the cross-spectrum accumulator of omx_align_fit.h (one accumulation, several
+ *              from the cross-spectrum accumulator of align_fit.h (one accumulation, several
  *              readers), or from one deconvolved impulse response; rendered as dB, unwrapped
  *              degrees and coherence;
  *   impulse    the band's bins under a Hann taper, inverse-transformed: the analytic envelope, its
@@ -30,7 +30,7 @@
  * caller's, sized as each function states), no lock, no global state, no I/O.
  */
 /**
- * @file omx_room.h
+ * @file room.h
  * @brief ROOM ANALYSIS: the transfer curve, the impulse response and its early reflections, RT60 per octave band, the room-mode finder and the narrow cut a confirmed mode proposes. Moved from OpenMixer core's TypeScript (room-transfer.ts, room-impulse.ts, room-rt60.ts, room-modes.ts and room-mode-eq.ts).
  */
 #ifndef OMX_DSP_ANALYSIS_ROOM_H
@@ -99,7 +99,7 @@ typedef struct {
 /**
  * @brief The H1 transfer and coherence of a folded run over a band (core's
  *        `roomTransferAccumulate`).
- * @param a The accumulator (omx_align_fit.h); its reference offset is not read.
+ * @param a The accumulator (align_fit.h); its reference offset is not read.
  * @param min_frames The fewest frames a coherence may be computed from (core's `MIN_FRAMES`).
  * @param low_hz The band's lower edge.
  * @param high_hz The band's upper edge.

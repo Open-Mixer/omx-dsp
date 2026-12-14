@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The multiband compressor's instance oracle (omx_mbcomp_instance.h) at each of the nine oracle rates
+// The multiband compressor's instance oracle (mbcomp_instance.h) at each of the nine oracle rates
 // (OMX_FX_ORACLE_RATES, 32 to 192 kHz), every band count MBC_MIN_BANDS to MBC_MAX_BANDS:
 //   A  with every band bypassed the sum of the LR4 tree is an all-pass: unit magnitude at 50 frequencies
 //      per rate within 0.01 dB, at the come-up corners and at corners spread to the travel's ends;
