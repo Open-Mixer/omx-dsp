@@ -3,7 +3,7 @@
 /**
  * Sorting pass, row V22: READOUT_RATE_HZ, the rate the kernels publish a readout at (50 Hz, the rate they decimate to),
  * is this library's (data/primitives/readout.json), no longer omx-contract's data/primitives.json. The kernels' refs
- * to it resolve unchanged; the consumer read is the C macro OMX_READOUT_RATE_HZ of omxdsp/omxdsp_definitions.h.
+ * to it resolve unchanged; the consumer read is the C macro OMX_READOUT_RATE_HZ of omx-dsp/definitions.h.
  * Golden frozen from omx-contract's data/primitives.json at b89426c.
  */
 import assert from 'node:assert/strict';
@@ -33,7 +33,7 @@ test('the loader returns the item as the old home held it (golden), and the kern
 test('the consumer read: the compiled header gives OMX_READOUT_RATE_HZ = 50', () => {
   const dir = scratchDir('omx-dsp-readout-');
   const src = join(dir, 'read.c');
-  writeFileSync(src, '#include <stdio.h>\n#include <omxdsp/omxdsp_definitions.h>\nint main(void) { printf("%d", (int)OMX_READOUT_RATE_HZ); return 0; }\n');
+  writeFileSync(src, '#include <stdio.h>\n#include <omx-dsp/definitions.h>\nint main(void) { printf("%d", (int)OMX_READOUT_RATE_HZ); return 0; }\n');
   execFileSync('cc', ['-std=c11', '-Wall', '-Werror', `-I${join(HERE, 'include')}`, `-I${join(OC, 'include')}`, '-o', join(dir, 'read'), src]);
   assert.equal(execFileSync(join(dir, 'read'), { encoding: 'utf8' }), String(GOLDEN.READOUT_RATE_HZ.value));
 });

@@ -17,14 +17,14 @@ override_dh_auto_build:
 override_dh_auto_install:
 	npm_config_engine_strict=false dh_auto_install -- PREFIX=/usr LIBDIR=/usr/lib/$(DEB_HOST_MULTIARCH) INCLUDEDIR=/usr/include install-wasm
 
-# The gate and the reader are packages of their own, omx-rt-gate and omx-rta-read: an executable has no
+# The gate and the reader are packages of their own, omx-dsp-rt-gate and omx-dsp-rta-read: an executable has no
 # place in libomxdsp-dev, which is Multi-Arch: same, and only the reader needs JACK. libomxdsp-dev.install
-# takes whole directories (usr/bin, usr/share/man, usr/share/omxdsp), so its dh_install leaves out every
+# takes whole directories (usr/bin, usr/share/man, usr/share/omx-dsp), so its dh_install leaves out every
 # path that names either.
 override_dh_install:
-	dh_install -Nomx-rt-gate -Nomx-rta-read -Nomx-dsp-wasm -Xrt-gate -Xomx-rta-read
-	dh_install -pomx-rt-gate
-	dh_install -pomx-rta-read
+	dh_install -Nomx-dsp-rt-gate -Nomx-dsp-rta-read -Nomx-dsp-wasm -Xrt-gate -Xomx-dsp-rta-read
+	dh_install -pomx-dsp-rt-gate
+	dh_install -pomx-dsp-rta-read
 	dh_install -pomx-dsp-wasm
 
 # The package's check is make check-package (the tests that prove the built library; the sabotage and

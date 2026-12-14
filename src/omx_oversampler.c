@@ -7,7 +7,7 @@
  * input history and emits the output of a sample it saw a whole window ago; that lag is the
  * declared latency. The window is built once per chunk, never shifted per sample.
  */
-#include <omxdsp/omx_oversampler.h>
+#include <omx-dsp/oversampler.h>
 
 #include <string.h>
 

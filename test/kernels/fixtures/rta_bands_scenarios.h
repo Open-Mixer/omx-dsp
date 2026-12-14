@@ -22,9 +22,9 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include <omxdsp/analysis/omx_rta.h>
-#include <omxdsp/analysis/omx_rta_bands.h>
-#include <omxdsp/omx_contract.h>
+#include <omx-dsp/analysis/rta.h>
+#include <omx-dsp/analysis/rta_bands.h>
+#include <omx-dsp/laws.h>
 
 enum rb_kind { RB_SLOPE, RB_TONES, RB_TIERS, RB_QUIET, RB_SILENCE, RB_KINDS };
 static const char *const RB_KIND_NAMES[RB_KINDS] = {"slope", "tones", "tiers", "quiet", "silence"};

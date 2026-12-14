@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-#include <omxdsp/mix/omx_meter.h>
-#include <omxdsp/mix/omx_mix_coef.h>
+#include <omx-dsp/mix/meter.h>
+#include <omx-dsp/mix/coef.h>
 
 /* ---- the meters' measure half (mix/omx_meter.h, FreeMixer/omx-dsp#98). At each of the nine RME
  * rates, one second of a 0.7 sine at 1 kHz with one placed sample of −0.95: the block peak is

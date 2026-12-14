@@ -11,8 +11,8 @@
 #include <stdint.h>
 
 #define OMX_FX_GOLDEN_ORACLE_RATES 1
-#include <omxdsp/fx/omx_fx_face.h>
-#include <omxdsp/omx_width.h>
+#include <omx-dsp/fx/face.h>
+#include <omx-dsp/width.h>
 
 #include "golden.h"
 

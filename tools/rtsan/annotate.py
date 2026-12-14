@@ -7,14 +7,14 @@ Usage: python3 -I tools/rtsan/annotate.py <copy of include/> [--control]
 
 Run by tools/rtsan/rtsan.sh on its scratch copy; never on the tree's own include/ (the script refuses a directory
 that sits beside a .git). Every `static inline` definition of omx_*_{process*,run,run_keyed,block,render,
-render_window,render_network} under <dir>/omxdsp gets `__attribute__((nonblocking))` (the C spelling: clang rejects
+render_window,render_network} under <dir>/omx-dsp gets `__attribute__((nonblocking))` (the C spelling: clang rejects
 `[[clang::nonblocking]]` after `static inline` in C), so clang's -fsanitize=realtime checks every call made while one
 runs. Names holding init, reset, a size or validity query (bytes, floats, _ok, same, finite) or a non-block helper
 (absmax, peak, _db, confidence, config, duty, excess, f0, report, rewind, voice, feed) are skipped: they are set-up or
 reading paths, not the block.
 
 --control plants the positive control the tool's self-test reads: a usleep(1) as the first statement of omx_gate_run
-in <dir>/omxdsp/omx_gate.h. It is planted whether or not the function was marked, so an annotation that marks nothing
+in <dir>/omx-dsp/gate.h. It is planted whether or not the function was marked, so an annotation that marks nothing
 leaves the control unreported and the self-test red.
 
 Prints `annotate: <n> entry points marked` and the sorted names; exit 1 when the directory is not a copy of include/
@@ -79,7 +79,7 @@ def main(argv):
     top = pathlib.Path(args[0]).resolve()
     root = top / 'omxdsp'
     if not root.is_dir():
-        die('%s has no omxdsp/: not a copy of include/' % top)
+        die('%s has no omx-dsp/: not a copy of include/' % top)
     if (top.parent / '.git').exists():
         die('%s sits beside a .git: the tool annotates a scratch copy, never the tree' % top)
     names = annotate(root)

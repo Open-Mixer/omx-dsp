@@ -20,7 +20,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/fx/omx_reverse_render.h>
+#include <omx-dsp/fx/reverse_render.h>
 
 #include "fx_rates.h"
 

@@ -3,7 +3,7 @@
 
 #include <float.h>
 
-#include <omxdsp/mix/omx_automix.h>
+#include <omx-dsp/mix/automix.h>
 
 /* ---- gain-sharing automix in groups (mix/omx_automix.h). At each of the nine oracle rates, the walk
  * as an engine runs it: 64-frame blocks, every member's gain read from the LAST block's powers (the

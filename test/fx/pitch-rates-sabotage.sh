@@ -28,7 +28,7 @@ run() { # $1 = name, $2 = header, $3 = oracle, $4 = link flags, $5 = sed express
   local name=$1 h=$2 oracle=$3 ldflags=$4 expr=$5 dir="$OUT/$1"
   shift 5
   rm -rf "$dir" && mkdir -p "$dir"
-  cp -r "$PKG/include/omxdsp" "$dir/"
+  cp -r "$PKG/include/omx-dsp" "$dir/"
   sed -i "$expr" "$dir/$h"
   if cmp -s "$PKG/include/$h" "$dir/$h"; then
     echo "pitch-rates-sabotage: FAIL — the $name sabotage matched nothing; the line it targets is gone"
@@ -54,12 +54,12 @@ run() { # $1 = name, $2 = header, $3 = oracle, $4 = link flags, $5 = sed express
 }
 
 pids=()
-run declared omxdsp/fx/omx_pitch_instance.h pitch_instance \
+run declared omx-dsp/fx/pitch_instance.h pitch_instance \
   '-Wl,--wrap=malloc,--wrap=calloc,--wrap=realloc,--wrap=free' \
   's|  if (!omx_instance_bind(s, sizeof(\*s), sr)) return 0;|  if (!omx_instance_bind(s, sizeof(*s), sr) \|\| !omx_rate_is_declared(sr)) return 0;|' \
   '32000 Hz: A: the rate is accepted' '64000 Hz: A: the rate is accepted' \
   '128000 Hz: A: the rate is accepted' & pids+=($!)
-run nyquist omxdsp/fx/omx_pitch.h pitch_math '' \
+run nyquist omx-dsp/fx/pitch.h pitch_math '' \
   's|                         OMX_PITCH_PREFILTER_NYQUIST_FRACTION_DOUBLE \* 0.5 \* (double)sr);|                         1.0 * 0.5 * (double)sr);|' \
   "D a tap's centroid is d_min \+ W·u \(samples\) @ 32000 Hz" & pids+=($!)
 failed=0

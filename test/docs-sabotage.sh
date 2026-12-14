@@ -24,7 +24,7 @@
 #   exclude     — the header on the Doxyfile's EXCLUDE line: red, naming the gate's line it replaced;
 #   cond        — the function inside @cond: red, naming the command;
 #   nofile      — the header's @file removed: red, naming the header;
-#   untracked   — an untracked header under include/omxdsp: red, naming it;
+#   untracked   — an untracked header under include/omx-dsp: red, naming it;
 #   nogit       — the copy is no git checkout (its .git removed, GIT_DIR pointed nowhere): red, git ls-files failed;
 #   update      — `make docs-baseline` on the 'new' copy: red, it may only lower, naming the row it refuses;
 #   base-unset  — no DOCS_BASE: red, naming it;
@@ -42,7 +42,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 PKG="$(cd "$HERE/.." && pwd)"
 OUT="${1:?scratch dir}"
 PROBE=omx_docs_sabotage_probe
-HEADER=include/omxdsp/fx/omx_instance_io.h
+HEADER=include/omx-dsp/fx/instance_io.h
 rm -rf "$OUT" && mkdir -p "$OUT"
 
 copy() { # name [probe-doc-block] [probe-tail] — the copy committed on main, a bare clone of it as remote `base`
@@ -143,7 +143,7 @@ check nolog red
 names nolog 'warnings.txt is missing'
 
 copy exclude
-sed -i "s#^EXCLUDE  .*#EXCLUDE = include/omxdsp/omxdsp_definitions.h $HEADER#" "$OUT/exclude/Doxyfile"
+sed -i "s#^EXCLUDE  .*#EXCLUDE = include/omx-dsp/definitions.h $HEADER#" "$OUT/exclude/Doxyfile"
 check exclude red
 names exclude "lacks the gate's line: EXCLUDE"
 
@@ -164,7 +164,7 @@ names nobaseline 'doxygen-baseline.txt is missing'
 
 copy untracked
 probe_row | add_rows "$OUT/untracked"
-printf '/** @file omx_docs_scratch.h\n * @brief A scratch header nobody tracks. */\n' > "$OUT/untracked/include/omxdsp/omx_docs_scratch.h"
+printf '/** @file omx_docs_scratch.h\n * @brief A scratch header nobody tracks. */\n' > "$OUT/untracked/include/omx-dsp/omx_docs_scratch.h"
 check untracked red
 names untracked 'untracked headers' omx_docs_scratch.h
 

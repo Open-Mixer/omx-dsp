@@ -13,8 +13,8 @@
 #include <math.h>
 #include <stdint.h>
 
-#include <omxdsp/omx_band_dyn.h>
-#include <omxdsp/omx_units.h>
+#include <omx-dsp/band_dyn.h>
+#include <omx-dsp/units.h>
 
 static inline float ref_band_dyn_offset_db(const struct omx_gaincomp_params *gc, float level) {
   struct omx_gaincomp_params c = *gc;

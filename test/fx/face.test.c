@@ -17,13 +17,13 @@
 //   F  the served list: every kernel is found by its name and holds a twin here (its hand-written face or
 //      its kernel), nothing allocates and the ledger is clean.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_clipper_instance.h>
-#include <omxdsp/fx/omx_fx_face.h>
-#include <omxdsp/fx/omx_fx_kernels.h>
-#include <omxdsp/fx/omx_trim_instance.h>
-#include <omxdsp/fx/omx_width_instance.h>
-#include <omxdsp/omx_align.h>
-#include <omxdsp/omx_idelay.h>
+#include <omx-dsp/fx/clipper_instance.h>
+#include <omx-dsp/fx/face.h>
+#include <omx-dsp/fx/kernels.h>
+#include <omx-dsp/fx/trim_instance.h>
+#include <omx-dsp/fx/width_instance.h>
+#include <omx-dsp/align.h>
+#include <omx-dsp/idelay.h>
 
 #include "instance_oracle.h"
 #include "instance_no_alloc.h"

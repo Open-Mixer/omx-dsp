@@ -26,7 +26,7 @@
 
 #define OMX_CONTRACT_STORAGE 1
 
-#include <omxdsp/fx/omx_rotary_instance.h>
+#include <omx-dsp/fx/rotary_instance.h>
 
 #include "instance_harness.h"
 

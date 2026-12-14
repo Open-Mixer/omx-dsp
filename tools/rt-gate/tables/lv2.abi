@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
-# lv2.abi — the thread roles of the LV2 ABI, declared once (omx-rt-gate(1)). `--abi lv2` binds the
+# lv2.abi — the thread roles of the LV2 ABI, declared once (omx-dsp-rt-gate(1)). `--abi lv2` binds the
 # plugin side: the functions a unit stores in a `plugin` field are its roots, and a call through a
 # `host` field has that field's role. `--abi lv2:host` binds the host side: the other way round.
 

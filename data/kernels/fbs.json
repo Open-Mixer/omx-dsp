@@ -5,7 +5,7 @@
       "name": "mode",
       "kind": "choice",
       "source": {
-        "impl": "include/omxdsp/analysis/omx_fbs_lv2.h#omx_fbs_lv2_set_mode"
+        "impl": "include/omx-dsp/analysis/fbs_lv2.h#omx_fbs_lv2_set_mode"
       },
       "doc": "cut runs the planted bands on the audio; report keeps the audio bit-exact while the detector and the placement run and the report carries what cut would plant. It comes up at cut: a host with no controller gets the corrector. The integer the shell reads is the id's position.",
       "ids": [
@@ -18,7 +18,7 @@
       "name": "pool",
       "kind": "choice",
       "source": {
-        "impl": "include/omxdsp/analysis/omx_fbs_lv2.h#omx_fbs_lv2_ask_of"
+        "impl": "include/omx-dsp/analysis/fbs_lv2.h#omx_fbs_lv2_ask_of"
       },
       "doc": "Which pool the finds go to: fixed (ring-out: a true notch that never lifts) or live (a rampable bell with the staged release). The integer the shell reads is the id's position, OmxFbsPool's.",
       "ids": [
@@ -609,7 +609,7 @@
           "link": "server/src/feedback-watcher.ts#FEEDBACK_HZ",
           "at": "openmixer@5fd8481123c8b8800e967cb042f18c549d821184"
         },
-        "impl": "include/omxdsp/analysis/omx_fbs_lv2.h#omx_fbs_lv2_init_block"
+        "impl": "include/omx-dsp/analysis/fbs_lv2.h#omx_fbs_lv2_init_block"
       },
       "doc": "The detector's frame rate, in Hz: the cadence the detector gates were tuned at. The live shell's hop is the rate over this.",
       "unit": "Hz",

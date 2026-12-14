@@ -38,7 +38,7 @@ test('every kind names two axes of CURVE_AXES, and every axis unit is a standard
 
 test('the rendered header carries the axes and the kinds', () => {
   // the committed header is held equal to the render by `make definitions-check` (tools/definitions-render.sh)
-  const h = readFileSync(join(HERE, 'include/omxdsp/omx_dsp_vocabulary.h'), 'utf8');
+  const h = readFileSync(join(HERE, 'include/omx-dsp/vocabulary.h'), 'utf8');
   for (const item of ['CURVE_AXES', 'CURVE_KINDS']) {
     for (const [key, w] of Object.entries(GOLDEN[item].words)) {
       const macro = `OMX_${item}_${key.replace(/([A-Z])/g, '_$1').toUpperCase()}`;

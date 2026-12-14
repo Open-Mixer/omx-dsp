@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/fx/omx_delay.h>
+#include <omx-dsp/fx/delay.h>
 
 #include "fx_rates.h"
 

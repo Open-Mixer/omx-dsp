@@ -24,7 +24,7 @@
 //   H  init, resolve (re-engage included) and run allocate nothing: malloc, calloc, realloc and
 //      free are wrapped at link time and counted across the instance's whole life.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_comp_instance.h>
+#include <omx-dsp/fx/comp_instance.h>
 
 /* The key path's come-up values, the controls this oracle predates: self, both edges out, flat, no
  * listen, no hold, linked, no duck, the fixed release. */

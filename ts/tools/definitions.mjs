@@ -8,7 +8,7 @@
  * control travels in TRAVELS.
  *
  * A `{ "ref": NAME }` inside a sheet resolves to NAME in omx-dsp's data when it is one of its scalars, else to
- * the committed include/omxdsp/omxdsp_definitions.h, which is omx-contract's render of the same declarations
+ * the committed include/omx-dsp/definitions.h, which is omx-contract's render of the same declarations
  * (make definitions-check holds it equal), so no value is written twice. The items of data/primitives/ in
  * PRIMITIVES are rendered the same way, a set as its ids in order (the value of each is its position). A derived
  * scalar (`{ derive, of }`) is read from that header too.

@@ -22,7 +22,7 @@
 
 #define OMX_CONTRACT_STORAGE 1
 
-#include <omxdsp/fx/omx_chorus_instance.h>
+#include <omx-dsp/fx/chorus_instance.h>
 
 #include "instance_harness.h"
 

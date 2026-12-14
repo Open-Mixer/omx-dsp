@@ -47,7 +47,7 @@ build_run() { # dir: the suite against <dir>'s include tree; its output in <dir>
 
 # the arms are green on the tree as it is: a sabotage is only red against a green control
 mkdir -p "$OUT/control"
-cp -r "$PKG/include/omxdsp" "$OUT/control/"
+cp -r "$PKG/include/omx-dsp" "$OUT/control/"
 rc=$(build_run "$OUT/control")
 if [ "$rc" -ne 0 ]; then
   echo "automix-sabotage.sh: FAIL — the two arms are red on the unsabotaged tree"
@@ -55,12 +55,12 @@ if [ "$rc" -ne 0 ]; then
   exit 1
 fi
 
-sabotage() { # name header (relative to include/omxdsp) arm sed-expression
+sabotage() { # name header (relative to include/omx-dsp) arm sed-expression
   local name=$1 hdr=$2 arm=$3 expr=$4 d="$OUT/$1${ARM_ID:+.$ARM_ID}" rc n
   mkdir -p "$d"
-  cp -r "$PKG/include/omxdsp" "$d/"
-  sed -i "$expr" "$d/omxdsp/$hdr"
-  if cmp -s "$PKG/include/omxdsp/$hdr" "$d/omxdsp/$hdr"; then
+  cp -r "$PKG/include/omx-dsp" "$d/"
+  sed -i "$expr" "$d/omx-dsp/$hdr"
+  if cmp -s "$PKG/include/omx-dsp/$hdr" "$d/omx-dsp/$hdr"; then
     echo "automix-sabotage.sh: FAIL — sabotage '$name' changed nothing; the line it targets is gone"
     return 1
   fi

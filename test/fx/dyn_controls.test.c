@@ -20,7 +20,7 @@
 //
 // Usage: fx_dyn_controls (exit 0 green, 1 a check failed, 2 the rate floor is missing).
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omx_dyn.h>
+#include <omx-dsp/dyn.h>
 
 #include "fx_rates.h"
 

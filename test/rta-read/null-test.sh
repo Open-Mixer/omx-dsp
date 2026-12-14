@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
-# null-test.sh READER FIXTURE — omx-rta-read only reads, on a private JACK server with the dummy backend (48 kHz, 256):
+# null-test.sh READER FIXTURE — omx-dsp-rta-read only reads, on a private JACK server with the dummy backend (48 kHz, 256):
 #   audio       src -> pass (gain 0.5) -> capture. The capture checks 48000 samples BIT FOR BIT against the
 #               fixture's closed form with the reader absent, and again with the reader watching pass's input (PRE)
 #               and output (POST): both runs have no mismatch, so the reader changed no sample;
@@ -60,7 +60,7 @@ else bad "audio without the reader: $(cat "$S/capa.out")"; fi
 "$R" --post pass:out --pre pass:in --bands 64 --name reader > "$S/lines" 2> "$S/reader.err" &
 RP=$!
 sleep 0.3
-if jack2_name "jackd" "$JACKD" libjackserver.so && jack2_name "omx-rta-read" "$RP" libjack.so; then ok "jack: jack2's, named above"
+if jack2_name "jackd" "$JACKD" libjackserver.so && jack2_name "omx-dsp-rta-read" "$RP" libjack.so; then ok "jack: jack2's, named above"
 else bad "jack: not jack2's (above)"; fi
 pids+=("$RP")
 sleep 1.5
@@ -140,5 +140,5 @@ wait "$R3"; rc=$?
 [ "$rc" -eq 4 ] && ok "ends: a watched port gone, exit 4" || bad "ends: a port gone gave exit $rc ($(cat "$S/r3.err"))"
 
 kill -TERM "$JACKD" 2>/dev/null
-[ "$fail" -eq 0 ] && echo "null-test: omx-rta-read only reads"
+[ "$fail" -eq 0 ] && echo "null-test: omx-dsp-rta-read only reads"
 exit "$fail"

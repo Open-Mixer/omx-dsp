@@ -12,7 +12,7 @@
 #include <math.h>
 #include <stdint.h>
 
-#include <omxdsp/fx/omx_transient_instance.h>
+#include <omx-dsp/fx/transient_instance.h>
 
 #include "golden.h"
 

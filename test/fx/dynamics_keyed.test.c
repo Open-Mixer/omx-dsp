@@ -13,7 +13,7 @@
 //      unity on a quiet leg;
 //   F  the 4x control path delays the audio by OMX_OVS_LATENCY_4X, the latency it reports.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omx_dyn.h>
+#include <omx-dsp/dyn.h>
 
 #include "fx_rates.h"
 

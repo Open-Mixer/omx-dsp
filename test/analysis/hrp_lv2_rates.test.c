@@ -44,7 +44,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <omxdsp/analysis/omx_hrp_lv2.h>
+#include <omx-dsp/analysis/hrp_lv2.h>
 
 #include "analysis_rates.h"
 

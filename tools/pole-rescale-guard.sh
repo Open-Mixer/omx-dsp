@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
 # pole-rescale-guard.sh — a pole quoted at a reference rate reaches the running rate through ONE word,
-# omx_pole_rescale (include/omxdsp/omx_onepole.h, FreeMixer/omx-dsp#133). A `powf(<pole>, <ref> / sr)`
+# omx_pole_rescale (include/omx-dsp/onepole.h, FreeMixer/omx-dsp#133). A `powf(<pole>, <ref> / sr)`
 # anywhere else under the directories named on the command line is a second copy of that law; the
 # delay's tone and the reverb's damping each carried one until the word existed. Part of `make lint`.
 #
@@ -21,14 +21,14 @@ scan() { # <dir>...: every `powf(…, … / sr)` outside the word's own header
 if [ "${1:-}" = --self-test ]; then
   T=$(mktemp -d "${TMPDIR:-/tmp}/pole-rescale-guard.XXXXXX")
   trap 'rm -rf "$T"' EXIT
-  mkdir -p "$T/omxdsp/fx"
+  mkdir -p "$T/omx-dsp/fx"
   printf 'static inline float omx_pole_rescale(float p, float ref, float sr) { return powf(p, ref / sr); }\n' \
-    > "$T/omxdsp/$HOME_FILE"
-  printf 'static inline float f(float p, float sr) { return omx_pole_rescale(p, REF, sr); }\n' > "$T/omxdsp/fx/ok.h"
+    > "$T/omx-dsp/$HOME_FILE"
+  printf 'static inline float f(float p, float sr) { return omx_pole_rescale(p, REF, sr); }\n' > "$T/omx-dsp/fx/ok.h"
   fail=0
   if [ -n "$(scan "$T")" ]; then echo "pole-rescale-guard --self-test: FAIL — the word's own header was named"; fail=1; fi
   printf 'static inline float g(float p, float sr) {\n  return powf(p, OMX_X_REFERENCE_RATE / sr);\n}\n' \
-    > "$T/omxdsp/fx/copy.h"
+    > "$T/omx-dsp/fx/copy.h"
   if ! scan "$T" | grep -q 'fx/copy.h:2:'; then
     echo "pole-rescale-guard --self-test: FAIL — a restored copy of the law was not named"; fail=1
   fi

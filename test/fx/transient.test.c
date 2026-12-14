@@ -6,7 +6,7 @@
 // Closed forms in double; the step closed form is the cascade's negative-binomial CDF on the
 // float32 per-stage poles the kernel runs. `--cost` prints the kernel's ns/sample per rate instead.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_transient.h>
+#include <omx-dsp/fx/transient.h>
 
 #include "fx_rates.h"
 

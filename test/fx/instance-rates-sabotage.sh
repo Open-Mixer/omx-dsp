@@ -25,7 +25,7 @@ run() { # $1 = name, $2 = header, $3 = oracle, $4 = link flags, $5 = sed express
   local name=$1 h=$2 oracle=$3 ldflags=$4 expr=$5 dir="$OUT/$1"
   shift 5
   rm -rf "$dir" && mkdir -p "$dir"
-  cp -r "$PKG/include/omxdsp" "$dir/"
+  cp -r "$PKG/include/omx-dsp" "$dir/"
   sed -i "$expr" "$dir/$h"
   if cmp -s "$PKG/include/$h" "$dir/$h"; then
     echo "instance-rates-sabotage: FAIL — the $name sabotage matched nothing; the line it targets is gone"
@@ -54,18 +54,18 @@ GATE='s|  if (!omx_instance_bind(s, sizeof(\*s), sr)) return 0;|  if (!omx_insta
 pids=()
 for k in drive rotary reverb chorus deesser delay flanger limiter; do
   ld=$WRAP; [ "$k" = rotary ] && ld=''
-  run "$k-declared" "omxdsp/fx/omx_${k}_instance.h" "${k}_instance" "$ld" "$GATE" \
+  run "$k-declared" "omx-dsp/fx/omx_${k}_instance.h" "${k}_instance" "$ld" "$GATE" \
     '32000 Hz: A: the rate is accepted' '64000 Hz: A: the rate is accepted' \
     '128000 Hz: A: the rate is accepted' & pids+=($!)
 done
-run eq-declared omxdsp/fx/omx_eq_instance.h eq_instance "$WRAP" "$GATE" \
+run eq-declared omx-dsp/fx/eq_instance.h eq_instance "$WRAP" "$GATE" \
   '\[E instance face @ 32000 Hz\] init at each of the nine rates' \
   '\[E instance face @ 64000 Hz\] init at each of the nine rates' \
   '\[E instance face @ 128000 Hz\] init at each of the nine rates' & pids+=($!)
 # The two checks it must trip are the ones the cap itself decides: a design at the uncapped centre is held to 0.999
 # Nyquist by omx_eq_design, so the bit-for-bit arm and the clamp arm (the fuzz fix of omx-dsp#250 made the design
 # robust to it, which is why the contract-ledger arm no longer fires).
-run deesser-nyquist omxdsp/fx/omx_deesser_instance.h deesser_instance "$WRAP" \
+run deesser-nyquist omx-dsp/fx/deesser_instance.h deesser_instance "$WRAP" \
   's|OMX_DEESSER_INSTANCE_NYQUIST_FRACTION \* 0.5 \* (double)s->sr|1.0e9|' \
   '32000 Hz: C: setting 2, mode 0: the engaged instance is omx_deess_process on the console'"'"'s atom, bit for bit' '32000 Hz: D: knob 0 at 1e\+30 lands at 16000' & pids+=($!)
 failed=0

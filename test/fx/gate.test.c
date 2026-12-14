@@ -11,7 +11,7 @@
 //      for bit, keyed and self; a key with SELF chosen is no key; disabled is the identity;
 //   D  aliasing: outputs on the inputs, and the key on an output, change nothing.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omx_gate.h>
+#include <omx-dsp/gate.h>
 
 #include "fx_rates.h"
 

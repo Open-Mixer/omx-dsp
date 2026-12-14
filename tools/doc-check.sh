@@ -4,15 +4,15 @@
 #
 # doc-check.sh — what doxygen cannot check: a function's doc block states the contracts its body evaluates.
 #
-# For every `include/omxdsp/*.h`, `include/omxdsp/mix/*.h`, `include/omxdsp/fx/*.h` and `include/omxdsp/analysis/*.h`
+# For every `include/omx-dsp/*.h`, `include/omx-dsp/mix/*.h`, `include/omx-dsp/fx/*.h` and `include/omx-dsp/analysis/*.h`
 # (or the files given as arguments), but
-# include/omxdsp/omxdsp_definitions.h and include/omxdsp/omx_dsp_vocabulary.h, which `omx-contract render` writes from
+# include/omx-dsp/definitions.h and include/omx-dsp/vocabulary.h, which `omx-contract render` writes from
 # data/: a function named omx_*/omxdsp_* whose body evaluates OMX_PRE carries @pre in the `/** … */` block right
 # before it, OMX_POST @post, OMX_INVARIANT @invariant. Doxygen cannot relate a body to its block.
 #
 # The rest is the standard tools' (#82): that every public declaration is documented, with @brief, one @param per
 # parameter and @return, is make docs-check (doxygen, WARN_IF_UNDOCUMENTED and WARN_NO_PARAMDOC against
-# docs/doxygen-baseline.txt); the one `@thread audio|worker|control` tag per function is omx-rt-gate --thread-tags
+# docs/doxygen-baseline.txt); the one `@thread audio|worker|control` tag per function is omx-dsp-rt-gate --thread-tags
 # (make rt-gate-tags, in make test). A function with no block at all is doxygen's to refuse, not this check's.
 #
 # Exit 1 with one line per missing tag. `--self-test` runs the checker over scratch headers: a body that evaluates each
@@ -76,7 +76,7 @@ fi
 
 if [ $# -gt 0 ]; then check "$@"; else
   bash "$0" --self-test
-  set -- "$PKG"/include/omxdsp/*.h "$PKG"/include/omxdsp/mix/*.h "$PKG"/include/omxdsp/fx/*.h "$PKG"/include/omxdsp/analysis/*.h
-  for f; do shift; case "$f" in "$PKG/include/omxdsp/omxdsp_definitions.h"|"$PKG/include/omxdsp/omx_dsp_vocabulary.h") ;; *) set -- "$@" "$f" ;; esac; done
-  check "$@" && echo "doc-check: every function in include/omxdsp states the contracts its body evaluates"
+  set -- "$PKG"/include/omx-dsp/*.h "$PKG"/include/omx-dsp/mix/*.h "$PKG"/include/omx-dsp/fx/*.h "$PKG"/include/omx-dsp/analysis/*.h
+  for f; do shift; case "$f" in "$PKG/include/omx-dsp/definitions.h"|"$PKG/include/omx-dsp/vocabulary.h") ;; *) set -- "$@" "$f" ;; esac; done
+  check "$@" && echo "doc-check: every function in include/omx-dsp states the contracts its body evaluates"
 fi

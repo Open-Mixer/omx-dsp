@@ -12,8 +12,8 @@
  * (omx_drive_shape_block(), what omx_drive_process() runs at 1x) under the instance's own atom, mixed and trimmed as
  * omx_drive_leg_chunk() and omx_drive_process() do. */
 
-#include <omxdsp/fx/omx_drive_instance.h>
-#include <omxdsp/omx_curve.h>
+#include <omx-dsp/fx/drive_instance.h>
+#include <omx-dsp/curve.h>
 
 #define CD_POINTS 129u
 /* The kernel may run libmvec's vector tanhf where the curve runs the scalar one: a few float ULPs of the shaper,

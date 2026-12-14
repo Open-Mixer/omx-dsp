@@ -22,9 +22,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/omxdsp_definitions.h>
-#include <omxdsp/analysis/omx_fbs_lv2.h>
-#include <omxdsp/analysis/omx_hrp_lv2.h>
+#include <omx-dsp/definitions.h>
+#include <omx-dsp/analysis/fbs_lv2.h>
+#include <omx-dsp/analysis/hrp_lv2.h>
 
 static int checks, failures;
 static void check(int ok, const char *arm, const char *what, double got) {

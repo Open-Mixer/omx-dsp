@@ -7,7 +7,7 @@
  *        128 kHz), so O9's rate spread spans all nine (O10 is the de-esser's own battery, out of scope here).
  */
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omx_contract.h>
+#include <omx-dsp/laws.h>
 
 #include <float.h>
 #include <math.h>
@@ -15,8 +15,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/omx_band_dyn.h>
-#include <omxdsp/omx_eq_design.h>
+#include <omx-dsp/band_dyn.h>
+#include <omx-dsp/eq_design.h>
 
 #include "fx_rates.h"
 

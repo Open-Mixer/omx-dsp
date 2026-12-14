@@ -30,8 +30,8 @@
 
 #define OMX_CONTRACT_STORAGE 1
 
-#include <omxdsp/fx/omx_fx_face.h>
-#include <omxdsp/fx/omx_fx_kernels.h>
+#include <omx-dsp/fx/face.h>
+#include <omx-dsp/fx/kernels.h>
 
 #include "instance_harness.h"
 

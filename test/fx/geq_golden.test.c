@@ -17,8 +17,8 @@
 #include <stdint.h>
 #include <stdlib.h>
 
-#include <omxdsp/omx_eq_design.h>
-#include <omxdsp/fx/omx_geq.h>
+#include <omx-dsp/eq_design.h>
+#include <omx-dsp/fx/geq.h>
 
 #include "golden.h"
 

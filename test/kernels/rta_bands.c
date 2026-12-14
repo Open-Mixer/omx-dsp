@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/analysis/omx_rta_bands.h>
+#include <omx-dsp/analysis/rta_bands.h>
 
 #include "fixtures/rta_bands_scenarios.h"
 

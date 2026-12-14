@@ -5,7 +5,7 @@
       "name": "driveDb",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_clipper_instance.h#dr"
+        "impl": "include/omx-dsp/fx/clipper_instance.h#dr"
       },
       "doc": "The gain before the clip, dB. 0 is no push: a signal under the ceiling goes through bit for bit.",
       "travel": {
@@ -21,7 +21,7 @@
       "name": "ceilingDb",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_clipper_instance.h#ce"
+        "impl": "include/omx-dsp/fx/clipper_instance.h#ce"
       },
       "doc": "The ceiling, dBFS: no sample leaves above it.",
       "travel": {
@@ -37,7 +37,7 @@
       "name": "softnessPct",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_clipper_instance.h#so"
+        "impl": "include/omx-dsp/fx/clipper_instance.h#so"
       },
       "doc": "How far under the ceiling the bend starts, percent of CLIPPER_KNEE_SPAN of the ceiling. 0 is a hard clip. Above the knee a sample bends along a hyperbola that leaves the straight line at slope 1 and never reaches the ceiling.",
       "travel": {
@@ -67,7 +67,7 @@
     "CLIPPER_KNEE_SPAN": {
       "kind": "scalar",
       "source": {
-        "impl": "include/omxdsp/omx_clipper.h#omx_clipper_knee"
+        "impl": "include/omx-dsp/clipper.h#omx_clipper_knee"
       },
       "doc": "The share of the ceiling the bend spans at a softness of 100 %: the knee sits at (1 - span x softness) x ceiling, half the ceiling at full softness, 6 dB under it.",
       "unit": "none",

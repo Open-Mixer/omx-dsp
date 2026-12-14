@@ -13,8 +13,8 @@
 //   F  one run cut into blocks of 1, 64, 1024 is the same output, bit for bit;
 //   G  hostile words land inside the travels, the ledger is clean, nothing allocates.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_balancer_instance.h>
-#include <omxdsp/omx_magnitude.h>
+#include <omx-dsp/fx/balancer_instance.h>
+#include <omx-dsp/magnitude.h>
 
 #include "instance_oracle.h"
 #include "instance_no_alloc.h"

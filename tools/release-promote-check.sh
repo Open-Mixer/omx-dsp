@@ -130,16 +130,16 @@ if [ "${1:-}" = --sabotage ]; then
   }
   plant "the rpm build back on the tag" rel "    if: github.ref_type != 'tag' && !inputs.version
     uses: Open-Mixer/.github/.github/workflows/build-rpm.yml" "    uses: Open-Mixer/.github/.github/workflows/build-rpm.yml" 'rpm build runs on a tag'
-  plant "the deb build publishes" rel "      binary-names: libomxdsp-dev omx-rt-gate omx-dsp-contract libomxdsp-view0
-      publish: false" "      binary-names: libomxdsp-dev omx-rt-gate omx-dsp-contract libomxdsp-view0
+  plant "the deb build publishes" rel "      binary-names: libomxdsp-dev omx-dsp-rt-gate omx-dsp-contract libomx-dsp-view0
+      publish: false" "      binary-names: libomxdsp-dev omx-dsp-rt-gate omx-dsp-contract libomx-dsp-view0
       publish: \${{ github.event_name == 'push' }}" 'deb build publishes'
   plant "no promote job" rel "promote-staged.yml@openmixer-v1" "build-rpm.yml@openmixer-v1" 'no promote job calls'
   plant "quick by default" rel "        options: [quick, full]
         default: full" "        options: [quick, full]
         default: quick" "default is not full"
   # the promote job's binary-names, anchored on the line after it (rpm-arch-matrix until #182 removed it, version now)
-  plant "a binary only the deb builds" rel "      binary-names: omx-rt-gate
-      version:" "      binary-names: omx-rt-gate omx-dsp-contract
+  plant "a binary only the deb builds" rel "      binary-names: omx-dsp-rt-gate
+      version:" "      binary-names: omx-dsp-rt-gate omx-dsp-contract
       version:" 'not packages both builds list'
   plant "no on-main step" rel "git merge-base --is-ancestor" "git merge-base" 'commit to main'
   plant "no secrets" rel "      commit: \${{ inputs.commit || '' }}

@@ -216,7 +216,7 @@
     {
       "name": "REVERB_ALGORITHMS",
       "source": {
-        "origin": "omx-dsp e5267a4 include/omxdsp/fx/omx_reverb.h enum omx_reverb_algo; the console engine's reverb algorithm list"
+        "origin": "omx-dsp e5267a4 include/omx-dsp/fx/reverb.h enum omx_reverb_algo; the console engine's reverb algorithm list"
       },
       "value": [
         "room",
@@ -232,7 +232,7 @@
     {
       "name": "REVERB_GATE_ATTACK_MS",
       "source": {
-        "origin": "omx-dsp e5267a4 include/omxdsp/fx/omx_reverb.h OMX_REVERB_GATE_ATTACK_MS; the console engine carries a copy of the same constant until the FX migration"
+        "origin": "omx-dsp e5267a4 include/omx-dsp/fx/reverb.h OMX_REVERB_GATE_ATTACK_MS; the console engine carries a copy of the same constant until the FX migration"
       },
       "value": 1.5,
       "doc": "The gated reverb's gate attack, ms: the time the gate takes to open on a hit.",
@@ -243,7 +243,7 @@
       "name": "REVERB_EARLY_DB_RANGE",
       "since": "3.0.0",
       "source": {
-        "origin": "first declared in omx-dsp data/kernels/reverb.json at d9655862d764, shipped in omx-dsp 0.27.0; implemented at include/omxdsp/fx/omx_reverb_instance.h#early_level"
+        "origin": "first declared in omx-dsp data/kernels/reverb.json at d9655862d764, shipped in omx-dsp 0.27.0; implemented at include/omx-dsp/fx/reverb_instance.h#early_level"
       },
       "value": {
         "min": -60,
@@ -259,7 +259,7 @@
       "name": "REVERB_TAIL_DB_RANGE",
       "since": "3.0.0",
       "source": {
-        "origin": "first declared in omx-dsp data/kernels/reverb.json at d9655862d764, shipped in omx-dsp 0.27.0; implemented at include/omxdsp/fx/omx_reverb_instance.h#tail_level"
+        "origin": "first declared in omx-dsp data/kernels/reverb.json at d9655862d764, shipped in omx-dsp 0.27.0; implemented at include/omx-dsp/fx/reverb_instance.h#tail_level"
       },
       "value": {
         "min": -60,
@@ -275,7 +275,7 @@
       "name": "REVERB_EARLY_SIZE_PCT_RANGE",
       "since": "3.0.0",
       "source": {
-        "origin": "first declared in omx-dsp data/kernels/reverb.json at d9655862d764, shipped in omx-dsp 0.27.0; implemented at include/omxdsp/fx/omx_reverb_instance.h#early_size"
+        "origin": "first declared in omx-dsp data/kernels/reverb.json at d9655862d764, shipped in omx-dsp 0.27.0; implemented at include/omx-dsp/fx/reverb_instance.h#early_size"
       },
       "value": {
         "min": 0,
@@ -291,7 +291,7 @@
       "name": "REVERB_DUCK_DB_RANGE",
       "since": "3.0.0",
       "source": {
-        "origin": "first declared in omx-dsp data/kernels/reverb.json at d9655862d764, shipped in omx-dsp 0.27.0; implemented at include/omxdsp/fx/omx_reverb_instance.h#duck_depth"
+        "origin": "first declared in omx-dsp data/kernels/reverb.json at d9655862d764, shipped in omx-dsp 0.27.0; implemented at include/omx-dsp/fx/reverb_instance.h#duck_depth"
       },
       "value": {
         "min": -24,
@@ -307,7 +307,7 @@
       "name": "REVERB_DUCK_THRESHOLD_DB_RANGE",
       "since": "3.0.0",
       "source": {
-        "origin": "first declared in omx-dsp data/kernels/reverb.json at d9655862d764, shipped in omx-dsp 0.27.0; implemented at include/omxdsp/fx/omx_reverb_instance.h#duck_thr"
+        "origin": "first declared in omx-dsp data/kernels/reverb.json at d9655862d764, shipped in omx-dsp 0.27.0; implemented at include/omx-dsp/fx/reverb_instance.h#duck_thr"
       },
       "value": {
         "min": -60,
@@ -323,7 +323,7 @@
       "name": "REVERB_DUCK_RELEASE_MS_RANGE",
       "since": "3.0.0",
       "source": {
-        "origin": "first declared in omx-dsp data/kernels/reverb.json at d9655862d764, shipped in omx-dsp 0.27.0; implemented at include/omxdsp/fx/omx_reverb_instance.h#duck_rel"
+        "origin": "first declared in omx-dsp data/kernels/reverb.json at d9655862d764, shipped in omx-dsp 0.27.0; implemented at include/omx-dsp/fx/reverb_instance.h#duck_rel"
       },
       "value": {
         "min": 20,
@@ -339,7 +339,7 @@
       "name": "REVERB_WET_DEESSES",
       "since": "3.0.0",
       "source": {
-        "origin": "first declared in omx-dsp data/kernels/reverb.json at d9655862d764, shipped in omx-dsp 0.27.0; implemented at include/omxdsp/fx/omx_reverb_instance.h#deess_on"
+        "origin": "first declared in omx-dsp data/kernels/reverb.json at d9655862d764, shipped in omx-dsp 0.27.0; implemented at include/omx-dsp/fx/reverb_instance.h#deess_on"
       },
       "value": [
         "off",
@@ -356,7 +356,7 @@
       "name": "REVERB_DEESS_FREQ_HZ_RANGE",
       "since": "3.0.0",
       "source": {
-        "origin": "first declared in omx-dsp data/kernels/reverb.json at d9655862d764, shipped in omx-dsp 0.27.0; implemented at include/omxdsp/fx/omx_reverb_instance.h#deess_freq"
+        "origin": "first declared in omx-dsp data/kernels/reverb.json at d9655862d764, shipped in omx-dsp 0.27.0; implemented at include/omx-dsp/fx/reverb_instance.h#deess_freq"
       },
       "value": {
         "min": 2000,
@@ -372,7 +372,7 @@
       "name": "REVERB_DEESS_THRESHOLD_DB_RANGE",
       "since": "3.0.0",
       "source": {
-        "origin": "first declared in omx-dsp data/kernels/reverb.json at d9655862d764, shipped in omx-dsp 0.27.0; implemented at include/omxdsp/fx/omx_reverb_instance.h#deess_thr"
+        "origin": "first declared in omx-dsp data/kernels/reverb.json at d9655862d764, shipped in omx-dsp 0.27.0; implemented at include/omx-dsp/fx/reverb_instance.h#deess_thr"
       },
       "value": {
         "min": -60,
@@ -388,7 +388,7 @@
       "name": "REVERB_EARLY_TAP_MS",
       "since": "3.0.0",
       "source": {
-        "origin": "first declared in omx-dsp data/kernels/reverb.json at d9655862d764, shipped in omx-dsp 0.27.0; implemented at include/omxdsp/fx/omx_reverb_instance.h#OMX_REVERB_INSTANCE_TAP_MS"
+        "origin": "first declared in omx-dsp data/kernels/reverb.json at d9655862d764, shipped in omx-dsp 0.27.0; implemented at include/omx-dsp/fx/reverb_instance.h#OMX_REVERB_INSTANCE_TAP_MS"
       },
       "value": [
         3.1,
@@ -407,7 +407,7 @@
       "name": "REVERB_EARLY_TAP_GAINS",
       "since": "3.0.0",
       "source": {
-        "origin": "first declared in omx-dsp data/kernels/reverb.json at d9655862d764, shipped in omx-dsp 0.27.0; implemented at include/omxdsp/fx/omx_reverb_instance.h#OMX_REVERB_INSTANCE_TAP_GAINS"
+        "origin": "first declared in omx-dsp data/kernels/reverb.json at d9655862d764, shipped in omx-dsp 0.27.0; implemented at include/omx-dsp/fx/reverb_instance.h#OMX_REVERB_INSTANCE_TAP_GAINS"
       },
       "value": [
         0.84,
@@ -426,7 +426,7 @@
       "name": "REVERB_EARLY_SIZE_MIN",
       "since": "3.0.0",
       "source": {
-        "origin": "first declared in omx-dsp data/kernels/reverb.json at d9655862d764, shipped in omx-dsp 0.27.0; implemented at include/omxdsp/fx/omx_reverb_instance.h#early_scale"
+        "origin": "first declared in omx-dsp data/kernels/reverb.json at d9655862d764, shipped in omx-dsp 0.27.0; implemented at include/omx-dsp/fx/reverb_instance.h#early_scale"
       },
       "value": 0.5,
       "unit": "none",
@@ -436,7 +436,7 @@
       "name": "REVERB_EARLY_SIZE_MAX",
       "since": "3.0.0",
       "source": {
-        "origin": "first declared in omx-dsp data/kernels/reverb.json at d9655862d764, shipped in omx-dsp 0.27.0; implemented at include/omxdsp/fx/omx_reverb_instance.h#early_scale"
+        "origin": "first declared in omx-dsp data/kernels/reverb.json at d9655862d764, shipped in omx-dsp 0.27.0; implemented at include/omx-dsp/fx/reverb_instance.h#early_scale"
       },
       "value": 1.5,
       "unit": "none",

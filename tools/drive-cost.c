@@ -20,9 +20,9 @@
  *
  * Usage: drive-cost [quantum=512] [blocks=2000]
  */
-#include <omxdsp/fx/omx_drive.h>
-#include <omxdsp/omx_oversampler.h>
-#include <omxdsp/omxdsp.h>
+#include <omx-dsp/fx/drive.h>
+#include <omx-dsp/oversampler.h>
+#include <omx-dsp/all.h>
 
 #include <math.h>
 #include <stdint.h>

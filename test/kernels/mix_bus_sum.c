@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-#include <omxdsp/mix/omx_bus_sum.h>
+#include <omx-dsp/mix/bus_sum.h>
 
 /* ---- one source's contribution to a summing bus (mix/omx_bus_sum.h, FreeMixer/omx-dsp#98). At
  * each of the nine oracle rates, a 10 ms block: a settled send into a stereo bus is in × level per

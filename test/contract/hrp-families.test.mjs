@@ -3,7 +3,7 @@
 /**
  * The HRP instrument families (#85): the family set INSTRUMENT_FAMILIES (primitives.json) and the search each family implies,
  * HRP_FAMILY_SEARCH. Both are read by omx-dsp (enum OmxHrpFamily and omx_hrp_family_search in
- * include/omxdsp/analysis/omx_hrp_correct.h) and by the console engine's core (INSTRUMENT_FAMILIES in
+ * include/omx-dsp/analysis/hrp_correct.h) and by the console engine's core (INSTRUMENT_FAMILIES in
  * instrument-templates.ts, HRP_FAMILY_SEARCH in hrp.ts). The values below are the ones both sides hold today;
  * a drift in the data turns these red, and moving one moves every render and turns `render --check` red.
  */

@@ -37,7 +37,7 @@
 #define SAMPLES omx_delay_samples
 #define PAIR_APPLY omx_bus_out_delay
 #else
-#include <omxdsp/omx_idelay.h>
+#include <omx-dsp/idelay.h>
 #define PAIR struct omx_idelay_pair
 #define SAMPLES omx_idelay_samples
 #define PAIR_APPLY omx_idelay_pair_apply

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * room.test.c — room analysis (<omxdsp/analysis/omx_room.h>) against closed forms, at the nine RME
+ * room.test.c — room analysis (<omx-dsp/analysis/room.h>) against closed forms, at the nine RME
  * rates on the RTA's own frame size for each rate (analysis_rates.h), with core's declarations
  * from the parity table. Every run is a synthetic room whose answer is known:
  *
@@ -41,7 +41,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <omxdsp/analysis/omx_room.h>
+#include <omx-dsp/analysis/room.h>
 
 #include "analysis_rates.h"
 #include "fixtures/room_ts.h"

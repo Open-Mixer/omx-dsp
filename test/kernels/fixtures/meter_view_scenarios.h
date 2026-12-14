@@ -19,9 +19,9 @@
 #include <math.h>
 #include <stdint.h>
 
-#include <omxdsp/mix/omx_meter.h>
-#include <omxdsp/mix/omx_meter_view.h>
-#include <omxdsp/omx_contract.h>
+#include <omx-dsp/mix/meter.h>
+#include <omx-dsp/mix/meter_view.h>
+#include <omx-dsp/laws.h>
 
 static const float MV_RATES[OMX_ORACLE_FULL_RATES_COUNT] = OMX_ORACLE_FULL_RATES_INIT;
 #define MV_RATES_COUNT OMX_ORACLE_FULL_RATES_COUNT

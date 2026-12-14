@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
-# face-descriptor-check.sh — every kernel the generic face serves (include/omxdsp/fx/omx_fx_kernels.h) carries
+# face-descriptor-check.sh — every kernel the generic face serves (include/omx-dsp/fx/kernels.h) carries
 # a descriptor that is its kernel file, data/kernels/<k>.json: the same controls, by name, in the declared
 # order, of the same kind, with the same range, default and unit, and the same readouts (docs/generic-face.md).
 #
@@ -126,30 +126,30 @@ if [ "${1:-}" = --self-test ]; then
     out="$(check "$s/include" "$s/data" "$s/w" 2>&1)" && { echo "face-descriptor-check self-test: $1 passed" >&2; exit 1; }
     grep -q -- "$2" <<<"$out" || { echo "face-descriptor-check self-test: $1 was NOT named ($2)" >&2; printf '%s\n' "$out" >&2; exit 1; }
   }
-  w="$s/include/omxdsp/omx_width.h"; t="$s/include/omxdsp/omx_trim.h"; c="$s/include/omxdsp/omx_clipper.h"
+  w="$s/include/omx-dsp/width.h"; t="$s/include/omx-dsp/trim.h"; c="$s/include/omx-dsp/clipper.h"
   # Two rows swapped: the width's pseudoMs and bassMonoHz change places.
   awk '/\{"pseudoMs",/ { a = $0; next } /\{"bassMonoHz",/ { print; print b; print a; next } /\{"bassMono",/ { b = $0; next } { print }' \
-    "$HERE/include/omxdsp/omx_width.h" > "$w"
+    "$HERE/include/omx-dsp/width.h" > "$w"
   name "the width's pseudoMs and bassMonoHz swapped" "descriptor: param pseudoMs travel 0 30 12 ms"
-  cp "$HERE/include/omxdsp/omx_width.h" "$w"
+  cp "$HERE/include/omx-dsp/width.h" "$w"
   # A default moved: the trim comes up at 1 dB.
   sed -i '/{"trimDb",/s/(float)OMX_TRIM_RANGE_DEFAULT/1.0f/' "$t"
   name "the trim's default moved to 1 dB" "descriptor: param trimDb travel -24 24 1 dB"
-  cp "$HERE/include/omxdsp/omx_trim.h" "$t"
+  cp "$HERE/include/omx-dsp/trim.h" "$t"
   # A default moved on a kernel with no hand-written face: the alignment comes up at its ceiling, and the output
   # delay's range swapped end for end.
-  al="$s/include/omxdsp/omx_align.h"; id="$s/include/omxdsp/omx_idelay.h"
+  al="$s/include/omx-dsp/align.h"; id="$s/include/omx-dsp/idelay.h"
   awk '/\{"inputAlignDelay",/ { print; getline; sub(/\(float\)OMX_INPUT_ALIGN_DELAY_RANGE_MIN,/, "(float)OMX_INPUT_ALIGN_DELAY_RANGE_MAX,") } { print }' \
-    "$HERE/include/omxdsp/omx_align.h" > "$al"
+    "$HERE/include/omx-dsp/align.h" > "$al"
   name "the alignment's default moved to its ceiling" "descriptor: param inputAlignDelay travel 0 100 100 ms"
-  cp "$HERE/include/omxdsp/omx_align.h" "$al"
+  cp "$HERE/include/omx-dsp/align.h" "$al"
   sed -i '/{"outputDelay",/s/(float)OMX_OUTPUT_DELAY_RANGE_MIN, (float)OMX_OUTPUT_DELAY_RANGE_MAX,/(float)OMX_OUTPUT_DELAY_RANGE_MAX, (float)OMX_OUTPUT_DELAY_RANGE_MIN,/' "$id"
   name "the output delay's range swapped" "descriptor: param outputDelay travel 1000 0 0 ms"
-  cp "$HERE/include/omxdsp/omx_idelay.h" "$id"
+  cp "$HERE/include/omx-dsp/idelay.h" "$id"
   # A unit changed: the clipper's softness in no unit.
   sed -i '/{"softnessPct",/s/OMX_PARAM_UNITS_PERCENT/OMX_PARAM_UNITS_NONE/' "$c"
   name "the clipper's softness unit changed" "descriptor: param softnessPct travel 0 100 0 none"
-  cp "$HERE/include/omxdsp/omx_clipper.h" "$c"
+  cp "$HERE/include/omx-dsp/clipper.h" "$c"
   # This tree's kernel file is the one read: the clipper's readout renamed there must be named.
   sed -i 's/^      "name": "gainReductionDb",$/      "name": "reductionDb",/' "$s/data/kernels/clipper.json"
   name "the clipper's readout renamed in its kernel file" "kernel file: meter reductionDb dB -60 0"

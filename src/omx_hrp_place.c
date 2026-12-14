@@ -7,8 +7,8 @@
  */
 #include <math.h>
 
-#include <omxdsp/analysis/omx_hrp_place.h>
-#include <omxdsp/analysis/omx_place_clamp.h>
+#include <omx-dsp/analysis/hrp_place.h>
+#include <omx-dsp/analysis/place_clamp.h>
 
 /* A number that may take part in the arithmetic: the console's Number.isFinite. */
 static int usable(double v) { return isfinite(v); }

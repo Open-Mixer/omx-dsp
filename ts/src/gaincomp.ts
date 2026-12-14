@@ -6,7 +6,7 @@
  * the static characteristic a dynamics curve draws. The kernel is float; each step here is rounded to float by
  * Math.fround as the kernel rounds it (every operation is one IEEE single operation, and a double result rounded
  * once to single is the single result for +, -, *, / and sqrt), so the twin is the kernel's value, bit for bit,
- * where the kernel is built without contraction (-ffp-contract=off, as omxdsp.pc says). Pinned by
+ * where the kernel is built without contraction (-ffp-contract=off, as omx-dsp.pc says). Pinned by
  * test/agreement.test.mjs.
  */
 

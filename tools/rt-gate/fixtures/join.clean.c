@@ -8,8 +8,8 @@
 // expect: 0
 // without-graphs-red: RT-EXTERNAL omx_oversampler_up at fixtures/join.clean.c:18:3 via run[audio]
 // without-graphs-red: RT-EXTERNAL omx_fbs_push at fixtures/join.clean.c:22:3 via work[worker]
-#include <omxdsp/analysis/omx_fbs_detect.h>
-#include <omxdsp/omx_oversampler.h>
+#include <omx-dsp/analysis/fbs_detect.h>
+#include <omx-dsp/oversampler.h>
 #include "lv2-mini.h"
 struct plug { float *out; struct omx_oversampler os; float up[256]; OmxFbsDetector det; double mags[64]; OmxFbsResult res; };
 static void connect_port(LV2_Handle h, uint32_t port, void *d) { (void)port; ((struct plug *)h)->out = d; }

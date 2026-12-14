@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-#include <omxdsp/mix/omx_key.h>
+#include <omx-dsp/mix/key.h>
 
 /* ---- a dynamics slot's key (mix/omx_key.h). At each of the nine oracle rates, one second of
  * noise on two legs: no key (a NULL key, a NULL buffer) returns NULL and writes nothing; the self

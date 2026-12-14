@@ -21,8 +21,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/omx_contract.h>
-#include <omxdsp/omx_denormal.h>
+#include <omx-dsp/laws.h>
+#include <omx-dsp/denormal.h>
 
 #include "fx_rates.h"
 

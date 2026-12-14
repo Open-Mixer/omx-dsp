@@ -5,7 +5,7 @@
       "name": "amount",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_leveler_instance.h#amt"
+        "impl": "include/omx-dsp/fx/leveler_instance.h#amt"
       },
       "doc": "How hard the leveler works, percent: the one knob. It reads the declared table (LEVELER_AMOUNT_POINTS and the rows beside it) for the threshold, ratio and make-up of the downward slot and the threshold, ratio and largest boost of the upward one, linear between the table's points. 0 is the input, bit for bit, the come-up value.",
       "travel": {
@@ -21,7 +21,7 @@
       "name": "direction",
       "kind": "choice",
       "source": {
-        "impl": "include/omxdsp/fx/omx_leveler_instance.h#dir"
+        "impl": "include/omx-dsp/fx/leveler_instance.h#dir"
       },
       "doc": "Which way the leveler works, in the order of the integer the kernel reads: down, a compressor over the loud passages; up, an upward compressor under the quiet ones (omx_dyn's UPWARD law); both, the two in series, down first. Both comes up.",
       "ids": [
@@ -40,7 +40,7 @@
       "name": "speed",
       "kind": "choice",
       "source": {
-        "impl": "include/omxdsp/fx/omx_leveler_instance.h#spd"
+        "impl": "include/omx-dsp/fx/leveler_instance.h#spd"
       },
       "doc": "How fast the leveler follows, in the order of the integer the kernel reads: slow, medium, fast; each an attack and a release from LEVELER_SPEED_ATTACK_MS and LEVELER_SPEED_RELEASE_MS. Medium comes up.",
       "ids": [
@@ -60,7 +60,7 @@
     "LEVELER_AMOUNT_POINTS": {
       "kind": "list",
       "source": {
-        "impl": "include/omxdsp/fx/omx_leveler_instance.h#OMX_LEVELER_INSTANCE_POINTS"
+        "impl": "include/omx-dsp/fx/leveler_instance.h#OMX_LEVELER_INSTANCE_POINTS"
       },
       "doc": "The amounts the table's rows are written at, percent; between two the leveler reads the rows linearly.",
       "unit": "percent",
@@ -75,7 +75,7 @@
     "LEVELER_DOWN_THRESHOLD_DB": {
       "kind": "list",
       "source": {
-        "impl": "include/omxdsp/fx/omx_leveler_instance.h#OMX_LEVELER_INSTANCE_DOWN_T"
+        "impl": "include/omx-dsp/fx/leveler_instance.h#OMX_LEVELER_INSTANCE_DOWN_T"
       },
       "doc": "The downward slot's threshold at each point of LEVELER_AMOUNT_POINTS, dBFS of the RMS detector.",
       "unit": "dB",
@@ -90,7 +90,7 @@
     "LEVELER_DOWN_RATIO": {
       "kind": "list",
       "source": {
-        "impl": "include/omxdsp/fx/omx_leveler_instance.h#OMX_LEVELER_INSTANCE_DOWN_R"
+        "impl": "include/omx-dsp/fx/leveler_instance.h#OMX_LEVELER_INSTANCE_DOWN_R"
       },
       "doc": "The downward slot's ratio at each point; 1 is no compression.",
       "unit": "none",
@@ -105,7 +105,7 @@
     "LEVELER_DOWN_MAKEUP_DB": {
       "kind": "list",
       "source": {
-        "impl": "include/omxdsp/fx/omx_leveler_instance.h#OMX_LEVELER_INSTANCE_DOWN_M"
+        "impl": "include/omx-dsp/fx/leveler_instance.h#OMX_LEVELER_INSTANCE_DOWN_M"
       },
       "doc": "The downward slot's make-up at each point, dB: part of the reduction a programme above its threshold takes, so the level the operator hears stays near where it was.",
       "unit": "dB",
@@ -120,7 +120,7 @@
     "LEVELER_UP_THRESHOLD_DB": {
       "kind": "list",
       "source": {
-        "impl": "include/omxdsp/fx/omx_leveler_instance.h#OMX_LEVELER_INSTANCE_UP_T"
+        "impl": "include/omx-dsp/fx/leveler_instance.h#OMX_LEVELER_INSTANCE_UP_T"
       },
       "doc": "The upward slot's threshold at each point, dBFS of the RMS detector: what lies below it is raised toward it.",
       "unit": "dB",
@@ -135,7 +135,7 @@
     "LEVELER_UP_RATIO": {
       "kind": "list",
       "source": {
-        "impl": "include/omxdsp/fx/omx_leveler_instance.h#OMX_LEVELER_INSTANCE_UP_R"
+        "impl": "include/omx-dsp/fx/leveler_instance.h#OMX_LEVELER_INSTANCE_UP_R"
       },
       "doc": "The upward slot's ratio at each point; 1 is no lift.",
       "unit": "none",
@@ -150,7 +150,7 @@
     "LEVELER_UP_RANGE_DB": {
       "kind": "list",
       "source": {
-        "impl": "include/omxdsp/fx/omx_leveler_instance.h#OMX_LEVELER_INSTANCE_UP_RANGE"
+        "impl": "include/omx-dsp/fx/leveler_instance.h#OMX_LEVELER_INSTANCE_UP_RANGE"
       },
       "doc": "The upward slot's largest boost at each point, dB, so a pause is never lifted by more than this.",
       "unit": "dB",
@@ -165,7 +165,7 @@
     "LEVELER_SPEED_ATTACK_MS": {
       "kind": "list",
       "source": {
-        "impl": "include/omxdsp/fx/omx_leveler_instance.h#OMX_LEVELER_INSTANCE_ATTACK"
+        "impl": "include/omx-dsp/fx/leveler_instance.h#OMX_LEVELER_INSTANCE_ATTACK"
       },
       "doc": "Each speed's attack, ms: slow, medium, fast.",
       "unit": "ms",
@@ -178,7 +178,7 @@
     "LEVELER_SPEED_RELEASE_MS": {
       "kind": "list",
       "source": {
-        "impl": "include/omxdsp/fx/omx_leveler_instance.h#OMX_LEVELER_INSTANCE_RELEASE"
+        "impl": "include/omx-dsp/fx/leveler_instance.h#OMX_LEVELER_INSTANCE_RELEASE"
       },
       "doc": "Each speed's release, ms: slow, medium, fast.",
       "unit": "ms",
@@ -191,7 +191,7 @@
     "LEVELER_KNEE_DB": {
       "kind": "scalar",
       "source": {
-        "impl": "include/omxdsp/fx/omx_leveler_instance.h#OMX_LEVELER_INSTANCE_KNEE"
+        "impl": "include/omx-dsp/fx/leveler_instance.h#OMX_LEVELER_INSTANCE_KNEE"
       },
       "doc": "Both slots' knee, dB: a leveler never runs hard.",
       "unit": "dB",

@@ -4,7 +4,7 @@
 //
 // eq-defaults-golden.mjs — THE default EQ rule's JavaScript spelling, moved from omx-contract
 // (lib/eq-defaults.mjs and its oracle test/eq-defaults.test.mjs, removed in omx-contract 3.0.0) beside
-// its C spelling, include/omxdsp/omx_eq_defaults.h. It reads the rule's items from data/kernels/eq.json
+// its C spelling, include/omx-dsp/eq_defaults.h. It reads the rule's items from data/kernels/eq.json
 // (EQ_DEFAULT_CENTRES_FOUR_BAND_HZ, ISO_THIRD_OCTAVE_CENTRES_HZ, EQ_CENTRE_SERIES_R20_HZ, EQ_BAND_DEFAULTS,
 // and EQ_FREQ_RANGE, the eq kernel's `freq` travel) and prints the default bands of 1..62 bands, one line
 // per count: `<n> <type>:<centre Hz> ...`, or `<n> none` where the count has no distinct centres.

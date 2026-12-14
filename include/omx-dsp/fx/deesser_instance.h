@@ -1,0 +1,207 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
+ *
+ * omx_deesser_instance.h — the native de-esser as a plugin instance: the shell's core, with no
+ * format in it. The same shape as omx_rotary_instance.h (one C core, N shells): the core is
+ * `omx_deesser.h`'s `omx_deess_process`, THE SAME INLINE the console's de-esser stage runs (the
+ * band-dynamics word, omx_band_dyn.h, with the detector on the band), and this file adds no DSP to
+ * it. It adds what a host's port model needs and the atom does not carry:
+ *
+ *   1. RESOLVE. omx_deesser_instance_resolve() takes the kernel's contract controls in their
+ *      declared order and user units (Hz, octaves, dB, a ratio, dB, ms, ms, the DEESS_MODES
+ *      index), clamps each into its declared travel (DEESS_*_RANGE, omxdsp_definitions.h; a
+ *      non-finite word reads as the declared default) and fills the atom as the console's
+ *      resolve_fx_deess (mixer_rt.c) does: ABOVE, PEAK detection, unity make-up, no oversampling,
+ *      the stage's knee (DEESS_KNEE_DB), the attack and release poles through
+ *      omx_pole_from_time_ms. The detector band is the section the console's controller designs
+ *      (core's `deEsserBandSection`): the cookbook bandpass at the frequency, its Q from the
+ *      width by omx_eq_bandwidth_q, designed by omx_eq_design_f — only when the frequency or the
+ *      width MOVED. The centre is capped at DEESS_NYQUIST_FRACTION of Nyquist: at 32 kHz the
+ *      travel's top is Nyquist itself, and the cap moves no design at a declared rate.
+ *   2. IN -> OUT. The kernel works IN PLACE; run() copies in to out where they differ (they may
+ *      alias) and runs the kernel on out. Identity when bypassed or not ready.
+ *
+ * Re-engaging from bypass keeps the state, as the console's stage does: a disabled de-esser
+ * touches no state word, and it holds no buffered audio to replay. LATENCY IS ZERO at every rate
+ * (omx_deess_latency). The state is plain inline floats; nothing is caller-owned or allocated.
+ *
+ * No mutable globals: every word of state is in the caller's {@link OmxDeesserInstance}.
+ */
+/**
+ * @file omx_deesser_instance.h
+ * @brief the native de-esser as a plugin instance: the shell's core, with no format in it.
+ */
+#ifndef OMX_DSP_FX_DEESSER_INSTANCE_H
+#define OMX_DSP_FX_DEESSER_INSTANCE_H
+
+#include <stdint.h>
+#include <string.h>
+
+#include <omx-dsp/fx/deesser.h>
+#include <omx-dsp/eq_design.h>
+#include <omx-dsp/fx/instance_io.h>
+#include <omx-dsp/param.h>
+
+/** @brief Audio legs in and out: TWO, a stereo pair. */
+#define OMX_DEESSER_INSTANCE_CHANNELS 2
+
+/** The detector band's centre is held under this share of Nyquist (DEESS_NYQUIST_FRACTION). */
+#define OMX_DEESSER_INSTANCE_NYQUIST_FRACTION OMX_DEESS_NYQUIST_FRACTION_DOUBLE
+
+/** Port defaults: the declaration's (DEESS_*_RANGE.default). The mode set declares no default;
+ * the stage comes up at `split`, the set's first member. */
+#define OMX_DEESSER_INSTANCE_FREQ_DEFAULT ((float)OMX_DEESS_FREQ_RANGE_DEFAULT)
+/** @brief The deessWidth port's default, octaves (DEESS_WIDTH_RANGE.default). */
+#define OMX_DEESSER_INSTANCE_WIDTH_DEFAULT ((float)OMX_DEESS_WIDTH_RANGE_DEFAULT)
+/** @brief The deessThreshold port's default, dB (DEESS_THRESHOLD_RANGE.default). */
+#define OMX_DEESSER_INSTANCE_THRESHOLD_DEFAULT ((float)OMX_DEESS_THRESHOLD_RANGE_DEFAULT)
+/** @brief The deessRatio port's default (DEESS_RATIO_RANGE.default). */
+#define OMX_DEESSER_INSTANCE_RATIO_DEFAULT ((float)OMX_DEESS_RATIO_RANGE_DEFAULT)
+/** @brief The deessRange port's default, dB (DEESS_RANGE_RANGE.default). */
+#define OMX_DEESSER_INSTANCE_RANGE_DEFAULT ((float)OMX_DEESS_RANGE_RANGE_DEFAULT)
+/** @brief The deessAttack port's default, ms (DEESS_ATTACK_RANGE.default). */
+#define OMX_DEESSER_INSTANCE_ATTACK_DEFAULT ((float)OMX_DEESS_ATTACK_RANGE_DEFAULT)
+/** @brief The deessRelease port's default, ms (DEESS_RELEASE_RANGE.default). */
+#define OMX_DEESSER_INSTANCE_RELEASE_DEFAULT ((float)OMX_DEESS_RELEASE_RANGE_DEFAULT)
+/** @brief The mode resolve() reads for a deessMode outside the set: `split`, the set's first member. */
+#define OMX_DEESSER_INSTANCE_MODE_DEFAULT OMX_DEESS_SPLIT
+
+/** One instance: the atom the host's ports resolve to and the kernel's inline state. */
+typedef struct {
+  /** The sample rate init bound the instance to, Hz. */
+  float sr;
+  /** The kernel's controls as resolve() last resolved them; run() hands them to the kernel's process. */
+  struct omx_deess atom;
+  /** The kernel's running state, carried from block to block and handed to its process with the atom. */
+  struct omx_deess_state state;
+  /** The clamped frequency and width the band was last designed from; `designed` 0 until the first. */
+  float freq, width; ///< width: the clamped deessWidth, octaves, the band was last designed from.
+  /** Non-zero once resolve() designed the band; resolve() redesigns when it is 0 or the frequency or width moved. */
+  int designed;
+  /** Non-zero once init bound the instance to a usable rate; while zero, resolve() does nothing and run() leaves the output as the input. */
+  int ready;
+} OmxDeesserInstance;
+
+/**
+ * Bind an instance to its rate. Returns 1 when usable, 0 when not (a refused init leaves `ready`
+ * clear and run() is the identity): the rate must be a declared one. Allocates nothing.
+ * @param s The instance; every word of it is written.
+ * @param sr The sample rate, Hz, a declared one.
+ * @return 1 when usable, 0 when not: a rate the console does not declare (the oracle set, 32 to 192 kHz) is refused, `ready` stays clear and run() is the identity.
+ * @thread control
+ */
+static inline int omx_deesser_instance_init(OmxDeesserInstance *s, float sr) {
+  if (!omx_instance_bind(s, sizeof(*s), sr)) return 0;
+  omx_deess_state_init(&s->state);
+  s->sr = sr;
+  s->ready = 1;
+  return 1;
+}
+
+#define OMX_CONTRACT_STAGE "deesser/instance-resolve"
+/**
+ * Resolve the host's control-port values into the kernel's atom for one cycle. `bypass` non-zero
+ * disables the atom. The arguments are the kernel's contract controls, in their declared order and
+ * user units: `deess_freq` (Hz), `deess_width` (octaves), `deess_threshold` (dB), `deess_ratio`,
+ * `deess_range` (dB, an attenuation), `deess_attack` and `deess_release` (ms), each clamped into
+ * its declared travel, a non-finite word reading as the declared default; `deess_mode` is the
+ * DEESS_MODES index, an `enum omx_deess_mode` member (any other value reads as `split`).
+ * @param s The instance; null or not ready leaves it as it is.
+ * @param bypass Non-zero makes run() the identity.
+ * @param deess_freq deessFreq, 2000 to 16000 Hz, default 7000: The detector band's CENTRE, in Hz.
+ * @param deess_width deessWidth, 0.25 to 4 oct, default 1: The band's WIDTH, in OCTAVES around the centre: the edges
+ *        are `f / 2^(w/2)` and `f · 2^(w/2)`, which is what makes the centre the geometric middle at every width.
+ * @param deess_threshold deessThreshold, -60 to 0 dB, default -30: Where reduction starts — the level of the BAND, not
+ *        of the strip, which is why the come-up is so much lower than the compressor's.
+ * @param deess_ratio deessRatio, 1 to 20, default 4: How hard the band is held once it is over the threshold.
+ * @param deess_range deessRange, -24 to 0 dB, default -12: The FLOOR on the reduction, in dB and never positive — the
+ *        deepest cut the stage may reach however loud the sibilant is (`mix_deesser.h`'s clamp).
+ * @param deess_attack deessAttack, 0.1 to 50 ms, default 1: The detector's ATTACK, in ms.
+ * @param deess_release deessRelease, 5 to 500 ms, default 60: The detector's RELEASE, in ms.
+ * @param deess_mode deessMode, the place in split, wideband (0 to 1): The de-esser's modes, in the order of the integer
+ *        the kernel reads: split attenuates the detected band only, wideband the whole signal while the sibilance
+ *        lasts.
+ * @post `atom-meets-the-kernel-preconditions`: the range at most 0 dB, the ratio at least 1, the gain computer
+ *       working above the threshold, the mode split or wideband.
+ * @thread audio
+ */
+static inline void omx_deesser_instance_resolve(OmxDeesserInstance *s, int bypass, float deess_freq,
+                                                float deess_width, float deess_threshold, float deess_ratio,
+                                                float deess_range, float deess_attack, float deess_release,
+                                                int deess_mode) {
+  if (!s || !s->ready) return;
+  /* CONTRACT (omx_contract.h). The atom this leaves behind satisfies every PRE
+   * omx_deess_process states, whatever the host's ports held. */
+  deess_freq = omx_clamp_or(deess_freq, (float)OMX_DEESS_FREQ_RANGE_MIN, (float)OMX_DEESS_FREQ_RANGE_MAX,
+                            OMX_DEESSER_INSTANCE_FREQ_DEFAULT);
+  deess_width = omx_clamp_or(deess_width, (float)OMX_DEESS_WIDTH_RANGE_MIN, (float)OMX_DEESS_WIDTH_RANGE_MAX,
+                             OMX_DEESSER_INSTANCE_WIDTH_DEFAULT);
+  deess_threshold = omx_clamp_or(deess_threshold, (float)OMX_DEESS_THRESHOLD_RANGE_MIN,
+                                 (float)OMX_DEESS_THRESHOLD_RANGE_MAX, OMX_DEESSER_INSTANCE_THRESHOLD_DEFAULT);
+  deess_ratio = omx_clamp_or(deess_ratio, (float)OMX_DEESS_RATIO_RANGE_MIN, (float)OMX_DEESS_RATIO_RANGE_MAX,
+                             OMX_DEESSER_INSTANCE_RATIO_DEFAULT);
+  deess_range = omx_clamp_or(deess_range, (float)OMX_DEESS_RANGE_RANGE_MIN, (float)OMX_DEESS_RANGE_RANGE_MAX,
+                             OMX_DEESSER_INSTANCE_RANGE_DEFAULT);
+  deess_attack = omx_clamp_or(deess_attack, (float)OMX_DEESS_ATTACK_RANGE_MIN,
+                              (float)OMX_DEESS_ATTACK_RANGE_MAX, OMX_DEESSER_INSTANCE_ATTACK_DEFAULT);
+  deess_release = omx_clamp_or(deess_release, (float)OMX_DEESS_RELEASE_RANGE_MIN,
+                               (float)OMX_DEESS_RELEASE_RANGE_MAX, OMX_DEESSER_INSTANCE_RELEASE_DEFAULT);
+  if (deess_mode != OMX_DEESS_SPLIT && deess_mode != OMX_DEESS_WIDEBAND) deess_mode = OMX_DEESSER_INSTANCE_MODE_DEFAULT;
+  struct omx_deess *o = &s->atom;
+  o->enabled = bypass ? 0 : 1;
+  o->mode = deess_mode;
+  o->dyn.enabled = 1;
+  o->dyn.gc.mode = OMX_DYN_ABOVE;
+  o->dyn.detect = OMX_DETECT_PEAK;
+  o->dyn.gc.makeup_lin = 1.0f;
+  o->dyn.ovs_mode = OMX_DYN_OVS_OFF;
+  o->dyn.gc.thresh_db = deess_threshold;
+  o->dyn.gc.ratio = deess_ratio;
+  o->dyn.gc.knee_db = (float)OMX_DEESS_KNEE_DB;
+  o->dyn.gc.range_db = deess_range;
+  o->dyn.attack_ms = deess_attack;
+  o->dyn.attack_coeff = omx_pole_from_time_ms(deess_attack, s->sr);
+  o->dyn.release_coeff = omx_pole_from_time_ms(deess_release, s->sr);
+  if (!s->designed || deess_freq != s->freq || deess_width != s->width) {
+    /* The centre stays off Nyquist (OMX_DEESS_NYQUIST_FRACTION): the travel's 16 kHz is Nyquist at 32 kHz.
+     * At every declared rate it is above the travel's top, so the design there is the knob's. */
+    const double fc = fmin((double)deess_freq, OMX_DEESSER_INSTANCE_NYQUIST_FRACTION * 0.5 * (double)s->sr);
+    const double q = omx_eq_bandwidth_q(fc, (double)deess_width, (double)s->sr);
+    omx_eq_design_f(OMX_EQ_BANDPASS, fc, q, 0.0, (double)s->sr, o->bp_c);
+    s->freq = deess_freq;
+    s->width = deess_width;
+    s->designed = 1;
+  }
+  OMX_POST(o->dyn.gc.range_db <= 0.0f && o->dyn.gc.ratio >= 1.0f && o->dyn.gc.mode == OMX_DYN_ABOVE &&
+               (o->mode == OMX_DEESS_SPLIT || o->mode == OMX_DEESS_WIDEBAND),
+           "atom-meets-the-kernel-preconditions");
+}
+#undef OMX_CONTRACT_STAGE
+
+#define OMX_CONTRACT_STAGE "deesser/instance-run"
+/**
+ * THE AUDIO CALLBACK'S WHOLE SHARE: copy in to out where they differ, run the console's kernel
+ * in place on out. `in_*` and `out_*` may alias. Not ready, or bypassed, is the identity.
+ * @param s The instance; null, not ready or bypassed leaves `out_*` holding `in_*`.
+ * @param in_l The left input, `n` frames.
+ * @param in_r The right input, `n` frames.
+ * @param out_l The left output, `n` frames, may be `in_l`.
+ * @param out_r The right output, `n` frames, may be `in_r`.
+ * @param n The block length, frames; a null port or 0 touches nothing.
+ * @thread audio
+ */
+static inline void omx_deesser_instance_run(OmxDeesserInstance *s, const float *in_l, const float *in_r,
+                                            float *out_l, float *out_r, uint32_t n) {
+  OMX_INSTANCE_RUN_IN_PLACE(s, in_l, in_r, out_l, out_r, n, omx_deess_process(out_l, out_r, n, &s->atom, &s->state));
+}
+#undef OMX_CONTRACT_STAGE
+
+/** The frames of latency the instance introduces: the kernel's, zero at every rate.
+ * @param s The instance.
+ * @return omx_deess_latency() of the atom, 0 at every rate; 0 for a null instance.
+ * @thread audio */
+static inline uint32_t omx_deesser_instance_latency(const OmxDeesserInstance *s) {
+  return s ? (uint32_t)omx_deess_latency(&s->atom) : 0u;
+}
+
+#endif /* OMX_DSP_FX_DEESSER_INSTANCE_H */

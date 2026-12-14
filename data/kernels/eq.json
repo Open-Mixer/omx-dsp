@@ -5,7 +5,7 @@
       "name": "hpfOn",
       "kind": "choice",
       "source": {
-        "impl": "include/omxdsp/fx/omx_eq_instance.h#hon"
+        "impl": "include/omx-dsp/fx/eq_instance.h#hon"
       },
       "doc": "The HPF's switch: off, the filter is not in the EQ's bank at all; on, its one or two Butterworth sections run after the bands. It comes up off, on the console's channel EQ and in omx-dsp's EQ face (see EQ_PASS_FILTER_DEFAULTS).",
       "ids": [
@@ -27,7 +27,7 @@
           "link": "declarations/src/index.ts#HPF_FREQ_RANGE",
           "at": "openmixer@964a798356925f6bc3774459d9904362b9d3f986"
         },
-        "impl": "include/omxdsp/fx/omx_eq_instance.h#hf"
+        "impl": "include/omx-dsp/fx/eq_instance.h#hf"
       },
       "doc": "Where the HPF cutoff can sit (low end); mirrors the drawn low-frequency handle.",
       "travel": {
@@ -42,7 +42,7 @@
       "kind": "choice",
       "global": "FILTER_SLOPES",
       "source": {
-        "impl": "include/omxdsp/fx/omx_eq_instance.h#OMX_EQ_LV2_SLOPE_24"
+        "impl": "include/omx-dsp/fx/eq_instance.h#OMX_EQ_LV2_SLOPE_24"
       },
       "doc": "The pass-filter slopes the EQ offers, in dB per octave: the HPF's slope, and by use the LPF's. The id is the slope: 12 is one maximally flat section, 24 the two-section Butterworth.",
       "ids": [
@@ -55,7 +55,7 @@
       "name": "lpfOn",
       "kind": "choice",
       "source": {
-        "impl": "include/omxdsp/fx/omx_eq_instance.h#lon"
+        "impl": "include/omx-dsp/fx/eq_instance.h#lon"
       },
       "doc": "The LPF's switch: off, the filter is not in the EQ's bank at all; on, its one or two Butterworth sections run after the bands and the HPF. It comes up off, on the console's channel EQ and in omx-dsp's EQ face (see EQ_PASS_FILTER_DEFAULTS).",
       "ids": [
@@ -77,7 +77,7 @@
           "link": "declarations/src/index.ts#LPF_FREQ_RANGE",
           "at": "openmixer@964a798356925f6bc3774459d9904362b9d3f986"
         },
-        "impl": "include/omxdsp/fx/omx_eq_instance.h#lf"
+        "impl": "include/omx-dsp/fx/eq_instance.h#lf"
       },
       "doc": "Where the LPF cutoff can sit (high end).",
       "travel": {
@@ -96,7 +96,7 @@
       "name": "bandType",
       "kind": "choice",
       "source": {
-        "impl": "include/omxdsp/fx/omx_eq_instance.h#OMX_EQ_LV2_ALLPASS2"
+        "impl": "include/omx-dsp/fx/eq_instance.h#OMX_EQ_LV2_ALLPASS2"
       },
       "doc": "The generic EQ band shapes, in the order a picker offers them and in the order of the integer a plugin host sees on a band type port. The id is the name; the position is the value. A bell is the shape a band added by the operator starts as.",
       "ids": [
@@ -126,7 +126,7 @@
           "link": "declarations/src/index.ts#EQ_FREQ_RANGE",
           "at": "openmixer@964a798356925f6bc3774459d9904362b9d3f986"
         },
-        "impl": "include/omxdsp/fx/omx_eq_instance.h#omx_eq_lv2_band_freq_default"
+        "impl": "include/omx-dsp/fx/eq_instance.h#omx_eq_lv2_band_freq_default"
       },
       "doc": "The frequency band a parametric band can be dragged across.",
       "travel": {
@@ -145,7 +145,7 @@
           "link": "declarations/src/index.ts#EQ_GAIN_RANGE",
           "at": "openmixer@964a798356925f6bc3774459d9904362b9d3f986"
         },
-        "impl": "include/omxdsp/fx/omx_eq_instance.h#g"
+        "impl": "include/omx-dsp/fx/eq_instance.h#g"
       },
       "doc": "The parametric-band gain travel, in dB. The ± scalar `clampEqGain` enforces is READ off this (the engine derives its gain limit from `max`), so the bound is stated once and a surface cannot draw a wider knob than the clamp will honour.",
       "travel": {
@@ -164,7 +164,7 @@
           "link": "declarations/src/index.ts#EQ_Q_RANGE",
           "at": "openmixer@964a798356925f6bc3774459d9904362b9d3f986"
         },
-        "impl": "include/omxdsp/fx/omx_eq_instance.h#omx_eq_lv2_clamp_q"
+        "impl": "include/omx-dsp/fx/eq_instance.h#omx_eq_lv2_clamp_q"
       },
       "doc": "The Q (resonance) extent of a parametric band.",
       "travel": {
@@ -183,7 +183,7 @@
           "link": "declarations/src/index.ts#EQ_NOTCH_Q_RANGE",
           "at": "openmixer@964a798356925f6bc3774459d9904362b9d3f986"
         },
-        "impl": "include/omxdsp/fx/omx_eq_instance.h#omx_eq_lv2_clamp_q"
+        "impl": "include/omx-dsp/fx/eq_instance.h#omx_eq_lv2_clamp_q"
       },
       "doc": "The Q extent of a NOTCH band. Wider than EQ_Q_RANGE on purpose (#116, operator decision): an ultra-narrow surgical cut is the notch shape's whole point — the FBS ring-out pool plants dbx-AFS-style ring killers at Q ≈ 116 (~1/80 octave), inaudible on program yet fatal to a single ringing frequency. Gain-carrying shapes stay bounded at EQ_Q_RANGE — a Q-116 bell is a resonator, not an EQ move.",
       "travel": {
@@ -228,9 +228,9 @@
           "link": "declarations/src/index.ts#EQ_MAX_BANDS",
           "at": "openmixer@964a798356925f6bc3774459d9904362b9d3f986"
         },
-        "impl": "include/omxdsp/fx/omx_eq_instance.h#nb"
+        "impl": "include/omx-dsp/fx/eq_instance.h#nb"
       },
-      "doc": "The maximum number of parametric bands a channel EQ may hold — the operator can add up to this many. Rendered into `omxdsp/omxdsp_definitions.h` as `OMX_EQ_MAX_BANDS`, which `omx_biquad.h` reads (the engine's conformance test reads the header): the native lane allocates exactly this many biquad slots per channel and silently clamps above it, so the model, the wire, and the DSP agree by test, not by memory.",
+      "doc": "The maximum number of parametric bands a channel EQ may hold — the operator can add up to this many. Rendered into `omx-dsp/definitions.h` as `OMX_EQ_MAX_BANDS`, which `omx_biquad.h` reads (the engine's conformance test reads the header): the native lane allocates exactly this many biquad slots per channel and silently clamps above it, so the model, the wire, and the DSP agree by test, not by memory.",
       "unit": "none",
       "value": 24
     },
@@ -241,7 +241,7 @@
           "link": "core/src/eq.ts#ISO_THIRD_OCTAVE_CENTRES_HZ",
           "at": "openmixer@964a798356925f6bc3774459d9904362b9d3f986"
         },
-        "impl": "include/omxdsp/fx/omx_geq_instance.h#OMX_GEQ_INSTANCE_CENTRES_HZ"
+        "impl": "include/omx-dsp/fx/geq_instance.h#OMX_GEQ_INSTANCE_CENTRES_HZ"
       },
       "doc": "The standard ISO 266 one-third-octave centre frequencies, 20 Hz–20 kHz (31 bands) — the classic 31-band graphic-EQ layout's centres.",
       "unit": "Hz",
@@ -286,9 +286,9 @@
           "link": "core/src/eq.ts#GEQ_BANDS",
           "at": "openmixer@964a798356925f6bc3774459d9904362b9d3f986"
         },
-        "impl": "include/omxdsp/fx/omx_geq_instance.h#acc"
+        "impl": "include/omx-dsp/fx/geq_instance.h#acc"
       },
-      "doc": "The graphic EQ's section count: DERIVED from ISO_THIRD_OCTAVE_CENTRES_HZ, never a second literal. Rendered into `omxdsp/omxdsp_definitions.h` as `OMX_GEQ_BANDS`, which sizes `mix_geq.h`'s section array — its OWN budget, never a claimant on EQ_MAX_BANDS (roster ruling 3).",
+      "doc": "The graphic EQ's section count: DERIVED from ISO_THIRD_OCTAVE_CENTRES_HZ, never a second literal. Rendered into `omx-dsp/definitions.h` as `OMX_GEQ_BANDS`, which sizes `mix_geq.h`'s section array — its OWN budget, never a claimant on EQ_MAX_BANDS (roster ruling 3).",
       "unit": "none",
       "value": {
         "derive": "count",
@@ -344,7 +344,7 @@
     "EQ_BAND_DEFAULTS": {
       "kind": "sheet",
       "source": {
-        "impl": "include/omxdsp/fx/omx_eq_instance.h#OMX_EQ_LV2_BAND_Q_DEFAULT"
+        "impl": "include/omx-dsp/fx/eq_instance.h#OMX_EQ_LV2_BAND_Q_DEFAULT"
       },
       "doc": "What every band of a fresh EQ comes up at, whatever its type and its strip: flat (0 dB) and Q 1. The band frequencies and types come from the default rule.",
       "value": {
@@ -355,7 +355,7 @@
     "EQ_PASS_FILTER_DEFAULTS": {
       "kind": "sheet",
       "source": {
-        "impl": "include/omxdsp/fx/omx_eq_instance.h#OMX_EQ_LV2_HPF_FREQ_DEFAULT"
+        "impl": "include/omx-dsp/fx/eq_instance.h#OMX_EQ_LV2_HPF_FREQ_DEFAULT"
       },
       "doc": "The corners the high-pass and low-pass filters of a fresh EQ are parked at, whatever the strip. Both come up off.",
       "value": {
@@ -366,7 +366,7 @@
     "EQ_DEFAULT_CENTRES_FOUR_BAND_HZ": {
       "kind": "list",
       "source": {
-        "impl": "include/omxdsp/omx_eq_defaults.h#omx_eq_default_centres"
+        "impl": "include/omx-dsp/eq_defaults.h#omx_eq_default_centres"
       },
       "doc": "The default band centres of a four-band EQ, Hz: ISO 266 preferred values, two to two and a half octaves apart. The default rule gives every other band count its centres from the preferred series; four bands start here.",
       "unit": "Hz",
@@ -380,7 +380,7 @@
     "EQ_CENTRE_SERIES_R20_HZ": {
       "kind": "list",
       "source": {
-        "impl": "include/omxdsp/omx_eq_defaults.h#omx_eq_default_centres"
+        "impl": "include/omx-dsp/eq_defaults.h#omx_eq_default_centres"
       },
       "doc": "The ISO 266 R20 preferred frequencies from 20 Hz to 20 kHz (61 values, sixth-octave spacing): the finer series the default band rule falls back to where R10 (ISO_THIRD_OCTAVE_CENTRES_HZ, 31 values) has too few to give every band its own centre. R10 is a subset of it.",
       "unit": "Hz",
@@ -451,7 +451,7 @@
     "LOWPASS_HANDOVER": {
       "kind": "sheet",
       "source": {
-        "impl": "include/omxdsp/omx_eq_design.h#OMX_EQ_LOWPASS_HANDOVER_Q_HI"
+        "impl": "include/omx-dsp/eq_design.h#OMX_EQ_LOWPASS_HANDOVER_Q_HI"
       },
       "doc": "Where the low-pass section hands its poles over from the matched pair to the prewarped bilinear pair, as fractions of Nyquist, and how that band moves with Q. At `qHi` (1/sqrt(2), the 12 dB Butterworth) the band runs from `loAtHiQ` to `hiAtHiQ`; at `qLo` (0.5412, the low-Q half of the 24 dB Butterworth) and below, from `loAtLoQ` to `hiAtLoQ`; between the two it moves linearly. Above `qHi` the prototype peaks, and the band's end moves down to `hiAtPeakQ` by `qPeak`, held above it. Below the band the low-pass is the matched design unchanged.",
       "value": {
