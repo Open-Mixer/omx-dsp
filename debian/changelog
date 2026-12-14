@@ -1,3 +1,15 @@
+omx-dsp (0.36.0) unstable; urgency=medium
+
+  * the naming standard (omx-contract docs/naming.md): the headers install under
+    include/omx-dsp/, named without the module's words and guarded by their path
+    (omx-dsp/laws.h, omx-dsp/all.h, omx-dsp/definitions.h); the pc files are
+    omx-dsp, omx-dsp-contracts and omx-dsp-tsan; the view library is
+    libomx-dsp-view; the tools are omx-dsp-rt-gate and omx-dsp-rta-read, their
+    packages obsoleting the old names. An incompatible raise: every consumer
+    spells the new names
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Mon, 14 Dec 2026 08:40:48 +0100
+
 omx-dsp (0.35.1) unstable; urgency=medium
 
   * A patch raise: devel carries omx-dsp#225 (the contract ratchet) and
