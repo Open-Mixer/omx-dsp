@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * @file omx_contract.h
+ * @file laws.h
  * @brief PRE / POST / INVARIANT contracts for every DSP primitive and kernel.
  *
  * Compiled only under `OMX_CONTRACTS` (test and bench builds); the release build compiles every
