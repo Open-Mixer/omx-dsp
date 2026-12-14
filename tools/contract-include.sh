@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
-# contract-include.sh — prints the directory whose omxcontract/ holds the omx-contract C header
+# contract-include.sh — prints the directory that holds the omx-contract C header (omx_contract.h)
 # this tree builds against (FreeMixer/omx-dsp#1, #9, #107). The header is never committed here.
 #
 #   1. $OMX_CONTRACT_INC, when set: a scratch render, used by the perturbation arms. Not

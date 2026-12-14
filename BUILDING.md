@@ -321,7 +321,7 @@ pinned anywhere. `tools/contract-include-selftest.sh` (`make checks`) holds the 
 `debian/control` and `omx-dsp.pc.in` to no ceiling; `tools/no-floor-check.sh` (`make checks`, its self-test
 planting six floors) refuses a version floor put back in the packaging, `package.json` or `data/`.
 
-`OMX_CONTRACT_INC=<dir>` names another include directory (one that holds `omxcontract/`) in place of the
+`OMX_CONTRACT_INC=<dir>` names another include directory (one that holds `omx_contract.h`) in place of the
 installed one. The perturbation arms use it, and so can you: render a contract with one value moved
 into a scratch directory, `make test`, and the kernel test that reads that value must go red. A value
 the kernels need is added to its definition in `data/` and the header rendered again; it is never typed
