@@ -4,7 +4,6 @@
     "c": [
       {
         "header": "omx-dsp/definitions.h",
-        "guard": "OMXDSP_DEFINITIONS_H",
         "project": "omx-dsp",
         "banner": [
           "Rendered by `omx-contract render --target c --package omx-dsp` from data/, the definitions of the kernels",

@@ -40,8 +40,8 @@ sh "$OC/tools/install-contract-dir.sh" omx-dsp "$version" "$HERE/data" "$dir" da
 header=omx-dsp/definitions.h
 vocabulary=omx-dsp/vocabulary.h
 [ -z "$check" ] || { [ -f "$HERE/include/$header" ] && [ -f "$HERE/include/$vocabulary" ]; } || { echo "definitions-render: no committed include/$header or include/$vocabulary to check" >&2; exit 2; }
-# the render lands in a scratch directory: the vocabulary header (<package>_vocabulary.h) is written at its root, and
-# is installed with the others under include/omx-dsp/
+# the render lands in a scratch directory, each header at its include path (omx-dsp/definitions.h,
+# omx-dsp/vocabulary.h), as it is installed under include/
 work="$out/render"
 rm -rf "$work"; mkdir -p "$work"
 rc=0
@@ -49,9 +49,9 @@ got="$(cd "$OC" && node bin/omx-contract.mjs render --target c --package omx-dsp
 printf '%s\n' "$got"
 [ "$rc" = 0 ] || exit "$rc"
 # a render of no file is no render: the files' render word must name the header
-grep -Eq ' [1-9][0-9]* files? ' <<<"$got" && [ -f "$work/$header" ] && [ -f "$work/omx_dsp_vocabulary.h" ] || { echo "definitions-render: the render wrote no $header or omx_dsp_vocabulary.h" >&2; exit 2; }
+grep -Eq ' [1-9][0-9]* files? ' <<<"$got" && [ -f "$work/$header" ] && [ -f "$work/$vocabulary" ] || { echo "definitions-render: the render wrote no $header or $vocabulary" >&2; exit 2; }
 differs=0
-for pair in "$header:$header" "omx_dsp_vocabulary.h:$vocabulary"; do
+for pair in "$header:$header" "$vocabulary:$vocabulary"; do
   from="$work/${pair%%:*}" to="$HERE/include/${pair#*:}"
   if [ -n "$check" ]; then
     cmp -s "$from" "$to" || { echo "omx-contract render --check: $to differs" >&2; differs=1; }
