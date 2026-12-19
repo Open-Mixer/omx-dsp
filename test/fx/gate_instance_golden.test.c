@@ -3,7 +3,7 @@
 /*
  * The strip gate instance's golden digests (golden.h): per host block of 1000 frames (not a
  * multiple of OMX_GATE_CHUNK), the ports resolved by value and the block run, as a plugin's `run`
- * does through fx/omx_gate_instance.h; four renders back to back per rate:
+ * does through fx/gate_instance.h; four renders back to back per rate:
  *   1  keyed: threshold -30 dB, the rest at the declared defaults, the key a noise burst over the
  *      stimulus's middle half;
  *   2  the key connected but SELF chosen: threshold -36 dB, ratio 40, range -60 dB, attack 0.1 ms
@@ -23,7 +23,7 @@
 #include <math.h>
 #include <stdint.h>
 
-#include <omxdsp/fx/omx_gate_instance.h>
+#include <omx-dsp/fx/gate_instance.h>
 
 /* The key listen and tilt at their come-up values, the controls this oracle predates: off and flat. */
 #define GATE_KEY_IDLE (int)OMX_GATE_KEY_LISTENS_DEFAULT, (float)OMX_GATE_KEY_TILT_DB_RANGE_DEFAULT

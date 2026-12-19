@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The transient designer's readouts (omx_transient_instance.h, FX-16) at each of the nine oracle rates
+// The transient designer's readouts (transient_instance.h, FX-16) at each of the nine oracle rates
 // (OMX_FX_ORACLE_RATES, 32 to 192 kHz), read one sample at a time:
 //   A  on a held level both contrasts settle to nil, the followers within float rounding of the level:
 //      each readout within its knob's share of the envelope word's rounding bound, |knob|/REF times
@@ -14,7 +14,7 @@
 //      bit, and each readout lies inside its declared range (TRANSIENT_LIMITS' attackDb and sustainDb);
 //   D  a refused instance reads 0; the ledger is clean.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_transient_instance.h>
+#include <omx-dsp/fx/transient_instance.h>
 
 #include "instance_oracle.h"
 

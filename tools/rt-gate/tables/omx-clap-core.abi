@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
-# omx-clap-core.abi — the thread roles of omx-clap-core's embedding API, declared once (omx-rt-gate(1)).
+# omx-clap-core.abi — the thread roles of omx-clap-core's embedding API, declared once (omx-dsp-rt-gate(1)).
 # `--abi omx-clap-core` binds the library side (omx-clap-core: its core and its LV2 adapter), and
 # `--abi omx-clap-core:host` the embedder that hands the library these functions (plugin-hostd, any host
 # of the adapter). There, each function stored into one of these fields is a root of the role named,

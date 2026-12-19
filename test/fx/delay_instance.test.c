@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * delay_instance.test.c — the FX delay instance face (omx_delay_instance.h), every arm at every
+ * delay_instance.test.c — the FX delay instance face (delay_instance.h), every arm at every
  * rate of the nine oracle rates (OMX_FX_ORACLE_RATES, 32 to 192 kHz; the six declared ones are among them):
  *   A  a rate outside the nine is refused and the face is the identity; the published
  *      latency is zero;
@@ -26,7 +26,7 @@
 
 #define OMX_CONTRACT_STORAGE 1
 
-#include <omxdsp/fx/omx_delay_instance.h>
+#include <omx-dsp/fx/delay_instance.h>
 
 /* The colour's come-up values, the controls this oracle predates: free, a quarter, digital, no duck. */
 #define COLOR_IDLE                                                                                    \

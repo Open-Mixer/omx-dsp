@@ -12,7 +12,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 
-#include <omxdsp/fx/omx_limiter.h>
+#include <omx-dsp/fx/limiter.h>
 
 #include "golden.h"
 

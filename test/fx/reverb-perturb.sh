@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Pau Aliagas
 #
 # reverb-perturb.sh — test/fx/reverb.test.c sees omx_pool_take's wrap guard reverted. A SABOTAGED
-# copy of omx_reverb.h puts back the summed bound (`s->next_free + len > s->pool_len`), which a
+# copy of reverb.h puts back the summed bound (`s->next_free + len > s->pool_len`), which a
 # length near UINT32_MAX wraps past, handing out a pointer beyond the pool. Built against it with
 # the tree's own CFLAGS, the oracle must BUILD, RUN TO ITS END and COUNT the revert as a failure of
 # the pool-take arm: a build error or a crash would hide which arm caught it, and depends on the
@@ -21,10 +21,10 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 sabotage() { # name sed-expression arm-line
   local name=$1 expr=$2 arm=$3 d="$OUT/$1"
   mkdir -p "$d"
-  cp -r "$PKG/include/omxdsp" "$d/"
-  sed -i "$expr" "$d/omxdsp/fx/omx_reverb.h"
-  if cmp -s "$PKG/include/omxdsp/fx/omx_reverb.h" "$d/omxdsp/fx/omx_reverb.h"; then
-    echo "reverb-perturb: FAIL — the $name sabotage matched nothing in omx_reverb.h"; exit 1
+  cp -r "$PKG/include/omx-dsp" "$d/"
+  sed -i "$expr" "$d/omx-dsp/fx/reverb.h"
+  if cmp -s "$PKG/include/omx-dsp/fx/reverb.h" "$d/omx-dsp/fx/reverb.h"; then
+    echo "reverb-perturb: FAIL — the $name sabotage matched nothing in reverb.h"; exit 1
   fi
   # shellcheck disable=SC2086 # CFLAGS is a flag list
   if ! $CC -I"$d" -I"$PKG/include" -isystem "$CONTRACT_INC" -I"$PKG/test/fx" $CFLAGS \

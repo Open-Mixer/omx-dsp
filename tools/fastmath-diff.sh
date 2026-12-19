@@ -6,7 +6,7 @@
 #
 #   tools/fastmath-diff.sh CC CFLAGS_PLAIN LIB LIMIT_DBFS MVECFLAGS...
 #
-# Every kernel that routes a per-sample tanhf, log10f or powf through omx_fastmath.h is rendered twice at every
+# Every kernel that routes a per-sample tanhf, log10f or powf through fastmath.h is rendered twice at every
 # declared rate: once on the libm (the build the golden digests are made with, log10f correctly rounded), once
 # with libmvec, from the same source. The output is not bit-identical; this prints, per kernel, the largest
 # sample difference in dB relative to full scale, the reference's peak, and the difference relative to that

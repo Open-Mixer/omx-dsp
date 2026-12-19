@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
 # doppler-sabotage.sh <dir> — the Doppler head's suite arm (test/kernels/doppler.c) sees each
-# defect of its fade and its hand-over. Each sabotage is applied to a COPY of omx_doppler.h placed
+# defect of its fade and its hand-over. Each sabotage is applied to a COPY of doppler.h placed
 # ahead of the real include directory, the suite is built against it and must go red on its doppler
 # arm:
 #   curve    — the head's crossfade weight squared, not linear: the fade law;
@@ -25,10 +25,10 @@ bash "$PKG/tools/kernels-gen.sh" "$OUT" >/dev/null
 
 sabotage() { # name sed-expression
   local name=$1 expr=$2 d="$OUT/$1${ARM_ID:+.$ARM_ID}" rc=0
-  mkdir -p "$d/omxdsp"
-  cp -r "$PKG"/include/omxdsp/. "$d/omxdsp/"
-  sed -i "$expr" "$d/omxdsp/omx_doppler.h"
-  if cmp -s "$PKG/include/omxdsp/omx_doppler.h" "$d/omxdsp/omx_doppler.h"; then
+  mkdir -p "$d/omx-dsp"
+  cp -r "$PKG"/include/omx-dsp/. "$d/omx-dsp/"
+  sed -i "$expr" "$d/omx-dsp/doppler.h"
+  if cmp -s "$PKG/include/omx-dsp/doppler.h" "$d/omx-dsp/doppler.h"; then
     echo "doppler-sabotage.sh: FAIL — sabotage '$name' changed nothing; the line it targets is gone"
     return 1
   fi

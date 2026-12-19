@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-#include <omxdsp/mix/omx_bus_stage.h>
+#include <omx-dsp/mix/bus_stage.h>
 
-/* ---- the bus stages (mix/omx_bus_stage.h, FreeMixer/omx-dsp#185). At each of the nine oracle rates,
+/* ---- the bus stages (mix/bus_stage.h, FreeMixer/omx-dsp#185). At each of the nine oracle rates,
  * a 10 ms block. omx_mix_strip: a settled source is bus + in × gain on each leg exactly; a 0 → 1
  * move ramps linearly across the block and the cursors end on the targets; the sum is linear in
  * its inputs; a mono source passed twice lands the same on both legs; a NaN target mutes the

@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
+# derived from the Makefile and .github/workflows/ci.yml by test-map-make.py (CI protocol rule 2): never edited by hand
+# inputs 5cb1db76e1ec7d234e18955d37035d6c99dc851458ca4e63cc29ebcd0b82a605 Makefile .github/workflows/ci.yml
+shared Makefile .github/workflows/ci.yml .omx/test-select .omx/test-select.in
+shared *.pc.in packaging/** debian/** .github/** .forgejo/** .githooks/** include/** version-sites.txt
+none docs/** *.md LICENSE Doxyfile *.1
+# version: its targets (version) reach no tracked file make can name here: any change selects it
+suite version **
+# test: its targets (test) reach no tracked file make can name here: any change selects it
+suite test **
+# check-package: its targets (check-package) reach no tracked file make can name here: any change selects it
+suite check-package **
+# wasm: its targets (wasm wasm-check wasm-sabotage 2>) reach no tracked file make can name here: any change selects it
+suite wasm **
+# wasm-loader-check: its targets (wasm-loader-check wasm-loader-sabotage 2>) reach no tracked file make can name here: any change selects it
+suite wasm-loader-check **
+# lib: its targets (lib) reach no tracked file make can name here: any change selects it
+suite lib **
+# curve-vectors: its targets (curve-vectors curve-vectors-sabotage) reach no tracked file make can name here: any change selects it
+suite curve-vectors **
+# curve-vectors-wasm: its targets (curve-vectors-wasm curve-vectors-sabotage) reach no tracked file make can name here: any change selects it
+suite curve-vectors-wasm **
+# eq-q-range-sabotage: its targets (eq-q-range-sabotage) reach no tracked file make can name here: any change selects it
+suite eq-q-range-sabotage **
+# definitions-check: its targets (definitions-check) reach no tracked file make can name here: any change selects it
+suite definitions-check **
+# contract-dir: its targets (contract-dir) reach no tracked file make can name here: any change selects it
+suite contract-dir **
+# test-support-install: its targets (test-support-install) reach no tracked file make can name here: any change selects it
+suite test-support-install **
+# eq-defaults-table: its targets (eq-defaults-table) reach no tracked file make can name here: any change selects it
+suite eq-defaults-table **
+# contract-proof: its targets (contract-proof) reach no tracked file make can name here: any change selects it
+suite contract-proof **
+# contract-tests: its targets (contract-tests) reach no tracked file make can name here: any change selects it
+suite contract-tests **
+# units-check: its targets (units-check) reach no tracked file make can name here: any change selects it
+suite units-check **
+# filter-responses-check: its targets (filter-responses-check) reach no tracked file make can name here: any change selects it
+suite filter-responses-check **
+# fuzz: its targets (fuzz) reach no tracked file make can name here: any change selects it
+suite fuzz **
+# fuzz-run: its targets (fuzz-run) reach no tracked file make can name here: any change selects it
+suite fuzz-run **
+# fuzz-sabotage: its targets (fuzz-sabotage) reach no tracked file make can name here: any change selects it
+suite fuzz-sabotage **
+# fuzz-records: its targets (fuzz-records) reach no tracked file make can name here: any change selects it
+suite fuzz-records **
+# fuzz-coverage: its targets (fuzz-coverage) reach no tracked file make can name here: any change selects it
+suite fuzz-coverage **

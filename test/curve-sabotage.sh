@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
 # curve-sabotage.sh <dir> <libomxdsp-contracts.a> — the curve arms (test/kernels/curve.c, curve_drive.c) are not blind. The suite
-# is built against a SABOTAGED COPY of omx_curve.h, placed ahead of the real include directory, once per sabotage,
+# is built against a SABOTAGED COPY of curve.h, placed ahead of the real include directory, once per sabotage,
 # and each build must fail the curve arm:
 #   khz       a kHz term read as 1024 Hz, not 1000;
 #   band-on   a band's switch ignored, so a band switched off is drawn;
@@ -37,12 +37,12 @@ CC="${CC:-cc}"
 CFLAGS="${CFLAGS:--Wall -Wextra -Werror -O2}"
 : "${CONTRACT_INC:=$(sh "$PKG/tools/contract-include.sh")}"   # make exports it
 bash "$PKG/tools/kernels-gen.sh" "$OUT/gen" >/dev/null
-H=omxdsp/omx_curve.h
+H=omx-dsp/curve.h
 
 run() { # $1 = name, $2 = sed expression
   local dir="$OUT/$1${ARM_ID:+.$ARM_ID}"
   rm -rf "$dir" && mkdir -p "$dir"
-  cp -r "$PKG/include/omxdsp" "$dir/"
+  cp -r "$PKG/include/omx-dsp" "$dir/"
   sed -i "$2" "$dir/$H"
   if cmp -s "$PKG/include/$H" "$dir/$H"; then
     echo "curve-sabotage: FAIL — the $1 sabotage matched nothing; the line it targets is gone"

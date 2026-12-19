@@ -20,13 +20,13 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 # The sabotages are independent and run side by side; each is waited for and every one must be seen.
 pids=()
 
-sabotage() { # <name> <header under include/omxdsp> <sed expression> <arm>...
+sabotage() { # <name> <header under include/omx-dsp> <sed expression> <arm>...
   local name="$1" hdr="$2" expr="$3" d="$OUT/$1"
   shift 3
   mkdir -p "$d"
-  cp -r "$PKG/include/omxdsp" "$d/"
-  sed -i "$expr" "$d/omxdsp/$hdr"
-  if cmp -s "$PKG/include/omxdsp/$hdr" "$d/omxdsp/$hdr"; then
+  cp -r "$PKG/include/omx-dsp" "$d/"
+  sed -i "$expr" "$d/omx-dsp/$hdr"
+  if cmp -s "$PKG/include/omx-dsp/$hdr" "$d/omx-dsp/$hdr"; then
     echo "dyn_upward-perturb: FAIL — sabotage '$name' matched nothing in $hdr"; exit 1
   fi
   # shellcheck disable=SC2086 # CFLAGS is a flag list
@@ -42,11 +42,11 @@ sabotage() { # <name> <header under include/omxdsp> <sed expression> <arm>...
   done
 }
 
-sabotage clip omx_dyn.h 's|const float ceil_lin = p->gc.mode == OMX_DYN_UPWARD ? omx_db_to_lin(p->gc.range_db) \* p->gc.makeup_lin : p->gc.makeup_lin;|const float ceil_lin = p->gc.makeup_lin;|' B &
+sabotage clip dyn.h 's|const float ceil_lin = p->gc.mode == OMX_DYN_UPWARD ? omx_db_to_lin(p->gc.range_db) \* p->gc.makeup_lin : p->gc.makeup_lin;|const float ceil_lin = p->gc.makeup_lin;|' B &
 pids+=($!)
-sabotage slope omx_gaincomp.h 's|const float ku = slope \* eu \* eu|const float ku = (1.0f - p->ratio) * eu * eu|' A &
+sabotage slope gaincomp.h 's|const float ku = slope \* eu \* eu|const float ku = (1.0f - p->ratio) * eu * eu|' A &
 pids+=($!)
-sabotage cap omx_gaincomp.h 's|gu = OMX_GC_SEL(lanes, gu > p->range_db, p->range_db, gu);|gu = gu;|' A &
+sabotage cap gaincomp.h 's|gu = OMX_GC_SEL(lanes, gu > p->range_db, p->range_db, gu);|gu = gu;|' A &
 pids+=($!)
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done

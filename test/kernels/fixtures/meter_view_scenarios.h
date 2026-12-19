@@ -19,9 +19,9 @@
 #include <math.h>
 #include <stdint.h>
 
-#include <omxdsp/mix/omx_meter.h>
-#include <omxdsp/mix/omx_meter_view.h>
-#include <omxdsp/omx_contract.h>
+#include <omx-dsp/mix/meter.h>
+#include <omx-dsp/mix/meter_view.h>
+#include <omx-dsp/laws.h>
 
 static const float MV_RATES[OMX_ORACLE_FULL_RATES_COUNT] = OMX_ORACLE_FULL_RATES_INIT;
 #define MV_RATES_COUNT OMX_ORACLE_FULL_RATES_COUNT
@@ -90,7 +90,7 @@ static inline void mv_gr(float sr, uint32_t q, struct mv_reads *r) {
   for (uint32_t s = 0; s + q <= total && r->n < MV_MAX_READS; s += q) {
     const double t = (double)s / (double)sr;
     const double block = (t >= 0.1 && t < 0.15) ? -12.0 : (t >= 0.6 && t < 0.62) ? -4.0 : 0.0;
-    kept = omx_meter_view_decimate(OMX_METER_KINDS_GAIN_REDUCTION, kept, block);
+    kept = omx_meter_view_decimate(OMX_METER_KIND_GAIN_REDUCTION, kept, block);
     since += q;
     if (!mv_read_due(since, sr)) continue;
     const double dt = (double)since / (double)sr;

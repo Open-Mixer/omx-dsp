@@ -23,9 +23,11 @@ import { HERE, UNION, codeOnly, editData, relOf, scratchData, scratchDir } from 
 const GOLDEN = JSON.parse(readFileSync(join(HERE, 'test/contract/golden/fdelay-read-l1.json'), 'utf8'));
 const FILE = 'data/primitives/fdelay-read-l1-norm.json';
 
-/** omx-contract's standard words this library may read (ruled standard: PARAM_* V21, the two rate lists V25 Q5). */
+/** omx-contract's standard words this library may read (ruled standard: PARAM_* V21, the two rate lists V25 Q5, the
+ *  meter domain's one word list 2026-12-04, which meter_view.h expands and make meter-words-check holds). */
 const STANDARD_ITEMS = ['STANDARD_SAMPLE_RATES', 'STANDARD_QUANTA', 'PARAM_SCALES', 'PARAM_UNITS', 'PARAM_UNIT_DIMENSIONS',
-  'PARAM_UNIT_SCOPES', 'PARAM_UNITS_CLAP_ENCODED', 'PARAM_MEANINGS', 'PARAM_FILTER_RESPONSES'];
+  'PARAM_UNIT_SCOPES', 'PARAM_UNITS_CLAP_ENCODED', 'PARAM_MEANINGS', 'PARAM_FILTER_RESPONSES',
+  'METER_KINDS', 'METER_MEASUREMENTS'];
 /** Their C spellings: each item's OMX_ stem, and OMX_DECLARED_RATES, omx-contract's render of STANDARD_SAMPLE_RATES. */
 const STANDARD_C = new RegExp(`^OMX_(${[...STANDARD_ITEMS, 'DECLARED_RATE'].join('|')})(_[A-Z0-9_]*)?S?$|_H$`);
 /** The derivations that are arithmetic on this library's own values, not a kernel's closed form. */
@@ -70,9 +72,9 @@ function strayRefs(dataDir) {
   return found;
 }
 
-/** omx-contract's C identifiers (its installed headers, comments left out). */
+/** omx-contract's C identifiers (its installed headers under include/omx-contract/, comments left out). */
 const ocIdentifiers = () => {
-  const dir = join(OC, 'include/omxcontract');
+  const dir = join(OC, 'include', 'omx-contract');
   const ids = new Set();
   for (const f of readdirSync(dir)) {
     if (f.endsWith('.h')) for (const m of codeOnly(readFileSync(join(dir, f), 'utf8')).matchAll(/\b(?:OMX|omx)_[A-Za-z0-9_]+\b/g)) ids.add(m[0]);
@@ -107,7 +109,7 @@ function strayIdentifiers(sources) {
 }
 
 /**
- * The C read of this library's data (a data/ of kernels/ and primitives/): omxdsp_definitions.h rendered from it as
+ * The C read of this library's data (a data/ of kernels/ and primitives/): definitions.h rendered from it as
  * tools/definitions-render.sh renders the committed one (both packages installed into one contract directory, then
  * omx-contract's command renders omx-dsp's items), compiled with the kernel; the declared Λ and the kernel's own
  * worst L1 at the declared read order.
@@ -123,7 +125,7 @@ function compiledRead(dspData) {
     '--out', join(dir, 'include')], { cwd: OC, stdio: ['ignore', 'ignore', 'inherit'] });
   const src = join(dir, 'read.c');
   writeFileSync(src, `#include <stdio.h>
-#include <omxdsp/omxdsp_definitions.h>
+#include <omx-dsp/definitions.h>
 #include "fixtures/fdelay_read_l1.h"
 int main(void) {
   printf("%d %.9g %.9g\\n", OMX_FDELAY_MOD_READ_ORDER, OMX_FDELAY_READ_L1_NORM_DOUBLE, omx_test_fdelay_read_l1(OMX_FDELAY_MOD_READ_ORDER));

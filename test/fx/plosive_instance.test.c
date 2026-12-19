@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The plosive tamer's instance oracle (omx_plosive_instance.h, the FX-13 design's oracle table) at each
+// The plosive tamer's instance oracle (plosive_instance.h, the FX-13 design's oracle table) at each
 // of the nine oracle rates (OMX_FX_ORACLE_RATES, 32 to 192 kHz), on a synthetic corpus whose expected
 // values have closed forms: a vowel (140 Hz harmonics through two formants), t bursts (noise through a
 // 2 to 8 kHz band, 1 ms rise, 15 ms decay, +30 dB over the vowel's band) and p pops (a 60 Hz
@@ -28,7 +28,7 @@
 //   J  the band's top edge is held under PLOSIVE_BAND_EDGE_FRACTION of the rate: the section is the
 //      bandpass designed from the held edges, written out here.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_plosive_instance.h>
+#include <omx-dsp/fx/plosive_instance.h>
 
 #include "instance_oracle.h"
 

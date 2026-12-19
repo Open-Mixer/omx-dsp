@@ -5,7 +5,7 @@
 # fdelay-sabotage.sh <dir> — the fractional delay line's suite arm, proven able to SEE its own
 # defects (fractional delay line design, moved from the engine's
 # fractional-delay sabotage harness). Each sabotage is applied
-# to a COPY of omx_fdelay.h placed ahead of the real include directory, the suite is built against
+# to a COPY of fdelay.h placed ahead of the real include directory, the suite is built against
 # it and must go red on its fdelay arm:
 #   exact    — §1's exact-copy branch made to flush its result (arm A feeds words below the flush
 #              floor on purpose, so bit-exactness breaks);
@@ -29,10 +29,10 @@ bash "$PKG/tools/kernels-gen.sh" "$OUT" >/dev/null
 
 sabotage() { # name sed-expression
   local name=$1 expr=$2 d="$OUT/$1${ARM_ID:+.$ARM_ID}" rc=0
-  mkdir -p "$d/omxdsp"
-  cp -r "$PKG"/include/omxdsp/. "$d/omxdsp/"
-  sed -i "$expr" "$d/omxdsp/omx_fdelay.h"
-  if cmp -s "$PKG/include/omxdsp/omx_fdelay.h" "$d/omxdsp/omx_fdelay.h"; then
+  mkdir -p "$d/omx-dsp"
+  cp -r "$PKG"/include/omx-dsp/. "$d/omx-dsp/"
+  sed -i "$expr" "$d/omx-dsp/fdelay.h"
+  if cmp -s "$PKG/include/omx-dsp/fdelay.h" "$d/omx-dsp/fdelay.h"; then
     echo "fdelay-sabotage.sh: FAIL — sabotage '$name' changed nothing; the kernel line it targets is gone"
     return 1
   fi

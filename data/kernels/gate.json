@@ -159,7 +159,7 @@
       "name": "keyListen",
       "kind": "choice",
       "source": {
-        "impl": "include/omxdsp/fx/omx_gate_instance.h#listen_on"
+        "impl": "include/omx-dsp/fx/gate_instance.h#listen_on"
       },
       "doc": "While on, the outputs carry what the gate's detector reads: the key (the sidechain, or the gate's own mono sum) after the key filter and the tilt on both outputs, or, for a self-keyed gate with no key filter and a flat tilt, each input leg on its own output, since the detector then reads the legs. The gate keeps running underneath. It comes up off.",
       "ids": [
@@ -176,7 +176,7 @@
       "name": "keyTiltDb",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_gate_instance.h#tilt_slope"
+        "impl": "include/omx-dsp/fx/gate_instance.h#tilt_slope"
       },
       "doc": "The key's tilt, in dB per octave at KEY_TILT_PIVOT_HZ, after the key filter: positive lets the gate open on a brighter key (a tom, a snare) and stay shut on the low end, negative the other way (omx_tilt, the compressor's key tilt). 0 is flat, the come-up value, bit for bit.",
       "travel": {
@@ -211,13 +211,13 @@
           "link": "core/src/strip-dynamics-limits.ts#GATE_LIMITS",
           "at": "openmixer@964a798356925f6bc3774459d9904362b9d3f986"
         },
-        "impl": "include/omxdsp/fx/omx_gate_instance.h#omx_gate_instance_init"
+        "impl": "include/omx-dsp/fx/gate_instance.h#omx_gate_instance_init"
       },
       "doc": "The legal range of each gate field (engineering units). The widget clamps drags to these, `normalizeGate` enforces them, the row's codec refuses by them and the travel sheet publishes them — one source of truth. `rangeDb` reaches GATE_RANGE_FLOOR_DB, shown as \"−∞\" in readouts (a gate fully closed is silence)."
     },
     "GATE_KEY_LIMITS": {
       "source": {
-        "impl": "include/omxdsp/fx/omx_gate_instance.h#omx_gate_instance_init"
+        "impl": "include/omx-dsp/fx/gate_instance.h#omx_gate_instance_init"
       },
       "doc": "The travel of each edge of the keyed gate's detector filter, 0 (off) up to 20 kHz in whole Hz, as the console's `/channel/{kind}/{index}/gate/key` row serves them (the console's GATE_KEY_LIMITS). A property of the detector filter, not of any desk: no come-up value is declared."
     }

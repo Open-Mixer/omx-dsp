@@ -13,8 +13,8 @@
  */
 #include <stdint.h>
 
-#include <omxdsp/fx/omx_eq_instance.h>
-#include <omxdsp/fx/omx_trim_instance.h>
+#include <omx-dsp/fx/eq_instance.h>
+#include <omx-dsp/fx/trim_instance.h>
 
 #include "golden.h"
 #include "strip_input_script.h"

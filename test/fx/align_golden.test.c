@@ -21,9 +21,9 @@
  *      -o build/fx_align_golden_engine test/fx/align_golden.test.c build/libomxdsp.a -lm
  *   build/fx_align_golden_engine --write > test/golden/align.sha256
  *
- *   make test-fx                     compare omx_align.h with them
+ *   make test-fx                     compare align.h with them
  *
- * The 32, 64 and 128 kHz lines were added later by omx_align.h itself (`--write`), with the six
+ * The 32, 64 and 128 kHz lines were added later by align.h itself (`--write`), with the six
  * the engine wrote unchanged.
  */
 #include <math.h>
@@ -34,7 +34,7 @@
 #ifdef OMX_ALIGN_ENGINE_COPY
 #include "mix_dsp.h"
 #else
-#include <omxdsp/omx_align.h>
+#include <omx-dsp/align.h>
 #endif
 
 #define OMX_FX_GOLDEN_ORACLE_RATES 1 /* held at the nine oracle rates */

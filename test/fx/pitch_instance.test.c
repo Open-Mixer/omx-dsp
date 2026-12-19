@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * pitch_instance.test.c — the pitch shifter instance core (omx_pitch_instance.h), every arm at
+ * pitch_instance.test.c — the pitch shifter instance core (pitch_instance.h), every arm at
  * each of the nine oracle rates (OMX_FX_ORACLE_RATES, 32 to 192 kHz; the declared rates are six of them):
  *   A  a refused init (no rate, a rate outside the nine) is the identity; each of the nine rates
  *      is accepted, its window inside the instance's own rings; a refused, a fresh and a bypassed
@@ -30,7 +30,7 @@
 
 #define OMX_CONTRACT_STORAGE 1
 
-#include <omxdsp/fx/omx_pitch_instance.h>
+#include <omx-dsp/fx/pitch_instance.h>
 
 #include "instance_harness.h"
 

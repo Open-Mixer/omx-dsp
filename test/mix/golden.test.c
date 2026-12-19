@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * The golden digests of the mix module (include/omxdsp/mix/, FreeMixer/omx-dsp#98): hashed per
+ * The golden digests of the mix module (include/omx-dsp/mix/, FreeMixer/omx-dsp#98): hashed per
  * kernel and per rate at the nine oracle rates and compared with test/golden/mix.sha256.
  *
  *   make test-mix                     compare
@@ -59,7 +59,7 @@
  *                0.5, NaN) in its four arguments
  *   lcr_clev     the LCR fold's centre level, and a level times the cue's fold switch times it
  *
- * The bus stages (mix/omx_bus_stage.h) have a third engine build, -DOMX_GOLDEN_ENGINE_STRIP: the
+ * The bus stages (mix/bus_stage.h) have a third engine build, -DOMX_GOLDEN_ENGINE_STRIP: the
  * engine copies of these three outlived all the rest (OpenMixer's mix_dsp.h at engine commit
  * 108aa0952, which takes everything else from this library), and they keep the same names here, so
  * only the header differs between the two builds:
@@ -73,7 +73,7 @@
  *   bus_out_stage  the same run through the whole out stage, the meter slots held across blocks and
  *                  cleared every fifth: both legs, the cursors and both slots
  *
- * A dynamics slot's key (mix/omx_key.h) and the source switch (mix/omx_src_blend.h) each have an
+ * A dynamics slot's key (mix/key.h) and the source switch (mix/src_blend.h) each have an
  * engine build of their own, -DOMX_GOLDEN_ENGINE_KEY and -DOMX_GOLDEN_ENGINE_PB: the engine's
  * omx_key_build (OpenMixer's mix_lane.h) and omx_src_blend (its mix_pb.h), cut out of those
  * headers by tools/mix-engine-identity.sh into the header the build includes in place of the
@@ -94,7 +94,7 @@
  *   level  blocks of noise from silence to +10 dB, NaN and infinite samples among them, an empty
  *          block, at five display minimums: each reading, in double
  *
- * The slew (omx_slew.h) has no engine copy to move yet; its digests are the library's own:
+ * The slew (slew.h) has no engine copy to move yet; its digests are the library's own:
  *
  *   slew_gain  noise through omx_slew_gain over a run of blocks, the target and the time moving between
  *              them, NaN targets among them: the output and the cursor
@@ -108,7 +108,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/omxdsp_definitions.h>
+#include <omx-dsp/definitions.h>
 
 #if defined(OMX_GOLDEN_ENGINE) + defined(OMX_GOLDEN_ENGINE_REST) + defined(OMX_GOLDEN_ENGINE_STRIP) + \
         defined(OMX_GOLDEN_ENGINE_KEY) + defined(OMX_GOLDEN_ENGINE_PB) > 1
@@ -132,29 +132,29 @@
 #ifdef OMX_GOLDEN_ENGINE_STRIP
 #include "mix_dsp.h" /* the engine's omx_mix_strip, omx_bus_out_gain and omx_bus_out_stage */
 #else
-#include <omxdsp/mix/omx_bus_stage.h>
+#include <omx-dsp/mix/bus_stage.h>
 #endif
-#include <omxdsp/mix/omx_route_gain.h>
+#include <omx-dsp/mix/route_gain.h>
 #endif
-#include <omxdsp/mix/omx_bus_sum.h>
-#include <omxdsp/mix/omx_rt_load.h>
-#include <omxdsp/mix/omx_bus_out.h>
-#include <omxdsp/mix/omx_meter.h>
-#include <omxdsp/mix/omx_mix_coef.h>
-#include <omxdsp/mix/omx_pan_law.h>
-#include <omxdsp/mix/omx_rta_tap.h>
+#include <omx-dsp/mix/bus_sum.h>
+#include <omx-dsp/mix/rt_load.h>
+#include <omx-dsp/mix/bus_out.h>
+#include <omx-dsp/mix/meter.h>
+#include <omx-dsp/mix/coef.h>
+#include <omx-dsp/mix/pan_law.h>
+#include <omx-dsp/mix/rta_tap.h>
 #ifdef GOLDEN_LIBRARY
-#include <omxdsp/mix/omx_slew.h>
+#include <omx-dsp/mix/slew.h>
 #endif
 #ifdef OMX_GOLDEN_ENGINE_KEY
 #include "mix_key_engine.h" /* the engine's struct omx_key and omx_key_build, cut out of mix_lane.h */
 #elif defined(GOLDEN_LIBRARY)
-#include <omxdsp/mix/omx_key.h>
+#include <omx-dsp/mix/key.h>
 #endif
 #ifdef OMX_GOLDEN_ENGINE_PB
 #include "mix_src_blend_engine.h" /* the engine's omx_src_blend, cut out of mix_pb.h */
 #elif defined(GOLDEN_LIBRARY)
-#include <omxdsp/mix/omx_src_blend.h>
+#include <omx-dsp/mix/src_blend.h>
 #endif
 #endif
 

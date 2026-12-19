@@ -5,11 +5,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/mix/omx_meter_view.h>
+#include <omx-dsp/mix/meter_view.h>
 
 #include "fixtures/meter_view_scenarios.h"
 
-/* ---- the meter view law (mix/omx_meter_view.h, spec 7.9), against vectors/meter-view.json, the one file every copy
+/* ---- the meter view law (mix/meter_view.h, spec 7.9), against vectors/meter-view.json, the one file every copy
  * of the law reads. Each case of the file is run again here from the same scenario (fixtures/meter_view_scenarios.h)
  * and must answer the same numbers: the held burst at the nine oracle rates and quanta 32 to 1024 (its peak, fill and
  * marker at each 50 Hz read), the gain-reduction reading over the same grid, the fall at draw rates 5 to 60 Hz, the
@@ -170,16 +170,20 @@ static void arm_mix_meter_view(void) {
      OMX_METER_VIEW_HOST_READ_HZ, 50);
 
   /* the unit of each kind and measurement */
+  /* one row per word of omx-contract's METER_MEASUREMENTS, in its order: a level's unit, none for a reduction's own */
   static const enum omx_meter_units UNIT_OF[OMX_METER_MEASUREMENTS_COUNT] = {
-      OMX_METER_UNITS_DBFS, OMX_METER_UNITS_DBTP, OMX_METER_UNITS_LUFS,
-      OMX_METER_UNITS_LUFS, OMX_METER_UNITS_LUFS, OMX_METER_UNITS_LU};
+      OMX_METER_UNITS_DBFS, OMX_METER_UNITS_DBTP, OMX_METER_UNITS_LUFS, OMX_METER_UNITS_LUFS, OMX_METER_UNITS_LUFS,
+      OMX_METER_UNITS_LU,   (enum omx_meter_units)OMX_METER_UNITS_COUNT,  OMX_METER_UNITS_DBFS, OMX_METER_UNITS_DBFS,
+      OMX_METER_UNITS_DBFS};
+  _Static_assert(OMX_METER_MEASUREMENTS_COUNT == 10u, "UNIT_OF has a row for each of omx-contract's ten measurements");
   uint32_t wrong = 0;
   for (uint32_t i = 0; i < OMX_METER_MEASUREMENTS_COUNT; i++) {
-    if (omx_meter_view_unit_of(OMX_METER_KINDS_LEVEL, (enum omx_meter_measurements)i) != UNIT_OF[i]) wrong++;
-    if (omx_meter_view_unit_of(OMX_METER_KINDS_GAIN_REDUCTION, (enum omx_meter_measurements)i) != OMX_METER_UNITS_DB) wrong++;
+    if (omx_meter_view_unit_of(OMX_METER_KIND_LEVEL, (enum omx_meter_measurements)i) != UNIT_OF[i]) wrong++;
+    if (omx_meter_view_unit_of(OMX_METER_KIND_GAIN_REDUCTION, (enum omx_meter_measurements)i) != OMX_METER_UNITS_DB) wrong++;
   }
-  if (omx_meter_view_unit_of((enum omx_meter_kinds)OMX_METER_KINDS_COUNT, OMX_METER_MEASUREMENTS_PEAK) != OMX_METER_UNITS_COUNT) wrong++;
-  ok(wrong == 0, "unit: dBFS, dBTP, LUFS, LU for a level's measurements, dB for a reduction, none past the set", wrong, 0);
+  if (omx_meter_view_unit_of((enum omx_meter_kinds)OMX_METER_KINDS_COUNT, OMX_METER_MEASUREMENT_PEAK) != OMX_METER_UNITS_COUNT) wrong++;
+  if (omx_meter_view_unit_of(OMX_METER_KIND_LEVEL, OMX_METER_MEASUREMENT_RMS) != OMX_METER_UNITS_DBFS) wrong++;
+  ok(wrong == 0, "unit: dBFS (peak, rms, vu, ppm), dBTP, LUFS, LU for a level, dB for a reduction, none past the set", wrong, 0);
 
   /* the fill: linear in dB from the floor to 0 dBFS */
   ok(omx_meter_view_fill_db(-60.0, -60.0) == 0.0 && omx_meter_view_fill_db(-30.0, -60.0) == 0.5 &&

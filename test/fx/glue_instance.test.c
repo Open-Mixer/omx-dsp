@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The glue face (fx/omx_glue_instance.h) at each of the nine oracle rates:
+// The glue face (fx/glue_instance.h) at each of the nine oracle rates:
 //   A  a bypass and a mix of 0 are the input, bit for bit; a rate outside the set is refused;
 //   B  each detent is the comp slot with the detent's value, written out here, bit for bit, on noise,
 //      the auto release among them, in each topology: the face mints no DSP and its tables are what they say;
@@ -19,7 +19,7 @@
 //   H  every ratio x attack x release in feedback, auto included: the gain moves one way per phase, never rings;
 //   I  in feedback the key corner is inert (the loop hears the full band), feed-forward it is live.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_glue_instance.h>
+#include <omx-dsp/fx/glue_instance.h>
 
 #include "instance_oracle.h"
 #include "instance_no_alloc.h"

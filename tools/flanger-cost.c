@@ -16,8 +16,8 @@
  *
  * Usage: flanger-cost [quantum=512] [blocks=2000]
  */
-#include <omxdsp/fx/omx_flanger.h>
-#include <omxdsp/omxdsp.h>
+#include <omx-dsp/fx/flanger.h>
+#include <omx-dsp/all.h>
 
 #include <math.h>
 #include <stdint.h>

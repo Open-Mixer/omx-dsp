@@ -25,13 +25,13 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 # The sabotages are independent and run side by side; each is waited for and every one must be seen.
 pids=()
 
-sabotage() { # <name> <header under include/omxdsp> <sed expression> <arm>...
+sabotage() { # <name> <header under include/omx-dsp> <sed expression> <arm>...
   local name="$1" hdr="$2" expr="$3" d="$OUT/$1"
   shift 3
   mkdir -p "$d"
-  cp -r "$PKG/include/omxdsp" "$d/"
-  sed -i "$expr" "$d/omxdsp/$hdr"
-  if cmp -s "$PKG/include/omxdsp/$hdr" "$d/omxdsp/$hdr"; then
+  cp -r "$PKG/include/omx-dsp" "$d/"
+  sed -i "$expr" "$d/omx-dsp/$hdr"
+  if cmp -s "$PKG/include/omx-dsp/$hdr" "$d/omx-dsp/$hdr"; then
     echo "plosive_instance-perturb: FAIL — sabotage '$name' matched nothing in $hdr"; exit 1
   fi
   # shellcheck disable=SC2086 # CFLAGS is a flag list
@@ -47,21 +47,21 @@ sabotage() { # <name> <header under include/omxdsp> <sed expression> <arm>...
   done
 }
 
-sabotage sensitivity fx/omx_plosive_instance.h 's|OMX_TRANSIENT_FLOOR_LIN), s->cons_s);|OMX_TRANSIENT_FLOOR_LIN), 0.0f);|' D &
+sabotage sensitivity fx/plosive_instance.h 's|OMX_TRANSIENT_FLOOR_LIN), s->cons_s);|OMX_TRANSIENT_FLOOR_LIN), 0.0f);|' D &
 pids+=($!)
-sabotage level fx/omx_plosive_instance.h 's|omx_plosive_gain(s->cons_db, omx_envdiff_step(\&s->cd.slow, \&s->fe, dc, fc, \&s->cp, OMX_TRANSIENT_FLOOR_LIN), s->cons_s)|omx_plosive_gain(s->cons_db, omx_lin_to_db(fc) + 45.0f, s->cons_s)|' D F &
+sabotage level fx/plosive_instance.h 's|omx_plosive_gain(s->cons_db, omx_envdiff_step(\&s->cd.slow, \&s->fe, dc, fc, \&s->cp, OMX_TRANSIENT_FLOOR_LIN), s->cons_s)|omx_plosive_gain(s->cons_db, omx_lin_to_db(fc) + 45.0f, s->cons_s)|' D F &
 pids+=($!)
-sabotage split fx/omx_plosive_instance.h 's|  return 0.5f \* (x + omx_allpass1_tick(ap, x, a));|  return 0.6f * (x + omx_allpass1_tick(ap, x, a));|' A &
+sabotage split fx/plosive_instance.h 's|  return 0.5f \* (x + omx_allpass1_tick(ap, x, a));|  return 0.6f * (x + omx_allpass1_tick(ap, x, a));|' A &
 pids+=($!)
-sabotage sign fx/omx_plosive_instance.h 's|return g != 1.0f ? x1 + (g - 1.0f) \* b : x1;|return g != 1.0f ? x1 + (1.0f - g) * b : x1;|' B G &
+sabotage sign fx/plosive_instance.h 's|return g != 1.0f ? x1 + (g - 1.0f) \* b : x1;|return g != 1.0f ? x1 + (1.0f - g) * b : x1;|' B G &
 pids+=($!)
-sabotage edge omxdsp_definitions.h 's|^#define OMX_PLOSIVE_BAND_EDGE_FRACTION_DOUBLE 0.45$|#define OMX_PLOSIVE_BAND_EDGE_FRACTION_DOUBLE 0.4|' J &
+sabotage edge definitions.h 's|^#define OMX_PLOSIVE_BAND_EDGE_FRACTION_DOUBLE 0.45$|#define OMX_PLOSIVE_BAND_EDGE_FRACTION_DOUBLE 0.4|' J &
 pids+=($!)
-sabotage consdefault omxdsp_definitions.h 's|^#define OMX_PLOSIVE_CONSONANT_DB_RANGE_DEFAULT 6$|#define OMX_PLOSIVE_CONSONANT_DB_RANGE_DEFAULT 7|' I &
+sabotage consdefault definitions.h 's|^#define OMX_PLOSIVE_CONSONANT_DB_RANGE_DEFAULT 6$|#define OMX_PLOSIVE_CONSONANT_DB_RANGE_DEFAULT 7|' I &
 pids+=($!)
-sabotage popdefault omxdsp_definitions.h 's|^#define OMX_PLOSIVE_POP_HZ_RANGE_DEFAULT 150$|#define OMX_PLOSIVE_POP_HZ_RANGE_DEFAULT 160|' I &
+sabotage popdefault definitions.h 's|^#define OMX_PLOSIVE_POP_HZ_RANGE_DEFAULT 150$|#define OMX_PLOSIVE_POP_HZ_RANGE_DEFAULT 160|' I &
 pids+=($!)
-sabotage poptop omxdsp_definitions.h 's|^#define OMX_PLOSIVE_POP_RECOVERY_MS_RANGE_MAX 200$|#define OMX_PLOSIVE_POP_RECOVERY_MS_RANGE_MAX 180|' I &
+sabotage poptop definitions.h 's|^#define OMX_PLOSIVE_POP_RECOVERY_MS_RANGE_MAX 200$|#define OMX_PLOSIVE_POP_RECOVERY_MS_RANGE_MAX 180|' I &
 pids+=($!)
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done

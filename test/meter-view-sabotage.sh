@@ -6,11 +6,11 @@
 # blind. The suite is built against a SABOTAGED COPY of the headers, placed ahead of the real include directory, once
 # per sabotage, and each build must fail the mix_meter_view arm:
 #   per-change  the marker falls only when the live fill changes, not by elapsed time (on silence it hangs);
-#   gr-hold     the gain-reduction reading's hold removed (omx_meter.h);
-#   fall        the declared fall one dB per second off, 19 for 18 (omxdsp_definitions.h);
+#   gr-hold     the gain-reduction reading's hold removed (meter.h);
+#   fall        the declared fall one dB per second off, 19 for 18 (definitions.h);
 #   hysteresis  the ladder's hysteresis removed;
 #   clip        the clip word not sticky: it shows this tick's clip only;
-#   floor       the declared floor changed, -54 for -60 dBFS (omxdsp_definitions.h);
+#   floor       the declared floor changed, -54 for -60 dBFS (definitions.h);
 #   decimate    a gain reduction's window keeps the peak, not the deepest.
 # The tree is never edited; a sed that matches nothing is a failure, not a skip. The real suite, run by
 # `make suite`, is the control.
@@ -28,7 +28,7 @@ bash "$PKG/tools/kernels-gen.sh" "$OUT/gen" >/dev/null
 run() { # $1 = name, $2 = header under include/, $3 = sed expression
   local dir="$OUT/$1${ARM_ID:+.$ARM_ID}" h="$2"
   rm -rf "$dir" && mkdir -p "$dir"
-  cp -r "$PKG/include/omxdsp" "$dir/"
+  cp -r "$PKG/include/omx-dsp" "$dir/"
   sed -i "$3" "$dir/$h"
   if cmp -s "$PKG/include/$h" "$dir/$h"; then
     echo "meter-view-sabotage: FAIL — the $1 sabotage matched nothing; the line it targets is gone"
@@ -48,16 +48,16 @@ run() { # $1 = name, $2 = header under include/, $3 = sed expression
   echo "meter-view-sabotage: $1 — $(grep -cE '^FAIL \[mix_meter_view\]' "$log") meter view checks fail, as they must"
 }
 
-V=omxdsp/mix/omx_meter_view.h
-D=omxdsp/omxdsp_definitions.h
+V=omx-dsp/mix/meter_view.h
+D=omx-dsp/definitions.h
 . "$PKG/tools/arms.sh"
 arms_parallel run
 run per-change "$V" 's|  v->elapsed_s += dt_s > 0.0 ? dt_s : 0.0;|  v->elapsed_s += (dt_s > 0.0 \&\& f != v->live) ? dt_s : 0.0;|'
-run gr-hold omxdsp/mix/omx_meter.h 's|    m->hold_left_s = OMX_METER_GR_HOLD_MS \* 0.001f;|    m->hold_left_s = 0.0f;|'
+run gr-hold omx-dsp/mix/meter.h 's|    m->hold_left_s = OMX_METER_GR_HOLD_MS \* 0.001f;|    m->hold_left_s = 0.0f;|'
 run fall "$D" 's|^#define OMX_METER_VIEW_FALL_DB_PER_SECOND 18$|#define OMX_METER_VIEW_FALL_DB_PER_SECOND 19|'
 run hysteresis "$V" 's|  if (prev >= 0 \&\& fabs(raw - (double)prev) <= 0.5 + hysteresis) return prev;|  if (prev >= 0 \&\& fabs(raw - (double)prev) <= 0.5 + 0.0 * hysteresis) return prev;|'
 run clip "$V" 's|  v->clip = v->clip \|\| clip;|  v->clip = clip;|'
 run floor "$D" 's|^#define OMX_METER_VIEW_FLOOR_DB -60$|#define OMX_METER_VIEW_FLOOR_DB -54|'
-run decimate "$V" 's|  if (keep == OMX_METER_DECIMATION_DEEPEST) return value < kept ? value : kept;|  if (keep == OMX_METER_DECIMATION_DEEPEST) return value > kept ? value : kept;|'
+run decimate "$V" 's|  if (keep == OMX_METER_DECIMATION_DEEPEST) r = value < kept ? value : kept;|  if (keep == OMX_METER_DECIMATION_DEEPEST) r = value > kept ? value : kept;|'
 arms_wait
 echo "meter-view-sabotage: all seven sabotages are caught"

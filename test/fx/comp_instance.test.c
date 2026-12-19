@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The strip compressor instance's oracle (fx/omx_comp_instance.h), the shell over omx_dyn.h's
+// The strip compressor instance's oracle (fx/comp_instance.h), the shell over dyn.h's
 // omx_dynamics. At every declared rate, contracts on, an empty ledger after each
 // arm:
 //   A  ready: a NULL instance, a zero, negative or NaN rate is refused; a refused instance is the
@@ -24,7 +24,7 @@
 //   H  init, resolve (re-engage included) and run allocate nothing: malloc, calloc, realloc and
 //      free are wrapped at link time and counted across the instance's whole life.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_comp_instance.h>
+#include <omx-dsp/fx/comp_instance.h>
 
 /* The key path's come-up values, the controls this oracle predates: self, both edges out, flat, no
  * listen, no hold, linked, no duck, the fixed release. */

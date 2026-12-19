@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * live_shells.test.c — the two correctors' live-shell cores (omx_fbs_lv2.h, omx_hrp_lv2.h) by value, through the
+ * live_shells.test.c — the two correctors' live-shell cores (fbs_lv2.h, hrp_lv2.h) by value, through the
  * calls a plugin face drives them with (spec 7.7 and 7.16):
  *
  *   no-worker   a host with no worker: the audio bit-exact, `analysing` 0, every report slot free (both shells)
@@ -22,9 +22,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/omxdsp_definitions.h>
-#include <omxdsp/analysis/omx_fbs_lv2.h>
-#include <omxdsp/analysis/omx_hrp_lv2.h>
+#include <omx-dsp/definitions.h>
+#include <omx-dsp/analysis/fbs_lv2.h>
+#include <omx-dsp/analysis/hrp_lv2.h>
 
 static int checks, failures;
 static void check(int ok, const char *arm, const char *what, double got) {

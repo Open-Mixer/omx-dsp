@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
 # clipper_instance-perturb.sh — test/fx/clipper_instance.test.c sees each moved declaration of the clipper face and each
-# defect of its word (omx_clipper.h, the kernel's block both faces run). Each sabotage is applied to a COPY of the include directory placed ahead of the real
+# defect of its word (clipper.h, the kernel's block both faces run). Each sabotage is applied to a COPY of the include directory placed ahead of the real
 # one, and the oracle built against it must go red in the named arm:
 #   span — CLIPPER_KNEE_SPAN moved from 0.5 to 0.4: arm C;
 #   hard — the straight line ends early: arm B;
@@ -23,13 +23,13 @@ CFLAGS="${CFLAGS:--Wall -Wextra -Werror -O2 -ffp-contract=off}"
 rm -rf "$OUT" && mkdir -p "$OUT"
 pids=()
 
-sabotage() { # <name> <header under include/omxdsp> <sed expression> <arm>...
+sabotage() { # <name> <header under include/omx-dsp> <sed expression> <arm>...
   local name="$1" hdr="$2" expr="$3" d="$OUT/$1"
   shift 3
   mkdir -p "$d"
-  cp -r "$PKG/include/omxdsp" "$d/"
-  sed -i "$expr" "$d/omxdsp/$hdr"
-  if cmp -s "$PKG/include/omxdsp/$hdr" "$d/omxdsp/$hdr"; then
+  cp -r "$PKG/include/omx-dsp" "$d/"
+  sed -i "$expr" "$d/omx-dsp/$hdr"
+  if cmp -s "$PKG/include/omx-dsp/$hdr" "$d/omx-dsp/$hdr"; then
     echo "clipper_instance-perturb: FAIL — sabotage '$name' matched nothing in $hdr"; exit 1
   fi
   # shellcheck disable=SC2086 # CFLAGS is a flag list
@@ -45,19 +45,19 @@ sabotage() { # <name> <header under include/omxdsp> <sed expression> <arm>...
   done
 }
 
-sabotage span omxdsp_definitions.h 's|^#define OMX_CLIPPER_KNEE_SPAN 0.5f$|#define OMX_CLIPPER_KNEE_SPAN 0.4f|' C &
+sabotage span definitions.h 's|^#define OMX_CLIPPER_KNEE_SPAN 0.5f$|#define OMX_CLIPPER_KNEE_SPAN 0.4f|' C &
 pids+=($!)
-sabotage hard omx_clipper.h 's|  if (m <= a) return u;|  if (m <= a * 0.9f) return u;|' B &
+sabotage hard clipper.h 's|  if (m <= a) return u;|  if (m <= a * 0.9f) return u;|' B &
 pids+=($!)
-sabotage bend omx_clipper.h 's|a + room \* d / (d + room) : c;|a + room * d / (d + 2.0f * room) : c;|' C &
+sabotage bend clipper.h 's|a + room \* d / (d + room) : c;|a + room * d / (d + 2.0f * room) : c;|' C &
 pids+=($!)
-sabotage sign omx_clipper.h 's|  return u < 0.0f ? -y : y;|  return y;|' B C &
+sabotage sign clipper.h 's|  return u < 0.0f ? -y : y;|  return y;|' B C &
 pids+=($!)
-sabotage drive omx_clipper.h 's|  const float g = drive_lin, c = ceiling_lin|  const float g = 1.0f + 0.0f * drive_lin, c = ceiling_lin|' B &
+sabotage drive clipper.h 's|  const float g = drive_lin, c = ceiling_lin|  const float g = 1.0f + 0.0f * drive_lin, c = ceiling_lin|' B &
 pids+=($!)
-sabotage readout omx_clipper.h 's|omx_lin_to_db(kept / over) : 0.0f|0.5f * omx_lin_to_db(kept / over) : 0.0f|' D &
+sabotage readout clipper.h 's|omx_lin_to_db(kept / over) : 0.0f|0.5f * omx_lin_to_db(kept / over) : 0.0f|' D &
 pids+=($!)
-sabotage bypass fx/omx_clipper_instance.h 's#  s->enabled = !bypass;#  s->enabled = !bypass || 1;#' A &
+sabotage bypass fx/clipper_instance.h 's#  s->enabled = !bypass;#  s->enabled = !bypass || 1;#' A &
 pids+=($!)
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done

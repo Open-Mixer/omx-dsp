@@ -26,13 +26,13 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 # The sabotages are independent and run side by side; each is waited for and every one must be seen.
 pids=()
 
-sabotage() { # <name> <header under include/omxdsp> <sed expression> <arm>...
+sabotage() { # <name> <header under include/omx-dsp> <sed expression> <arm>...
   local name="$1" hdr="$2" expr="$3" d="$OUT/$1"
   shift 3
   mkdir -p "$d"
-  cp -r "$PKG/include/omxdsp" "$d/"
-  sed -i "$expr" "$d/omxdsp/$hdr"
-  if cmp -s "$PKG/include/omxdsp/$hdr" "$d/omxdsp/$hdr"; then
+  cp -r "$PKG/include/omx-dsp" "$d/"
+  sed -i "$expr" "$d/omx-dsp/$hdr"
+  if cmp -s "$PKG/include/omx-dsp/$hdr" "$d/omx-dsp/$hdr"; then
     echo "tone_instance-perturb: FAIL — sabotage '$name' matched nothing in $hdr"; exit 1
   fi
   # shellcheck disable=SC2086 # CFLAGS is a flag list
@@ -48,23 +48,23 @@ sabotage() { # <name> <header under include/omxdsp> <sed expression> <arm>...
   done
 }
 
-sabotage low omxdsp_definitions.h 's|^#define OMX_TONE_FILTER_LOW_HZ 20$|#define OMX_TONE_FILTER_LOW_HZ 21|' C &
+sabotage low definitions.h 's|^#define OMX_TONE_FILTER_LOW_HZ 20$|#define OMX_TONE_FILTER_LOW_HZ 21|' C &
 pids+=($!)
-sabotage high omxdsp_definitions.h 's|^#define OMX_TONE_FILTER_HIGH_HZ 20000$|#define OMX_TONE_FILTER_HIGH_HZ 19000|' C &
+sabotage high definitions.h 's|^#define OMX_TONE_FILTER_HIGH_HZ 20000$|#define OMX_TONE_FILTER_HIGH_HZ 19000|' C &
 pids+=($!)
-sabotage tiltmax omxdsp_definitions.h 's|^#define OMX_TONE_TILT_DB_RANGE_MAX 6$|#define OMX_TONE_TILT_DB_RANGE_MAX 7|' E &
+sabotage tiltmax definitions.h 's|^#define OMX_TONE_TILT_DB_RANGE_MAX 6$|#define OMX_TONE_TILT_DB_RANGE_MAX 7|' E &
 pids+=($!)
-sabotage pivot omxdsp_definitions.h 's|^#define OMX_TONE_PIVOT_HZ_RANGE_DEFAULT 1000$|#define OMX_TONE_PIVOT_HZ_RANGE_DEFAULT 1100|' F &
+sabotage pivot definitions.h 's|^#define OMX_TONE_PIVOT_HZ_RANGE_DEFAULT 1000$|#define OMX_TONE_PIVOT_HZ_RANGE_DEFAULT 1100|' F &
 pids+=($!)
-sabotage resonance omxdsp_definitions.h 's|^#define OMX_TONE_RESONANCE_RANGE_DEFAULT 0.71f$|#define OMX_TONE_RESONANCE_RANGE_DEFAULT 0.8f|' F &
+sabotage resonance definitions.h 's|^#define OMX_TONE_RESONANCE_RANGE_DEFAULT 0.71f$|#define OMX_TONE_RESONANCE_RANGE_DEFAULT 0.8f|' F &
 pids+=($!)
-sabotage span omx_tilt.h 's|exp(sp \* (M_LN10 / 40.0))|exp(sp * (M_LN10 / 20.0))|' B &
+sabotage span tilt.h 's|exp(sp \* (M_LN10 / 40.0))|exp(sp * (M_LN10 / 20.0))|' B &
 pids+=($!)
-sabotage map fx/omx_tone_instance.h 's|OMX_TONE_INSTANCE_HIGH_HZ \* exp(-u \* span)|OMX_TONE_INSTANCE_LOW_HZ * exp(u * span)|' C &
+sabotage map fx/tone_instance.h 's|OMX_TONE_INSTANCE_HIGH_HZ \* exp(-u \* span)|OMX_TONE_INSTANCE_LOW_HZ * exp(u * span)|' C &
 pids+=($!)
-sabotage rest fx/omx_tone_instance.h 's|, filter_on = s->filter != 0.0f;|, filter_on = 1;|' A &
+sabotage rest fx/tone_instance.h 's|, filter_on = s->filter != 0.0f;|, filter_on = 1;|' A &
 pids+=($!)
-sabotage sidekeep fx/omx_tone_instance.h 's|    if (!s->filter_on [|][|] side_changed)|    if (!s->filter_on \|\| (0 \&\& side_changed))|' H &
+sabotage sidekeep fx/tone_instance.h 's|    if (!s->filter_on [|][|] side_changed)|    if (!s->filter_on \|\| (0 \&\& side_changed))|' H &
 pids+=($!)
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done

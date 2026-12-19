@@ -18,7 +18,7 @@
 
 #include <stdint.h>
 
-#include <omxdsp/omx_dyn.h>
+#include <omx-dsp/dyn.h>
 
 #include "golden.h"
 

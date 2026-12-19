@@ -35,7 +35,7 @@ typedef struct {
 } LV2_Log_Log;
 /* the descriptor every fixture exports */
 #define FIXTURE_DESCRIPTOR(run_fn, connect_fn, ext_fn)                                              \
-  static const LV2_Descriptor fixture_descriptor = {"urn:omx-rt-gate:fixture", 0, connect_fn, 0, run_fn, \
+  static const LV2_Descriptor fixture_descriptor = {"urn:omx-dsp-rt-gate:fixture", 0, connect_fn, 0, run_fn, \
                                                      0, 0, ext_fn};                                    \
   const LV2_Descriptor *lv2_descriptor(uint32_t index) { return index ? 0 : &fixture_descriptor; }
 #endif

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The spectral balancer (fx/omx_balancer_instance.h) at each of the nine oracle rates:
+// The spectral balancer (fx/balancer_instance.h) at each of the nine oracle rates:
 //   A  an amount of 0 and a bypass are the input, bit for bit; a rate outside the set is refused;
 //   B  on four steady tones at the bands' centres, at known levels, each band's settled gain is the closed
 //      form: D[k] from the tones through the cookbook bandpass, written out here, T[k] the mean with the
@@ -13,8 +13,8 @@
 //   F  one run cut into blocks of 1, 64, 1024 is the same output, bit for bit;
 //   G  hostile words land inside the travels, the ledger is clean, nothing allocates.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_balancer_instance.h>
-#include <omxdsp/omx_magnitude.h>
+#include <omx-dsp/fx/balancer_instance.h>
+#include <omx-dsp/magnitude.h>
 
 #include "instance_oracle.h"
 #include "instance_no_alloc.h"

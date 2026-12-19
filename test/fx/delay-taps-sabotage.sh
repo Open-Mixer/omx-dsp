@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
 # delay-taps-sabotage.sh <dir> <archive> — the FX delay's read-tap oracle (test/fx/delay_taps.test.c)
-# is not blind. It is built once per sabotage against a SABOTAGED COPY of omx_delay.h placed ahead of
+# is not blind. It is built once per sabotage against a SABOTAGED COPY of delay.h placed ahead of
 # the real include directory, and each build must fail the arm named beside it:
 #   wet-plus-zero  the wet sum starts at +0, so a -0 tap reads back +0                       (A)
 #   tap-at-zero    every tap k >= 1 reads tap 0's delay                                       (B)
@@ -26,12 +26,12 @@ LIBC="${2:?contracts archive}"
 CC="${CC:-cc}"
 CFLAGS="${CFLAGS:--Wall -Wextra -Werror -O2}"
 : "${CONTRACT_INC:=$(sh "$PKG/tools/contract-include.sh")}"   # make exports it
-H=omxdsp/fx/omx_delay.h
+H=omx-dsp/fx/delay.h
 
 run() { # $1 = name, $2 = the arms that must fail ("A B"), $3 = sed expression
   local dir="$OUT/$1"
   rm -rf "$dir" && mkdir -p "$dir"
-  cp -r "$PKG/include/omxdsp" "$dir/"
+  cp -r "$PKG/include/omx-dsp" "$dir/"
   sed -i "$3" "$dir/$H"
   if cmp -s "$PKG/include/$H" "$dir/$H"; then
     echo "delay-taps-sabotage: FAIL — the $1 sabotage matched nothing; the line it targets is gone"

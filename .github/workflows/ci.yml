@@ -13,6 +13,13 @@ name: ci
 
 on:
   workflow_dispatch:
+    inputs:
+      # CI protocol rule 2: the suites the change reaches, chosen by the preflight's fast tier from .omx/test-select;
+      # `all`, the default, runs every suite. A suite is a guarded step below.
+      tests:
+        description: "the suites to run: all, none, or the names of guarded steps"
+        required: false
+        default: all
 
 permissions:
   contents: read
@@ -80,14 +87,17 @@ jobs:
         id: handback-no-floor
         run: bash tools/no-floor-check.sh && bash tools/no-floor-check.sh --self-test
 
-      # a v* tag promotes the staged build, never rebuilds; npm follows the promotion (python3-yaml is on this runner)
-      - name: A tag promotes the staged build (self-test, eleven planted edits red)
-        id: handback-release-promote
-        run: bash tools/release-promote-check.sh && bash tools/release-promote-check.sh --sabotage
+      # a v* tag builds and publishes, a branch push starts nothing; npm follows the release (python3-yaml is on this runner)
+      - name: A tag builds and publishes, nothing else does (self-test, every planted edit red)
+        id: handback-release-tag
+        run: bash tools/release-tag-check.sh && bash tools/release-tag-check.sh --sabotage
 
   test:
     name: make test (${{ matrix.cell.image }}, ${{ matrix.cell.arch }})
     runs-on: ${{ matrix.cell.runner }}
+    # the suites the change reaches (CI protocol rule 2): `all` unless a pull request's fast tier passes fewer
+    env:
+      OMX_TESTS: ${{ inputs.tests || 'all' }}
     needs: checks
     if: needs.checks.outputs.count != '0'
     # Run one make job per CPU (BUILDING.md: make -jN test is supported, and make gen-once holds the
@@ -148,6 +158,7 @@ jobs:
       - name: The version agrees everywhere it is written
         id: handback-version
         run: |
+          case " $OMX_TESTS " in *" all "*|*" version "*) ;; *) echo "NOT SELECTED: version"; exit 0 ;; esac
           set -euo pipefail
           v=$(make -s version)
           grep -q "^Version: $v\$" packaging/omx-dsp.spec
@@ -173,18 +184,25 @@ jobs:
         # this job's container is thrown away after the job: the one place install-confined runs its check in place (#75)
         env:
           OMX_INSTALL_CONFINED_INNER: '1'
-        run: make -j"$OMX_JOBS" test
+        run: |
+          case " $OMX_TESTS " in *" all "*|*" test "*) ;; *) echo "NOT SELECTED: test"; exit 0 ;; esac
+          make -j"$OMX_JOBS" test
 
       - name: make check-package
         id: handback-check-package
         if: ${{ !startsWith(matrix.cell.image, 'fedora') }}
-        run: make -j"$OMX_JOBS" check-package
+        run: |
+          case " $OMX_TESTS " in *" all "*|*" check-package "*) ;; *) echo "NOT SELECTED: check-package"; exit 0 ;; esac
+          make -j"$OMX_JOBS" check-package
 
   # The curve function as WebAssembly (make wasm, tools/wasm-build.sh): the distribution's own clang, lld and wasi-libc,
   # nothing downloaded. Fedora is the reference; Debian trixie's package names are what this cell confirms or refutes.
   wasm:
     name: The WebAssembly build (${{ matrix.cell.image }}, ${{ matrix.cell.arch }})
     runs-on: ${{ matrix.cell.runner }}
+    # the suites the change reaches (CI protocol rule 2): `all` unless a pull request's fast tier passes fewer
+    env:
+      OMX_TESTS: ${{ inputs.tests || 'all' }}
     needs: checks
     if: needs.checks.outputs.count != '0'
     timeout-minutes: 20
@@ -226,11 +244,13 @@ jobs:
           node-version: 26
       - name: make wasm, wasm-check and wasm-sabotage
         run: |
+          case " $OMX_TESTS " in *" all "*|*" wasm "*) ;; *) echo "NOT SELECTED: wasm"; exit 0 ;; esac
           set -euo pipefail
           make wasm wasm-check wasm-sabotage 2>&1 | tee /tmp/wasm.log
           wc -c build/wasm/omx-dsp.wasm
       - name: make wasm-loader-check and wasm-loader-sabotage (the install of the npm package tree, through its loader)
         run: |
+          case " $OMX_TESTS " in *" all "*|*" wasm-loader-check "*) ;; *) echo "NOT SELECTED: wasm-loader-check"; exit 0 ;; esac
           set -euo pipefail
           (cd ts && npm ci)
           make wasm-loader-check wasm-loader-sabotage 2>&1 | tee /tmp/wasm-loader.log
@@ -240,6 +260,9 @@ jobs:
   twins:
     name: The TypeScript twins agree with the kernels (${{ matrix.cell.suite }}, ${{ matrix.cell.arch }})
     runs-on: ${{ matrix.cell.runner }}
+    # the suites the change reaches (CI protocol rule 2): `all` unless a pull request's fast tier passes fewer
+    env:
+      OMX_TESTS: ${{ inputs.tests || 'all' }}
     needs: checks
     if: needs.checks.outputs.deb-count != '0'
     timeout-minutes: 15
@@ -275,16 +298,20 @@ jobs:
         with:
           max: ${{ vars.OMX_RUNNER_CPUS || '3' }}
       - name: The library the twins are checked against
-        run: make -j"$OMX_JOBS" lib
+        run: |
+          case " $OMX_TESTS " in *" all "*|*" lib "*) ;; *) echo "NOT SELECTED: lib"; exit 0 ;; esac
+          make -j"$OMX_JOBS" lib
       - uses: actions/setup-node@v4
         with:
           node-version: 26
       - name: The shared curve vectors, native
         run: |
+          case " $OMX_TESTS " in *" all "*|*" curve-vectors "*) ;; *) echo "NOT SELECTED: curve-vectors"; exit 0 ;; esac
           apt-get -o Dpkg::Options::=--force-unsafe-io install -y --no-install-recommends python3
           make -j"$OMX_JOBS" curve-vectors curve-vectors-sabotage
       - name: The shared curve vectors, through the native door and the WebAssembly door
         run: |
+          case " $OMX_TESTS " in *" all "*|*" curve-vectors-wasm "*) ;; *) echo "NOT SELECTED: curve-vectors-wasm"; exit 0 ;; esac
           set -euo pipefail
           (cd ts && npm ci && npm run build)
           make -j"$OMX_JOBS" curve-vectors-wasm curve-vectors-sabotage
@@ -301,7 +328,9 @@ jobs:
         with:
           max: ${{ vars.OMX_RUNNER_CPUS || '3' }}
       - name: The EQ Q range moves the kernel and the twin together (omx-dsp#5)
-        run: make -j"$OMX_JOBS" eq-q-range-sabotage
+        run: |
+          case " $OMX_TESTS " in *" all "*|*" eq-q-range-sabotage "*) ;; *) echo "NOT SELECTED: eq-q-range-sabotage"; exit 0 ;; esac
+          make -j"$OMX_JOBS" eq-q-range-sabotage
 
   # data/ read back through omx-contract's reader (make contract-dir) and the committed definitions header held
   # equal to its render (make definitions-check), and the completeness proof over data/ and recipes/answers/
@@ -310,6 +339,9 @@ jobs:
   contract:
     name: data/ read back through omx-contract's reader, the committed header its render
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.OMX_RUNNER || 'ubuntu-latest' }}
+    # the suites the change reaches (CI protocol rule 2): `all` unless a pull request's fast tier passes fewer
+    env:
+      OMX_TESTS: ${{ inputs.tests || 'all' }}
     timeout-minutes: 10
     container:
       image: fedora:45  # tool image: one run of omx-contract's reader, renderer and proof over data/, the whole repository at once; not a release cell
@@ -343,14 +375,18 @@ jobs:
       # tag: a devel publish has no tag (tags exist only on main), so tools/installed-source.sh reads the build record of
       # the tree the package came from (<tree>/built/omx-contract/<version>.commit), then a snapshot's commit, then the tag
       - name: Install omx-contract from the channel and fetch the source of the version installed
+        # the source is read from the forge the run belongs to: a forge run reads its own organisation there, a GitHub
+        # run reads GitHub's, so a version built on the forge before it reaches GitHub still names its commit
+        env:
+          CONTRACT_GIT: ${{ github.server_url }}/${{ github.repository_owner }}/omx-contract
         run: |
           set -euo pipefail
           dnf install -y --setopt=tsflags=nodocs --setopt=install_weak_deps=False omx-contract
           v="$(rpm -q --qf '%{VERSION}' omx-contract)"
-          commit=$(bash tools/installed-source.sh omx-contract omx-contract https://github.com/Open-Mixer/omx-contract)
+          commit=$(bash tools/installed-source.sh omx-contract omx-contract "$CONTRACT_GIT")
           echo "omx-contract $v installed from the channel: its source at $commit"
           git init -q /tmp/omx-contract
-          git -C /tmp/omx-contract fetch -q --depth 1 https://github.com/Open-Mixer/omx-contract "$commit"
+          git -C /tmp/omx-contract fetch -q --depth 1 "$CONTRACT_GIT" "$commit"
           git -C /tmp/omx-contract checkout -q FETCH_HEAD
           # with its devDependencies: since 3.18.0 a tag's lib/ is built from src/ by its prepare script (tsc)
           npm ci --prefix /tmp/omx-contract
@@ -359,30 +395,50 @@ jobs:
           echo "PKG_CONFIG_PATH=/tmp/omx-contract-prefix/share/pkgconfig" >> "$GITHUB_ENV"
 
       - name: make definitions-check
-        run: make definitions-check OMX_CONTRACT=/tmp/omx-contract
+        run: |
+          case " $OMX_TESTS " in *" all "*|*" definitions-check "*) ;; *) echo "NOT SELECTED: definitions-check"; exit 0 ;; esac
+          make definitions-check OMX_CONTRACT=/tmp/omx-contract
 
       - name: make contract-dir
-        run: make contract-dir OMX_CONTRACT=/tmp/omx-contract
+        run: |
+          case " $OMX_TESTS " in *" all "*|*" contract-dir "*) ;; *) echo "NOT SELECTED: contract-dir"; exit 0 ;; esac
+          make contract-dir OMX_CONTRACT=/tmp/omx-contract
 
       - name: The devel package ships the test support the consumers read
-        run: make test-support-install
+        run: |
+          case " $OMX_TESTS " in *" all "*|*" test-support-install "*) ;; *) echo "NOT SELECTED: test-support-install"; exit 0 ;; esac
+          make test-support-install
 
       - name: make eq-defaults-table
-        run: make eq-defaults-table
+        run: |
+          case " $OMX_TESTS " in *" all "*|*" eq-defaults-table "*) ;; *) echo "NOT SELECTED: eq-defaults-table"; exit 0 ;; esac
+          make eq-defaults-table
 
       - name: make contract-proof
-        run: make contract-proof OMX_CONTRACT=/tmp/omx-contract
+        run: |
+          case " $OMX_TESTS " in *" all "*|*" contract-proof "*) ;; *) echo "NOT SELECTED: contract-proof"; exit 0 ;; esac
+          make contract-proof OMX_CONTRACT=/tmp/omx-contract
 
       - name: make contract-tests
-        run: make contract-tests OMX_CONTRACT=/tmp/omx-contract
+        run: |
+          case " $OMX_TESTS " in *" all "*|*" contract-tests "*) ;; *) echo "NOT SELECTED: contract-tests"; exit 0 ;; esac
+          make contract-tests OMX_CONTRACT=/tmp/omx-contract
 
       # every unit data/ and recipes/answers/ state is a PARAM_UNITS standard id, its sabotage held (omx-contract#193)
       - name: make units-check
-        run: make units-check OMX_CONTRACT=/tmp/omx-contract
+        run: |
+          case " $OMX_TESTS " in *" all "*|*" units-check "*) ;; *) echo "NOT SELECTED: units-check"; exit 0 ;; esac
+          make units-check OMX_CONTRACT=/tmp/omx-contract
 
       # the EQ's section kinds are omx-contract's PARAM_FILTER_RESPONSES, typed nowhere here, its sabotages held (#170)
       - name: make filter-responses-check
-        run: make filter-responses-check OMX_CONTRACT=/tmp/omx-contract
+        run: |
+          case " $OMX_TESTS " in *" all "*|*" filter-responses-check "*) ;; *) echo "NOT SELECTED: filter-responses-check"; exit 0 ;; esac
+          make filter-responses-check OMX_CONTRACT=/tmp/omx-contract
+
+      # the meter words are omx-contract's meter domain, written nowhere here, its sabotage held (n37 L1)
+      - name: make meter-words-check
+        run: make meter-words-check OMX_CONTRACT=/tmp/omx-contract
 
   # The libFuzzer harnesses of fuzz/ (clang, libFuzzer, ASan, UBSan, the library's contracts), each run for 60 s from
   # its seed corpus; red on any crash or broken contract, the crashing input uploaded. Then the checks prove
@@ -392,6 +448,9 @@ jobs:
   fuzz:
     name: fuzz (60 s per harness)
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.OMX_RUNNER || 'ubuntu-latest' }}
+    # the suites the change reaches (CI protocol rule 2): `all` unless a pull request's fast tier passes fewer
+    env:
+      OMX_TESTS: ${{ inputs.tests || 'all' }}
     # a backstop: six harnesses of 60 s, their build, and the three proofs, which run seeds only, end well inside this
     timeout-minutes: 30
     # a Debian container: the channel serves Debian, and the job installs omx-contract's header from it
@@ -422,11 +481,15 @@ jobs:
           pkg-config --modversion omx-contract
 
       - name: Build the harnesses (clang, libFuzzer, ASan, UBSan, contracts)
-        run: make fuzz
+        run: |
+          case " $OMX_TESTS " in *" all "*|*" fuzz "*) ;; *) echo "NOT SELECTED: fuzz"; exit 0 ;; esac
+          make fuzz
 
       - name: Fuzz each harness for 60 s
         id: handback-fuzz
-        run: make fuzz-run FUZZ_TIME=60
+        run: |
+          case " $OMX_TESTS " in *" all "*|*" fuzz-run "*) ;; *) echo "NOT SELECTED: fuzz-run"; exit 0 ;; esac
+          make fuzz-run FUZZ_TIME=60
 
       # a property no breakage can make fail checks nothing: each patch must make its harness abort on the seed it
       # names, at the check it names
@@ -434,17 +497,22 @@ jobs:
         # the container's root does not own the checkout, and actions/checkout's safe.directory does not outlive its
         # step: without this git cannot read the tree and the sabotage refuses it
         run: |
+          case " $OMX_TESTS " in *" all "*|*" fuzz-sabotage "*) ;; *) echo "NOT SELECTED: fuzz-sabotage"; exit 0 ;; esac
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           make fuzz-sabotage
 
       # every check records the one-line bug it catches and the seed it catches it on, and each record, alone, makes
       # that check abort on that seed; a check with neither a record nor a not-a-property line is red
       - name: Meet every check's record
-        run: make fuzz-records
+        run: |
+          case " $OMX_TESTS " in *" all "*|*" fuzz-records "*) ;; *) echo "NOT SELECTED: fuzz-records"; exit 0 ;; esac
+          make fuzz-records
 
       # the seed corpus must keep reaching the library lines it reaches today and every check
       - name: Hold the coverage floor
-        run: make fuzz-coverage
+        run: |
+          case " $OMX_TESTS " in *" all "*|*" fuzz-coverage "*) ;; *) echo "NOT SELECTED: fuzz-coverage"; exit 0 ;; esac
+          make fuzz-coverage
 
       - name: Upload the crashing inputs
         if: failure()
@@ -494,30 +562,30 @@ jobs:
           set -euo pipefail
           rpm=$(ls rpms/omx-dsp-devel-[0-9]*.${{ matrix.cell.arch }}.rpm)
           rpm -qp --qf '[%{FILEMODES:perms} %{FILENAMES}\n]' "$rpm" | grep -v '^d' | cut -d' ' -f2 \
-            | sed 's,/usr/lib64/,/usr/lib*/,' | grep -v '^/usr/include/omxdsp/' | sort > files.txt
+            | sed 's,/usr/lib64/,/usr/lib*/,' | grep -v '^/usr/include/omx-dsp/' | sort > files.txt
           printf '%s\n' '/usr/lib*/libomxdsp.a' '/usr/lib*/libomxdsp-contracts.a' '/usr/lib*/libomxdsp-tsan.a' \
-            '/usr/lib*/pkgconfig/omxdsp.pc' '/usr/lib*/pkgconfig/omxdsp-contracts.pc' '/usr/lib*/pkgconfig/omxdsp-tsan.pc' \
+            '/usr/lib*/pkgconfig/omx-dsp.pc' '/usr/lib*/pkgconfig/omx-dsp-contracts.pc' '/usr/lib*/pkgconfig/omx-dsp-tsan.pc' \
             /usr/share/doc/omx-dsp-devel/README.md \
             /usr/share/licenses/omx-dsp-devel/LICENSE /usr/bin/omx-dsp-copy-check \
             /usr/share/man/man1/omx-dsp-copy-check.1.gz \
-            /usr/share/omxdsp/omx-dsp-exports.json /usr/share/omxdsp/hrp_peaking_corpus.h \
-            /usr/share/omxdsp/meter-view-vectors.json /usr/share/omxdsp/rta-bands-vectors.json \
-            /usr/share/omxdsp/rta-delta-vectors.json /usr/share/omxdsp/hrp-place-vectors \
-            /usr/share/omxdsp/test-support/log10f_cr.h /usr/share/omxdsp/test-support/log10f_subst.h \
-            /usr/share/omxdsp/tsan-gate.sh | sort > expected.txt
+            /usr/share/omx-dsp/omx-dsp-exports.json /usr/share/omx-dsp/hrp_peaking_corpus.h \
+            /usr/share/omx-dsp/meter-view-vectors.json /usr/share/omx-dsp/rta-bands-vectors.json \
+            /usr/share/omx-dsp/rta-delta-vectors.json /usr/share/omx-dsp/hrp-place-vectors \
+            /usr/share/omx-dsp/test-support/log10f_cr.h /usr/share/omx-dsp/test-support/log10f_subst.h \
+            /usr/share/omx-dsp/tsan-gate.sh | sort > expected.txt
           diff -u expected.txt files.txt
           # the listing is read from a file: grep -q stops at its first match, and under pipefail the rpm it
           # cut off (SIGPIPE, exit 141) fails the step once the listing is longer than the pipe holds
           rpm -qlp "$rpm" > listing.txt
-          grep -q '^/usr/include/omxdsp/fx/omx_delay.h$' listing.txt
-          grep -q '^/usr/include/omxdsp/fx/omx_reverb.h$' listing.txt
+          grep -q '^/usr/include/omx-dsp/fx/delay.h$' listing.txt
+          grep -q '^/usr/include/omx-dsp/fx/reverb.h$' listing.txt
           # the gate is its own package: its binary, man page and share directory, and nothing of it in the devel one
           ! grep -q 'rt-gate' listing.txt
-          rpm -qlp "$(ls rpms/omx-rt-gate-[0-9]*.${{ matrix.cell.arch }}.rpm)" > listing.txt
-          for f in bin/omx-rt-gate share/man/man1/omx-rt-gate.1.gz share/omxdsp/rt-gate/tables/forbidden.tbl \
-                   share/omxdsp/rt-gate/tables/classes.tbl share/omxdsp/rt-gate/tables/lv2.abi share/omxdsp/rt-gate/tables/clap.abi \
-                   share/omxdsp/rt-gate/tables/pipewire.abi share/omxdsp/rt-gate/tables/omxdsp.abi share/omxdsp/rt-gate/omx-dsp.tags \
-                   share/omxdsp/rt-gate/graphs/omx_fbs_detect.ci; do grep -q "^/usr/$f\$" listing.txt; done
+          rpm -qlp "$(ls rpms/omx-dsp-rt-gate-[0-9]*.${{ matrix.cell.arch }}.rpm)" > listing.txt
+          for f in bin/omx-dsp-rt-gate share/man/man1/omx-dsp-rt-gate.1.gz share/omx-dsp/rt-gate/tables/forbidden.tbl \
+                   share/omx-dsp/rt-gate/tables/classes.tbl share/omx-dsp/rt-gate/tables/lv2.abi share/omx-dsp/rt-gate/tables/clap.abi \
+                   share/omx-dsp/rt-gate/tables/pipewire.abi share/omx-dsp/rt-gate/tables/omxdsp.abi share/omx-dsp/rt-gate/omx-dsp.tags \
+                   share/omx-dsp/rt-gate/graphs/omx_fbs_detect.ci; do grep -q "^/usr/$f\$" listing.txt; done
           ! grep -E '\.so(\.|$)' listing.txt
           # the contract directory is read at run time: it is omx-dsp-contract's, never the devel package's (omx-contract#150)
           ! grep -q '^/usr/share/omx-contract/' listing.txt
@@ -538,13 +606,13 @@ jobs:
         run: |
           set -euo pipefail
           dnf install -y --setopt=tsflags=nodocs --setopt=install_weak_deps=False rpms/omx-dsp-devel-[0-9]*.${{ matrix.cell.arch }}.rpm rpms/omx-dsp-contract-[0-9]*.noarch.rpm
-          test "$(pkg-config --modversion omxdsp)" = "$(make -s version)"
-          pkg-config --cflags omxdsp | grep -q -- '-ffp-contract=off'
-          gcc $(pkg-config --cflags omxdsp) -Itest/fx -include test/support/log10f_subst.h -O2 -o /tmp/golden test/fx/delay_golden.test.c $(pkg-config --libs omxdsp)
+          test "$(pkg-config --modversion omx-dsp)" = "$(make -s version)"
+          pkg-config --cflags omx-dsp | grep -q -- '-ffp-contract=off'
+          gcc $(pkg-config --cflags omx-dsp) -Itest/fx -include test/support/log10f_subst.h -O2 -o /tmp/golden test/fx/delay_golden.test.c $(pkg-config --libs omx-dsp)
           /tmp/golden test/golden/delay.sha256
-          gcc $(pkg-config --cflags omxdsp) -Itest/fx -include test/support/log10f_subst.h -O2 -o /tmp/golden-reverb test/fx/reverb_golden.test.c $(pkg-config --libs omxdsp)
+          gcc $(pkg-config --cflags omx-dsp) -Itest/fx -include test/support/log10f_subst.h -O2 -o /tmp/golden-reverb test/fx/reverb_golden.test.c $(pkg-config --libs omx-dsp)
           /tmp/golden-reverb test/golden/reverb.sha256
-          gcc $(pkg-config --cflags omxdsp-contracts) -O2 -o /tmp/flavour test/omxdsp_flavour.c $(pkg-config --libs omxdsp-contracts)
+          gcc $(pkg-config --cflags omx-dsp-contracts) -O2 -o /tmp/flavour test/omxdsp_flavour.c $(pkg-config --libs omx-dsp-contracts)
           /tmp/flavour
 
       - name: The packaged loader loads the packaged module, in a clean root
@@ -606,28 +674,28 @@ jobs:
       - name: A consumer builds against libomxdsp-dev
         run: |
           set -euo pipefail
-          apt-get -o Dpkg::Options::=--force-unsafe-io install -y --no-install-recommends ./debs/libomxdsp-dev_*.deb ./debs/omx-dsp-contract_*.deb ./debs/omx-rt-gate_*.deb
+          apt-get -o Dpkg::Options::=--force-unsafe-io install -y --no-install-recommends ./debs/libomxdsp-dev_*.deb ./debs/omx-dsp-contract_*.deb ./debs/omx-dsp-rt-gate_*.deb
           dpkg -L libomxdsp-dev > listing.txt   # read from a file: see the RPM job's listing
           # the contract directory is omx-dsp-contract's (omx-contract#150)
           ! grep -q '^/usr/share/omx-contract/' listing.txt
           ! grep -E '\.so(\.|$)' listing.txt
           for a in libomxdsp libomxdsp-contracts libomxdsp-tsan; do grep -q "/$a\.a\$" listing.txt; done
-          for p in omxdsp omxdsp-contracts omxdsp-tsan; do grep -q "/pkgconfig/$p\.pc\$" listing.txt; done
+          for p in omx-dsp omx-dsp-contracts omx-dsp-tsan; do grep -q "/pkgconfig/$p\.pc\$" listing.txt; done
           # the gate is its own package (libomxdsp-dev is Multi-Arch: same, no executable belongs there)
           ! grep -q 'rt-gate' listing.txt
-          dpkg -L omx-rt-gate > listing.txt
-          for f in /usr/bin/omx-rt-gate /usr/share/man/man1/omx-rt-gate.1.gz /usr/share/omxdsp/rt-gate/tables/forbidden.tbl \
-                   /usr/share/omxdsp/rt-gate/omx-dsp.tags /usr/share/omxdsp/rt-gate/graphs/omx_fbs_detect.ci; do grep -q "^$f\$" listing.txt; done
+          dpkg -L omx-dsp-rt-gate > listing.txt
+          for f in /usr/bin/omx-dsp-rt-gate /usr/share/man/man1/omx-dsp-rt-gate.1.gz /usr/share/omx-dsp/rt-gate/tables/forbidden.tbl \
+                   /usr/share/omx-dsp/rt-gate/omx-dsp.tags /usr/share/omx-dsp/rt-gate/graphs/omx_fbs_detect.ci; do grep -q "^$f\$" listing.txt; done
           dpkg -L omx-dsp-contract > listing.txt
           grep -q '^/usr/share/omx-contract/contract.d/omx-dsp/MANIFEST.json$' listing.txt
           diff <(cd data && find . -name '*.json' | sed 's|^\./|/usr/share/omx-contract/contract.d/omx-dsp/|' | sort) \
                <(grep '^/usr/share/omx-contract/contract.d/omx-dsp/.*\.json$' listing.txt | grep -v '/MANIFEST\.json$' | sort)
-          test "$(pkg-config --modversion omxdsp)" = "$(make -s version)"
-          gcc $(pkg-config --cflags omxdsp) -Itest/fx -include test/support/log10f_subst.h -O2 -o /tmp/golden test/fx/delay_golden.test.c $(pkg-config --libs omxdsp)
+          test "$(pkg-config --modversion omx-dsp)" = "$(make -s version)"
+          gcc $(pkg-config --cflags omx-dsp) -Itest/fx -include test/support/log10f_subst.h -O2 -o /tmp/golden test/fx/delay_golden.test.c $(pkg-config --libs omx-dsp)
           /tmp/golden test/golden/delay.sha256
-          gcc $(pkg-config --cflags omxdsp) -Itest/fx -include test/support/log10f_subst.h -O2 -o /tmp/golden-reverb test/fx/reverb_golden.test.c $(pkg-config --libs omxdsp)
+          gcc $(pkg-config --cflags omx-dsp) -Itest/fx -include test/support/log10f_subst.h -O2 -o /tmp/golden-reverb test/fx/reverb_golden.test.c $(pkg-config --libs omx-dsp)
           /tmp/golden-reverb test/golden/reverb.sha256
-          gcc $(pkg-config --cflags omxdsp-contracts) -O2 -o /tmp/flavour test/omxdsp_flavour.c $(pkg-config --libs omxdsp-contracts)
+          gcc $(pkg-config --cflags omx-dsp-contracts) -O2 -o /tmp/flavour test/omxdsp_flavour.c $(pkg-config --libs omx-dsp-contracts)
           /tmp/flavour
 
       # Node 26 (#130): Debian's archive carries no Node 26

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The vocal doubler's instance oracle (omx_doubler_instance.h) at each of the nine oracle rates
+// The vocal doubler's instance oracle (doubler_instance.h) at each of the nine oracle rates
 // (OMX_FX_ORACLE_RATES, 32 to 192 kHz):
 //   A  a mix of 0 is the input, bit for bit, every setting;
 //   B  the detune: one voice, no drift, a sine read by one head comes out at
@@ -25,7 +25,7 @@
 //      DOUBLER_WINDOW_MS, linear, and a changed voice hands over linearly across DOUBLER_FADE x
 //      DOUBLER_WINDOW_MS from its held read, both in closed form within a derived rounding bound.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_doubler_instance.h>
+#include <omx-dsp/fx/doubler_instance.h>
 
 #include "instance_oracle.h"
 

@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
 # geq-true-sabotage.sh <dir> <archive> — the graphic EQ's `true` mode oracle (test/fx/geq_true.test.c)
-# is not blind. It is built once per sabotage against a SABOTAGED COPY of omx_geq_instance.h placed
+# is not blind. It is built once per sabotage against a SABOTAGED COPY of geq_instance.h placed
 # ahead of the real include directory, and each build must fail the arm named beside it:
 #   one-pass     the second pass is skipped: the first pass's gains are the design      (T)
 #   no-solve     `true` hands the faders through unsolved                               (T, K)
@@ -23,13 +23,13 @@ LIBC="${2:?contracts archive}"
 CC="${CC:-cc}"
 CFLAGS="${CFLAGS:--Wall -Wextra -Werror -O2}"
 : "${CONTRACT_INC:=$(sh "$PKG/tools/contract-include.sh")}"   # make exports it
-H=omxdsp/fx/omx_geq_instance.h
+H=omx-dsp/fx/geq_instance.h
 WRAP="-Wl,--wrap=malloc,--wrap=calloc,--wrap=realloc,--wrap=free"
 
 run() { # $1 = name, $2 = the arms that must fail ("T K"), $3 = sed expression
   local dir="$OUT/$1"
   rm -rf "$dir" && mkdir -p "$dir"
-  cp -r "$PKG/include/omxdsp" "$dir/"
+  cp -r "$PKG/include/omx-dsp" "$dir/"
   sed -i "$3" "$dir/$H"
   if cmp -s "$PKG/include/$H" "$dir/$H"; then
     echo "geq-true-sabotage: FAIL — the $1 sabotage matched nothing; the line it targets is gone"

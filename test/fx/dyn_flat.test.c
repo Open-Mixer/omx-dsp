@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// A BELOW-mode slot's flat gain (omx_dyn.h, omx_dyn_flat_bounds and omx_dyn_flat_gain, #56): past
+// A BELOW-mode slot's flat gain (dyn.h, omx_dyn_flat_bounds and omx_dyn_flat_gain, #56): past
 // the open bound and the floor bound the kernel takes a constant instead of the dB path, and that
 // constant must be the float the gain computer makes there. Three arms:
 //   SELECTOR  over a grid of gate parameter cells (threshold, ratio, range, knee, knee shift,
@@ -25,7 +25,7 @@ static float counted_powf(float x, float y) { g_powf++; return powf(x, y); }
 #define log10f counted_log10f
 #define powf counted_powf
 
-#include <omxdsp/omx_dyn.h>
+#include <omx-dsp/dyn.h>
 
 #include "fx_rates.h"
 

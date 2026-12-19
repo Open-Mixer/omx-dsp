@@ -1,16 +1,16 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_fbs_place.c — the feedback corrector's placement (omx_fbs_place.h): the console's FbsCorrector rules
+ * omx_fbs_place.c — the feedback corrector's placement (fbs_place.h): the console's FbsCorrector rules
  * over fixed slots. Each rule below names the console's method it ports; there is no TypeScript twin, and test/analysis/fixtures/fbs_place.vectors holds this one.
  */
-#include <omxdsp/analysis/omx_fbs_place.h>
+#include <omx-dsp/analysis/fbs_place.h>
 
 #include <math.h>
 #include <string.h>
 
-#include <omxdsp/analysis/omx_hrp_track.h>
-#include <omxdsp/analysis/omx_place_clamp.h>
+#include <omx-dsp/analysis/hrp_track.h>
+#include <omx-dsp/analysis/place_clamp.h>
 
 
 /* Math.round: half up, exactly (x - floor(x) is exact in double). */

@@ -3,9 +3,9 @@
 
 #include <float.h>
 
-#include <omxdsp/mix/omx_automix.h>
+#include <omx-dsp/mix/automix.h>
 
-/* ---- gain-sharing automix in groups (mix/omx_automix.h). At each of the nine oracle rates, the walk
+/* ---- gain-sharing automix in groups (mix/automix.h). At each of the nine oracle rates, the walk
  * as an engine runs it: 64-frame blocks, every member's gain read from the LAST block's powers (the
  * parity slot), ramped across the block like a fader, the detector on the member's contribution before
  * the automix gain; member k carries a sine near 500 + 40k Hz, placed on an exact bin of the measuring
@@ -374,5 +374,9 @@ static void arm_mix_automix(void) {
      "two equal talkers: total 0 dB, two open microphones", omx_automix_open_mics(&rd), 2.0);
   ok(omx_automix_gain_db(0.0f) == OMX_AUTOMIX_GAIN_DB_FLOOR && fabsf(omx_automix_gain_db(0.5f) + 6.0206f) < 1e-3f,
      "the gain reading: 20 log10 g, the floor for 0", omx_automix_gain_db(0.5f), -6.0206);
+  /* the floor is the declaration's -120 (data/kernels/automix.json), written here as the literal: a gain of 0 reads it,
+   * and a gain whose 20 log10 is far below it (1e-9 is -180) is clamped to it, never below */
+  ok(OMX_AUTOMIX_GAIN_DB_FLOOR == -120 && omx_automix_gain_db(0.0f) == -120.0f && omx_automix_gain_db(1e-9f) == -120.0f,
+     "the gain reading's floor is the declared -120 dB, for 0 and below", omx_automix_gain_db(1e-9f), -120.0);
   expect_clean();
 }

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
-# fastmath-vec-check.sh — the loops omx_fastmath.h exists for really vectorise.
+# fastmath-vec-check.sh — the loops fastmath.h exists for really vectorise.
 #
 #   tools/fastmath-vec-check.sh CC INCFLAGS MVECFLAGS...
 #       compiles test/fx/fastmath_vec.c to assembly with the libmvec flags the build derived and requires
@@ -25,14 +25,17 @@ T="$(mktemp -d "${TMPDIR:-/tmp}/fastmath-vec.XXXXXX")"
 trap 'rm -rf "$T"' EXIT
 ARGS="-I$HERE/include $INC"
 if [ "$SELF" = 1 ]; then
-  mkdir -p "$T/inc"; cp -r "$HERE/include/omxdsp" "$T/inc/"
+  mkdir -p "$T/inc"; cp -r "$HERE/include/omx-dsp" "$T/inc/"
   # the loop as 0.29.0 spelt it: `omp simd` over the caller's n, whose remainder the compiler runs on the libm
   sed -i -e 's|^#define OMX_FM_MAP(out, in, n, v, expr) |#define OMX_FM_MAP_TILED(out, in, n, v, expr) |' \
-    -e 's|^#endif /\* OMXDSP_FASTMATH_H \*/|#ifdef OMX_FASTMATH_MVEC\
+    -e 's|^#endif /\* OMX_DSP_FASTMATH_H \*/|#ifdef OMX_FASTMATH_MVEC\
 #define OMX_FM_MAP(o, i, n, v, e) do { OMX_FM_SIMD for (uint32_t j_ = 0; j_ < (n); j_++) { const float v = (i)[j_]; (o)[j_] = (e); } } while (0)\
 #endif\
-&|' "$T/inc/omxdsp/omx_fastmath.h"
-  grep -q '^#define OMX_FM_MAP_TILED' "$T/inc/omxdsp/omx_fastmath.h" || { echo "fastmath-vec-check: self-test could not plant the remainder loop"; exit 1; }
+&|' "$T/inc/omx-dsp/fastmath.h"
+  # both halves must land: the tiled map renamed away AND the remainder loop defined in its place
+  { grep -q '^#define OMX_FM_MAP_TILED' "$T/inc/omx-dsp/fastmath.h" &&
+    grep -q '^#define OMX_FM_MAP(o, i, n, v, e) ' "$T/inc/omx-dsp/fastmath.h"; } ||
+    { echo "fastmath-vec-check: self-test could not plant the remainder loop"; exit 1; }
   ARGS="-I$T/inc $INC"
 fi
 # shellcheck disable=SC2086

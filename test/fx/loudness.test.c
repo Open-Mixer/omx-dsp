@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * The loudness kernels' oracle (omx_loudness.h, FreeMixer/omx-dsp#64): EBU Tech 3341's and Tech
+ * The loudness kernels' oracle (loudness.h, FreeMixer/omx-dsp#64): EBU Tech 3341's and Tech
  * 3342's test signals, generated here from their closed forms, at each of the nine oracle rates,
  * held to the tolerances the documents give:
  *
@@ -27,7 +27,7 @@
  * declared list).
  */
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omx_contract.h>
+#include <omx-dsp/laws.h>
 
 #include <math.h>
 #include <pthread.h>
@@ -35,7 +35,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/omx_loudness.h>
+#include <omx-dsp/loudness.h>
 
 #include "fx_rates.h"
 

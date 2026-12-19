@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The gate's key filter (omx-contract 2.7.0: hpHz, lpHz), through omx_gate.h's omx_gate_key_*
-// and the instance face fx/omx_gate_instance.h. At the nine oracle rates, contracts on, an empty
+// The gate's key filter (omx-contract 2.7.0: hpHz, lpHz), through gate.h's omx_gate_key_*
+// and the instance face fx/gate_instance.h. At the nine oracle rates, contracts on, an empty
 // ledger after each arm:
 //   A  neutral: both edges at 0, and edges that are NaN, negative or infinite (out), are the gate
 //      before the key filter: omx_gate_resolve over controls with no edges + omx_gate_run, bit for
@@ -21,7 +21,7 @@
 //      a disabled gate leaves it as it was, and init clears it;
 //   E  no allocation: init, resolve and run with the key filter in, allocators wrapped at link time.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_gate_instance.h>
+#include <omx-dsp/fx/gate_instance.h>
 
 /* The key listen and tilt at their come-up values, the controls this oracle predates: off and flat. */
 #define GATE_KEY_IDLE (int)OMX_GATE_KEY_LISTENS_DEFAULT, (float)OMX_GATE_KEY_TILT_DB_RANGE_DEFAULT

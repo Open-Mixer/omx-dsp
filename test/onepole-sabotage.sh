@@ -27,12 +27,12 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 # the arm list into the scratch dir, never build/: a parallel make builds the suite from build/'s
 bash "$PKG/tools/kernels-gen.sh" "$OUT" >/dev/null
 
-sabotage() { # name header (relative to include/omxdsp) sed-expression
+sabotage() { # name header (relative to include/omx-dsp) sed-expression
   local name=$1 hdr=$2 expr=$3 d="$OUT/$1${ARM_ID:+.$ARM_ID}" rc=0
   mkdir -p "$d"
-  cp -r "$PKG/include/omxdsp" "$d/"
-  sed -i "$expr" "$d/omxdsp/$hdr"
-  if cmp -s "$PKG/include/omxdsp/$hdr" "$d/omxdsp/$hdr"; then
+  cp -r "$PKG/include/omx-dsp" "$d/"
+  sed -i "$expr" "$d/omx-dsp/$hdr"
+  if cmp -s "$PKG/include/omx-dsp/$hdr" "$d/omx-dsp/$hdr"; then
     echo "onepole-sabotage.sh: FAIL — sabotage '$name' changed nothing; the line it targets is gone"
     return 1
   fi
@@ -56,10 +56,10 @@ sabotage() { # name header (relative to include/omxdsp) sed-expression
 
 . "$PKG/tools/arms.sh"
 arms_parallel sabotage
-sabotage exponent omx_onepole.h 's|? p : powf(p, ref / sr);|? p : powf(p, sr / ref);|'
-sabotage zerorate omx_onepole.h 's# || !(sr > 0.0f) || sr == ref)# || sr == ref)#'
-sabotage refrate omx_onepole.h 's#p >= 1.0f || !(ref > 0.0f) || #p >= 1.0f || #'
-sabotage tone fx/omx_delay.h 's|  return omx_pole_rescale(p, OMX_FXDELAY_TONE_REFERENCE_RATE, sr);|  return (void)sr, p;|'
-sabotage damp fx/omx_reverb.h 's|  return omx_pole_rescale(p, OMX_REVERB_DAMP_REFERENCE_RATE, sr);|  return omx_pole_rescale(p, sr, OMX_REVERB_DAMP_REFERENCE_RATE);|'
+sabotage exponent onepole.h 's|? p : powf(p, ref / sr);|? p : powf(p, sr / ref);|'
+sabotage zerorate onepole.h 's# || !(sr > 0.0f) || sr == ref)# || sr == ref)#'
+sabotage refrate onepole.h 's#p >= 1.0f || !(ref > 0.0f) || #p >= 1.0f || #'
+sabotage tone fx/delay.h 's|  return omx_pole_rescale(p, OMX_FXDELAY_TONE_REFERENCE_RATE, sr);|  return (void)sr, p;|'
+sabotage damp fx/reverb.h 's|  return omx_pole_rescale(p, OMX_REVERB_DAMP_REFERENCE_RATE, sr);|  return omx_pole_rescale(p, sr, OMX_REVERB_DAMP_REFERENCE_RATE);|'
 arms_wait
 echo "onepole-sabotage.sh: the onepole arm sees all five sabotages"

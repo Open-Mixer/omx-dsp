@@ -5,7 +5,7 @@
 
 Every expected number is a CLOSED FORM evaluated in 60-digit decimal arithmetic from the request's own terms. The
 library is never run to write a vector (the typed-contracts spec, section 6.1): this file shares no line with
-omx_curve.h, and a kernel that drifts from its law is red against it, not written back into it.
+curve.h, and a kernel that drifts from its law is red against it, not written back into it.
 
 The laws, each exact in the design's own terms:
   transfer curve  y = x + g(x) + makeup, g the static gain computer of the family's mode: above (dynamics, limiter,

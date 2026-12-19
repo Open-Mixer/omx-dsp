@@ -32,14 +32,14 @@ if [ "${1:-}" = --sabotage ]; then
   grep -q 'resolved' <<< "$out" || { echo "release-arm-gate-selftest: FAIL — the changed event literal did not move the table"; echo "$out"; exit 1; }
   echo "release-arm-gate-selftest: sabotage ok — a changed event literal turns the table red"
   # the rpm job narrowed back to x86_64 (the line it carried under the 2026-11-19 ruling) must be red on the rpm part
-  awk '{ print } /^  rpm:/ { r = 1 } r && /^      publish: false$/ { print "      arch-matrix: '"'"'[\"x86_64\"]'"'"'"; r = 0 }' \
+  awk '{ print } /^  rpm:/ { r = 1 } r && /^      publish: [$][{][{] github.ref_type == .tag. [}][}]$/ { print "      arch-matrix: '"'"'[\"x86_64\"]'"'"'"; r = 0 }' \
     .github/workflows/release.yml > "$tmp/rpm.yml"
   grep -q "^      arch-matrix: '\[\"x86_64\"\]'\$" "$tmp/rpm.yml" || { echo "release-arm-gate-selftest: FAIL — the x86_64-only rpm line was not planted"; exit 1; }
   out="$(RELEASE_YML="$tmp/rpm.yml" "$0" 2>&1)" && { echo "release-arm-gate-selftest: FAIL — an x86_64-only rpm arch-matrix left the selftest green"; exit 1; }
   grep -q "rpm's arch-matrix narrows" <<< "$out" || { echo "release-arm-gate-selftest: FAIL — the x86_64-only rpm line was not named"; echo "$out"; exit 1; }
   echo "release-arm-gate-selftest: sabotage ok — an x86_64-only rpm arch-matrix is red"
   # the rpm job gated like deb but with no aarch64 in its arm matrix must be red too
-  awk '{ print } /^  rpm:/ { r = 1 } r && /^      publish: false$/ { print "      arch-matrix: ${{ (github.event_name != '"'"'push'"'"' && inputs.arm == false) && '"'"'[\"x86_64\"]'"'"' || '"'"'[\"x86_64\"]'"'"' }}"; r = 0 }' \
+  awk '{ print } /^  rpm:/ { r = 1 } r && /^      publish: [$][{][{] github.ref_type == .tag. [}][}]$/ { print "      arch-matrix: ${{ (github.event_name != '"'"'push'"'"' && inputs.arm == false) && '"'"'[\"x86_64\"]'"'"' || '"'"'[\"x86_64\"]'"'"' }}"; r = 0 }' \
     .github/workflows/release.yml > "$tmp/rpmgate.yml"
   out="$(RELEASE_YML="$tmp/rpmgate.yml" "$0" 2>&1)" && { echo "release-arm-gate-selftest: FAIL — an rpm arm gate without aarch64 left the selftest green"; exit 1; }
   grep -q "rpm's arm matrix .* lacks aarch64" <<< "$out" || { echo "release-arm-gate-selftest: FAIL — the rpm gate without aarch64 was not named"; echo "$out"; exit 1; }

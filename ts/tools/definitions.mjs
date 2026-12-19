@@ -8,7 +8,7 @@
  * control travels in TRAVELS.
  *
  * A `{ "ref": NAME }` inside a sheet resolves to NAME in omx-dsp's data when it is one of its scalars, else to
- * the committed include/omxdsp/omxdsp_definitions.h, which is omx-contract's render of the same declarations
+ * the committed include/omx-dsp/definitions.h, which is omx-contract's render of the same declarations
  * (make definitions-check holds it equal), so no value is written twice. The items of data/primitives/ in
  * PRIMITIVES are rendered the same way, a set as its ids in order (the value of each is its position). A derived
  * scalar (`{ derive, of }`) is read from that header too.
@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 const TS = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = join(TS, '..', 'data', 'kernels');
 const PRIM = join(TS, '..', 'data', 'primitives');
-const HEADER = join(TS, '..', 'include', 'omxdsp', 'omxdsp_definitions.h');
+const HEADER = join(TS, '..', 'include', 'omx-dsp', 'definitions.h');
 const OUT = join(TS, 'src', 'definitions.ts');
 /** data file -> the constants of it a twin reads */
 const CONSTANTS = {
@@ -50,7 +50,7 @@ const PRIMITIVES = {
   'dsp-knob-reference-rate.json': ['DSP_KNOB_REFERENCE_RATE'],
   'reverb-decay.json': ['REVERB_DECAY_LOOPS'],
   'lin-to-db-floor.json': ['LIN_TO_DB_FLOOR'],
-  'meter.json': ['METER_VIEW', 'METER_KINDS', 'METER_MEASUREMENTS', 'METER_UNITS', 'METER_DECIMATION'],
+  'meter.json': ['METER_VIEW', 'METER_UNITS', 'METER_DECIMATION'],
 };
 
 const read = (file) => JSON.parse(readFileSync(join(DATA, file), 'utf8'));

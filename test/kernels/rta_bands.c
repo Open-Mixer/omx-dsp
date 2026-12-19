@@ -5,11 +5,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/analysis/omx_rta_bands.h>
+#include <omx-dsp/analysis/rta_bands.h>
 
 #include "fixtures/rta_bands_scenarios.h"
 
-/* ---- the band reduction (analysis/omx_rta_bands.h), against vectors/rta-bands.json, the file the TypeScript twin
+/* ---- the band reduction (analysis/rta_bands.h), against vectors/rta-bands.json, the file the TypeScript twin
  * (ts/src/rta.ts aggregateSpectrumBands) is held to. Each case of the file is run again from the same scenario
  * (fixtures/rta_bands_scenarios.h) and must answer the same bands. Beside the file, the reduction's own closed forms, so
  * a file written from a wrong kernel is red too: the tiling is log-even from RTA_BAND_F_MIN to the clamped cap with each

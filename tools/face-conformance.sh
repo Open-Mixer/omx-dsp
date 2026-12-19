@@ -5,8 +5,8 @@
 # face-conformance.sh — every instance face's resolve() takes its kernel's contract controls: the
 # same names, in the declared order, nothing extra and nothing missing.
 #
-#   tools/face-conformance.sh              the check, over include/omxdsp/fx/omx_<k>_instance.h and the
-#                                          generic face's list, include/omxdsp/fx/omx_fx_kernels.h
+#   tools/face-conformance.sh              the check, over include/omx-dsp/fx/<k>_instance.h and the
+#                                          generic face's list, include/omx-dsp/fx/kernels.h
 #   tools/face-conformance.sh --self-test  a renamed and a dropped argument, a control renamed in
 #                                          data/kernels/, and a required kernel with neither face, must
 #                                          each be named
@@ -33,7 +33,7 @@ PENDING=""
 # (FreeMixer/omx-dsp#95); the face may omit them, and must take them in order when it does. Every other
 # control still has to be taken, so the list only shrinks as faces catch up.
 # REQUIRED names the kernels that must have a face, of either kind: a hand-written instance face
-# (omx_<k>_instance.h) or a descriptor the generic face serves (`return omx_<k>_desc();` in omx_fx_kernels.h,
+# (<k>_instance.h) or a descriptor the generic face serves (`return omx_<k>_desc();` in kernels.h,
 # held to its kernel file by tools/face-descriptor-check.sh). A kernel with neither is named, where the glob below
 # would only skip it. Each is a kernel the console runs per strip or per output whose plugin is generated from a
 # face; align and idelay have descriptors only (docs/generic-face.md, Migration item 6).
@@ -87,10 +87,10 @@ arguments() {
 }
 
 # per_band <face.h>: an array argument `const T name[X]` read as `T name[]` when X is a count the
-# render defines (the installed contract's header or this library's include/omxdsp/omxdsp_definitions.h), or a macro the face defines as one (`#define
+# render defines (the installed contract's header or this library's include/omx-dsp/definitions.h), or a macro the face defines as one (`#define
 # OMX_EQ_INSTANCE_BANDS OMX_EQ_BAND_COUNTS_EQ8_MAX`); every other line, and any other extent,
 # unchanged, so it is named as a mismatch.
-LIMITS="$(sh "$HERE/tools/contract-include.sh")/omxcontract/omx_contract.h $HERE/include/omxdsp/omxdsp_definitions.h"
+LIMITS="$(sh "$HERE/tools/contract-include.sh")/omx-contract/numbers.h $HERE/include/omx-dsp/definitions.h"
 per_band() {
   local face="$1" line t n x to
   while IFS= read -r line; do
@@ -108,8 +108,8 @@ per_band() {
 # check <fx include dir> <kernel dir>: 0 when every face conforms (PENDING aside).
 check() {
   local fx="$1" own="$2" bad=0 ok=0 k face got want n file
-  for face in "$fx"/omx_*_instance.h; do
-    k="$(basename "$face" _instance.h)"; k="${k#omx_}"
+  for face in "$fx"/*_instance.h; do
+    k="$(basename "$face" _instance.h)"
     file="$own/$k.json"
     if [ ! -f "$file" ]; then
       if [[ " $PENDING " == *" $k "* ]]; then echo "face-conformance: $k pending (no kernel file $k.json)"; continue; fi
@@ -136,9 +136,9 @@ check() {
     bad=1
   done
   for k in $REQUIRED; do
-    [ -f "$fx/omx_${k}_instance.h" ] && continue
-    [ -f "$fx/omx_fx_kernels.h" ] && grep -q "return omx_${k}_desc();" "$fx/omx_fx_kernels.h" && continue
-    echo "face-conformance: $k: no face, neither omx_${k}_instance.h nor a descriptor in omx_fx_kernels.h, and the kernel requires one" >&2
+    [ -f "$fx/${k}_instance.h" ] && continue
+    [ -f "$fx/kernels.h" ] && grep -q "return omx_${k}_desc();" "$fx/kernels.h" && continue
+    echo "face-conformance: $k: no face, neither ${k}_instance.h nor a descriptor in kernels.h, and the kernel requires one" >&2
     bad=1
   done
   [ "$ok" -gt 0 ] || { echo "face-conformance: no face conforms; the check would prove nothing" >&2; return 2; }
@@ -150,42 +150,42 @@ OWN="$HERE/data/kernels"
 
 if [ "${1:-}" = --self-test ]; then
   scratch="$(mktemp -d)"; trap 'rm -rf "$scratch"' EXIT
-  cp "$HERE"/include/omxdsp/fx/omx_*_instance.h "$HERE/include/omxdsp/fx/omx_fx_kernels.h" "$scratch/"
+  cp "$HERE"/include/omx-dsp/fx/*_instance.h "$HERE/include/omx-dsp/fx/kernels.h" "$scratch/"
   check "$scratch" "$OWN" >/dev/null || { echo "face-conformance self-test: the unmodified faces do not pass" >&2; exit 1; }
   # A renamed argument: the contract's `depth` written as `depth_pct`.
-  sed -i 's/^\( *\)float depth, float mix, int mode) {$/\1float depth_pct, float mix, int mode) {/' "$scratch/omx_tremolo_instance.h"
+  sed -i 's/^\( *\)float depth, float mix, int mode) {$/\1float depth_pct, float mix, int mode) {/' "$scratch/tremolo_instance.h"
   out="$(check "$scratch" "$OWN" 2>&1)" && { echo "face-conformance self-test: a renamed tremolo argument passed" >&2; exit 1; }
   grep -q 'contract: *float depth$' <<<"$out" || { echo "face-conformance self-test: a renamed tremolo argument was NOT named" >&2; exit 1; }
-  cp "$HERE/include/omxdsp/fx/omx_tremolo_instance.h" "$scratch/"
+  cp "$HERE/include/omx-dsp/fx/tremolo_instance.h" "$scratch/"
   # A dropped argument: the limiter without its release.
-  sed -i 's/float lookahead_ms, float release_ms) {$/float lookahead_ms) {/' "$scratch/omx_limiter_instance.h"
+  sed -i 's/float lookahead_ms, float release_ms) {$/float lookahead_ms) {/' "$scratch/limiter_instance.h"
   out="$(check "$scratch" "$OWN" 2>&1)" && { echo "face-conformance self-test: a dropped limiter argument passed" >&2; exit 1; }
   grep -q 'contract: *float release_ms$' <<<"$out" || { echo "face-conformance self-test: a dropped limiter argument was NOT named" >&2; exit 1; }
-  cp "$HERE/include/omxdsp/fx/omx_limiter_instance.h" "$scratch/"
+  cp "$HERE/include/omx-dsp/fx/limiter_instance.h" "$scratch/"
   # A per-band array whose extent is no contract count: the geq's bands as a literal 31.
-  sed -i 's/const float band\[OMX_GEQ_BANDS\]/const float band[31]/' "$scratch/omx_geq_instance.h"
+  sed -i 's/const float band\[OMX_GEQ_BANDS\]/const float band[31]/' "$scratch/geq_instance.h"
   out="$(check "$scratch" "$OWN" 2>&1)" && { echo "face-conformance self-test: a geq band array of literal extent passed" >&2; exit 1; }
   grep -q 'face: *const float band\[31\]$' <<<"$out" || { echo "face-conformance self-test: a geq band array of literal extent was NOT named" >&2; exit 1; }
   # This tree's kernel file is the one read: its tremolo `depth` renamed `depthPct` must be named against the face.
   mkdir "$scratch/own"; cp "$OWN"/*.json "$scratch/own/"
   sed -i 's/^      "name": "depth",$/      "name": "depthPct",/' "$scratch/own/tremolo.json"
-  out="$(check "$HERE/include/omxdsp/fx" "$scratch/own" 2>&1)" && { echo "face-conformance self-test: a tremolo control renamed in this tree's kernel file passed" >&2; exit 1; }
+  out="$(check "$HERE/include/omx-dsp/fx" "$scratch/own" 2>&1)" && { echo "face-conformance self-test: a tremolo control renamed in this tree's kernel file passed" >&2; exit 1; }
   grep -q 'contract: *float depth_pct$' <<<"$out" || { echo "face-conformance self-test: a tremolo control renamed in this tree's kernel file was NOT named" >&2; exit 1; }
   # A required kernel with neither face: align's descriptor dropped from the generic face's list must be named.
-  cp "$HERE/include/omxdsp/fx/omx_geq_instance.h" "$scratch/"
+  cp "$HERE/include/omx-dsp/fx/geq_instance.h" "$scratch/"
   check "$scratch" "$OWN" >/dev/null || { echo "face-conformance self-test: the restored faces do not pass" >&2; exit 1; }
-  rm -f "$scratch/omx_align_instance.h"
-  sed -i '/return omx_align_desc();/d' "$scratch/omx_fx_kernels.h"
-  grep -q 'return omx_align_desc();' "$scratch/omx_fx_kernels.h" && { echo "face-conformance self-test: the align plant did not land" >&2; exit 1; }
+  rm -f "$scratch/align_instance.h"
+  sed -i '/return omx_align_desc();/d' "$scratch/kernels.h"
+  grep -q 'return omx_align_desc();' "$scratch/kernels.h" && { echo "face-conformance self-test: the align plant did not land" >&2; exit 1; }
   out="$(check "$scratch" "$OWN" 2>&1)" && { echo "face-conformance self-test: a required kernel with neither face passed" >&2; exit 1; }
-  grep -q 'align: no face, neither omx_align_instance.h nor a descriptor' <<<"$out" || { echo "face-conformance self-test: a required kernel with neither face was NOT named" >&2; exit 1; }
+  grep -q 'align: no face, neither align_instance.h nor a descriptor' <<<"$out" || { echo "face-conformance self-test: a required kernel with neither face was NOT named" >&2; exit 1; }
   # Either kind is a face: the same kernel with a hand-written instance face (a copy of the trim's, renamed) passes.
-  sed 's/omx_trim_instance_resolve/omx_align_instance_resolve/' "$HERE/include/omxdsp/fx/omx_trim_instance.h" > "$scratch/omx_align_instance.h"
+  sed 's/omx_trim_instance_resolve/omx_align_instance_resolve/' "$HERE/include/omx-dsp/fx/trim_instance.h" > "$scratch/align_instance.h"
   out="$(check "$scratch" "$OWN" 2>&1)" || true
   grep -q 'align: no face' <<<"$out" && { echo "face-conformance self-test: a required kernel with a hand-written face was named as having none" >&2; exit 1; }
-  rm -f "$scratch/omx_align_instance.h"
+  rm -f "$scratch/align_instance.h"
   echo "face-conformance self-test: a renamed and a dropped argument, a band array of no contract count, a control renamed in this tree's kernel file and a required kernel with neither face were each named"
   exit 0
 fi
 
-check "$HERE/include/omxdsp/fx" "$OWN"
+check "$HERE/include/omx-dsp/fx" "$OWN"

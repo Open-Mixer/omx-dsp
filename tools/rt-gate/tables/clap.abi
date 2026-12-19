@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
-# clap.abi — the thread roles of the CLAP ABI, declared once (omx-rt-gate(1)). `--abi clap` binds the
+# clap.abi — the thread roles of the CLAP ABI, declared once (omx-dsp-rt-gate(1)). `--abi clap` binds the
 # plugin side, `--abi clap:host` the host side (omx-clap-core).
 
 # what a plugin provides: the host's audio thread calls these

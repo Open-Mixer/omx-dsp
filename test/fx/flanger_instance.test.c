@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * flanger_instance.test.c — the flanger instance core (omx_flanger_instance.h), every arm at every
+ * flanger_instance.test.c — the flanger instance core (flanger_instance.h), every arm at every
  * rate of the nine oracle rates (OMX_FX_ORACLE_RATES, 32 to 192 kHz; the six declared ones are among them):
  *   A  a refused init (no rate, a rate outside the nine) is the identity; each of the
  *      nine rates is accepted, its deepest sweep inside the instance's own rings;
@@ -22,7 +22,7 @@
 
 #define OMX_CONTRACT_STORAGE 1
 
-#include <omxdsp/fx/omx_flanger_instance.h>
+#include <omx-dsp/fx/flanger_instance.h>
 
 #include "instance_harness.h"
 

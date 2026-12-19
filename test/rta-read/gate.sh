@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
-# gate.sh GATE TABLES GRAPHS TAGS CFLAGS — omx-rta-read's process callback, judged whole by omx-rt-gate (--abi jack):
+# gate.sh GATE TABLES GRAPHS TAGS CFLAGS — omx-dsp-rta-read's process callback, judged whole by omx-dsp-rt-gate (--abi jack):
 #   control     the reader as shipped: its root is `process`, stored in omx_jack_process.process, and nothing is red;
 #   malloc      a malloc planted in the callback reads RT-ALLOC (red first: what the gate exists to see);
 #   jack-call   a JACK call outside the host-buffer class (jack_port_name) in the callback reads RT-EXTERNAL;
@@ -12,7 +12,7 @@
 set -uo pipefail
 GATE="${1:?gate}" TABLES="${2:?tables}" GRAPHS="${3:?graphs}" TAGS="${4:?tags}" CFLAGS="${5:-}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
-SRC="$HERE/../../tools/omx-rta-read/omx-rta-read.c"
+SRC="$HERE/../../tools/omx-dsp-rta-read/omx-dsp-rta-read.c"
 CC="${CC:-cc}"
 S="$(mktemp -d "${TMPDIR:-/tmp}/rta-read-gate.XXXXXX")"
 trap 'rm -rf "$S"' EXIT

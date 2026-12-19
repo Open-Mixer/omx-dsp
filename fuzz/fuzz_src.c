@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-/* libFuzzer harness: the sample-rate converter (omx_src.h): a rate pair reduced to a plan, the
+/* libFuzzer harness: the sample-rate converter (src.h): a rate pair reduced to a plan, the
  * polyphase table designed, a take converted block by block and flushed.
  *
  * Input:  [0..3]  the source rate, u32 LE (any value: 0 and the absurd are refused)
@@ -20,7 +20,7 @@
  *     OMX_SRC_MAX_L;
  *   - the plan is the REDUCED ratio: l/m equals out/in, and gcd(l, m) is 1;
  *   - the coefficients of each phase of the table sum to 1, to float rounding;
- *   - a take never makes more outputs than the capacity omx_src.h gives its input, n * l / m + 2, and a
+ *   - a take never makes more outputs than the capacity src.h gives its input, n * l / m + 2, and a
  *     take run without a flush makes no more than a whole file's n * l / m plus the filter's half
  *     length (the outputs its first samples wait for), and a flushed take at least n * l / m, all by the harness;
  *   - the take is the same however it is cut into blocks: run whole, or in the blocks the input
@@ -30,7 +30,7 @@
  *   - an identity plan (the same rate) returns the input samples unchanged.
  */
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omx_src.h>
+#include <omx-dsp/src.h>
 
 #include "fuzz.h"
 
@@ -84,7 +84,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
   struct omx_src_plan p;
   if (omx_src_plan_of(rin, rout, &p) != 0) {
     /* The plan refuses only what it cannot size: a zero rate, or an interpolation factor past the limit.
-     * mutant: include/omxdsp/omx_src.h:91 `l > OMX_SRC_MAX_L` -> `l > 1u`
+     * mutant: include/omx-dsp/src.h:91 `l > OMX_SRC_MAX_L` -> `l > 1u`
      * input: 44100-48000 */
     if (!(rin == 0 || rout == 0 || rout / gcd(rout, rin) > OMX_SRC_MAX_L)) {
       FUZZ_SAY("the plan refused %u -> %u, which it can size", (unsigned)rin, (unsigned)rout);
@@ -93,21 +93,21 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     return 0;
   }
   /* A plan taken is one that can be sized: neither rate is 0, and the factor is inside the limit.
-   * mutant: include/omxdsp/omx_src.h:91 `l > OMX_SRC_MAX_L` -> `l > 2u * OMX_SRC_MAX_L`
+   * mutant: include/omx-dsp/src.h:91 `l > OMX_SRC_MAX_L` -> `l > 2u * OMX_SRC_MAX_L`
    * input: one-to-1025 */
   if (!(rin != 0 && rout != 0 && rout / gcd(rout, rin) <= OMX_SRC_MAX_L)) {
     FUZZ_SAY("the plan took %u -> %u, past the limit of %u", (unsigned)rin, (unsigned)rout, (unsigned)OMX_SRC_MAX_L);
     abort();
   }
   /* The plan is reduced, by the harness's own gcd.
-   * mutant: include/omxdsp/omx_src.h:88 `omx_src_gcd(out_rate, in_rate)` -> `1u`
+   * mutant: include/omx-dsp/src.h:88 `omx_src_gcd(out_rate, in_rate)` -> `1u`
    * input: six-to-four */
   if (!(gcd(p.l, p.m) == 1u)) {
     FUZZ_SAY("the plan %u/%u of %u -> %u is not reduced", (unsigned)p.l, (unsigned)p.m, (unsigned)rin, (unsigned)rout);
     abort();
   }
   /* The plan is the ratio of the two rates.
-   * mutant: include/omxdsp/omx_src.h:90 `in_rate / g` -> `in_rate / g + 2u`
+   * mutant: include/omx-dsp/src.h:90 `in_rate / g` -> `in_rate / g + 2u`
    * input: 44100-48000 */
   if (!((uint64_t)p.l * rin == (uint64_t)p.m * rout)) {
     FUZZ_SAY("the plan %u/%u is not the ratio of %u -> %u", (unsigned)p.l, (unsigned)p.m, (unsigned)rin, (unsigned)rout);
@@ -150,13 +150,13 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
   const uint32_t wb = convert(&p, coef, &t, (flags & 1u) ? 0 : 1, flush, b, cap);
 
   /* A take is the same however it is cut into blocks, bit for bit.
-   * mutant: include/omxdsp/omx_src.h:345 `i < in_n` -> `i + 1u < in_n`
+   * mutant: include/omx-dsp/src.h:345 `i < in_n` -> `i + 1u < in_n`
    * input: 44100-48000 */
   if (!(wa == wb && memcmp(a, b, (size_t)wa * sizeof(float)) == 0)) {
     FUZZ_SAY("%u -> %u: the take cut into %d blocks is not the take run whole (%u and %u samples)", (unsigned)rin, (unsigned)rout, t.blocks, (unsigned)wa, (unsigned)wb);
     abort();
   }
-  /* The reduced ratio and the two counts of omx_src.h, by the harness's own arithmetic: a whole file of
+  /* The reduced ratio and the two counts of src.h, by the harness's own arithmetic: a whole file of
    * n inputs is n * l / m outputs (omx_src_out_frames), and a call of n inputs has room for at most
    * n * l / m + 2 (omx_src_out_capacity). Neither is read from the library. */
   const uint64_t l_own = rout / gcd(rout, rin), m_own = rin / gcd(rout, rin);
@@ -164,7 +164,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
   const uint64_t room = (uint64_t)(t.n + (flush ? p.taps : 0u)) * l_own / m_own + 2u;
   if (!flush) {
     /* Without a flush, a take makes no more than a whole file's frames and the half length of the filter.
-     * mutant: include/omxdsp/omx_src.h:322 `s->acc += (uint64_t)s->m` -> `s->acc += (uint64_t)s->m / 2u`
+     * mutant: include/omx-dsp/src.h:322 `s->acc += (uint64_t)s->m` -> `s->acc += (uint64_t)s->m / 2u`
      * input: 96000-48000 */
     if (!(wa <= want + p.taps / 2u + 1u)) {
       FUZZ_SAY("%u -> %u: %u samples out of %u in, a whole file is %llu", (unsigned)rin, (unsigned)rout, (unsigned)wa, (unsigned)t.n, (unsigned long long)want);
@@ -172,7 +172,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     }
   }
   /* A take makes no more samples than the capacity of what went in, n * l / m + 2, by the harness's arithmetic.
-   * mutant: include/omxdsp/omx_src.h:322 `s->acc += (uint64_t)s->m` -> `s->acc += (uint64_t)s->m / 2u`
+   * mutant: include/omx-dsp/src.h:322 `s->acc += (uint64_t)s->m` -> `s->acc += (uint64_t)s->m / 2u`
    * input: 48000-44100 */
   if (!(wa <= room)) {
     FUZZ_SAY("%u -> %u: %u samples out of %u in exceeds the capacity", (unsigned)rin, (unsigned)rout, (unsigned)wa, (unsigned)t.n);
@@ -181,7 +181,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
   if (flush)
     /* A flushed take makes at least a whole file's frames, n * l / m, by the harness's arithmetic: the flush walks
      * the filter's tail out, so no input is left in the history.
-     * mutant: include/omxdsp/omx_src.h:320 `(s->acc / (uint64_t)s->l) < s->consumed` -> `(s->acc / (uint64_t)s->l) < s->consumed && s->l == s->m`
+     * mutant: include/omx-dsp/src.h:320 `(s->acc / (uint64_t)s->l) < s->consumed` -> `(s->acc / (uint64_t)s->l) < s->consumed && s->l == s->m`
      * input: 32000-48000 */
     if (!(wa >= want)) {
       FUZZ_SAY("%u -> %u: %u samples out of a flushed %u in, a whole file is %llu", (unsigned)rin, (unsigned)rout, (unsigned)wa, (unsigned)t.n, (unsigned long long)want);
@@ -189,7 +189,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     }
   for (uint32_t i = 0; i < wa; i++) {
     /* Each output is finite, and inside the input's peak times the filter's worst gain.
-     * mutant: include/omxdsp/omx_src.h:292 `c[k] * h[k]` -> `1000.0f * c[k] * h[k]`
+     * mutant: include/omx-dsp/src.h:292 `c[k] * h[k]` -> `1000.0f * c[k] * h[k]`
      * input: 44100-48000 */
     if (!(isfinite(a[i]) && fabs((double)a[i]) <= gain * (double)peak * 1.0001 + 1e-30)) {
       FUZZ_SAY("%u -> %u: output %u is %g, past %g x peak %g", (unsigned)rin, (unsigned)rout, (unsigned)i, (double)a[i], gain, (double)peak);
@@ -198,7 +198,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
   }
   if (p.l == 1u && p.m == 1u)
     /* An identity plan returns the take unchanged.
-     * mutant: include/omxdsp/omx_src.h:175 `coef[0] = 1.0f` -> `coef[0] = 0.5f`
+     * mutant: include/omx-dsp/src.h:175 `coef[0] = 1.0f` -> `coef[0] = 0.5f`
      * input: 48000-48000 */
     if (!(wa >= t.n && memcmp(a, t.x, (size_t)t.n * sizeof(float)) == 0)) {
       FUZZ_SAY("an identity plan changed the take");
@@ -207,9 +207,9 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
   for (uint32_t ph = 0; ph < p.l; ph++) {
     double sum = 0.0;
     for (uint32_t k = 0; k < p.taps; k++) sum += (double)coef[(size_t)ph * p.taps + k];
-    /* The coefficients of each phase sum to 1, the rule of the table in omx_src.h. The bound on the
+    /* The coefficients of each phase sum to 1, the rule of the table in src.h. The bound on the
      * outputs above takes its gain from this table, so this is what holds the table's scale.
-     * mutant: include/omxdsp/omx_src.h:208 `*= g;` -> `*= 2.0f * g;`
+     * mutant: include/omx-dsp/src.h:208 `*= g;` -> `*= 2.0f * g;`
      * input: 44100-48000 */
     if (!(fabs(sum - 1.0) <= 1e-4)) {
       FUZZ_SAY("%u -> %u: phase %u of the table sums to %g", (unsigned)rin, (unsigned)rout, (unsigned)ph, sum);

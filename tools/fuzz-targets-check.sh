@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
-# fuzz-targets-check.sh — the fuzz checks prove themselves in this tree, with the targets libsurface and
-# libmackie carry: make fuzz-sabotage (each patch of fuzz/sabotage/ found by the property its header
+# fuzz-targets-check.sh — the fuzz checks prove themselves in this tree, with the targets the surface and
+# mackie libraries carry: make fuzz-sabotage (each patch of fuzz/sabotage/ found by the property its header
 # names), make fuzz-records (each check's mutant: and input: record met by its own check on its own seed)
 # and make fuzz-coverage (each harness at or above its floor, every check reached). Part of make checks.
 #

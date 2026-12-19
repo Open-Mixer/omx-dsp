@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-/* ---- the drive's transfer curve (omx_curve.h, family `drive`): a steady level in, the kernel's level out, in dB --
+/* ---- the drive's transfer curve (curve.h, family `drive`): a steady level in, the kernel's level out, in dB --
  *
  * A transfer_curve is dB in to dB out on one axis on every surface, the drive's too: x a steady input level, y the
  * level the drive's static path gives it. The curve is that path, so the oracle is the kernel itself: an instance at
@@ -12,8 +12,8 @@
  * (omx_drive_shape_block(), what omx_drive_process() runs at 1x) under the instance's own atom, mixed and trimmed as
  * omx_drive_leg_chunk() and omx_drive_process() do. */
 
-#include <omxdsp/fx/omx_drive_instance.h>
-#include <omxdsp/omx_curve.h>
+#include <omx-dsp/fx/drive_instance.h>
+#include <omx-dsp/curve.h>
 
 #define CD_POINTS 129u
 /* The kernel may run libmvec's vector tanhf where the curve runs the scalar one: a few float ULPs of the shaper,

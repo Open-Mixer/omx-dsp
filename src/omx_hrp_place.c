@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * omx_hrp_place.c — the HRP placement and stepping (omx_hrp_place.h), one function per rule so
+ * omx_hrp_place.c — the HRP placement and stepping (hrp_place.h), one function per rule so
  * test/analysis/hrp-place-sabotage.sh can break each once. The console's harmonicBands and stepToward, term for
  * term: the same comparisons in the same order, in doubles, so the shared vectors hold both to the bit.
  */
 #include <math.h>
 
-#include <omxdsp/analysis/omx_hrp_place.h>
-#include <omxdsp/analysis/omx_place_clamp.h>
+#include <omx-dsp/analysis/hrp_place.h>
+#include <omx-dsp/analysis/place_clamp.h>
 
 /* A number that may take part in the arithmetic: the console's Number.isFinite. */
 static int usable(double v) { return isfinite(v); }

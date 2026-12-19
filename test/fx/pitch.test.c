@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * The dual-tap pitch shifter's oracle (omx_pitch.h): bypass, finite/flush and thread arms, at
+ * The dual-tap pitch shifter's oracle (pitch.h): bypass, finite/flush and thread arms, at
  * each of the nine oracle rates (OMX_FX_ORACLE_RATES, 32 to 192 kHz; the declared rates among them).
  * Contracts are compiled in and every arm
  * drains the ledger empty.
@@ -21,7 +21,7 @@
  *   make test-fx
  */
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omx_contract.h>
+#include <omx-dsp/laws.h>
 
 #include <float.h>
 #include <pthread.h>
@@ -31,7 +31,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/fx/omx_pitch.h>
+#include <omx-dsp/fx/pitch.h>
 
 #include "fx_rates.h"
 

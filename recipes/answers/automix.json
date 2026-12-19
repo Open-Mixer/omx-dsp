@@ -1,0 +1,20 @@
+{
+  "kernel": "automix",
+  "since": "3.0.0",
+  "engine": {
+    "repo": "omx-dsp",
+    "ref": "7e0cdb34",
+    "commit": "7e0cdb348dc9bd36a2e6ff2d8bdf7ee0a1af3d55"
+  },
+  "items": [
+    {
+      "name": "AUTOMIX_GAIN_DB_FLOOR",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/automix.json; the kernel's own OMX_AUTOMIX_GAIN_DB_FLOOR (-120.0f) in include/omx-dsp/mix/automix.h became this declaration's render, and the console's hand copy AUTOMIX_GAIN_FLOOR_DB went"
+      },
+      "value": -120,
+      "unit": "dB",
+      "doc": "The dB a member's gain reads when it is 0: what `20·log10(0)` is written as. The automix kernel answers it for a gain of 0 and clamps every reading to it, so no reading is below it and no reader needs its own copy; a muted member's gain reads this."
+    }
+  ]
+}

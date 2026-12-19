@@ -13,21 +13,21 @@ Needs a C11 compiler, GNU make, binutils, awk, sed, grep and diffutils.
 | `make consumer` | the stateful stages built the way a consumer builds them (release flags, `-Werror`, states on the stack that only their init or settle writes) and run |
 | `make test-analysis` | the feedback detector's, the RTA ring and spectrum's and HRP's oracles (the HRP render and live core among them) at the nine oracle rates (32 to 192 kHz), their no-allocation arm, golden digests and one sabotage per kernel; the room analysis, Farina sweep and alignment fit against closed forms at the nine rates and against core's TypeScript (the parity table), and one sabotage per kernel that both must catch; alone |
 | `make test-engine-kernels` | the golden digests of the sample-rate converter, the generators and the analyser's readings at the nine oracle rates, which the engine's own copies wrote, and a break in each that must move its own digests and no other's |
-| `make install PREFIX=/usr LIBDIR=/usr/lib64 DESTDIR=…` | headers, the three archives and `omxdsp.pc`, `omxdsp-contracts.pc`, `omxdsp-tsan.pc` |
+| `make install PREFIX=/usr LIBDIR=/usr/lib64 DESTDIR=…` | headers, the three archives and `omx-dsp.pc`, `omx-dsp-contracts.pc`, `omx-dsp-tsan.pc` |
 | `make flavours` | each archive carries its flavour, and a contracts consumer reads a violation raised inside the compiled code only through the contracts archive |
-| `make docs` | the API reference with doxygen, over every installed header (`include/omxdsp` and its `fx/`, `mix/` and `analysis/`) |
-| `make docs-check` | the documentation gate (run on every pull request): doxygen's undocumented-declaration and undocumented-parameter warnings against `docs/doxygen-baseline.txt`, one row per public declaration still undocumented, compared as a set, which only shrinks: a warning not in it is red, a row no longer warned is red, a row the branch added against `DOCS_BASE=<remote>/<branch>` (required; the branch is fetched from the remote first, and an unset base, a failed fetch, an unresolvable ref or a base without a baseline is red by name — never a stale remote-tracking ref, never the head's own copy) is red, and what doxygen cannot see is red by name before it runs: a missing Doxyfile, baseline or warning log, a Doxyfile without the gate's lines or with a filter, a header without a doc-comment `@file`, a `@cond`/`@internal`/`@if`, an untracked header under `include/omxdsp`, a tree that is no git checkout, a baseline not sorted and unique; `make docs-baseline` rewrites the baseline from the tree and refuses to add a row; `make docs-sabotage` proves each red on a copy of the tree. The CI runner's doxygen (ubuntu-24.04, 1.9.8, pinned) is the authority; another doxygen may add doc-error rows |
-| `make contract-ratchet` | the contract ratchet (run on every pull request): omx-contract's `omx-contract-ratchet` (installed with omx-contract; [docs/contract-ratchet.md](https://github.com/Open-Mixer/omx-contract/blob/devel/docs/contract-ratchet.md)) over this branch's diff against devel (`CONTRACT_BASE=<ref>` names another): every exported C function it touches (non-static, declared in a header) has a doc comment with `PRE:` and `POST:` lines and checks its PRE with `OMX_PRE` (include/omxdsp/omx_contract.h, compiled only with `OMX_CONTRACTS`, so a release build's audio thread does no extra work), and every public function of the Python tools it touches has a docstring with both lines and checks its PRE by `assert` or `raise`; untouched code is never held to it. `OMX_CONTRACT_RATCHET=<command>` runs another build of the tool |
-| `make test-support-install` | the test support `make install` puts in `$(DATADIR)/omxdsp/` (`test-support/`: `log10f_cr.h`, `log10f_subst.h`; `tsan-gate.sh`), named by `omxdsp.pc` (`testsupportdir`, `tsangate`) for a consumer's native tests, read back from a scratch install |
-| `make exports` | `build/omx-dsp-exports.json`: every public function and macro with its signature, its body as normalised tokens, its distinctive literals, maths calls, inline kernels and `@twin` names; `make install` puts it in `$(DATADIR)/omxdsp/` beside `omx-dsp-copy-check` in `$(BINDIR)` |
+| `make docs` | the API reference with doxygen, over every installed header (`include/omx-dsp` and its `fx/`, `mix/` and `analysis/`) |
+| `make docs-check` | the documentation gate (run on every pull request): doxygen's undocumented-declaration and undocumented-parameter warnings against `docs/doxygen-baseline.txt`, one row per public declaration still undocumented, compared as a set, which only shrinks: a warning not in it is red, a row no longer warned is red, a row the branch added against `DOCS_BASE=<remote>/<branch>` (required; the branch is fetched from the remote first, and an unset base, a failed fetch, an unresolvable ref or a base without a baseline is red by name — never a stale remote-tracking ref, never the head's own copy) is red, and what doxygen cannot see is red by name before it runs: a missing Doxyfile, baseline or warning log, a Doxyfile without the gate's lines or with a filter, a header without a doc-comment `@file`, a `@cond`/`@internal`/`@if`, an untracked header under `include/omx-dsp`, a tree that is no git checkout, a baseline not sorted and unique; `make docs-baseline` rewrites the baseline from the tree and refuses to add a row; `make docs-sabotage` proves each red on a copy of the tree. The CI runner's doxygen (ubuntu-24.04, 1.9.8, pinned) is the authority; another doxygen may add doc-error rows |
+| `make contract-ratchet` | the contract ratchet (run on every pull request): omx-contract's `omx-contract-ratchet` (installed with omx-contract; [docs/contract-ratchet.md](https://github.com/Open-Mixer/omx-contract/blob/devel/docs/contract-ratchet.md)) over this branch's diff against devel (`CONTRACT_BASE=<ref>` names another): every exported C function it touches (non-static, declared in a header) has a doc comment with `PRE:` and `POST:` lines and checks its PRE with `OMX_PRE` (include/omx-dsp/laws.h, compiled only with `OMX_CONTRACTS`, so a release build's audio thread does no extra work), and every public function of the Python tools it touches has a docstring with both lines and checks its PRE by `assert` or `raise`; untouched code is never held to it. `OMX_CONTRACT_RATCHET=<command>` runs another build of the tool |
+| `make test-support-install` | the test support `make install` puts in `$(DATADIR)/omx-dsp/` (`test-support/`: `log10f_cr.h`, `log10f_subst.h`; `tsan-gate.sh`), named by `omx-dsp.pc` (`testsupportdir`, `tsangate`) for a consumer's native tests, read back from a scratch install |
+| `make exports` | `build/omx-dsp-exports.json`: every public function and macro with its signature, its body as normalised tokens, its distinctive literals, maths calls, inline kernels and `@twin` names; `make install` puts it in `$(DATADIR)/omx-dsp/` beside `omx-dsp-copy-check` in `$(BINDIR)` |
 | `make copy-check` | `tools/omx-dsp-copy-check.sh --self-test`: planted copies in a scratch consumer (an exact copy, a renamed one, a TypeScript twin, a literal copy, inline kernels) must be found, a legitimate caller, boilerplate, tests and fakes must pass, and a stale or reasonless allowlist entry must fail; then each rule is broken in turn and the self-test must go red (part of `make test`, which runs it alone before everything else, so no parallel job runs beside it) |
 | `make lint` | the doc check, the source scan, the log10f guard, tools/contract-single-source.sh (no name omx-contract defines is defined again here), tools/face-conformance.sh (every instance face's resolve takes its kernel's contract controls by name, order and kind), tools/travel-grid-check.sh (a travel's step reaches its maximum and default, a choice names its ids) and tools/clone-check.sh (a second copy of a body inside the library goes red); each checks its own sabotage |
 | `make test-tsan` | the thread arm under ThreadSanitizer, where the toolchain has it |
 | `make rtsan` | the per-block entry points under clang's RealtimeSanitizer, after a self-test that must see a planted blocking call (below); a dev tool, not part of `make test`, `CHECK_PACKAGE` or CI |
-| `make rt-gate` | omx-rt-gate, the one static real-time gate (`omx-rt-gate(1)`): its class table measured by the externals arm, its planted fixtures read red at their place and path and their clean twins green, its load refusals, the `@thread` tag of every function of the shipped headers under three sets of flags, the self-run (every tagged audio and worker function a root, joined to the compiled units' graphs, nothing red), and the installed gate judging a consumer joined to the shipped graphs; `make rt-gate-sabotage` breaks each guard in turn (part of `make test`) |
+| `make rt-gate` | omx-dsp-rt-gate, the one static real-time gate (`omx-dsp-rt-gate(1)`): its class table measured by the externals arm, its planted fixtures read red at their place and path and their clean twins green, its load refusals, the `@thread` tag of every function of the shipped headers under three sets of flags, the self-run (every tagged audio and worker function a root, joined to the compiled units' graphs, nothing red), and the installed gate judging a consumer joined to the shipped graphs; `make rt-gate-sabotage` breaks each guard in turn (part of `make test`) |
 | `make engine-kernels-identity OPENMIXER=<checkout>` | renders those digests again through the copies OpenMixer's engine still carries (`mix_src.h`, `mix_dsp.h`), and checks that each of its sabotages goes red; a desk check, not run in CI |
 | `make test-mix` | the mix module's golden digests at the nine oracle rates (`test/golden/mix.sha256`, written by the engine's own copies), and a break in each kernel and in each of the bus stages' contract checks that must turn its arm red; alone |
-| `make mix-engine-identity OPENMIXER=<checkout>` | renders the mix digests again through each set of copies OpenMixer's engine still carries (the bus stages' `omx_mix_strip`, `omx_bus_out_gain` and `omx_bus_out_stage` in `mix_dsp.h`, under the same names as `mix/omx_bus_stage.h`), and checks that each of its sabotages goes red; a desk check, not run in CI |
+| `make mix-engine-identity OPENMIXER=<checkout>` | renders the mix digests again through each set of copies OpenMixer's engine still carries (the bus stages' `omx_mix_strip`, `omx_bus_out_gain` and `omx_bus_out_stage` in `mix_dsp.h`, under the same names as `mix/bus_stage.h`), and checks that each of its sabotages goes red; a desk check, not run in CI |
 | `make strip-input-identity OMX_PLUGINS=<checkout>` | renders omx-plugins' channel strip's own input stage (`plugins/omx-strip/omx_strip.h`) and requires the trim face's golden digests, then its sabotage; a desk check, not run in CI |
 | `make analysis-engine-identity OPENMIXER=<checkout>` | builds the analysis golden against the engine's own `mix_dsp.h`, `hrp_render.h` and `hrp_lv2.h` and requires the committed digests, then its sabotage; a desk check, not run in CI |
 | `make eq-sabotage` | the EQ bank, head-filter and drawn-curve arms (`eq-curve`, `eq-design-ts`) against nine sabotaged copies of the headers; each must fail both arms (part of `make test`) |
@@ -50,7 +50,7 @@ arms running and no more. Every arm and its assertion are unchanged; the output 
 call order, and a red lists EVERY failed arm. `tools/arms-check.sh` (part of `make checks`) names a
 script that runs its arms one after another and proves `arms.sh` itself.
 
-Consumers compile the kernels through `pkg-config --cflags omxdsp`, which carries
+Consumers compile the kernels through `pkg-config --cflags omx-dsp`, which carries
 `-ffp-contract=off`: the kernels are inline, and without it an architecture with fused
 multiply-add would round differently from one without.
 
@@ -64,7 +64,7 @@ into `build/`:
 - `libomxdsp-contracts.a`: objects in `build/contracts/`, with `-DOMX_CONTRACTS`.
 - `libomxdsp-tsan.a`: objects in `build/tsan-lib/`, with `-DOMX_CONTRACTS -fsanitize=thread`.
 
-Each has a pkg-config file of the same name (`omxdsp`, `omxdsp-contracts`, `omxdsp-tsan`) whose
+Each has a pkg-config file of the same name (`omx-dsp`, `omx-dsp-contracts`, `omx-dsp-tsan`) whose
 cflags carry the flavour's flags, so the inline headers and the archive are always built the same
 way. The suite, the thread arm and the contract-checked kernel tests link `libomxdsp-contracts.a`,
 `make test-tsan` links `libomxdsp-tsan.a`, and the release-flag kernel tests link `libomxdsp.a`.
@@ -112,16 +112,16 @@ The drive's shaper (`omx_drive_shape_block`) and the dynamics gain curves (the l
 `omx_dynamics_keyed` and `omx_dyn_flat_gain_block`) are stateless per sample, so their `tanhf`,
 `log10f` and `powf` run four samples at a time through glibc's libmvec. Measured on a Pi 5 (glibc
 2.41, gcc 14, 256-sample blocks), libm against libmvec in ns per sample: tanhf 9.34 to 2.52,
-log10f 8.08 to 1.87, expf 6.22 to 1.80, powf 11.74 to 7.22. `include/omxdsp/omx_fastmath.h` makes the
+log10f 8.08 to 1.87, expf 6.22 to 1.80, powf 11.74 to 7.22. `include/omx-dsp/fastmath.h` makes the
 `#pragma omp declare simd notinbranch` declarations, because glibc's own `<math.h>` makes them only under
 `__FAST_MATH__`, which this library never uses (`-ffast-math` sets flush-to-zero at load).
 
 The build decides, per function, by compiling and linking a probe (`tools/fastmath-probe.sh`): a function
 counts only when the compiler turns a loop over it into a call of its `_ZGV` symbol and the program links with
 `-lm -lmvec`. The Makefile then adds `-fopenmp-simd -fno-math-errno` and
-`-DOMX_FASTMATH_MVEC_<F>=1` for each function found, and `-lmvec` to the link; `omxdsp.pc` carries the same in its
+`-DOMX_FASTMATH_MVEC_<F>=1` for each function found, and `-lmvec` to the link; `omx-dsp.pc` carries the same in its
 `Cflags` and `Libs`, so a consumer that links the static library takes libmvec on exactly the targets where the
-library was built with it (`pkg-config --cflags --libs omxdsp`). Where libmvec is absent (Debian 12 on arm64;
+library was built with it (`pkg-config --cflags --libs omx-dsp`). Where libmvec is absent (Debian 12 on arm64;
 glibc older than 2.35 on x86-64; glibc older than 2.40 for `tanhf` and `powf` on aarch64) the probe finds nothing, the
 flags are empty and every kernel calls the libm as before. `make FASTMATH=off` forces that path. `-fopenmp-simd`
 links no OpenMP runtime; `-fno-math-errno` lets the compiler treat the four functions as pure, and enables no
@@ -153,8 +153,8 @@ expected, and every other law must hold. Their golden digest files carry all nin
 
 ## The engine's copies
 
-The sample-rate converter (`omx_src.h`), the generators (`omx_gen.h`) and the analyser's spectrum
-readings and half-band decimator (`analysis/omx_rta.h`) moved here from OpenMixer's engine unchanged in
+The sample-rate converter (`src.h`), the generators (`gen.h`) and the analyser's spectrum
+readings and half-band decimator (`analysis/rta.h`) moved here from OpenMixer's engine unchanged in
 behaviour. Their oracles are suite arms (`test/kernels/src.c`, `gen.c`,
 `rta.c`); `test/engine_kernels/golden.test.c` hashes their output per kernel at the nine oracle rates,
 and `test/golden/engine_kernels.sha256` holds the digests the engine's own copies gave, written by
@@ -174,8 +174,8 @@ engine's coefficients passes `OMX_SRC_ROLLOFF_DOUBLE` to `omx_src_design`.
 ## The channel strip's input stage
 
 omx-plugins' channel strip ran its input trim and the trim's ramp as arithmetic of its own. That
-stage is now two faces: `fx/omx_trim_instance.h` (the trim kernel's one control, the console's
-de-zippered head gain) and `fx/omx_eq_instance.h` with every band off (the HPF and the LPF, which
+stage is now two faces: `fx/trim_instance.h` (the trim kernel's one control, the console's
+de-zippered head gain) and `fx/eq_instance.h` with every band off (the HPF and the LPF, which
 the console runs as sections of its channel EQ). `test/golden/trim_instance.sha256` was written by
 `make strip-input-identity OMX_PLUGINS=<checkout>` (`tools/strip-input-identity.sh`) from the
 plugin's own `omx_strip.h`, and `test/fx/trim_instance_golden.test.c` holds the two faces to it at
@@ -185,10 +185,10 @@ when the strip is generated from these faces and holds no arithmetic of its own.
 ## Room analysis and the alignment fit
 
 OpenMixer's room analysis and Smart Alignment's fit moved here from TypeScript:
-`analysis/omx_align_fit.h` (the cross-spectrum accumulator, the
-delay and polarity fit, the correction), `analysis/omx_room.h` (the H1 transfer and coherence,
+`analysis/align_fit.h` (the cross-spectrum accumulator, the
+delay and polarity fit, the correction), `analysis/room.h` (the H1 transfer and coherence,
 the impulse response and its early reflections, RT60 per octave band, the mode finder and the
-mode-EQ proposal) and `analysis/omx_sweep.h` (the Farina sweep, its inverse and the
+mode-EQ proposal) and `analysis/sweep.h` (the Farina sweep, its inverse and the
 deconvolution), compiled in `src/omx_align_fit.c`, `src/omx_room.c` and `src/omx_sweep.c`. They
 run on a control thread, never in the audio callback: every buffer and scratch array is the
 caller's, sized as each function states, and nothing is allocated, locked or kept between calls.
@@ -249,7 +249,7 @@ functions to closed forms.
 
 ## Loudness
 
-`omx_loudness.h` measures EBU R 128 loudness the way ITU-R BS.1770-4 defines it. The engine measures and accumulates; it reads the figures and publishes
+`loudness.h` measures EBU R 128 loudness the way ITU-R BS.1770-4 defines it. The engine measures and accumulates; it reads the figures and publishes
 them, and no other code computes them.
 
 - **K-weighting.** Two sections designed for the rate at init, in double, from the analogue
@@ -295,7 +295,7 @@ digest.
 
 The kernels and DSP constants this library implements are defined in `data/`: one file per kernel
 under `data/kernels/`, one per constant under `data/primitives/`, in omx-contract's schema. The C
-code reads them through `<omxdsp/omxdsp_definitions.h>`, rendered from `data/` by omx-contract's tool
+code reads them through `<omx-dsp/definitions.h>`, rendered from `data/` by omx-contract's tool
 (`make definitions OMX_CONTRACT=<checkout>`, which runs `omx-contract render --target c --package
 omx-dsp`) and committed, so a build needs no node. Never edit the header: change the definition and
 render again; `make definitions-check` fails while the two differ, and `tools/contract-single-source.sh`
@@ -305,9 +305,9 @@ as the package `omx-dsp`, with a `MANIFEST.json`, where the other packages read 
 removed outside `$(DESTDIR)$(PREFIX)` (`make install-confined`, in a throwaway container).
 
 The facts no single package implements (the declared sample rates, the parameter scales) stay in
-Open-Mixer/omx-contract, read through `<omxcontract/omx_contract.h>`, which the definitions
+Open-Mixer/omx-contract, read through `<omx-contract/numbers.h>`, which the definitions
 header includes. That dependency is declared by name, with no version: `packaging/omx-dsp.spec`
-(`BuildRequires`, `Requires`), `debian/control` (`Build-Depends`, `Depends`) and `omxdsp.pc` name the package
+(`BuildRequires`, `Requires`), `debian/control` (`Build-Depends`, `Depends`) and `omx-dsp.pc` name the package
 and nothing more. This level builds and installs against the omx-contract package the channel publishes; a
 relation that must exist is generated by the packaging, never typed (owner ruling 2026-11-24). Install it from
 the OpenMixer channel with the rest of the build dependencies:
@@ -318,10 +318,10 @@ the OpenMixer channel with the rest of the build dependencies:
 `tools/contract-include.sh` finds the installed `omx-contract` with `pkg-config` and prints its include
 directory; with none installed the build stops, naming the package. Nothing is downloaded and no version is
 pinned anywhere. `tools/contract-include-selftest.sh` (`make checks`) holds the script, and the spec,
-`debian/control` and `omxdsp.pc.in` to no ceiling; `tools/no-floor-check.sh` (`make checks`, its self-test
+`debian/control` and `omx-dsp.pc.in` to no ceiling; `tools/no-floor-check.sh` (`make checks`, its self-test
 planting six floors) refuses a version floor put back in the packaging, `package.json` or `data/`.
 
-`OMX_CONTRACT_INC=<dir>` names another include directory (one that holds `omxcontract/`) in place of the
+`OMX_CONTRACT_INC=<dir>` names another include directory (one that holds `omx-contract/numbers.h`) in place of the
 installed one. The perturbation arms use it, and so can you: render a contract with one value moved
 into a scratch directory, `make test`, and the kernel test that reads that value must go red. A value
 the kernels need is added to its definition in `data/` and the header rendered again; it is never typed
@@ -363,5 +363,5 @@ What it cannot see:
 
 `packaging/omx-dsp.spec` (RPM, `omx-dsp-devel`) and `debian/` (`libomxdsp-dev`). A `v<version>`
 tag releases both through the OpenMixer release workflows; the version is
-`OMXDSP_VERSION_*` in `include/omxdsp/omxdsp.h`, the spec's `Version:` and the top of
+`OMXDSP_VERSION_*` in `include/omx-dsp/all.h`, the spec's `Version:` and the top of
 `debian/changelog`, and CI refuses them disagreeing.

@@ -5,18 +5,18 @@
  * moved with the kernel: every declared rate, every input shape, factors 1/2/4, random drive,
  * character and mix — an engaged stage is finite, bypass is the identity bit for bit, and a
  * NaN/Inf block does not poison the auto-gain ramp (D7). Then the coefficient twin, moved from
- * the engine's LV2 shell test with omx_drive_design.h: every row of omx_drive_design_corpus.h
+ * the engine's LV2 shell test with drive_design.h: every row of drive_design_corpus.h
  * (designed by the console's TypeScript) is reproduced by the C to float32. The positive control:
  * the poisoning block's own `finite-in` precondition IS recorded.
  *
  *   make test-fx
  */
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omx_contract.h>
+#include <omx-dsp/laws.h>
 
-#include <omxdsp/fx/omx_drive.h>
-#include <omxdsp/fx/omx_drive_design.h>
-#include <omxdsp/fx/omx_drive_design_corpus.h>
+#include <omx-dsp/fx/drive.h>
+#include <omx-dsp/fx/drive_design.h>
+#include <omx-dsp/fx/drive_design_corpus.h>
 
 #include "contracts_battery.h"
 

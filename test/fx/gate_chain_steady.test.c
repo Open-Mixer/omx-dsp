@@ -16,7 +16,7 @@
 // SABOTAGE (each run by hand against a copy of include/): the open level 0.5 dB down into the knee
 // (7144 of 12963 checks red), the open output one ulp off (12960 red), the floor level 1.5 dB up (3509
 // red), the floor point taken at the curve's floor + 1 dB instead of - 1 dB (2581 red).
-#include <omxdsp/omx_dyn.h>
+#include <omx-dsp/dyn.h>
 
 #include <math.h>
 #include <stdio.h>

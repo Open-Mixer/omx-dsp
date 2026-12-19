@@ -30,13 +30,13 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 # The sabotages are independent and run side by side; each is waited for and every one must be seen.
 pids=()
 
-sabotage() { # <name> <header under include/omxdsp> <sed expression> <arm>...
+sabotage() { # <name> <header under include/omx-dsp> <sed expression> <arm>...
   local name="$1" hdr="$2" expr="$3" d="$OUT/$1"
   shift 3
   mkdir -p "$d"
-  cp -r "$PKG/include/omxdsp" "$d/"
-  sed -i "$expr" "$d/omxdsp/$hdr"
-  if cmp -s "$PKG/include/omxdsp/$hdr" "$d/omxdsp/$hdr"; then
+  cp -r "$PKG/include/omx-dsp" "$d/"
+  sed -i "$expr" "$d/omx-dsp/$hdr"
+  if cmp -s "$PKG/include/omx-dsp/$hdr" "$d/omx-dsp/$hdr"; then
     echo "suboct_instance-perturb: FAIL — sabotage '$name' matched nothing in $hdr"; exit 1
   fi
   # shellcheck disable=SC2086 # CFLAGS is a flag list
@@ -52,27 +52,27 @@ sabotage() { # <name> <header under include/omxdsp> <sed expression> <arm>...
   done
 }
 
-sabotage lo omxdsp_definitions.h 's|^#define OMX_SUBOCT_RANGE_LO_HZ_INIT { 35, 70, 140 }$|#define OMX_SUBOCT_RANGE_LO_HZ_INIT { 35, 75, 140 }|' A D I &
+sabotage lo definitions.h 's|^#define OMX_SUBOCT_RANGE_LO_HZ_INIT { 35, 70, 140 }$|#define OMX_SUBOCT_RANGE_LO_HZ_INIT { 35, 75, 140 }|' A D I &
 pids+=($!)
-sabotage post1 omxdsp_definitions.h 's|^#define OMX_SUBOCT_POST1_HZ_INIT { 90, 180, 360 }$|#define OMX_SUBOCT_POST1_HZ_INIT { 90, 180, 330 }|' A I &
+sabotage post1 definitions.h 's|^#define OMX_SUBOCT_POST1_HZ_INIT { 90, 180, 360 }$|#define OMX_SUBOCT_POST1_HZ_INIT { 90, 180, 330 }|' A I &
 pids+=($!)
-sabotage post2 omxdsp_definitions.h 's|^#define OMX_SUBOCT_POST2_HZ_INIT { 45, 90, 180 }$|#define OMX_SUBOCT_POST2_HZ_INIT { 50, 90, 180 }|' B I &
+sabotage post2 definitions.h 's|^#define OMX_SUBOCT_POST2_HZ_INIT { 45, 90, 180 }$|#define OMX_SUBOCT_POST2_HZ_INIT { 50, 90, 180 }|' B I &
 pids+=($!)
-sabotage hi omxdsp_definitions.h 's|^#define OMX_SUBOCT_RANGE_HI_HZ_INIT { 140, 280, 560 }$|#define OMX_SUBOCT_RANGE_HI_HZ_INIT { 150, 280, 560 }|' A I &
+sabotage hi definitions.h 's|^#define OMX_SUBOCT_RANGE_HI_HZ_INIT { 140, 280, 560 }$|#define OMX_SUBOCT_RANGE_HI_HZ_INIT { 150, 280, 560 }|' A I &
 pids+=($!)
-sabotage hyst omxdsp_definitions.h 's|^#define OMX_SUBOCT_HYSTERESIS 0.25f$|#define OMX_SUBOCT_HYSTERESIS 0.3f|' C I &
+sabotage hyst definitions.h 's|^#define OMX_SUBOCT_HYSTERESIS 0.25f$|#define OMX_SUBOCT_HYSTERESIS 0.3f|' C I &
 pids+=($!)
-sabotage envatt omxdsp_definitions.h 's|^#define OMX_SUBOCT_ENV_ATTACK_MS 1$|#define OMX_SUBOCT_ENV_ATTACK_MS 2|' G I &
+sabotage envatt definitions.h 's|^#define OMX_SUBOCT_ENV_ATTACK_MS 1$|#define OMX_SUBOCT_ENV_ATTACK_MS 2|' G I &
 pids+=($!)
-sabotage envrel omxdsp_definitions.h 's|^#define OMX_SUBOCT_ENV_RELEASE_MS 100$|#define OMX_SUBOCT_ENV_RELEASE_MS 120|' G I &
+sabotage envrel definitions.h 's|^#define OMX_SUBOCT_ENV_RELEASE_MS 100$|#define OMX_SUBOCT_ENV_RELEASE_MS 120|' G I &
 pids+=($!)
-sabotage ramp omxdsp_definitions.h 's|^#define OMX_SUBOCT_GATE_RAMP_MS 5$|#define OMX_SUBOCT_GATE_RAMP_MS 8|' G I &
+sabotage ramp definitions.h 's|^#define OMX_SUBOCT_GATE_RAMP_MS 5$|#define OMX_SUBOCT_GATE_RAMP_MS 8|' G I &
 pids+=($!)
-sabotage quarter fx/omx_suboct_instance.h 's|    float s2 = omx_divider_step(\&s->d2, s1, omx_suboct_arm_level(e1));|    float s2 = (s->d2.q = (s->d1.toggles \& 2u) ? -1.0f : 1.0f) * xt; (void)e1;|' B &
+sabotage quarter fx/suboct_instance.h 's|    float s2 = omx_divider_step(\&s->d2, s1, omx_suboct_arm_level(e1));|    float s2 = (s->d2.q = (s->d1.toggles \& 2u) ? -1.0f : 1.0f) * xt; (void)e1;|' B &
 pids+=($!)
-sabotage gate fx/omx_suboct_instance.h 's|    const float target = e >= s->gate_lin ? 1.0f : 0.0f;|    const float target = 1.0f;|' G &
+sabotage gate fx/suboct_instance.h 's|    const float target = e >= s->gate_lin ? 1.0f : 0.0f;|    const float target = 1.0f;|' G &
 pids+=($!)
-sabotage dflt omxdsp_definitions.h 's|^#define OMX_SUBOCT_TRACK_GATE_DB_RANGE_DEFAULT -50$|#define OMX_SUBOCT_TRACK_GATE_DB_RANGE_DEFAULT -55|' G I &
+sabotage dflt definitions.h 's|^#define OMX_SUBOCT_TRACK_GATE_DB_RANGE_DEFAULT -50$|#define OMX_SUBOCT_TRACK_GATE_DB_RANGE_DEFAULT -55|' G I &
 pids+=($!)
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done

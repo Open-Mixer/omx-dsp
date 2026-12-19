@@ -9,15 +9,15 @@
 #   centre       a band answered at its arithmetic centre, not its geometric one;
 #   nyquist      the cap never clamped to the Nyquist;
 #   low-gain     the low tier's correction dropped (the bin-density ratio not applied);
-#   crossover    the declared crossover moved, 250 for 300 Hz (omxdsp_definitions.h);
-#   gate         the declared gate moved, -80 for -60 dB (omxdsp_definitions.h).
+#   crossover    the declared crossover moved, 250 for 300 Hz (definitions.h);
+#   gate         the declared gate moved, -80 for -60 dB (definitions.h).
 # and each build must fail the rta_delta arm (test/kernels/rta_delta.c, the difference of two taps):
 #   deadband        a difference of exactly the deadband no longer draws (<= for <);
 #   sign            a pair's sign taken from its first band, not from the sum of the two;
 #   clamp           the strength not clamped to 1;
 #   silence         a silent band's difference not made NAN (the arithmetic of -INFINITY left to draw);
 #   full-scale      the strength over 12 dB, not the EQ's gain limit;
-#   deadband-moved  the declared deadband moved, 0.5 for 0.4 dB (omxdsp_definitions.h).
+#   deadband-moved  the declared deadband moved, 0.5 for 0.4 dB (definitions.h).
 # The tree is never edited; a sed that matches nothing is a failure, not a skip. The real suite, run by `make suite`,
 # is the control.
 # Usage: CC=… CFLAGS=… CONTRACT_INC=… rta-bands-sabotage.sh <scratch-dir> <libomxdsp-contracts.a>
@@ -34,7 +34,7 @@ bash "$PKG/tools/kernels-gen.sh" "$OUT/gen" >/dev/null
 run() { # $1 = name, $2 = header under include/, $3 = sed expression, $4 = the arm that must fail (rta_bands)
   local dir="$OUT/$1${ARM_ID:+.$ARM_ID}" h="$2" arm="${4:-rta_bands}"
   rm -rf "$dir" && mkdir -p "$dir"
-  cp -r "$PKG/include/omxdsp" "$dir/"
+  cp -r "$PKG/include/omx-dsp" "$dir/"
   sed -i "$3" "$dir/$h"
   if cmp -s "$PKG/include/$h" "$dir/$h"; then
     echo "rta-bands-sabotage: FAIL — the $1 sabotage matched nothing; the line it targets is gone"
@@ -56,8 +56,8 @@ run() { # $1 = name, $2 = header under include/, $3 = sed expression, $4 = the a
   echo "rta-bands-sabotage: $1 — $(grep -cE "^FAIL \\[$arm\\]" "$log") $arm checks fail, as they must"
 }
 
-B=omxdsp/analysis/omx_rta_bands.h
-D=omxdsp/omxdsp_definitions.h
+B=omx-dsp/analysis/rta_bands.h
+D=omx-dsp/definitions.h
 . "$PKG/tools/arms.sh"
 arms_parallel run
 run peak-rms "$B" 's|  \*rms = n > 0 ? sqrt(sum_sq / n) : 0.0;|  *rms = n > 0 ? top + 0.0 * sum_sq : 0.0;|'

@@ -5,7 +5,7 @@
       "name": "consonantDb",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_plosive_instance.h#cons_db"
+        "impl": "include/omx-dsp/fx/plosive_instance.h#cons_db"
       },
       "doc": "How far a hard consonant (t, k) is cut in its band, dB, at full contrast: y = x1 + (g - 1) B, the de-esser's split, so no gain is added at any frequency. 0 cuts nothing, bit for bit.",
       "travel": {
@@ -21,7 +21,7 @@
       "name": "sensitivityDb",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_plosive_instance.h#cons_s"
+        "impl": "include/omx-dsp/fx/plosive_instance.h#cons_s"
       },
       "doc": "The contrast, dB between the band's fast and slow envelopes (omx_envdiff), a burst must pass before the consonant cut starts; the cut is full TRANSIENT_REF_DB past it (omx_envdiff_ramp). A contrast, not a level: the same t is treated the same at any gain.",
       "travel": {
@@ -37,7 +37,7 @@
       "name": "recoveryMs",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_plosive_instance.h#cons_rec"
+        "impl": "include/omx-dsp/fx/plosive_instance.h#cons_rec"
       },
       "doc": "The consonant detector's slow attack, ms: how long a burst's contrast lasts, so how long the cut does.",
       "travel": {
@@ -53,7 +53,7 @@
       "name": "bandHz",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_plosive_instance.h#band_hz"
+        "impl": "include/omx-dsp/fx/plosive_instance.h#band_hz"
       },
       "doc": "The consonant band's centre, Hz: the de-esser's cookbook bandpass section.",
       "travel": {
@@ -69,7 +69,7 @@
       "name": "bandWidthOct",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_plosive_instance.h#band_oct"
+        "impl": "include/omx-dsp/fx/plosive_instance.h#band_oct"
       },
       "doc": "The consonant band's width, octaves; its top edge is held under PLOSIVE_BAND_EDGE_FRACTION of the rate.",
       "travel": {
@@ -85,7 +85,7 @@
       "name": "popDb",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_plosive_instance.h#pop_db"
+        "impl": "include/omx-dsp/fx/plosive_instance.h#pop_db"
       },
       "doc": "How far a p pop is cut below popHz, dB, at full contrast: x1 = x - (1 - g) LP, the low half of a first-order power-complementary split, so no gain is added. 0 cuts nothing, bit for bit.",
       "travel": {
@@ -101,7 +101,7 @@
       "name": "popSensitivityDb",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_plosive_instance.h#pop_s"
+        "impl": "include/omx-dsp/fx/plosive_instance.h#pop_s"
       },
       "doc": "The contrast, dB, the pop band's burst must pass before the pop cut starts.",
       "travel": {
@@ -117,7 +117,7 @@
       "name": "popRecoveryMs",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_plosive_instance.h#pop_rec"
+        "impl": "include/omx-dsp/fx/plosive_instance.h#pop_rec"
       },
       "doc": "The pop detector's slow attack, ms.",
       "travel": {
@@ -133,7 +133,7 @@
       "name": "popHz",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_plosive_instance.h#pop_hz"
+        "impl": "include/omx-dsp/fx/plosive_instance.h#pop_hz"
       },
       "doc": "The pop split's corner, Hz: the first-order allpass (omx_allpass1) whose halves are the pop band and the rest.",
       "travel": {
@@ -174,7 +174,7 @@
     "PLOSIVE_BAND_EDGE_FRACTION": {
       "kind": "scalar",
       "source": {
-        "impl": "include/omxdsp/fx/omx_plosive_instance.h#OMX_PLOSIVE_INSTANCE_EDGE"
+        "impl": "include/omx-dsp/fx/plosive_instance.h#OMX_PLOSIVE_INSTANCE_EDGE"
       },
       "doc": "The consonant band's top edge is held under this share of the rate, the de-esser's rule: the band is redesigned from its held edges, so the clamp is never silent.",
       "unit": "none",

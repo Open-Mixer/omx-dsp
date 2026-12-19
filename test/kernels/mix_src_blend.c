@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-#include <omxdsp/mix/omx_src_blend.h>
+#include <omx-dsp/mix/src_blend.h>
 
-/* ---- the source switch (mix/omx_src_blend.h). At each of the nine oracle rates, a 10 ms block of
+/* ---- the source switch (mix/src_blend.h). At each of the nine oracle rates, a 10 ms block of
  * noise on the live input and the track: settled on the track, the track is left bit for bit;
  * settled on live, the track becomes the live block, or silence with no live input; a switch from
  * live to track on two constants is live + a·(track − live) with `a` ramping linearly from 0, its

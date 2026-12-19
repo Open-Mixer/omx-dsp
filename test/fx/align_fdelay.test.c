@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
  * align_fdelay.test.c — the STRIP ALIGNMENT stage
- * (omx_align.h) on the fractional line, against closed forms, at the nine oracle rates
+ * (align.h) on the fractional line, against closed forms, at the nine oracle rates
  * (32 / 44.1 / 48 / 64 / 88.2 / 96 / 128 / 176.4 / 192 kHz, OMX_FX_ORACLE_RATES): 64 and 128 kHz
  * sit either side of OMX_ALIGN_FRACTION_MIN_RATE, and 32 kHz is where the ring is least used.
  *
@@ -32,7 +32,7 @@
  * and the ledger must come out empty, over a floor of evaluations.
  */
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omx_contract.h>
+#include <omx-dsp/laws.h>
 
 #include <complex.h>
 #include <math.h>
@@ -41,8 +41,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/omx_align.h>
-#include <omxdsp/omx_lookahead.h>
+#include <omx-dsp/align.h>
+#include <omx-dsp/lookahead.h>
 
 #include "fx_rates.h"
 

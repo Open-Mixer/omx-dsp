@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
-/* ---- envdiff_ramp (omx_envelope.h): the contrast's gain-law ramp, one word for the transient
+/* ---- envdiff_ramp (envelope.h): the contrast's gain-law ramp, one word for the transient
  * designer (offset 0) and the plosive tamer (its sensitivity). At offset 0 it is the transient's ramp
  * as it shipped, `min(1, Δ·(1/REF))`, bit for bit, over 2^20 contrasts; at an offset S it is 0 exactly
  * up to S, `(Δ − S)/REF` past it and 1 from S + REF, TRANSIENT_REF_DB written out here (6 dB). ---- */

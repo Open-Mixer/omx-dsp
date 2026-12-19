@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-/* ---- omx_curve_points_json (omx_curve_json.h): the curve function with JSON text on both sides ---------------- */
+/* ---- omx_curve_points_json (curve_json.h): the curve function with JSON text on both sides ---------------- */
 
-#include <omxdsp/omx_curve_json.h>
+#include <omx-dsp/curve_json.h>
 
 #include "fixtures/curve_requests.h"
 

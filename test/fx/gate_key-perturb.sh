@@ -24,13 +24,13 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 # The sabotages are independent and run side by side; each is waited for and every one must be seen.
 pids=()
 
-sabotage() { # <name> <header under include/omxdsp> <sed expression> <arm>...
+sabotage() { # <name> <header under include/omx-dsp> <sed expression> <arm>...
   local name="$1" hdr="$2" expr="$3" d="$OUT/$1"
   shift 3
   mkdir -p "$d"
-  cp -r "$PKG/include/omxdsp" "$d/"
-  sed -i "$expr" "$d/omxdsp/$hdr"
-  if cmp -s "$PKG/include/omxdsp/$hdr" "$d/omxdsp/$hdr"; then
+  cp -r "$PKG/include/omx-dsp" "$d/"
+  sed -i "$expr" "$d/omx-dsp/$hdr"
+  if cmp -s "$PKG/include/omx-dsp/$hdr" "$d/omx-dsp/$hdr"; then
     echo "gate_key-perturb: FAIL — sabotage '$name' matched nothing in $hdr"; exit 1
   fi
   # shellcheck disable=SC2086 # CFLAGS is a flag list
@@ -46,17 +46,17 @@ sabotage() { # <name> <header under include/omxdsp> <sed expression> <arm>...
   done
 }
 
-sabotage pivot omxdsp_definitions.h 's|^#define OMX_KEY_TILT_PIVOT_HZ 1000$|#define OMX_KEY_TILT_PIVOT_HZ 1200|' A &
+sabotage pivot definitions.h 's|^#define OMX_KEY_TILT_PIVOT_HZ 1000$|#define OMX_KEY_TILT_PIVOT_HZ 1200|' A &
 pids+=($!)
-sabotage slope omx_tilt.h 's|  t->c\[1\] = (w - a) / n;|  t->c[1] = (a - w) / n;|' A B &
+sabotage slope tilt.h 's|  t->c\[1\] = (w - a) / n;|  t->c[1] = (a - w) / n;|' A B &
 pids+=($!)
-sabotage detector omx_gate.h 's|^  const int filtered = omx_gate_key_active(\&g->key) \|\| tilted;$|  const int filtered = omx_gate_key_active(\&g->key);|' C &
+sabotage detector gate.h 's|^  const int filtered = omx_gate_key_active(\&g->key) \|\| tilted;$|  const int filtered = omx_gate_key_active(\&g->key);|' C &
 pids+=($!)
-sabotage listen omx_gate.h 's|      memcpy(out_l + off, listens ? g->sk : g->sl, m \* sizeof(float));|      memcpy(out_l + off, g->sl, m * sizeof(float));|' B &
+sabotage listen gate.h 's|      memcpy(out_l + off, listens ? g->sk : g->sl, m \* sizeof(float));|      memcpy(out_l + off, g->sl, m * sizeof(float));|' B &
 pids+=($!)
-sabotage leak omx_gate.h 's|    omx_dynamics_keyed(g->sl, g->sr, hears_key ? g->sk : NULL, m, p, \&g->st);|    omx_dynamics_keyed(g->sl, g->sr, hears_key \|\| listens ? g->sk : NULL, m, p, \&g->st);|' C &
+sabotage leak gate.h 's|    omx_dynamics_keyed(g->sl, g->sr, hears_key ? g->sk : NULL, m, p, \&g->st);|    omx_dynamics_keyed(g->sl, g->sr, hears_key \|\| listens ? g->sk : NULL, m, p, \&g->st);|' C &
 pids+=($!)
-sabotage mid omx_gate.h 's|      memcpy(g->sk, g->sr, m \* sizeof(float)); /\*|      for (uint32_t i = 0; i < m; i++) g->sk[i] = 0.5f * (g->sl[i] + g->sr[i]); /*|; s|    if (listens \&\& !hears_key) {|    if (0) {|' E &
+sabotage mid gate.h 's|      memcpy(g->sk, g->sr, m \* sizeof(float)); /\*|      for (uint32_t i = 0; i < m; i++) g->sk[i] = 0.5f * (g->sl[i] + g->sr[i]); /*|; s|    if (listens \&\& !hears_key) {|    if (0) {|' E &
 pids+=($!)
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done

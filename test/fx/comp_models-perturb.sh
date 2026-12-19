@@ -20,13 +20,13 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 # The sabotages are independent and run side by side; each is waited for and every one must be seen.
 pids=()
 
-sabotage() { # <name> <header under include/omxdsp> <sed expression> <arm>...
+sabotage() { # <name> <header under include/omx-dsp> <sed expression> <arm>...
   local name="$1" hdr="$2" expr="$3" d="$OUT/$1"
   shift 3
   mkdir -p "$d"
-  cp -r "$PKG/include/omxdsp" "$d/"
-  sed -i "$expr" "$d/omxdsp/$hdr"
-  if cmp -s "$PKG/include/omxdsp/$hdr" "$d/omxdsp/$hdr"; then
+  cp -r "$PKG/include/omx-dsp" "$d/"
+  sed -i "$expr" "$d/omx-dsp/$hdr"
+  if cmp -s "$PKG/include/omx-dsp/$hdr" "$d/omx-dsp/$hdr"; then
     echo "comp_models-perturb: FAIL — sabotage '$name' matched nothing in $hdr"; exit 1
   fi
   # shellcheck disable=SC2086 # CFLAGS is a flag list
@@ -41,11 +41,11 @@ sabotage() { # <name> <header under include/omxdsp> <sed expression> <arm>...
   done
 }
 
-sabotage stages omx_envelope.h 's|for (int s = 1; s < OMX_DYN_ENV_STAGES; s++) { a \*= e->attack_pole;|for (int s = 1; s < 1; s++) { a *= e->attack_pole;|' A B C &
+sabotage stages envelope.h 's|for (int s = 1; s < OMX_DYN_ENV_STAGES; s++) { a \*= e->attack_pole;|for (int s = 1; s < 1; s++) { a *= e->attack_pole;|' A B C &
 pids+=($!)
-sabotage release omx_envelope.h 's|r_ \*= e->release_pole;|r_ *= e->attack_pole;|; s|\*rc = powf(e->release_pole, x);|*rc = powf(e->attack_pole, x);|' B &
+sabotage release envelope.h 's|r_ \*= e->release_pole;|r_ *= e->attack_pole;|; s|\*rc = powf(e->release_pole, x);|*rc = powf(e->attack_pole, x);|' B &
 pids+=($!)
-sabotage attack omx_envelope.h 's|a \*= e->attack_pole;|a *= e->release_pole;|; s|\*ac = powf(e->attack_pole, x);|*ac = powf(e->release_pole, x);|' C &
+sabotage attack envelope.h 's|a \*= e->attack_pole;|a *= e->release_pole;|; s|\*ac = powf(e->attack_pole, x);|*ac = powf(e->release_pole, x);|' C &
 pids+=($!)
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done

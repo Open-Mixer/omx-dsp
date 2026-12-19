@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
 # curve-json-sabotage.sh <dir> <libomxdsp-contracts.a> — the curve-json arm (test/kernels/curve_json.c) is not blind.
-# The suite is built against a SABOTAGED COPY of omx_curve_json.h, placed ahead of the real include directory, once per
+# The suite is built against a SABOTAGED COPY of curve_json.h, placed ahead of the real include directory, once per
 # sabotage, and each build must fail the curve-json arm:
 #   trailing      text after the document ignored;
 #   leading-zero  a number with a leading zero read (JSON has none);
@@ -29,12 +29,12 @@ CC="${CC:-cc}"
 CFLAGS="${CFLAGS:--Wall -Wextra -Werror -O2}"
 : "${CONTRACT_INC:=$(sh "$PKG/tools/contract-include.sh")}"   # make exports it
 bash "$PKG/tools/kernels-gen.sh" "$OUT/gen" >/dev/null
-H=omxdsp/omx_curve_json.h
+H=omx-dsp/curve_json.h
 
 run() { # $1 = name, $2 = sed expression
   local dir="$OUT/$1${ARM_ID:+.$ARM_ID}"
   rm -rf "$dir" && mkdir -p "$dir"
-  cp -r "$PKG/include/omxdsp" "$dir/"
+  cp -r "$PKG/include/omx-dsp" "$dir/"
   sed -i -z "$2" "$dir/$H"   # -z: the whole file is one record, so a sabotage may span lines; each targets its first match
   if cmp -s "$PKG/include/$H" "$dir/$H"; then
     echo "curve-json-sabotage: FAIL — the $1 sabotage matched nothing; the line it targets is gone"

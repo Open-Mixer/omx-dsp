@@ -5,7 +5,7 @@
       "name": "thresholdDb",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_glue_instance.h#th"
+        "impl": "include/omx-dsp/fx/glue_instance.h#th"
       },
       "doc": "The level, dBFS, above which the bus is pulled down.",
       "travel": {
@@ -21,7 +21,7 @@
       "name": "ratio",
       "kind": "choice",
       "source": {
-        "impl": "include/omxdsp/fx/omx_glue_instance.h#ra"
+        "impl": "include/omx-dsp/fx/glue_instance.h#ra"
       },
       "doc": "The ratio, the detents a bus compressor offers, in the order of the integer the kernel reads: GLUE_RATIO_VALUES.",
       "ids": [
@@ -40,7 +40,7 @@
       "name": "attack",
       "kind": "choice",
       "source": {
-        "impl": "include/omxdsp/fx/omx_glue_instance.h#at"
+        "impl": "include/omx-dsp/fx/glue_instance.h#at"
       },
       "doc": "The attack, in the order of the integer the kernel reads: GLUE_ATTACK_MS. It comes up at 10 ms, which lets a kick through before the bus moves.",
       "ids": [
@@ -65,7 +65,7 @@
       "name": "release",
       "kind": "choice",
       "source": {
-        "impl": "include/omxdsp/fx/omx_glue_instance.h#rl"
+        "impl": "include/omx-dsp/fx/glue_instance.h#rl"
       },
       "doc": "The release, in the order of the integer the kernel reads: GLUE_RELEASE_MS, then auto, the compressor's program-dependent release (PROGRAM_RELEASE_PROFILES.auto).",
       "ids": [
@@ -88,7 +88,7 @@
       "name": "makeupDb",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_glue_instance.h#mk"
+        "impl": "include/omx-dsp/fx/glue_instance.h#mk"
       },
       "doc": "The gain after the pull, dB.",
       "travel": {
@@ -104,7 +104,7 @@
       "name": "keyHpHz",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_glue_instance.h#hp"
+        "impl": "include/omx-dsp/fx/glue_instance.h#hp"
       },
       "doc": "The detector's high-pass corner, Hz: 0 is out; a corner keeps the low end from pumping the whole bus. In the feedback detectorTopology the corner is inert: the loop hears the full band, a keyed slot being feed-forward.",
       "travel": {
@@ -120,7 +120,7 @@
       "name": "mixPct",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_glue_instance.h#mx"
+        "impl": "include/omx-dsp/fx/glue_instance.h#mx"
       },
       "doc": "The compressed bus against the dry one, percent: below 100 is parallel compression.",
       "travel": {
@@ -137,7 +137,7 @@
       "kind": "choice",
       "global": "DETECTOR_TOPOLOGY",
       "source": {
-        "impl": "include/omxdsp/fx/omx_glue_instance.h#tp"
+        "impl": "include/omx-dsp/fx/glue_instance.h#tp"
       }
     }
   ],
@@ -160,7 +160,7 @@
     "GLUE_KNEE_DB": {
       "kind": "scalar",
       "source": {
-        "impl": "include/omxdsp/fx/omx_glue_instance.h#omx_glue_instance_resolve"
+        "impl": "include/omx-dsp/fx/glue_instance.h#omx_glue_instance_resolve"
       },
       "doc": "The knee, dB, across the threshold: narrow, so the detents keep the character of a VCA bus compressor.",
       "unit": "dB",
@@ -169,7 +169,7 @@
     "GLUE_RATIO_VALUES": {
       "kind": "list",
       "source": {
-        "impl": "include/omxdsp/fx/omx_glue_instance.h#OMX_GLUE_INSTANCE_RATIOS"
+        "impl": "include/omx-dsp/fx/glue_instance.h#OMX_GLUE_INSTANCE_RATIOS"
       },
       "doc": "The ratios of the `ratio` detents.",
       "unit": "none",
@@ -182,7 +182,7 @@
     "GLUE_ATTACK_MS": {
       "kind": "list",
       "source": {
-        "impl": "include/omxdsp/fx/omx_glue_instance.h#OMX_GLUE_INSTANCE_ATTACKS"
+        "impl": "include/omx-dsp/fx/glue_instance.h#OMX_GLUE_INSTANCE_ATTACKS"
       },
       "doc": "The attacks of the `attack` detents, ms.",
       "unit": "ms",
@@ -198,7 +198,7 @@
     "GLUE_RELEASE_MS": {
       "kind": "list",
       "source": {
-        "impl": "include/omxdsp/fx/omx_glue_instance.h#OMX_GLUE_INSTANCE_RELEASES"
+        "impl": "include/omx-dsp/fx/glue_instance.h#OMX_GLUE_INSTANCE_RELEASES"
       },
       "doc": "The releases of the `release` detents but the last, ms.",
       "unit": "ms",

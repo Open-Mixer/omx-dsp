@@ -1,23 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * omx_room.c — room analysis (<omxdsp/analysis/omx_room.h>), moved from OpenMixer core's
+ * omx_room.c — room analysis (<omx-dsp/analysis/room.h>), moved from OpenMixer core's
  * TypeScript (room-transfer.ts, room-impulse.ts, room-rt60.ts, room-modes.ts and room-mode-eq.ts).
  *
  * Every reading is in double and in the order core's TypeScript computed it, so the parity table
  * (test/analysis/room_ts.test.c) holds this file to core's answers within the stated tolerances.
  * Where core sorted with Array.prototype.sort (a stable sort), the sorts here are stable too.
  */
-#include <omxdsp/analysis/omx_room.h>
+#include <omx-dsp/analysis/room.h>
 
 #include <math.h>
 #include <string.h>
 
-#include <omxdsp/omxdsp_definitions.h>
-#include <omxdsp/omx_contract.h>
-#include <omxdsp/omx_eq_design.h>
-#include <omxdsp/omx_fft.h>
-#include <omxdsp/omx_units.h>
+#include <omx-dsp/definitions.h>
+#include <omx-dsp/laws.h>
+#include <omx-dsp/eq_design.h>
+#include <omx-dsp/fft.h>
+#include <omx-dsp/units.h>
 
 /* 20·log10(x) floored, as core's `linearToDbFloored`; `linearGainToDb` reads −∞ at or under 0. */
 static double lin_to_db_floored(double x, double floor_db) {
@@ -84,7 +84,9 @@ enum omx_analysis_refusal omx_room_transfer(const OmxXspec *a, uint32_t min_fram
     out->coherence[k] = 1.0 < c ? 1.0 : c;
     any = 1;
   }
-  return any ? OMX_ANALYSIS_OK : OMX_ANALYSIS_NO_SHARED_ENERGY;
+  const enum omx_analysis_refusal r = any ? OMX_ANALYSIS_OK : OMX_ANALYSIS_NO_SHARED_ENERGY;
+  OMX_POST(r != OMX_ANALYSIS_OK || out->k_lo <= out->k_hi, "ok-names-its-band");
+  return r;
 }
 
 uint32_t omx_room_ir_fft_size(uint32_t n) {

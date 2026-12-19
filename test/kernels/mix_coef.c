@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-#include <omxdsp/mix/omx_mix_coef.h>
+#include <omx-dsp/mix/coef.h>
 
-/* ---- the coefficients of G (mix/omx_mix_coef.h, FreeMixer/omx-dsp#98). A mono strip's gains are
+/* ---- the coefficients of G (mix/coef.h, FreeMixer/omx-dsp#98). A mono strip's gains are
  * its level times the pan law, bit for bit; a stereo strip's are its level times the linear
  * balance, which never boosts and is unity per leg at centre; an unassigned or muted strip is 0.
  * The fold's gain is level × coefficient, 0 when not finite. At each of the nine oracle rates a

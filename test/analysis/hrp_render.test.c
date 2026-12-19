@@ -47,7 +47,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <omxdsp/analysis/omx_hrp_render.h>
+#include <omx-dsp/analysis/hrp_render.h>
 
 static int g_fail = 0;
 static int g_checks = 0;

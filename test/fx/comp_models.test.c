@@ -16,7 +16,7 @@
 //      and 30 dB over the threshold at a 15 ms attack against a double-precision run of the same cascade
 //      and gain computer (1 %), the residual against the unit's 15, 5 and 3 ms printed.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_comp_instance.h>
+#include <omx-dsp/fx/comp_instance.h>
 
 #include "instance_oracle.h"
 

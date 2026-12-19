@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
- * fbs_place.test.c — the feedback corrector's placement in C (omx_fbs_place.h) held to the shared vector file,
+ * fbs_place.test.c — the feedback corrector's placement in C (fbs_place.h) held to the shared vector file,
  * test/analysis/fixtures/fbs_place.vectors, which is its one source. Every line of every vector is judged, inside
  * the tolerances the file states; test/analysis/fbs-place-sabotage.sh breaks each rule once in a copy of
  * src/omx_fbs_place.c and requires this program to fail.
@@ -13,8 +13,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/analysis/omx_fbs_place.h>
-#include <omxdsp/omx_curve.h>
+#include <omx-dsp/analysis/fbs_place.h>
+#include <omx-dsp/curve.h>
 
 #define VECTORS "test/analysis/fixtures/fbs_place.vectors"
 #define MAXW 64

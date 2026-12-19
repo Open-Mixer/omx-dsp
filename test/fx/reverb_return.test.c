@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The reverb's return (omx_reverb.h's omx_reverb_process_return, omx_reverb_instance.h): early
+// The reverb's return (reverb.h's omx_reverb_process_return, reverb_instance.h): early
 // reflections, the tail's level, the wet duck and the wet de-esser, at each of the nine oracle rates
 // (OMX_FX_ORACLE_RATES, 32 to 192 kHz):
 //   A  the come-up values (no early reflections, the tail at 0 dB, no duck, no de-esser) are
@@ -21,7 +21,7 @@
 //      sample within a derived bound, 10 dB over the threshold; 20 dB under it the wet is itself, bit for bit;
 //   F  hostile words land inside the declared travels, the ledger is clean, nothing allocates.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_reverb_instance.h>
+#include <omx-dsp/fx/reverb_instance.h>
 
 #include "instance_oracle.h"
 
@@ -206,7 +206,7 @@ static void arm_duck(void) {
 }
 
 /* ---- E: the wet de-esser ------------------------------------------------------------------ */
-/* The de-esser's declared transfer (omx_deesser.h), split: y = x + (g - 1) B, B the cookbook bandpass
+/* The de-esser's declared transfer (deesser.h), split: y = x + (g - 1) B, B the cookbook bandpass
  * at deessFreqHz, g = 10^(d/20), d the ABOVE characteristic of the band's peak level L in dB, soft knee
  * DEESS_KNEE_DB, ratio DEESS_RATIO, floored at DEESS_RANGE, all written out here. The wet is made one
  * steady sine on both legs (width 0, the tail at its floor, the early taps alone, a sine at the band's

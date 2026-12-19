@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The strip gate instance's oracle (fx/omx_gate_instance.h), the shell over omx_gate.h.
+// The strip gate instance's oracle (fx/gate_instance.h), the shell over gate.h.
 // At every declared rate, contracts on, an empty ledger after each arm:
 //   A  ready: a NULL instance, a zero, negative or NaN rate is refused; a refused instance is the
 //      identity (separate and aliased buffers) and reports no latency; a ready one starts at the
@@ -22,7 +22,7 @@
 //   H  init, resolve and run allocate nothing: malloc, calloc, realloc and free are wrapped at
 //      link time and counted across the instance's whole life.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_gate_instance.h>
+#include <omx-dsp/fx/gate_instance.h>
 
 /* The key listen and tilt at their come-up values, the controls this oracle predates: off and flat. */
 #define GATE_KEY_IDLE (int)OMX_GATE_KEY_LISTENS_DEFAULT, (float)OMX_GATE_KEY_TILT_DB_RANGE_DEFAULT

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The compressor's release modes and effective attack (omx_comp_instance.h, omx_dyn.h) at each of the
+// The compressor's release modes and effective attack (comp_instance.h, dyn.h) at each of the
 // nine oracle rates (OMX_FX_ORACLE_RATES, 32 to 192 kHz):
 //   A  opto and auto are the program release run on the gain computer's targets: a fixed compressor
 //      whose release is its attack (5 ms) gives the targets on held levels, omx_env_program_release run by
@@ -19,7 +19,7 @@
 //   E  no gain is added: the applied gain never passes the make-up;
 //   F  a release mode outside the set is fixed, bit for bit; the ledger is clean.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_comp_instance.h>
+#include <omx-dsp/fx/comp_instance.h>
 
 #include "instance_oracle.h"
 

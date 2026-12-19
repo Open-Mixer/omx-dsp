@@ -15,9 +15,12 @@
 #   tools/no-backcompat-check.sh [DIR]      the check over DIR (default this checkout); exit 1 names every hit
 #   tools/no-backcompat-check.sh --self-test  plants each old thing in a scratch tree and requires red, then a clean tree green
 # The history files (debian/changelog, the spec's %changelog) record what happened and are not read.
+# In a git checkout the files read are the ones git would commit (tracked, and untracked ones no ignore rule names): a tool's
+# scratch that the checkout ignores (a CI runner's own directory beside the tree) is not this repository's code.
 set -u
 SELF=tools/no-backcompat-check.sh
 PATTERN='patch-names-check|patch-names-sabotage|patch-count-proofs|contract-gap|after-pin|PIN_TAG|READS_PIN|ALIAS_REMOVAL|MOVED_AFTER_PIN|v0\.1\.3|omx-contract-2\.[0-9]|openmixer-6ee8a9bde101|frozen-limits-sheet|limits-0\.1\.3'
+
 
 scan() {
   local d=$1 rc=0 f rel out
@@ -31,7 +34,7 @@ scan() {
       out=$(grep -nIE "$PATTERN" "$f")
     fi
     if [ -n "$out" ]; then printf '%s\n' "$out" | sed "s|^|$rel:|"; rc=1; fi
-  done < <(find "$d" \( -name .git -o -name node_modules -o -name build \) -prune -o -type f -print)
+  done < <(sh "$(dirname "$0")/tree-files.sh" "$d")
   if [ -f "$d/debian/control" ]; then
     awk '/^Package:/ { pkg = $2 } pkg == "omx-dsp-contract" && /^(Breaks|Replaces):/ { print "debian/control:" FNR ": " $0; bad = 1 } END { exit bad }' "$d/debian/control" || rc=1
   fi
@@ -60,6 +63,16 @@ if [ "${1:-}" = --self-test ]; then
   plant "a Breaks line on omx-dsp-contract" "echo 'Breaks: libomxdsp-dev (<< 1)' >> $T/t/debian/control"
   plant "a Replaces line on omx-dsp-contract" "echo 'Replaces: libomxdsp-dev (<< 1)' >> $T/t/debian/control"
   plant "the old thing above the spec's %changelog" "sed -i '1i BuildRequires: patch-names-check' $T/t/packaging/omx-dsp.spec"
+  # a git checkout: a hit in a directory the checkout ignores is not read; one in an untracked file nothing ignores is
+  fresh; git -C "$T/t" init -q; echo '/.runner-scratch/' >> "$T/t/.git/info/exclude"
+  mkdir -p "$T/t/.runner-scratch"; echo 'test/fixtures/omx-contract-2.10.0/limits.h' > "$T/t/.runner-scratch/x.sh"
+  scan "$T/t" > /dev/null || { echo "no-backcompat-check --self-test: FAIL, a hit in an ignored directory of a checkout is red"; fail=1; }
+  echo 'test/fixtures/omx-contract-2.10.0/limits.h' > "$T/t/tools/new.sh"
+  if scan "$T/t" > /dev/null; then echo "no-backcompat-check --self-test: FAIL, an untracked file of a checkout is not read"; fail=1; fi
+  # The preflight's copy of the shared actions (.omx-preflight/, never tracked) quotes old fixtures: not this tree.
+  fresh; mkdir -p "$T/t/.omx-preflight/dotgithub"
+  echo 'green x test/fixtures/omx-contract-2.10.0/limits.h' > "$T/t/.omx-preflight/dotgithub/check.sh"
+  scan "$T/t" > /dev/null || { echo "no-backcompat-check --self-test: FAIL, a planted .omx-preflight/ copy is read as this tree"; fail=1; }
   [ "$fail" -eq 0 ] && echo "no-backcompat-check --self-test: each old thing planted is red, a clean tree is green"
   exit "$fail"
 fi

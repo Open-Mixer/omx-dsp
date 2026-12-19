@@ -5,7 +5,7 @@
       "name": "targetLufs",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_loudlevel_instance.h#tg"
+        "impl": "include/omx-dsp/fx/loudlevel_instance.h#tg"
       },
       "doc": "The loudness the face holds the signal at, LUFS (BS.1770, K-weighted).",
       "travel": {
@@ -21,7 +21,7 @@
       "name": "rangeDb",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_loudlevel_instance.h#rg"
+        "impl": "include/omx-dsp/fx/loudlevel_instance.h#rg"
       },
       "doc": "The most the face moves the signal, dB, either way. It comes up at 0, the input bit for bit: nothing moves until it is given room.",
       "travel": {
@@ -37,7 +37,7 @@
       "name": "speedDbPerS",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_loudlevel_instance.h#sp"
+        "impl": "include/omx-dsp/fx/loudlevel_instance.h#sp"
       },
       "doc": "How fast the gain walks, dB per second. A slow walk is a hand on a fader; a fast one reads as compression.",
       "travel": {
@@ -53,7 +53,7 @@
       "name": "gateLufs",
       "kind": "travel",
       "source": {
-        "impl": "include/omxdsp/fx/omx_loudlevel_instance.h#gt"
+        "impl": "include/omx-dsp/fx/loudlevel_instance.h#gt"
       },
       "doc": "Under this the gain holds: a pause is not a quiet passage, and the leveler must not ride up the room between sentences.",
       "travel": {
@@ -71,7 +71,7 @@
       "name": "window",
       "kind": "choice",
       "source": {
-        "impl": "include/omxdsp/fx/omx_loudlevel_instance.h#wn"
+        "impl": "include/omx-dsp/fx/loudlevel_instance.h#wn"
       },
       "doc": "What the loudness is measured over, in the order of the integer the kernel reads: momentary, 400 ms; short, 3 s.",
       "ids": [

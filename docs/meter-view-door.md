@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
 # The meter view door: the view law as a shared object
 
-The meter view law (`include/omxdsp/mix/omx_meter_view.h`) is how a surface draws a meter it has
+The meter view law (`include/omx-dsp/mix/meter_view.h`) is how a surface draws a meter it has
 already read: the peak marker that takes a louder fill at once and falls by elapsed time, and the
 clip word that stays lit until it is cleared. It is header-only, every function `static inline`, so a
 C program compiles it in and a program in another language has no symbol to call.
@@ -14,11 +14,11 @@ reading. This page specifies the door it calls (Open-Mixer/omx-dsp#200).
 
 ## What ships
 
-One shared object, `libomxdsp-view.so.0` (its soname), installed in the library directory. It is built
+One shared object, `libomx-dsp-view.so.0` (its soname), installed in the library directory. It is built
 from `door/omxdsp_meter_view_door.c`, which compiles the header and nothing else, with the same
 `-ffp-contract=off` as every consumer, so the door's marker is the inline law's to the bit.
 
-It exports four symbols and no other (a version script, `door/omxdsp-view.map`, node `OMXDSP_VIEW_0`):
+It exports four symbols and no other (a version script, `door/omx-dsp-view.map`, node `OMXDSP_VIEW_0`):
 
 ```c
 size_t omxdsp_meter_view_size(void);
@@ -44,12 +44,12 @@ disjoint states are safe from any thread.
 
 ## Packages
 
-- RPM: `omx-dsp-view`, `%{_libdir}/libomxdsp-view.so.0`.
-- Deb: `libomxdsp-view0` (Multi-Arch: same), `usr/lib/<triplet>/libomxdsp-view.so.0`.
+- RPM: `omx-dsp-view`, `%{_libdir}/libomx-dsp-view.so.0`.
+- Deb: `libomx-dsp-view0` (Multi-Arch: same), `usr/lib/<triplet>/libomx-dsp-view.so.0`.
 
 No development symlink and no header ship: nothing links the door at build time. A C program includes
 the header and compiles the law in. Zynthian's adapter (`zyngine/zynthian_meter_view.py`) loads
-`libomxdsp-view.so.0` by name, or the path in `ZYNTHIAN_OMX_METER_VIEW`.
+`libomx-dsp-view.so.0` by name, or the path in `ZYNTHIAN_OMX_METER_VIEW`.
 
 The soname changes only when one of the four signatures, or the meaning of one, changes. A new symbol
 is a new version node. The struct growing is not a change, because of `omxdsp_meter_view_size`.
@@ -61,7 +61,7 @@ by its path, as ctypes does, and resolves each symbol with `dlsym()`. Then:
 
 - **The size** is `sizeof(struct omx_meter_view)`.
 - **The exports** are the four symbols and nothing else (`nm -D --defined-only`). **The soname** is
-  `libomxdsp-view.so.0` (`readelf -d`).
+  `libomx-dsp-view.so.0` (`readelf -d`).
 - **The law** reads `vectors/meter-view.json`, the file the suite's `mix_meter_view` arm reads.
   - The `held` cases: each read's fill and elapsed time go through the door, and the marker it
     returns must be the file's, within 1e-12.

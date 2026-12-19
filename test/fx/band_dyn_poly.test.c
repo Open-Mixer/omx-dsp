@@ -26,10 +26,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/omxdsp_definitions.h>
-#include <omxdsp/fx/omx_deesser.h>
-#include <omxdsp/omx_band_dyn.h>
-#include <omxdsp/omx_eq_design.h>
+#include <omx-dsp/definitions.h>
+#include <omx-dsp/fx/deesser.h>
+#include <omx-dsp/band_dyn.h>
+#include <omx-dsp/eq_design.h>
 
 #include "fixtures/band_dyn_libm.h"
 #include "fx_rates.h"

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * The feedback detector's oracle (omx_dyn.h, `OMX_DETECTOR_TOPOLOGY_FEEDBACK`; omx_gaincomp.h,
+ * The feedback detector's oracle (dyn.h, `OMX_DETECTOR_TOPOLOGY_FEEDBACK`; gaincomp.h,
  * omx_gaincomp_db_fb) against its math (bus compressor design
- * §5: every O-row but O6, which waits for the `auto` release word, and O9, the drive's own latency
+ * §5: every O-row but O9, the drive's own latency
  * oracle). Contracts on; after each rate no violation the rate does not explain (fx_rates.h).
  * Every arm runs at the nine oracle rates (OMX_FX_ORACLE_RATES), the dynamics tier's set, which holds
  * every declared rate; no rate is typed here.
@@ -15,7 +15,7 @@
  * cannot be told apart.
  */
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omx_dyn.h>
+#include <omx-dsp/dyn.h>
 
 #include "fx_rates.h"
 
@@ -428,6 +428,85 @@ static void o13_program_release_recovers_one_way(float sr) {
   check(worst <= 1e-4, "O13 a program release recovers one way: no re-attack deeper than 1e-4 dB", sr);
 }
 
+/* O6 — the AUTO release in the loop (ssl-bus-compressor §5 O6): the program release word's own recovery, the detector
+ * in series. DC 30 dB over a -30 dB threshold at 4:1 (attack 10 ms, release 100 ms, inert under auto) held SHORT
+ * (200 ms) and LONG (10 s), then 30 dB under it: the applied reduction, read off the output, recovers 50 % no earlier
+ * than the word's closed form and at most three attack times later, and 1 % within 10 % of it (the design's end-to-end
+ * tolerance). The closed form: (1 - share) e^(-t/fast) + share e^(-int dt / (slowMin + m (slowMax - slowMin))), the
+ * memory m charged 1 - e^(-hold/CHARGE) over the hold and discharged through DISCHARGE after it, every constant the
+ * declared PROGRAM_RELEASE_PROFILES.auto. Peak and RMS; opto too, its own profile. */
+static void program_release_closed_form(int mode, double hold_ms, double sr, double *t50, double *t1) {
+  const int opto = mode == OMX_COMP_RELEASE_MODES_OPTO;
+  const double fast = opto ? OMX_PROGRAM_RELEASE_PROFILES_OPTO_FAST_MS : OMX_PROGRAM_RELEASE_PROFILES_AUTO_FAST_MS;
+  const double smin = opto ? OMX_PROGRAM_RELEASE_PROFILES_OPTO_SLOW_MIN_MS : OMX_PROGRAM_RELEASE_PROFILES_AUTO_SLOW_MIN_MS;
+  const double smax = opto ? OMX_PROGRAM_RELEASE_PROFILES_OPTO_SLOW_MAX_MS : OMX_PROGRAM_RELEASE_PROFILES_AUTO_SLOW_MAX_MS;
+  const double share = opto ? OMX_PROGRAM_RELEASE_PROFILES_OPTO_SHARE_DOUBLE : OMX_PROGRAM_RELEASE_PROFILES_AUTO_SHARE_DOUBLE;
+  const double dt = 1000.0 / sr;
+  double m = 1.0 - exp(-hold_ms / OMX_PROGRAM_RELEASE_CHARGE_MS), f = 1.0, sl = 1.0;
+  *t50 = *t1 = 0.0;
+  for (double t = dt; t < 20000.0; t += dt) {
+    f *= exp(-dt / fast);
+    sl *= exp(-dt / (smin + m * (smax - smin)));
+    m *= exp(-dt / OMX_PROGRAM_RELEASE_DISCHARGE_MS);
+    const double left = (1.0 - share) * f + share * sl;
+    if (*t50 == 0.0 && left <= 0.5) *t50 = t;
+    if (left <= 0.01) { *t1 = t; return; }
+  }
+}
+
+static void o6_program_release_in_the_loop(float sr) {
+  static const double HOLDS[] = {200.0, 10000.0};
+  const double attack = 10.0;
+  double worst50 = 0.0, worst1 = 0.0;
+  for (int mode = 1; mode <= 2; mode++)
+    for (int rms = 0; rms < 2; rms++)
+      for (int h = 0; h < 2; h++) {
+        struct omx_dyn p = fb_comp(sr, -30.0f, 4.0f, 0.0f, (float)attack, 100.0f);
+        if (rms) p.detect = OMX_DETECT_RMS;
+        p.release_mode = mode == 1 ? OMX_COMP_RELEASE_MODES_AUTO : OMX_COMP_RELEASE_MODES_OPTO;
+        for (unsigned k = 0; k < 2; k++) {
+          if (mode == 1) omx_env_program_release_auto(&p.prp[k], sr, k ? 4u : 1u);
+          else omx_env_program_release_opto(&p.prp[k], sr, k ? 4u : 1u);
+          g_unexplained += omx_fx_drain_ledger(sr);
+        }
+        struct omx_dyn_state st;
+        omx_dyn_state_init(&st, 1u);
+        const uint32_t hold = (uint32_t)(HOLDS[h] * sr / 1000.0), rel = (uint32_t)(8.0 * sr);
+        float buf[16], held = 0.0f;
+        for (uint32_t o = 0; o < hold; o += 16u) {
+          const uint32_t m = hold - o < 16u ? hold - o : 16u;
+          for (uint32_t i = 0; i < m; i++) buf[i] = 1.0f;
+          omx_dynamics(buf, NULL, m, &p, &st);
+          g_unexplained += omx_fx_drain_ledger(sr);
+          held = buf[m - 1];
+        }
+        const double r0 = -20.0 * log10((double)held); /* the reduction at the step, dB */
+        double t50 = 0.0, t1 = 0.0;
+        for (uint32_t o = 0; o < rel && t1 == 0.0; o += 16u) {
+          for (uint32_t i = 0; i < 16u; i++) buf[i] = 0.001f;
+          omx_dynamics(buf, NULL, 16u, &p, &st);
+          g_unexplained += omx_fx_drain_ledger(sr);
+          for (uint32_t i = 0; i < 16u; i++) {
+            const double left = -20.0 * log10((double)buf[i] / 0.001), t = (o + i + 1u) * 1000.0 / sr;
+            if (t50 == 0.0 && left <= 0.5 * r0) t50 = t;
+            if (t1 == 0.0 && left <= 0.01 * r0) { t1 = t; break; }
+          }
+        }
+        double c50, c1;
+        program_release_closed_form(p.release_mode, HOLDS[h], sr, &c50, &c1);
+        const double lag = t50 - c50, e1 = c1 > 0.0 ? fabs(t1 / c1 - 1.0) : 1.0;
+        if (lag < 0.0 || lag > 3.0 * attack) worst50 = fmax(worst50, fabs(lag));
+        worst1 = fmax(worst1, e1);
+        if (sr == 48000.0f)
+          printf("  O6 @ %6.0f Hz %s %s %5.0f ms hold: %.2f dB, 50 %% %.1f ms (closed form %.1f), 1 %% %.1f ms (%.1f)\n",
+                 (double)sr, mode == 1 ? "auto" : "opto", rms ? "rms " : "peak", HOLDS[h], r0, t50, c50, t1, c1);
+      }
+  check(worst50 == 0.0, "O6 a program release in the loop: 50 % recovery at its closed form, the detector delaying it by 0 to 3 attack times", sr);
+  check(worst1 <= 0.1, "O6 a program release in the loop: 1 % recovery at its closed form within 10 %", sr);
+  if (worst50 != 0.0 || worst1 > 0.1)
+    printf("  O6 @ %6.0f Hz: 50 %% off its window by %.1f ms, 1 %% off by %.1f %%\n", (double)sr, worst50, 100.0 * worst1);
+}
+
 /* O10 — the aliasing L5 costs, measured and pinned (±1 dB), one figure per declared rate. */
 static void fft(double *re, double *im, uint32_t n) {
   for (uint32_t i = 1, j = 0; i < n; i++) {
@@ -534,6 +613,7 @@ int main(void) {
     o11_entry_seeds_the_previous_output(sr);
     o12_large_step_never_passes_equilibrium(sr);
     o13_program_release_recovers_one_way(sr);
+    o6_program_release_in_the_loop(sr);
     const double al = o10_worst_alias_dbc(sr);
     printf("  O10 @ %6.0f Hz: worst aliased product %.2f dBc (pinned %.2f)\n", (double)sr, al, O10_PINNED_DBC[k]);
     check(fabs(al - O10_PINNED_DBC[k]) <= 1.0, "O10 the worst aliased product stays at its pinned figure +-1 dB", sr);

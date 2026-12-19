@@ -17,14 +17,23 @@ override_dh_auto_build:
 override_dh_auto_install:
 	npm_config_engine_strict=false dh_auto_install -- PREFIX=/usr LIBDIR=/usr/lib/$(DEB_HOST_MULTIARCH) INCLUDEDIR=/usr/include install-wasm
 
-# The gate and the reader are packages of their own, omx-rt-gate and omx-rta-read: an executable has no
+# The gate and the reader are packages of their own, omx-dsp-rt-gate and omx-dsp-rta-read: an executable has no
 # place in libomxdsp-dev, which is Multi-Arch: same, and only the reader needs JACK. libomxdsp-dev.install
-# takes whole directories (usr/bin, usr/share/man, usr/share/omxdsp), so its dh_install leaves out every
-# path that names either.
+# takes whole directories (usr/bin, usr/share/man, usr/share/omx-dsp), so its dh_install leaves out every
+# path that names either. A file of usr/share/omx-dsp has ONE owner, as dpkg requires (an RPM may share a path, a deb
+# may not: libomxdsp-dev 0.36.0 shipped the catalogs of omx-dsp-contract and the tree of omx-dsp-wasm, and every
+# build-dep install of both ended "trying to overwrite '/usr/share/omx-dsp/catalogs/ca.json'"): the catalogs are
+# omx-dsp-contract's, package.json, dist, src, oracle and wasm are omx-dsp-wasm's, and libomxdsp-dev takes neither.
+# dh_install matches -X against the path BELOW the install line's parent (find runs in usr/share on `omx-dsp`), so an
+# exclusion names omx-dsp/<entry>, never usr/share/omx-dsp/<entry>: the 0.36.1 debs spelled the full path, excluded
+# nothing, and libomxdsp-dev still shipped all 38 files (the channel's shipped-files check refused 0.36.1).
+# A directory's exclusion ends in `/`: -Xomx-dsp/src alone also matched usr/include/omx-dsp/src.h, which all.h includes.
 override_dh_install:
-	dh_install -Nomx-rt-gate -Nomx-rta-read -Nomx-dsp-wasm -Xrt-gate -Xomx-rta-read
-	dh_install -pomx-rt-gate
-	dh_install -pomx-rta-read
+	dh_install -Nomx-dsp-rt-gate -Nomx-dsp-rta-read -Nomx-dsp-wasm -Nomx-dsp-contract -Xrt-gate -Xomx-dsp-rta-read \
+	  -Xomx-dsp/catalogs/ -Xomx-dsp/package.json -Xomx-dsp/dist/ -Xomx-dsp/src/ -Xomx-dsp/oracle/ -Xomx-dsp/wasm/
+	dh_install -pomx-dsp-contract
+	dh_install -pomx-dsp-rt-gate
+	dh_install -pomx-dsp-rta-read
 	dh_install -pomx-dsp-wasm
 
 # The package's check is make check-package (the tests that prove the built library; the sabotage and

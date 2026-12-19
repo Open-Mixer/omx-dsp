@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
-# selftest.sh — omx-rt-gate judged over its planted fixtures, red first, then the clean twins green,
+# selftest.sh — omx-dsp-rt-gate judged over its planted fixtures, red first, then the clean twins green,
 # then the load refusals.
 #
 #   tools/rt-gate/selftest.sh GATE TABLES [--graphs DIR --tags FILE] [--cflags "FLAGS"]

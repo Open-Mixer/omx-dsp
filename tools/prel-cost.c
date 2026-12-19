@@ -5,7 +5,7 @@
  * at every declared rate, contracts off, over a programme that alternates reduction and release
  * so both branches and the slow pole's expf run. Prints one TSV row per rate: rate, p50, p95.
  */
-#include <omxdsp/omxdsp.h>
+#include <omx-dsp/all.h>
 
 #include <stdio.h>
 #include <stdlib.h>

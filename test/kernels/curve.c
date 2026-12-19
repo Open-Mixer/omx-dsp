@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-/* ---- the one curve function (omx_curve.h): a description's display, bound, to points ------------- */
+/* ---- the one curve function (curve.h): a description's display, bound, to points ------------- */
 
 #include "fixtures/curve_requests.h"
 #include "fixtures/curve_golden.h"

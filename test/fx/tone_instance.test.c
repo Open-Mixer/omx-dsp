@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The tone face's instance oracle (omx_tone_instance.h) at each of the nine oracle rates
+// The tone face's instance oracle (tone_instance.h) at each of the nine oracle rates
 // (OMX_FX_ORACLE_RATES, 32 to 192 kHz):
 //   A  flat and open is the input, bit for bit: a span of 0 and a filter of 0 at any pivot and
 //      resonance, a fresh instance, and a bypassed one at any setting;
@@ -25,7 +25,7 @@
 //   H  a jump of the filter across 0 (low-pass to high-pass and back) starts the new side from silence:
 //      after the jump the output is the new side run from silence on the same samples, bit for bit.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_tone_instance.h>
+#include <omx-dsp/fx/tone_instance.h>
 
 #include "instance_oracle.h"
 

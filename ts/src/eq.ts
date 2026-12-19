@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
  * The EQ twins: the Q relation and clamp, the section design and the magnitude a surface draws. Each is the
- * TypeScript form of an omx_eq_design.h / omx_magnitude.h / omx_eq_instance.h kernel, pinned to it by
+ * TypeScript form of an eq_design.h / magnitude.h / eq_instance.h kernel, pinned to it by
  * test/agreement.test.mjs. A browser draws the curve with these; the engine runs the C.
  */
 import { EQ_NOTCH_Q_RANGE, EQ_Q_RANGE, LOWPASS_HANDOVER } from './definitions.js';

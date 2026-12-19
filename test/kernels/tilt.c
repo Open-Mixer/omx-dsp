@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
-/* ---- the tilt (omx_tilt.h): a first-order shelf pair about one pivot ---------------------- */
+/* ---- the tilt (tilt.h): a first-order shelf pair about one pivot ---------------------- */
 
 /* The tilt's measured magnitude at `f`: the DFT of its impulse response, run long enough to decay. */
 static double tilt_measured(const struct omx_tilt *t, double f, double sr, uint32_t len) {

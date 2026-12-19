@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * phaser_instance.test.c — the phaser instance core (omx_phaser_instance.h), every arm at every
+ * phaser_instance.test.c — the phaser instance core (phaser_instance.h), every arm at every
  * rate in OMX_DECLARED_RATES:
  *   A  a refused init (no rate, a non-finite rate) is the identity; the latency is zero;
  *   B  bypassed is the identity byte for byte, in place and out of place;
@@ -19,7 +19,7 @@
 
 #define OMX_CONTRACT_STORAGE 1
 
-#include <omxdsp/fx/omx_phaser_instance.h>
+#include <omx-dsp/fx/phaser_instance.h>
 
 #include "instance_harness.h"
 

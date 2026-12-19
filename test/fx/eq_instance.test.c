@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The strip EQ's instance oracle (omx_eq_instance.h), built at 32 bands so a full bank (32 bands +
+// The strip EQ's instance oracle (eq_instance.h), built at 32 bands so a full bank (32 bands +
 // 4 pass sections) is wider than OMX_EQ_MAX_BANDS and the chunked walk is exercised, at each of the nine oracle rates
 // (OMX_FX_ORACLE_RATES, 32 to 192 kHz; the six declared ones are among them):
 //   A  the instance IS the bank: bit-identical to a chunk-free reference that designs each section
@@ -20,7 +20,7 @@
 //      link time and counted across the instance's whole life.
 #define OMX_CONTRACT_STORAGE 1
 #define OMX_EQ_LV2_BANDS 32
-#include <omxdsp/fx/omx_eq_instance.h>
+#include <omx-dsp/fx/eq_instance.h>
 
 #include "instance_oracle.h"
 

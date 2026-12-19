@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
 # perturb.sh <dir> — the C reads the generated headers, not a copy of them.
-# A PERTURBED omx_contract.h (one declared rate dropped) and omxdsp_definitions.h (the comp's
+# A PERTURBED omx_contract.h (one declared rate dropped) and definitions.h (the comp's
 # ratio floor moved +0.5, the opto release's fastMs moved +5 ms; then, one at a time, the LR4 section Q
 # and the all-pass/crossover tolerances; the ledger cap untouched) are written from the real ones into a
 # directory searched ahead of include/ and the contract include, and test/omxdsp_perturb.c is built
@@ -21,14 +21,14 @@ OUT="${1:?scratch dir}"
 CC="${CC:-cc}"
 CFLAGS="${CFLAGS:--Wall -Wextra -Werror -O2}"
 : "${CONTRACT_INC:=$(sh "$PKG/tools/contract-include.sh")}"   # make exports it
-rm -rf "$OUT" && mkdir -p "$OUT/omxcontract" "$OUT/omxdsp"
+rm -rf "$OUT" && mkdir -p "$OUT" "$OUT/omx-dsp" "$OUT/omx-contract"
 # The generated case list: make passes the directory its one generation rule wrote (OMXDSP_GEN);
 # run by hand, the script generates into its own scratch, never into build/ beside a parallel make.
 GEN="${OMXDSP_GEN:-$OUT/gen}"
 [ -n "${OMXDSP_GEN:-}" ] || bash "$PKG/tools/kernels-gen.sh" "$GEN" >/dev/null
-cp "$CONTRACT_INC"/omxcontract/*.h "$OUT/omxcontract/"
-LIMITS=omxcontract/omx_contract.h
-DEFS=omxdsp/omxdsp_definitions.h
+cp "$CONTRACT_INC"/omx-contract/*.h "$OUT/omx-contract/"
+LIMITS=omx-contract/numbers.h
+DEFS=omx-dsp/definitions.h
 cp "$PKG/include/$DEFS" "$OUT/$DEFS"
 REAL_LIMITS="$CONTRACT_INC/$LIMITS"
 REAL="$PKG/include/$DEFS"
@@ -73,7 +73,7 @@ $CC $CFLAGS $PDEFS $CINC -I"$GEN" -DOMX_CONTRACTS -o "$OUT/control" "$HERE/omxds
 # define changed, each built against the same source with the define naming what moved.
 perturb_one() { # <name> <sed expression> <define>
   local dir="$OUT/$1${ARM_ID:+.$ARM_ID}"
-  rm -rf "$dir" && mkdir -p "$dir/omxdsp"
+  rm -rf "$dir" && mkdir -p "$dir/omx-dsp"
   cp "$REAL" "$dir/$DEFS"
   sed -i "$2" "$dir/$DEFS"
   if cmp -s "$REAL" "$dir/$DEFS"; then echo "perturb.sh: FAIL — the $1 perturbation changed nothing"; exit 1; fi

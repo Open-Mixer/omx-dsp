@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
-# classes.tbl — the class table of omx-rt-gate(1): the external symbols an audio or a worker root
+# classes.tbl — the class table of omx-dsp-rt-gate(1): the external symbols an audio or a worker root
 # may call, each with its class, the arm that measured it and the reason. Classification, never a
 # waiver: a row names a SYMBOL, never a site, a field, a file or a function of ours (one of ours is
 # walked through its graph, never classified). No per-consumer list, no known red, no "cannot
@@ -36,7 +36,7 @@
 #                 callback reaches its audio. jack_port_get_buffer returns the port's buffer for this cycle from
 #                 state the server prepared before calling it: no allocation, no lock, no system call. The class is
 #                 the narrowest in the table: it holds exactly the symbols the gate names (HOST_BUFFER_RULED in
-#                 omx-rt-gate.c), today one, jack_port_get_buffer (ruled 2026-11-15). Any other host call, JACK's
+#                 omx-dsp-rt-gate.c), today one, jack_port_get_buffer (ruled 2026-11-15). Any other host call, JACK's
 #                 included, is refused at load in this class and enters it only by a ruling, with its own arm case.
 #                 Where JACK is absent the arm cannot call it: its case is skipped and named, never passed.
 #                 syscall has no row (it is forbidden); the gate itself reads one of its operations

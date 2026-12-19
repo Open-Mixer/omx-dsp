@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * externals-arm.c — the arm that measured every row of omx-rt-gate's class table (classes.tbl).
+ * externals-arm.c — the arm that measured every row of omx-dsp-rt-gate's class table (classes.tbl).
  *
  * Each case calls its symbol over a spread of arguments, through the real symbol (built -O0
  * -fno-builtin, so no call is folded or inlined away), with the program's allocator interposed: the

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * The input alignment stage's oracle (omx_align.h): the alignment arms of the console's
+ * The input alignment stage's oracle (align.h): the alignment arms of the console's
  * mix_align.test.c, moved with the stage. The rest of that file (the complex spectrum and the
  * analyser ring reads) tests the console's own instrument and stays there.
  *
@@ -14,7 +14,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/omx_align.h>
+#include <omx-dsp/align.h>
 
 static int g_fail = 0;
 static int g_checks = 0;

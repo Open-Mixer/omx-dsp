@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /**
- * The meter view law, the twin of mix/omx_meter_view.h: how a measured value is drawn, the same on every surface.
+ * The meter view law, the twin of mix/meter_view.h: how a measured value is drawn, the same on every surface.
  * The fill of a dB scale from the floor to 0 dBFS, the peak marker that takes a louder value at once and falls by
  * elapsed time (the same seconds give the same fall at any draw rate, and it falls on silence), the clip word that
  * stays lit until cleared, and the stepped count of an LED ladder with its hysteresis (a bar has no release). Only

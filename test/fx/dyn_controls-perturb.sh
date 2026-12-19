@@ -21,10 +21,10 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 
 sabotage() { # <arm> <header> <sed expression>
   local arm="$1" hdr="$2" expr="$3" dir="$OUT/$1"
-  mkdir -p "$dir/omxdsp"
-  cp "$PKG"/include/omxdsp/*.h "$dir/omxdsp/"
-  sed -i "$expr" "$dir/omxdsp/$hdr"
-  if cmp -s "$PKG/include/omxdsp/$hdr" "$dir/omxdsp/$hdr"; then
+  mkdir -p "$dir/omx-dsp"
+  cp "$PKG"/include/omx-dsp/*.h "$dir/omx-dsp/"
+  sed -i "$expr" "$dir/omx-dsp/$hdr"
+  if cmp -s "$PKG/include/omx-dsp/$hdr" "$dir/omx-dsp/$hdr"; then
     echo "dyn_controls-perturb: FAIL — the $arm sabotage matched nothing in $hdr"; exit 1
   fi
   # shellcheck disable=SC2086 # CFLAGS is a flag list
@@ -38,8 +38,8 @@ sabotage() { # <arm> <header> <sed expression>
   echo "sabotaged $arm: $(grep -c "^FAIL \[$arm\]" "$dir/oracle.log") $arm checks red"
 }
 
-sabotage hold omx_dyn.h 's|if (vdb >= open_gc.thresh_db) st->hold_left = hold;|if (vdb >= open_gc.thresh_db) st->hold_left = 0u;|'
-sabotage hysteresis omx_dyn.h 's|open_gc.thresh_db = p->gc.thresh_db - p->hyst_db;|open_gc.thresh_db = p->gc.thresh_db;|'
-sabotage knee omx_gaincomp.h 's|const int soft = p->knee_db > 0.0f;|const int soft = 0;|'
-sabotage mix omx_dyn.h 's|if (p->dry > 0.0f) omx_dyn_mix_gain(gain, m, p->dry);|if (p->dry > 2.0f) omx_dyn_mix_gain(gain, m, p->dry);|'
+sabotage hold dyn.h 's|if (vdb >= open_gc.thresh_db) st->hold_left = hold;|if (vdb >= open_gc.thresh_db) st->hold_left = 0u;|'
+sabotage hysteresis dyn.h 's|open_gc.thresh_db = p->gc.thresh_db - p->hyst_db;|open_gc.thresh_db = p->gc.thresh_db;|'
+sabotage knee gaincomp.h 's|const int soft = p->knee_db > 0.0f;|const int soft = 0;|'
+sabotage mix dyn.h 's|if (p->dry > 0.0f) omx_dyn_mix_gain(gain, m, p->dry);|if (p->dry > 2.0f) omx_dyn_mix_gain(gain, m, p->dry);|'
 echo "dyn_controls-perturb: each control's oracle went red when its feature was broken"

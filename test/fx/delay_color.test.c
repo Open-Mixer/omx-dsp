@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The delay's tempo sync, colour modes and wet duck (omx_delay.h, omx_delay_instance.h) at each of the
+// The delay's tempo sync, colour modes and wet duck (delay.h, delay_instance.h) at each of the
 // nine oracle rates (OMX_FX_ORACLE_RATES, 32 to 192 kHz):
 //   A  the come-up values (free, digital, no duck) are omx_fx_delay_process bit for bit, ping-pong and
 //      feedback engaged, and the kernel's colour path with a NULL colour is the taps path bit for bit;
@@ -23,7 +23,7 @@
 //   G  hostile words land inside the declared travels and choices, the ledger is clean, and nothing
 //      allocates.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_delay_instance.h>
+#include <omx-dsp/fx/delay_instance.h>
 
 #define TAPS_IDLE (float)OMX_FX_DELAY_TAPS_RANGE_DEFAULT, 1.0f, 0.0f, (int)OMX_DELAY_TAP1_FACTORS_DEFAULT, 0.7f, -0.5f, (int)OMX_DELAY_TAP2_FACTORS_DEFAULT, 0.5f, 0.5f, (int)OMX_DELAY_TAP3_FACTORS_DEFAULT, 0.35f, 0.0f
 

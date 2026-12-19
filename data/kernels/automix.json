@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schema/omx-contract.schema.json",
+  "constants": {
+    "AUTOMIX_GAIN_DB_FLOOR": {
+      "kind": "scalar",
+      "source": {
+        "impl": "include/omx-dsp/mix/automix.h#omx_automix_gain_db"
+      },
+      "doc": "The dB a member's gain reads when it is 0: what `20·log10(0)` is written as. The automix kernel answers it for a gain of 0 and clamps every reading to it, so no reading is below it and no reader needs its own copy; a muted member's gain reads this.",
+      "unit": "dB",
+      "value": -120
+    }
+  }
+}

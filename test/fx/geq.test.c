@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * The 31-band graphic EQ kernel's oracle (omx_geq.h): identity, block, leg, denormal, thread and
+ * The 31-band graphic EQ kernel's oracle (geq.h): identity, block, leg, denormal, thread and
  * cost arms — the design, at every
  * declared rate (OMX_DECLARED_RATES). Contracts are compiled in and the last line asserts the
  * ledger came out empty.
@@ -19,7 +19,7 @@
  *   make test-fx
  */
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omx_contract.h>
+#include <omx-dsp/laws.h>
 
 #include <math.h>
 #include <pthread.h>
@@ -29,9 +29,9 @@
 #include <string.h>
 #include <time.h>
 
-#include <omxdsp/omxdsp_definitions.h>
-#include <omxdsp/omx_eq_design.h>
-#include <omxdsp/fx/omx_geq.h>
+#include <omx-dsp/definitions.h>
+#include <omx-dsp/eq_design.h>
+#include <omx-dsp/fx/geq.h>
 
 #include "fx_rates.h"
 
@@ -237,7 +237,7 @@ static void arm_cost(void) {
         ns[b - COST_WARM] = ((double)(t1.tv_sec - t0.tv_sec) * 1e9 + (double)(t1.tv_nsec - t0.tv_nsec)) / COST_BLOCK;
     }
     qsort(ns, COST_BLOCKS, sizeof ns[0], cmp_double);
-    printf("COST omx_geq.h rate=%.0f sections=31 legs=2 ns_per_sample_p50=%.1f p95=%.1f cpu=\"%s\"\n", sr,
+    printf("COST geq.h rate=%.0f sections=31 legs=2 ns_per_sample_p50=%.1f p95=%.1f cpu=\"%s\"\n", sr,
            ns[COST_BLOCKS / 2], ns[(COST_BLOCKS * 95) / 100], cpu);
     ok(isfinite(ns[COST_BLOCKS / 2]), "$: the cost is measured", ns[COST_BLOCKS / 2], 0.0);
   }

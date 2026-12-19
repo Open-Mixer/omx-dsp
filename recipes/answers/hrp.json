@@ -30,7 +30,7 @@
     {
       "name": "HRP_FAMILY_SEARCH",
       "source": {
-        "origin": "the console engine's core hrp.ts:158-191 HRP_FAMILY_SEARCH; omx-dsp 0f23bed include/omxdsp/analysis/omx_hrp_correct.h:150-163 omx_hrp_family_search, the same voices and fundamental ranges per family"
+        "origin": "the console engine's core hrp.ts:158-191 HRP_FAMILY_SEARCH; omx-dsp 0f23bed include/omx-dsp/analysis/hrp_correct.h:150-163 omx_hrp_family_search, the same voices and fundamental ranges per family"
       },
       "value": {
         "drums": {
@@ -150,7 +150,7 @@
     {
       "name": "HRP_AMOUNT_RANGE",
       "source": {
-        "origin": "the console engine's HRP amount range (min, max, step, unit) and the come-up value 0.5 omx-dsp's include/omxdsp/analysis/omx_hrp_correct.h OMX_HRP_DEFAULT_AMOUNT carries (the console engine types the literal 0.5 twice)"
+        "origin": "the console engine's HRP amount range (min, max, step, unit) and the come-up value 0.5 omx-dsp's include/omx-dsp/analysis/hrp_correct.h OMX_HRP_DEFAULT_AMOUNT carries (the console engine types the literal 0.5 twice)"
       },
       "value": {
         "min": 0,
@@ -165,7 +165,7 @@
     {
       "name": "HRP_HARMONIC_COUNT",
       "source": {
-        "origin": "omx-dsp 0f23bed include/omxdsp/analysis/omx_hrp_pitch.h:56 OMX_HRP_HARMONICS 12; the console engine's HRP_HARMONIC_COUNT"
+        "origin": "omx-dsp 0f23bed include/omx-dsp/analysis/hrp_pitch.h:56 OMX_HRP_HARMONICS 12; the console engine's HRP_HARMONIC_COUNT"
       },
       "value": 12,
       "doc": "How many harmonics the HRP model tracks, H1 to H12: the partials it measures per voice. Not a band budget: the number it may cut is the channel's free EQ slots, which is smaller and belongs to the channel. omx-dsp's HRP analysis sizes its per-voice partial arrays by the same number (OMX_HRP_HARMONICS).",
@@ -176,7 +176,7 @@
       "name": "HRP_FAMILY_RANGE",
       "since": "3.0.0",
       "source": {
-        "origin": "first declared in omx-dsp data/kernels/hrp.json at fd858d577e94, shipped in omx-dsp 0.27.0; implemented at include/omxdsp/analysis/omx_hrp_lv2.h#omx_hrp_lv2_ask_of"
+        "origin": "first declared in omx-dsp data/kernels/hrp.json at fd858d577e94, shipped in omx-dsp 0.27.0; implemented at include/omx-dsp/analysis/hrp_lv2.h#omx_hrp_lv2_ask_of"
       },
       "value": {
         "min": -1,
@@ -191,7 +191,7 @@
       "name": "HRP_BANDS_RANGE",
       "since": "3.0.0",
       "source": {
-        "origin": "first declared in omx-dsp data/kernels/hrp.json at fd858d577e94, shipped in omx-dsp 0.27.0; implemented at include/omxdsp/analysis/omx_hrp_lv2.h#omx_hrp_lv2_ask_of"
+        "origin": "first declared in omx-dsp data/kernels/hrp.json at fd858d577e94, shipped in omx-dsp 0.27.0; implemented at include/omx-dsp/analysis/hrp_lv2.h#omx_hrp_lv2_ask_of"
       },
       "value": {
         "min": 1,
@@ -206,7 +206,7 @@
       "name": "HRP_MODES",
       "since": "3.0.0",
       "source": {
-        "origin": "first declared in omx-dsp data/kernels/hrp.json; implemented at include/omxdsp/analysis/omx_hrp_lv2.h#omx_hrp_lv2_set_mode"
+        "origin": "first declared in omx-dsp data/kernels/hrp.json; implemented at include/omx-dsp/analysis/hrp_lv2.h#omx_hrp_lv2_set_mode"
       },
       "default": "cut",
       "doc": "cut runs the planted bands on the audio; report keeps the audio bit-exact while the analysis runs and the report carries what cut would plant. It comes up at cut: a host with no controller gets the corrector. The integer the shell reads is the id's position.",

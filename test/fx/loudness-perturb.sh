@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
 # loudness-perturb.sh — the loudness kernels' tests see each part of the measurement break. Five
-# SABOTAGED copies of omx_loudness.h, one break each: the K-weighting shelf's b0 6 % high, no
+# SABOTAGED copies of loudness.h, one break each: the K-weighting shelf's b0 6 % high, no
 # relative gate, the range's high end read at the low percentile, the true peak read 1 dB low and
 # a 300 ms momentary window. Built against each, test/fx/loudness.test.c must go red (at 48 kHz,
 # its quick arm) and test/fx/loudness_golden.test.c must move at every rate it holds. The tree is
@@ -19,11 +19,11 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 
 sabotage() { # <name> <sed expression>
   local dir="$OUT/$1"
-  mkdir -p "$dir/omxdsp"
-  cp "$PKG"/include/omxdsp/*.h "$dir/omxdsp/"
-  sed -i "$2" "$dir/omxdsp/omx_loudness.h"
-  if cmp -s "$PKG/include/omxdsp/omx_loudness.h" "$dir/omxdsp/omx_loudness.h"; then
-    echo "loudness-perturb: FAIL — the $1 sabotage matched nothing in omx_loudness.h"; exit 1
+  mkdir -p "$dir/omx-dsp"
+  cp "$PKG"/include/omx-dsp/*.h "$dir/omx-dsp/"
+  sed -i "$2" "$dir/omx-dsp/loudness.h"
+  if cmp -s "$PKG/include/omx-dsp/loudness.h" "$dir/omx-dsp/loudness.h"; then
+    echo "loudness-perturb: FAIL — the $1 sabotage matched nothing in loudness.h"; exit 1
   fi
   # shellcheck disable=SC2086 # CFLAGS is a flag list
   $CC -I"$dir" -I"$PKG/include" -isystem "$CONTRACT_INC" -I"$PKG/test/fx" $CFLAGS -DOMX_CONTRACTS -pthread \

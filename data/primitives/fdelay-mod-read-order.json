@@ -3,7 +3,7 @@
   "FDELAY_MOD_READ_ORDER": {
     "kind": "scalar",
     "source": {
-      "impl": "include/omxdsp/fx/omx_pitch.h#OMX_PITCH_ORDER"
+      "impl": "include/omx-dsp/fx/pitch.h#OMX_PITCH_ORDER"
     },
     "doc": "The order the chorus and flanger construct their lines with (four taps).",
     "unit": "none",

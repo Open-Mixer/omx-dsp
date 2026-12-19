@@ -3,7 +3,7 @@
 /*
  * The strip compressor instance's golden digests (golden.h): per host block of 1000 frames, the
  * ports resolved by value and the block run, as a plugin's `run` does through
- * fx/omx_comp_instance.h; four renders back to back per rate:
+ * fx/comp_instance.h; four renders back to back per rate:
  *   1  every port at the declared OMX_COMP_* default (peak, `auto`, base path);
  *   2  threshold -36 dB, ratio 10, knee 0, attack 0.2 ms (`auto` engages 4x), release 60 ms,
  *      make-up 6 dB, RMS;
@@ -17,7 +17,7 @@
 #include <math.h>
 #include <stdint.h>
 
-#include <omxdsp/fx/omx_comp_instance.h>
+#include <omx-dsp/fx/comp_instance.h>
 
 /* The key path's come-up values, the controls this oracle predates: self, both edges out, flat, no
  * listen, no hold, linked, no duck, the fixed release. */

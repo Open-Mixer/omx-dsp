@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * The rotor word's oracle (omx_rotor.h),
+ * The rotor word's oracle (rotor.h),
  * the design, at the nine oracle rates (32 to
  * 192 kHz), closed forms in double.
  *
@@ -23,14 +23,14 @@
  * violation the rate does not explain (fx_rates.h).
  */
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omx_contract.h>
+#include <omx-dsp/laws.h>
 
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 
-#include <omxdsp/fx/omx_rotor.h>
+#include <omx-dsp/fx/rotor.h>
 
 #include "fx_rates.h"
 

@@ -27,13 +27,13 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 # The sabotages are independent and run side by side; each is waited for and every one must be seen.
 pids=()
 
-sabotage() { # <name> <header under include/omxdsp> <sed expression> <arm>...
+sabotage() { # <name> <header under include/omx-dsp> <sed expression> <arm>...
   local name="$1" hdr="$2" expr="$3" d="$OUT/$1"
   shift 3
   mkdir -p "$d"
-  cp -r "$PKG/include/omxdsp" "$d/"
-  sed -i "$expr" "$d/omxdsp/$hdr"
-  if cmp -s "$PKG/include/omxdsp/$hdr" "$d/omxdsp/$hdr"; then
+  cp -r "$PKG/include/omx-dsp" "$d/"
+  sed -i "$expr" "$d/omx-dsp/$hdr"
+  if cmp -s "$PKG/include/omx-dsp/$hdr" "$d/omx-dsp/$hdr"; then
     echo "comp_release-perturb: FAIL — sabotage '$name' matched nothing in $hdr"; exit 1
   fi
   # shellcheck disable=SC2086 # CFLAGS is a flag list
@@ -48,25 +48,25 @@ sabotage() { # <name> <header under include/omxdsp> <sed expression> <arm>...
   done
 }
 
-sabotage autofast omxdsp_definitions.h 's|^#define OMX_PROGRAM_RELEASE_PROFILES_AUTO_FAST_MS 100$|#define OMX_PROGRAM_RELEASE_PROFILES_AUTO_FAST_MS 130|' B &
+sabotage autofast definitions.h 's|^#define OMX_PROGRAM_RELEASE_PROFILES_AUTO_FAST_MS 100$|#define OMX_PROGRAM_RELEASE_PROFILES_AUTO_FAST_MS 130|' B &
 pids+=($!)
-sabotage autoslow omxdsp_definitions.h 's|^#define OMX_PROGRAM_RELEASE_PROFILES_AUTO_SLOW_MIN_MS 300$|#define OMX_PROGRAM_RELEASE_PROFILES_AUTO_SLOW_MIN_MS 400|' B &
+sabotage autoslow definitions.h 's|^#define OMX_PROGRAM_RELEASE_PROFILES_AUTO_SLOW_MIN_MS 300$|#define OMX_PROGRAM_RELEASE_PROFILES_AUTO_SLOW_MIN_MS 400|' B &
 pids+=($!)
-sabotage automax omxdsp_definitions.h 's|^#define OMX_PROGRAM_RELEASE_PROFILES_AUTO_SLOW_MAX_MS 1200$|#define OMX_PROGRAM_RELEASE_PROFILES_AUTO_SLOW_MAX_MS 1600|' B &
+sabotage automax definitions.h 's|^#define OMX_PROGRAM_RELEASE_PROFILES_AUTO_SLOW_MAX_MS 1200$|#define OMX_PROGRAM_RELEASE_PROFILES_AUTO_SLOW_MAX_MS 1600|' B &
 pids+=($!)
-sabotage autoshare omxdsp_definitions.h 's|^#define OMX_PROGRAM_RELEASE_PROFILES_AUTO_SHARE 0.5f$|#define OMX_PROGRAM_RELEASE_PROFILES_AUTO_SHARE 0.65f|' B &
+sabotage autoshare definitions.h 's|^#define OMX_PROGRAM_RELEASE_PROFILES_AUTO_SHARE 0.5f$|#define OMX_PROGRAM_RELEASE_PROFILES_AUTO_SHARE 0.65f|' B &
 pids+=($!)
-sabotage optoshare omxdsp_definitions.h 's|^#define OMX_PROGRAM_RELEASE_PROFILES_OPTO_SHARE 0.5f$|#define OMX_PROGRAM_RELEASE_PROFILES_OPTO_SHARE 0.65f|' B &
+sabotage optoshare definitions.h 's|^#define OMX_PROGRAM_RELEASE_PROFILES_OPTO_SHARE 0.5f$|#define OMX_PROGRAM_RELEASE_PROFILES_OPTO_SHARE 0.65f|' B &
 pids+=($!)
-sabotage symmetric fx/omx_comp_instance.h 's|    p->release_coeff = p->attack_coeff;|    (void)0;|' A C &
+sabotage symmetric fx/comp_instance.h 's|    p->release_coeff = p->attack_coeff;|    (void)0;|' A C &
 pids+=($!)
-sabotage rate4x fx/omx_comp_instance.h 's|s->sr, k ? 4u : 1u);|s->sr, 1u);|g' B &
+sabotage rate4x fx/comp_instance.h 's|s->sr, k ? 4u : 1u);|s->sr, 1u);|g' B &
 pids+=($!)
-sabotage profile fx/omx_comp_instance.h 's|      if (rel_mode == OMX_COMP_RELEASE_MODES_OPTO) omx_env_program_release_opto|      if (1) omx_env_program_release_opto|' A B &
+sabotage profile fx/comp_instance.h 's|      if (rel_mode == OMX_COMP_RELEASE_MODES_OPTO) omx_env_program_release_opto|      if (1) omx_env_program_release_opto|' A B &
 pids+=($!)
-sabotage fixed omx_dyn.h 's|  const int prog = p->gc.mode == OMX_DYN_ABOVE \&\& p->release_mode != 0;|  const int prog = 0;|' A B &
+sabotage fixed dyn.h 's|  const int prog = p->gc.mode == OMX_DYN_ABOVE \&\& p->release_mode != 0;|  const int prog = 0;|' A B &
 pids+=($!)
-sabotage attack fx/omx_comp_instance.h 's|-1000.0f / (s->sr \* logf(pole))|-1000.0f / (s->sr * log10f(pole))|' D &
+sabotage attack fx/comp_instance.h 's|-1000.0f / (s->sr \* logf(pole))|-1000.0f / (s->sr * log10f(pole))|' D &
 pids+=($!)
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done

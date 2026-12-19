@@ -111,7 +111,7 @@
     {
       "name": "DRIVE_CURVES",
       "source": {
-        "origin": "omx-dsp e5267a4 include/omxdsp/fx/omx_drive.h enum omx_drive_curve; the console engine's drive curve list"
+        "origin": "omx-dsp e5267a4 include/omx-dsp/fx/drive.h enum omx_drive_curve; the console engine's drive curve list"
       },
       "value": [
         "soft",
@@ -127,7 +127,7 @@
     {
       "name": "DRIVE_BANDS",
       "source": {
-        "origin": "omx-dsp e5267a4 include/omxdsp/fx/omx_drive.h enum omx_drive_band; the console engine's drive band list"
+        "origin": "omx-dsp e5267a4 include/omx-dsp/fx/drive.h enum omx_drive_band; the console engine's drive band list"
       },
       "value": [
         "full",
@@ -143,13 +143,13 @@
     {
       "name": "DRIVE_AUTO_GAINS",
       "source": {
-        "origin": "omx-dsp a624f26 include/omxdsp/fx/omx_drive.h:138 struct omx_drive.auto_gain, omx_drive_instance.h:166 (on); the console engine's drive state defaults auto gain to on"
+        "origin": "omx-dsp a624f26 include/omx-dsp/fx/drive.h:138 struct omx_drive.auto_gain, drive_instance.h:166 (on); the console engine's drive state defaults auto gain to on"
       },
       "value": [
         "off",
         "on"
       ],
-      "doc": "The drive's AUTO-GAIN switch: on, the stage measures its own level change and matches it out (`omx_drive.h`'s `struct omx_drive.auto_gain`), so turning the drive up adds colour rather than loudness. A field of the console's drive row (`DriveState.autoGain`), on at come-up there and in omx-dsp's drive face.",
+      "doc": "The drive's AUTO-GAIN switch: on, the stage measures its own level change and matches it out (`drive.h`'s `struct omx_drive.auto_gain`), so turning the drive up adds colour rather than loudness. A field of the console's drive row (`DriveState.autoGain`), on at come-up there and in omx-dsp's drive face.",
       "since": "2.2.0",
       "kind": "set",
       "default": "on",
@@ -161,13 +161,13 @@
     {
       "name": "DRIVE_STEREO_LINKS",
       "source": {
-        "origin": "omx-dsp a624f26 include/omxdsp/fx/omx_drive.h:139 struct omx_drive.stereo_link, omx_drive_instance.h:167 (on); the console engine's drive state defaults stereo link to on"
+        "origin": "omx-dsp a624f26 include/omx-dsp/fx/drive.h:139 struct omx_drive.stereo_link, drive_instance.h:167 (on); the console engine's drive state defaults stereo link to on"
       },
       "value": [
         "off",
         "on"
       ],
-      "doc": "The drive's STEREO LINK switch: on, ONE auto-gain path is driven by both legs' summed energy, so the image cannot shift under the level match; off, each leg matches its own (`omx_drive.h`'s `struct omx_drive.stereo_link`). A field of the console's drive row (`DriveState.stereoLink`), on at come-up there and in omx-dsp's drive face.",
+      "doc": "The drive's STEREO LINK switch: on, ONE auto-gain path is driven by both legs' summed energy, so the image cannot shift under the level match; off, each leg matches its own (`drive.h`'s `struct omx_drive.stereo_link`). A field of the console's drive row (`DriveState.stereoLink`), on at come-up there and in omx-dsp's drive face.",
       "since": "2.2.0",
       "kind": "set",
       "default": "on",
@@ -179,14 +179,14 @@
     {
       "name": "DRIVE_HF_ROLLOFFS",
       "source": {
-        "origin": "omx-dsp a624f26 include/omxdsp/fx/omx_drive.h:140 struct omx_drive.hf_on, omx_drive_instance.h:168 (off); the console engine's drive HF roll-off choices (off, 12000, 16000), defaulting to off; each id carries its corner in Hz, off none (operator ruling, 2026-10-13)"
+        "origin": "omx-dsp a624f26 include/omx-dsp/fx/drive.h:140 struct omx_drive.hf_on, drive_instance.h:168 (off); the console engine's drive HF roll-off choices (off, 12000, 16000), defaulting to off; each id carries its corner in Hz, off none (operator ruling, 2026-10-13)"
       },
       "value": [
         "off",
         "12000",
         "16000"
       ],
-      "doc": "The drive's post-curve HIGH-FREQUENCY ROLL-OFF: `off` (the section does not run: `omx_drive.h`'s `struct omx_drive.hf_on` is 0), `12000` or `16000`, each carrying its corner in Hz as its value and `off` none (operator ruling, 2026-10-13: the choice is an enumeration and the frequency is data of each member, so no 0 Hz doubles as a sentinel). The ids are the console's drive-row wire vocabulary (`DriveState.hfRolloff`, what the drive row's OPTIONS publishes and a session stores), so the console re-exports this set; a kernel reads the corner from the id's value. It comes up off, as omx-dsp's drive face does.",
+      "doc": "The drive's post-curve HIGH-FREQUENCY ROLL-OFF: `off` (the section does not run: `drive.h`'s `struct omx_drive.hf_on` is 0), `12000` or `16000`, each carrying its corner in Hz as its value and `off` none (operator ruling, 2026-10-13: the choice is an enumeration and the frequency is data of each member, so no 0 Hz doubles as a sentinel). The ids are the console's drive-row wire vocabulary (`DriveState.hfRolloff`, what the drive row's OPTIONS publishes and a session stores), so the console re-exports this set; a kernel reads the corner from the id's value. It comes up off, as omx-dsp's drive face does.",
       "since": "2.2.0",
       "kind": "set",
       "default": "off",
@@ -205,14 +205,14 @@
     {
       "name": "DRIVE_OVERSAMPLES",
       "source": {
-        "origin": "omx-dsp 483818c include/omxdsp/fx/omx_drive.h:105-109 omx_drive_factor_of (1, 2, 4), omx_drive_instance.h:81 OMX_DRIVE_INSTANCE_FACTOR (OMX_OVS_MAX_FACTOR, omx_oversampler.h:135: 4); the console engine's drive oversampling factors (1, 2, 4), defaulting to 4"
+        "origin": "omx-dsp 483818c include/omx-dsp/fx/drive.h:105-109 omx_drive_factor_of (1, 2, 4), drive_instance.h:81 OMX_DRIVE_INSTANCE_FACTOR (OMX_OVS_MAX_FACTOR, oversampler.h:135: 4); the console engine's drive oversampling factors (1, 2, 4), defaulting to 4"
       },
       "value": [
         1,
         2,
         4
       ],
-      "doc": "The drive's OVERSAMPLING factor: the shaper runs inside the console's one oversampler at 1x, 2x or 4x, and the id is the factor (`omx_drive.h`'s `omx_drive_factor_of` member set, `struct omx_drive.os_factor`). A field of the console's drive row (`DriveState.oversample`, the console's DRIVE_OVERSAMPLE_FACTORS; the set is named for its control), 4 at come-up there and in omx-dsp's drive face (OMX_DRIVE_INSTANCE_FACTOR, the oversampler's largest).",
+      "doc": "The drive's OVERSAMPLING factor: the shaper runs inside the console's one oversampler at 1x, 2x or 4x, and the id is the factor (`drive.h`'s `omx_drive_factor_of` member set, `struct omx_drive.os_factor`). A field of the console's drive row (`DriveState.oversample`, the console's DRIVE_OVERSAMPLE_FACTORS; the set is named for its control), 4 at come-up there and in omx-dsp's drive face (OMX_DRIVE_INSTANCE_FACTOR, the oversampler's largest).",
       "since": "2.8.0",
       "kind": "set",
       "default": 4,

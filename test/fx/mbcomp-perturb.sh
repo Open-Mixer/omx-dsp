@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
 # mbcomp-perturb.sh — test/fx/mbcomp.test.c sees each defect of the multiband stage. Each sabotage
-# is applied to a COPY of fx/omx_mbcomp.h placed ahead of the real include directory, and the oracle
+# is applied to a COPY of fx/mbcomp.h placed ahead of the real include directory, and the oracle
 # built against it must go red in the named arm:
 #   allpass  — no allpass compensation: a band below a later corner skips that corner's allpass, so
 #              the bands no longer share one phase and the sum at rest is not flat (O1, 3 bands up);
@@ -21,14 +21,14 @@ OUT="${1:?scratch dir}"
 CC="${CC:-cc}"
 CFLAGS="${CFLAGS:--Wall -Wextra -Werror -O2 -ffp-contract=off}"
 : "${CONTRACT_INC:=$(sh "$PKG/tools/contract-include.sh")}"   # make exports it
-H=omxdsp/fx/omx_mbcomp.h
+H=omx-dsp/fx/mbcomp.h
 rm -rf "$OUT" && mkdir -p "$OUT"
 
 sabotage() { # name sed-expression arm...
   local name=$1 expr=$2 d="$OUT/$1" n
   shift 2
   mkdir -p "$d"
-  cp -r "$PKG/include/omxdsp" "$d/"
+  cp -r "$PKG/include/omx-dsp" "$d/"
   sed -i "$expr" "$d/$H"
   if cmp -s "$PKG/include/$H" "$d/$H"; then
     echo "mbcomp-perturb: FAIL — sabotage '$name' matched nothing in $H"; exit 1

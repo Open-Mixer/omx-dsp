@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 Name: omx-dsp
-Version: 0.35.1
+Version: 0.36.2
 Release: %{?omx_build}%{!?omx_build:1}%{?dist}
 License: GPL-3.0-or-later
 Summary: The audio toolbox of the OpenMixer console, as a real-time-safe C library
@@ -22,9 +22,9 @@ BuildRequires: wasi-libc-static
 BuildRequires: pkgconfig
 BuildRequires: omx-contract-devel
 # The JACK headers by pkgconfig(jack), so a host with PipeWire's JACK (the build image preinstalls its devel package)
-# builds this; and jack2's RUNTIME by name, jackd and its libjack, which check-package's omx-rt-gate host-buffer arm
+# builds this; and jack2's RUNTIME by name, jackd and its libjack, which check-package's omx-dsp-rt-gate host-buffer arm
 # starts and loads, failing by name on PipeWire's. It installs beside PipeWire's JACK libraries. A build requirement
-# only: no package of this spec requires jack2 (omx-rta-read needs libjack.so.0, which either provides).
+# only: no package of this spec requires jack2 (omx-dsp-rta-read needs libjack.so.0, which either provides).
 BuildRequires: pkgconfig(jack)
 BuildRequires: jack-audio-connection-kit
 # the npm package's module tree (make npm-stage): npm ci fetches the package's pinned TypeScript in ts/, and npm pack's prepack compiles ts/ with it.
@@ -54,13 +54,15 @@ Provides: %{name}-static = %{version}-%{release}
 Requires: omx-contract-devel
 Requires: %{name}-contract = %{version}-%{release}
 
-%package -n omx-rt-gate
+%package -n omx-dsp-rt-gate
 Summary: The static real-time gate for plugin and engine C built on libomxdsp
+# the upgrade path from omx-rt-gate (omx-contract docs/naming.md, rule 6): it goes in the next release
+Obsoletes: omx-rt-gate < %{version}-%{release}
 Requires: %{name}-devel%{?_isa} = %{version}-%{release}
 Requires: gcc
 
-%description -n omx-rt-gate
-omx-rt-gate proves that the real-time code of a plugin or an audio engine
+%description -n omx-dsp-rt-gate
+omx-dsp-rt-gate proves that the real-time code of a plugin or an audio engine
 never allocates, locks, sleeps, does I/O or logs. It compiles each real-time
 source with the project's own flags, reads the compiler's call graph, finds the
 functions a host calls from its audio thread in the plugin's LV2, CLAP,
@@ -71,11 +73,13 @@ class table and the thread roles of each ABI, with libomxdsp's thread tags and
 call graphs.
 Its documentation is on openmixer.org.
 
-%package -n omx-rta-read
+%package -n omx-dsp-rta-read
 Summary: The spectrum of a JACK signal, read and never fed
+# the upgrade path from omx-rta-read (omx-contract docs/naming.md, rule 6): it goes in the next release
+Obsoletes: omx-rta-read < %{version}-%{release}
 
-%description -n omx-rta-read
-omx-rta-read reads the spectrum of a processor's signal in a JACK graph, what
+%description -n omx-dsp-rta-read
+omx-dsp-rta-read reads the spectrum of a processor's signal in a JACK graph, what
 it is given and what it gives, and writes it as log-spaced bands, one JSON line
 ten times a second, for a panel to draw. It is a JACK client with input ports
 only, connected only from the ports it watches, so it never feeds the mix. It
@@ -87,7 +91,7 @@ Its documentation is on openmixer.org.
 Summary: The OpenMixer meter view law as a shared library, for a ctypes caller
 
 %description -n omx-dsp-view
-libomxdsp-view.so.0 is how an OpenMixer meter is drawn, as four plain
+libomx-dsp-view.so.0 is how an OpenMixer meter is drawn, as four plain
 functions a program in another language can call (Python through ctypes):
 the peak marker that takes a louder level at once and falls by the time
 elapsed, and the clip light that stays lit until it is cleared. Zynthian's
@@ -127,9 +131,9 @@ Its documentation is on openmixer.org.
 
 %description devel
 Everything you need to build against libomxdsp: the headers under
-include/omxdsp and the static library in three flavours, each with its
-pkg-config file: libomxdsp.a (omxdsp), libomxdsp-contracts.a
-(omxdsp-contracts, contracts compiled in) and libomxdsp-tsan.a (omxdsp-tsan,
+include/omx-dsp and the static library in three flavours, each with its
+pkg-config file: libomxdsp.a (omx-dsp), libomxdsp-contracts.a
+(omx-dsp-contracts, contracts compiled in) and libomxdsp-tsan.a (omx-dsp-tsan,
 contracts and ThreadSanitizer). Programs link the library statically; no shared
 library exists.
 Its documentation is on openmixer.org.
@@ -153,36 +157,44 @@ npm_config_engine_strict=true %make_install PREFIX=%{_prefix} LIBDIR=%{_libdir} 
 %files devel
 %license LICENSE
 %doc README.md
-%{_includedir}/omxdsp/
+%{_includedir}/omx-dsp/
 %{_libdir}/libomxdsp.a
 %{_libdir}/libomxdsp-contracts.a
 %{_libdir}/libomxdsp-tsan.a
-%{_libdir}/pkgconfig/omxdsp.pc
-%{_libdir}/pkgconfig/omxdsp-contracts.pc
-%{_libdir}/pkgconfig/omxdsp-tsan.pc
+%{_libdir}/pkgconfig/omx-dsp.pc
+%{_libdir}/pkgconfig/omx-dsp-contracts.pc
+%{_libdir}/pkgconfig/omx-dsp-tsan.pc
 %{_bindir}/omx-dsp-copy-check
 %{_mandir}/man1/omx-dsp-copy-check.1*
-%{_datadir}/omxdsp/
-%exclude %{_bindir}/omx-rt-gate
-%exclude %{_mandir}/man1/omx-rt-gate.1*
-%exclude %{_datadir}/omxdsp/rt-gate/
-%exclude %{_bindir}/omx-rta-read
-%exclude %{_mandir}/man1/omx-rta-read.1*
+%{_datadir}/omx-dsp/
+%exclude %{_bindir}/omx-dsp-rt-gate
+%exclude %{_mandir}/man1/omx-dsp-rt-gate.1*
+%exclude %{_datadir}/omx-dsp/rt-gate/
+%exclude %{_bindir}/omx-dsp-rta-read
+%exclude %{_mandir}/man1/omx-dsp-rta-read.1*
+# omx-dsp-wasm's tree is that package's alone (ci.yml's file list holds the devel package to it)
+%exclude %{_datadir}/omx-dsp/package.json
+%exclude %{_datadir}/omx-dsp/dist/
+%exclude %{_datadir}/omx-dsp/src/
+%exclude %{_datadir}/omx-dsp/oracle/
+%exclude %{_datadir}/omx-dsp/wasm/
+# the catalogs are omx-dsp-contract's alone
+%exclude %{_datadir}/omx-dsp/catalogs/
 
-%files -n omx-rt-gate
+%files -n omx-dsp-rt-gate
 %license LICENSE
-%{_bindir}/omx-rt-gate
-%{_mandir}/man1/omx-rt-gate.1*
-%{_datadir}/omxdsp/rt-gate/
+%{_bindir}/omx-dsp-rt-gate
+%{_mandir}/man1/omx-dsp-rt-gate.1*
+%{_datadir}/omx-dsp/rt-gate/
 
-%files -n omx-rta-read
+%files -n omx-dsp-rta-read
 %license LICENSE
-%{_bindir}/omx-rta-read
-%{_mandir}/man1/omx-rta-read.1*
+%{_bindir}/omx-dsp-rta-read
+%{_mandir}/man1/omx-dsp-rta-read.1*
 
 %files -n omx-dsp-view
 %license LICENSE
-%{_libdir}/libomxdsp-view.so.0
+%{_libdir}/libomx-dsp-view.so.0
 
 %files -n omx-dsp-wasm
 %license LICENSE
@@ -199,6 +211,23 @@ npm_config_engine_strict=true %make_install PREFIX=%{_prefix} LIBDIR=%{_libdir} 
 %{_datadir}/omx-dsp/catalogs/
 
 %changelog
+* Fri Dec 18 2026 Pau Aliagas <linuxnow@gmail.com> - 0.36.2-1
+- The debs ship each file of usr/share/omx-dsp from one package: libomxdsp-
+  dev no longer ships omx-dsp-wasm's and omx-dsp-contract's files.
+
+* Thu Dec 17 2026 Pau Aliagas <linuxnow@gmail.com> - 0.36.1-1
+- deb: each file of /usr/share/omx-dsp has one owner; libomxdsp-dev no longer
+  ships omx-dsp-contract's catalogs or omx-dsp-wasm's tree (omx-dsp#240)
+
+* Mon Dec 14 2026 Pau Aliagas <linuxnow@gmail.com> - 0.36.0-1
+- the naming standard (omx-contract docs/naming.md): the headers install under
+  include/omx-dsp/, named without the module's words and guarded by their path
+  (omx-dsp/laws.h, omx-dsp/all.h, omx-dsp/definitions.h); the pc files are
+  omx-dsp, omx-dsp-contracts and omx-dsp-tsan; the view library is
+  libomx-dsp-view; the tools are omx-dsp-rt-gate and omx-dsp-rta-read, their
+  packages obsoleting the old names. An incompatible raise: every consumer
+  spells the new names
+
 * Mon Dec 07 2026 Pau Aliagas <linuxnow@gmail.com> - 0.35.1-1
 - A patch raise: devel carries omx-dsp#225 (the contract ratchet) and later
   fixes, and the served 0.35.0 (7a6e0cdc) differs from devel, so the release

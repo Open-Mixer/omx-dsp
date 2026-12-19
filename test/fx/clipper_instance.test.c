@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The clipper face (fx/omx_clipper_instance.h) against its closed form, written out here in double, at
+// The clipper face (fx/clipper_instance.h) against its closed form, written out here in double, at
 // each of the nine oracle rates:
 //   A  the come-up values pass a signal under full scale bit for bit, on both legs, aliased or not; a
 //      bypass and a block under the ceiling and the knee likewise; a rate outside the set is refused;
@@ -13,7 +13,7 @@
 //   E  the legs do not touch: a clip on one leaves the other bit for bit;
 //   F  hostile words land inside the travels, the ledger is clean, nothing allocates.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_clipper_instance.h>
+#include <omx-dsp/fx/clipper_instance.h>
 
 #include "instance_oracle.h"
 #include "instance_no_alloc.h"

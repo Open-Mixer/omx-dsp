@@ -29,13 +29,13 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 # The sabotages are independent and run side by side; each is waited for and every one must be seen.
 pids=()
 
-sabotage() { # <name> <header under include/omxdsp> <sed expression> <arm>...
+sabotage() { # <name> <header under include/omx-dsp> <sed expression> <arm>...
   local name="$1" hdr="$2" expr="$3" d="$OUT/$1"
   shift 3
   mkdir -p "$d"
-  cp -r "$PKG/include/omxdsp" "$d/"
-  sed -i "$expr" "$d/omxdsp/$hdr"
-  if cmp -s "$PKG/include/omxdsp/$hdr" "$d/omxdsp/$hdr"; then
+  cp -r "$PKG/include/omx-dsp" "$d/"
+  sed -i "$expr" "$d/omx-dsp/$hdr"
+  if cmp -s "$PKG/include/omx-dsp/$hdr" "$d/omx-dsp/$hdr"; then
     echo "leveler_instance-perturb: FAIL — sabotage '$name' matched nothing in $hdr"; exit 1
   fi
   # shellcheck disable=SC2086 # CFLAGS is a flag list
@@ -51,29 +51,29 @@ sabotage() { # <name> <header under include/omxdsp> <sed expression> <arm>...
   done
 }
 
-sabotage points omxdsp_definitions.h 's|^#define OMX_LEVELER_AMOUNT_POINTS_INIT { 0, 25, 50, 75, 100 }$|#define OMX_LEVELER_AMOUNT_POINTS_INIT { 0, 30, 50, 75, 100 }|' B C &
+sabotage points definitions.h 's|^#define OMX_LEVELER_AMOUNT_POINTS_INIT { 0, 25, 50, 75, 100 }$|#define OMX_LEVELER_AMOUNT_POINTS_INIT { 0, 30, 50, 75, 100 }|' B C &
 pids+=($!)
-sabotage downt omxdsp_definitions.h 's|^#define OMX_LEVELER_DOWN_THRESHOLD_DB_INIT { 0, -10, |#define OMX_LEVELER_DOWN_THRESHOLD_DB_INIT { 0, -11, |' B C &
+sabotage downt definitions.h 's|^#define OMX_LEVELER_DOWN_THRESHOLD_DB_INIT { 0, -10, |#define OMX_LEVELER_DOWN_THRESHOLD_DB_INIT { 0, -11, |' B C &
 pids+=($!)
-sabotage downr omxdsp_definitions.h 's|^#define OMX_LEVELER_DOWN_RATIO_INIT { 1, 1.5f, 2, 3, 4 }$|#define OMX_LEVELER_DOWN_RATIO_INIT { 1, 1.5f, 2, 3, 4.5f }|' B C &
+sabotage downr definitions.h 's|^#define OMX_LEVELER_DOWN_RATIO_INIT { 1, 1.5f, 2, 3, 4 }$|#define OMX_LEVELER_DOWN_RATIO_INIT { 1, 1.5f, 2, 3, 4.5f }|' B C &
 pids+=($!)
-sabotage downm omxdsp_definitions.h 's|^#define OMX_LEVELER_DOWN_MAKEUP_DB_INIT { 0, 1, 2.5f, 4, 6 }$|#define OMX_LEVELER_DOWN_MAKEUP_DB_INIT { 0, 1, 2.5f, 4, 6.5f }|' B C &
+sabotage downm definitions.h 's|^#define OMX_LEVELER_DOWN_MAKEUP_DB_INIT { 0, 1, 2.5f, 4, 6 }$|#define OMX_LEVELER_DOWN_MAKEUP_DB_INIT { 0, 1, 2.5f, 4, 6.5f }|' B C &
 pids+=($!)
-sabotage upt omxdsp_definitions.h 's|^#define OMX_LEVELER_UP_THRESHOLD_DB_INIT { -40, -42, -45, -48, -50 }$|#define OMX_LEVELER_UP_THRESHOLD_DB_INIT { -40, -42, -45, -48, -51 }|' B C &
+sabotage upt definitions.h 's|^#define OMX_LEVELER_UP_THRESHOLD_DB_INIT { -40, -42, -45, -48, -50 }$|#define OMX_LEVELER_UP_THRESHOLD_DB_INIT { -40, -42, -45, -48, -51 }|' B C &
 pids+=($!)
-sabotage upr omxdsp_definitions.h 's|^#define OMX_LEVELER_UP_RATIO_INIT { 1, 1.5f, 2, 2.5f, 3 }$|#define OMX_LEVELER_UP_RATIO_INIT { 1, 1.5f, 2, 2.5f, 3.5f }|' B C &
+sabotage upr definitions.h 's|^#define OMX_LEVELER_UP_RATIO_INIT { 1, 1.5f, 2, 2.5f, 3 }$|#define OMX_LEVELER_UP_RATIO_INIT { 1, 1.5f, 2, 2.5f, 3.5f }|' B C &
 pids+=($!)
-sabotage uprange omxdsp_definitions.h 's|^#define OMX_LEVELER_UP_RANGE_DB_INIT { 0, 3, 6, 9, 12 }$|#define OMX_LEVELER_UP_RANGE_DB_INIT { 0, 3, 6, 9, 13 }|' B C &
+sabotage uprange definitions.h 's|^#define OMX_LEVELER_UP_RANGE_DB_INIT { 0, 3, 6, 9, 12 }$|#define OMX_LEVELER_UP_RANGE_DB_INIT { 0, 3, 6, 9, 13 }|' B C &
 pids+=($!)
-sabotage attack omxdsp_definitions.h 's|^#define OMX_LEVELER_SPEED_ATTACK_MS_INIT { 30, 10, 3 }$|#define OMX_LEVELER_SPEED_ATTACK_MS_INIT { 30, 12, 3 }|' D &
+sabotage attack definitions.h 's|^#define OMX_LEVELER_SPEED_ATTACK_MS_INIT { 30, 10, 3 }$|#define OMX_LEVELER_SPEED_ATTACK_MS_INIT { 30, 12, 3 }|' D &
 pids+=($!)
-sabotage release omxdsp_definitions.h 's|^#define OMX_LEVELER_SPEED_RELEASE_MS_INIT { 800, 300, 100 }$|#define OMX_LEVELER_SPEED_RELEASE_MS_INIT { 800, 300, 120 }|' D &
+sabotage release definitions.h 's|^#define OMX_LEVELER_SPEED_RELEASE_MS_INIT { 800, 300, 100 }$|#define OMX_LEVELER_SPEED_RELEASE_MS_INIT { 800, 300, 120 }|' D &
 pids+=($!)
-sabotage knee omxdsp_definitions.h 's|^#define OMX_LEVELER_KNEE_DB 6$|#define OMX_LEVELER_KNEE_DB 8|' B C &
+sabotage knee definitions.h 's|^#define OMX_LEVELER_KNEE_DB 6$|#define OMX_LEVELER_KNEE_DB 8|' B C &
 pids+=($!)
-sabotage direction fx/omx_leveler_instance.h 's|s->down.enabled = s->dir != OMX_LEVELER_DIRECTIONS_UP;|s->down.enabled = 1;|' C &
+sabotage direction fx/leveler_instance.h 's|s->down.enabled = s->dir != OMX_LEVELER_DIRECTIONS_UP;|s->down.enabled = 1;|' C &
 pids+=($!)
-sabotage engage fx/omx_leveler_instance.h 's|  if (s->enabled [\&][\&] s->up.enabled [\&][\&] !up_was) omx_dyn_state_init|  if (0 \&\& !up_was) omx_dyn_state_init|' G &
+sabotage engage fx/leveler_instance.h 's|  if (s->enabled [\&][\&] s->up.enabled [\&][\&] !up_was) omx_dyn_state_init|  if (0 \&\& !up_was) omx_dyn_state_init|' G &
 pids+=($!)
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done

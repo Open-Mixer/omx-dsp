@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The compressor's key path, hold and ducker (omx_comp_instance.h) at each of the nine oracle rates
+// The compressor's key path, hold and ducker (comp_instance.h) at each of the nine oracle rates
 // (OMX_FX_ORACLE_RATES, 32 to 192 kHz):
 //   A  at the come-up values the keyed run is the plain run bit for bit: no key, a key with keySource
 //      self, a sidechain with no key connected; and through the engaged key path, the programme as its
@@ -26,7 +26,7 @@
 //   H  hostile control words are clamped into their declared travels and the choices read their
 //      defaults, the ledger is clean, and init, resolve and run_keyed allocate nothing.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_comp_instance.h>
+#include <omx-dsp/fx/comp_instance.h>
 
 #include "instance_oracle.h"
 

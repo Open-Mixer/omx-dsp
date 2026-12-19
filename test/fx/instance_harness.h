@@ -14,7 +14,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <omxdsp/omx_contract.h>
+#include <omx-dsp/laws.h>
 
 #include "fx_rates.h"
 

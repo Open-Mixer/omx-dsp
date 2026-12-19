@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * The integer delay line's oracle (omx_idelay.h): the route and bus-output delay arms of the
+ * The integer delay line's oracle (idelay.h): the route and bus-output delay arms of the
  * console's mix_dsp.test.c and mix_delay_math.test.c, moved with the line. The arms there that
  * measure the FX delay and the input alignment stay with those stages.
  *
@@ -13,14 +13,14 @@
  * compiled in and the last arm requires an empty ledger.
  */
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omx_contract.h>
+#include <omx-dsp/laws.h>
 
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/omx_idelay.h>
+#include <omx-dsp/idelay.h>
 
 #include "fx_rates.h"
 

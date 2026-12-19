@@ -23,7 +23,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <omxdsp/fx/omx_gate_instance.h>
+#include <omx-dsp/fx/gate_instance.h>
 
 #include "fx_rates.h"
 

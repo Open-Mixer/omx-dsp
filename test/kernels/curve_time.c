@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-/* ---- the time_response (omx_curve.h, families `delay` and `reverb`): what the kernels do on an impulse ----------
+/* ---- the time_response (curve.h, families `delay` and `reverb`): what the kernels do on an impulse ----------
  *
  * The picture omx-panel renders (its time_response: stems from the floor to a level at a time, an envelope polyline,
  * one axis in ms from 0 and dB with the floor at CURVE_EXTENTS timeFloorDb) is answered here, and the oracle is the
@@ -13,9 +13,9 @@
  * length) within the bound a sum of eight combs leaves; the onset must be the predelay's. The sheet the twin draws
  * from is held to the kernel's own tunings, so the picture and the tail cannot drift apart. */
 
-#include <omxdsp/fx/omx_delay_instance.h>
-#include <omxdsp/fx/omx_reverb_instance.h>
-#include <omxdsp/omx_curve.h>
+#include <omx-dsp/fx/delay_instance.h>
+#include <omx-dsp/fx/reverb_instance.h>
+#include <omx-dsp/curve.h>
 
 #define CTM_RATE 48000.0
 #define CTM_TERM(role, value, unit) \

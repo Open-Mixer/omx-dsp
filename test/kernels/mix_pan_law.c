@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-#include <omxdsp/mix/omx_pan_law.h>
+#include <omx-dsp/mix/pan_law.h>
 
-/* ---- the layout-driven pan law (mix/omx_pan_law.h, FreeMixer/omx-dsp#98). At each of the nine
+/* ---- the layout-driven pan law (mix/pan_law.h, FreeMixer/omx-dsp#98). At each of the nine
  * oracle rates, one second of a pan sweep (pan = 1.25·sin(2π·5·i/sr), the clamp on the path) over
  * every layout: stereo, LCR at three centre widths and four divergences, and two wider axes. The
  * gains' power sums to 1 at every position of every layout; no gain is inverted; only the

@@ -3,9 +3,9 @@
 
 #include <float.h>
 
-#include <omxdsp/mix/omx_slew.h>
+#include <omx-dsp/mix/slew.h>
 
-/* ---- a gain that crosses a declared time (mix/omx_slew.h). At each of the nine oracle rates:
+/* ---- a gain that crosses a declared time (mix/slew.h). At each of the nine oracle rates:
  *   the step is 1000 / (ms x sr), in double within 1 ulp, and a time under one sample is a jump;
  *   a fade of ms milliseconds from 1 to 0 lands at sample ceil(ms x sr / 1000) within one sample of
  *   float accumulation, whatever the quantum, and each sample is in x (1 - (i + 1) step), the

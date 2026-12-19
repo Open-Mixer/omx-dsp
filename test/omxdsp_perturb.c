@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * omxdsp_perturb.c — built twice by test/perturb.sh: against a perturbed omxdsp_definitions.h
+ * omxdsp_perturb.c — built twice by test/perturb.sh: against a perturbed definitions.h
  * (OMXDSP_PERTURBED defined; 96000 dropped from the declared rates, the comp's ratio floor and the
  * opto release's fastMs moved) and against the real one.
  * A perturbed build must see the drop through the contracts; the control must not. Built again
@@ -14,7 +14,7 @@
  * below.
  */
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omxdsp.h>
+#include <omx-dsp/all.h>
 
 #include <math.h>
 #include <stdio.h>

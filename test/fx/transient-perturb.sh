@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
-# transient-perturb.sh — omx_transient.h reads its travels from the generated
-# omxdsp_definitions.h, never a copy (R-094; the design). A PERTURBED header (the slow
+# transient-perturb.sh — transient.h reads its travels from the generated
+# definitions.h, never a copy (R-094; the design). A PERTURBED header (the slow
 # attack's floor moved from its declared value to 20 ms) is written into a directory searched ahead
 # of include/, and test/fx/transient.test.c is built against it: its declared-travel arm must now
 # RECORD a 10 ms slow attack and clamp it to 20 ms. The same source against the real header is the
@@ -15,8 +15,8 @@ CC="${CC:-cc}"
 CFLAGS="${CFLAGS:--Wall -Wextra -Werror -O2 -ffp-contract=off}"
 INC="$PKG/include"
 : "${CONTRACT_INC:=$(sh "$PKG/tools/contract-include.sh")}"   # make exports it
-DEFS=omxdsp/omxdsp_definitions.h
-rm -rf "$OUT" && mkdir -p "$OUT/omxdsp"
+DEFS=omx-dsp/definitions.h
+rm -rf "$OUT" && mkdir -p "$OUT/omx-dsp"
 cp "$INC/$DEFS" "$OUT/$DEFS"
 sed -i 's|^#define OMX_TRANSIENT_ATTACK_TIME_MS_MIN .*$|#define OMX_TRANSIENT_ATTACK_TIME_MS_MIN 20.0f|' "$OUT/$DEFS"
 grep -q '^#define OMX_TRANSIENT_ATTACK_TIME_MS_MIN 20.0f$' "$OUT/$DEFS" || { echo "transient-perturb: FAIL — the attack-time floor line was not found"; exit 1; }

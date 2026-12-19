@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * Oracle for the native DRIVE stage (omx_drive.h), every arm at every rate in OMX_FX_ORACLE_RATES (the nine oracle rates):
+ * Oracle for the native DRIVE stage (drive.h), every arm at every rate in OMX_FX_ORACLE_RATES (the nine oracle rates):
  *   make test-fx
  *
  * WHAT THIS FILE IS FOR. A saturator's whole job is the harmonics it adds, so a test that only
@@ -48,8 +48,8 @@
 #include <string.h>
 #include <time.h>
 
-#include <omxdsp/fx/omx_drive.h>
-#include <omxdsp/omx_matched_pair.h>
+#include <omx-dsp/fx/drive.h>
+#include <omx-dsp/matched_pair.h>
 
 #include "fx_rates.h"
 

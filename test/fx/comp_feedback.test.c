@@ -15,8 +15,8 @@
 //      sample of an impulse lands at index 72 and the output is exactly 0 before the drive's ringing begins, and at 0 dBFS
 //      (a full-scale sine and a full-scale impulse) the output never exceeds make-up + trim + 0.01 dB.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_comp_instance.h>
-#include <omxdsp/fx/omx_drive_instance.h>
+#include <omx-dsp/fx/comp_instance.h>
+#include <omx-dsp/fx/drive_instance.h>
 
 #include "instance_oracle.h"
 

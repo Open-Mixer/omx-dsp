@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * omx_curve_wasm.c: omx_curve_points_json (omx_curve_json.h) as a WebAssembly module, the one body every JavaScript
+ * omx_curve_wasm.c: omx_curve_points_json (curve_json.h) as a WebAssembly module, the one body every JavaScript
  * runtime loads (the typed-contracts spec, section 4.3). Built by tools/wasm-build.sh (`make wasm`); the module exports
  * four names and imports only the WASI functions wasi-libc's stdio is linked against (clock_time_get, fd_close,
  * fd_seek, fd_write, random_get: snprintf's FILE machinery), none of which a call
@@ -16,7 +16,7 @@
  *
  * The buffers are static: one call at a time, which a JavaScript thread makes anyway.
  */
-#include <omxdsp/omx_curve_json.h>
+#include <omx-dsp/curve_json.h>
 
 #define OMX_WASM_EXPORT(name) __attribute__((export_name(#name))) name
 

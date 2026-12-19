@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The sub-octaver's instance oracle (omx_suboct_instance.h, the FX-17 design's oracle table) at each of
+// The sub-octaver's instance oracle (suboct_instance.h, the FX-17 design's oracle table) at each of
 // the nine oracle rates (OMX_FX_ORACLE_RATES, 32 to 192 kHz):
 //   A  each range, a sine at its lowest, middle and highest tracked fundamental: the first octave's
 //      lines are the divider's series times the sections' closed forms at the declared corners,
@@ -28,7 +28,7 @@
 //   I  the declarations read back: the range table's corners, the envelope's times, the gate's ramp,
 //      the arming level SUBOCT_HYSTERESIS e, the travels' ends and defaults; nothing allocates.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_suboct_instance.h>
+#include <omx-dsp/fx/suboct_instance.h>
 
 #include "instance_oracle.h"
 

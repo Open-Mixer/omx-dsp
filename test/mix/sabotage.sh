@@ -33,7 +33,7 @@ mkdir -p "$OUT/gen"
   echo "#define OMXDSP_ARM_COUNT ((int)(sizeof(OMXDSP_ARMS) / sizeof(OMXDSP_ARMS[0])))"
 } > "$OUT/gen/kernels-suite.inc.c"
 
-build() { # $1 = dir (its omxdsp/ copy goes ahead of include/)
+build() { # $1 = dir (its omx-dsp/ copy goes ahead of include/)
   # the mix arms alone leave the harness's helpers for other arms unused
   $CC $CFLAGS -Wno-unused-function -ffp-contract=off -I"$1" -I"$PKG/include" -isystem "$CONTRACT_INC" -DOMX_CONTRACTS -I"$OUT/gen" \
     -o "$1/suite" "$PKG/test/omxdsp_suite.c" "$LIBC" -lm
@@ -55,10 +55,10 @@ fi
 "$ctl/golden" "$PKG/test/golden/mix.sha256"
 echo "mix-sabotage: control — $(grep -oE '^omxdsp_suite: [0-9]+ checks, 0 failed' "$ctl/suite.log") in the mix arms"
 
-run() { # $1 = kernel (its digest name), $2 = arm, $3 = header under omxdsp/mix/, $4 = sed expression
-  local dir="$OUT/$1${ARM_ID:+.$ARM_ID}" h="omxdsp/mix/$3"
+run() { # $1 = kernel (its digest name), $2 = arm, $3 = header under omx-dsp/mix/, $4 = sed expression
+  local dir="$OUT/$1${ARM_ID:+.$ARM_ID}" h="omx-dsp/mix/$3"
   rm -rf "$dir" && mkdir -p "$dir"
-  cp -r "$PKG/include/omxdsp" "$dir/"
+  cp -r "$PKG/include/omx-dsp" "$dir/"
   sed -i "$4" "$dir/$h"
   if cmp -s "$PKG/include/$h" "$dir/$h"; then
     echo "mix-sabotage: FAIL — the $1 sabotage matched nothing in $h; the line it targets is gone"
@@ -79,10 +79,10 @@ run() { # $1 = kernel (its digest name), $2 = arm, $3 = header under omxdsp/mix/
 }
 
 # a guard that moves no finite digest (a heal of a non-finite input): only the arm must fail
-run_arm() { # $1 = label, $2 = arm, $3 = header under omxdsp/mix/, $4 = sed expression
-  local dir="$OUT/$1${ARM_ID:+.$ARM_ID}" h="omxdsp/mix/$3"
+run_arm() { # $1 = label, $2 = arm, $3 = header under omx-dsp/mix/, $4 = sed expression
+  local dir="$OUT/$1${ARM_ID:+.$ARM_ID}" h="omx-dsp/mix/$3"
   rm -rf "$dir" && mkdir -p "$dir"
-  cp -r "$PKG/include/omxdsp" "$dir/"
+  cp -r "$PKG/include/omx-dsp" "$dir/"
   sed -i "$4" "$dir/$h"
   if cmp -s "$PKG/include/$h" "$dir/$h"; then
     echo "mix-sabotage: FAIL — the $1 sabotage matched nothing in $h; the line it targets is gone"
@@ -100,7 +100,7 @@ run_arm() { # $1 = label, $2 = arm, $3 = header under omxdsp/mix/, $4 = sed expr
 # the pair split is the one kernel of the axis and the ring: its sabotage moves the stereo digests AND the surround arm
 # a contract check that only a broken body can trip: the sabotage breaks the body, and the arm must
 # fail with the ledger naming the check (the arm prints what it got)
-run_token() { # $1 = label, $2 = arm, $3 = header under omxdsp/mix/, $4 = sed expression, $5 = "stage kind token"
+run_token() { # $1 = label, $2 = arm, $3 = header under omx-dsp/mix/, $4 = sed expression, $5 = "stage kind token"
   run_arm "$1" "$2" "$3" "$4"
   if ! grep -qF "got [${5%% *}] ${5#* }" "$OUT/$1${ARM_ID:+.$ARM_ID}/suite.log"; then
     echo "mix-sabotage: FAIL — the $1 sabotage did not trip $5"
@@ -111,63 +111,63 @@ run_token() { # $1 = label, $2 = arm, $3 = header under omxdsp/mix/, $4 = sed ex
 
 . "$PKG/tools/arms.sh"
 arms_parallel run run_arm run_token
-run pan mix_pan_law omx_pan_law.h 's|  \*g_far = sinf(theta);|  *g_far = sinf(theta) * 0.9999f;|'
-run_arm surround_split mix_surround omx_pan_law.h 's|  \*g_far = sinf(theta);|  *g_far = sinf(theta) * 0.9999f;|'
-run lcr mix_pan_law omx_pan_law.h 's|  const float phantom = sqrtf(phantom_sq);|  const float phantom = sqrtf(phantom_sq) * 0.9999f;|'
-run strip mix_coef omx_mix_coef.h 's|  return gain \* fader \* (mute ? 0.0f : 1.0f);|  return gain * fader * (mute ? 0.0f : 1.0001f);|'
-run fold mix_coef omx_mix_coef.h 's|  float t = level \* fold_coef;|  float t = level * fold_coef * 1.0001f;|'
-run bus_out mix_bus_out omx_bus_out.h 's|    busL\[i\] \*= omx_ramp_at(rl, i);|    busL[i] *= omx_ramp_at(rl, i) * 0.9999f;|'
-run peak mix_meter omx_meter.h 's|      if (y > peak) peak = y;|      if (y > peak) peak = x;|'
-run clip mix_meter omx_meter.h 's|      if (run_b >= need) return true;|      if (run_b > need) return true;|'
-run hold mix_meter omx_meter.h 's|  return peak > held ? peak : held;|  return peak > held ? peak : held * 0.9999f;|'
-run gr mix_meter_gr omx_meter.h 's|    m->hold_left_s = OMX_METER_GR_HOLD_MS \* 0.001f;|    m->hold_left_s = OMX_METER_GR_HOLD_MS * 0.0011f;|'
-run rta mix_rta_tap omx_rta_tap.h 's|  for (uint32_t i = 0; i < n; i++) out\[i\] = 0.5f \* (l\[i\] + r\[i\]);|  for (uint32_t i = 0; i < n; i++) out[i] = 0.5001f * (l[i] + r[i]);|'
-run rta mix_rta_tap omx_rta_tap.h 's|  omx_decimate_halfband(scr->stage2, OMX_RTA_LOW_WINDOW / 4, scr->low_block);|  omx_decimate_halfband(scr->stage1, OMX_RTA_LOW_WINDOW / 4, scr->low_block);|'
-run bus_sum mix_bus_sum omx_bus_sum.h 's|  for (uint32_t i = 0; i < n; i++) y\[i\] += x\[i\] \* (g0 + step \* (float)i);|  for (uint32_t i = 0; i < n; i++) y[i] += x[i] * (g0 + step * (float)i) * 0.9999f;|'
-run bus_sum mix_bus_sum omx_bus_sum.h 's|  for (uint32_t i = 0; i < n; i++) y\[i\] += (a\[i\] + b\[i\]) \* (g0 + step \* (float)i);|  for (uint32_t i = 0; i < n; i++) y[i] += (a[i] + 0.5f * b[i]) * (g0 + step * (float)i);|'
-run_arm bus_sum_heal mix_bus_sum omx_bus_sum.h 's|  const float g1 = isfinite(e->g_cur) ? e->g_cur : 0.0f;|  const float g1 = e->g_cur;|'
-run_arm bus_sum_heal_prev mix_bus_sum omx_bus_sum.h 's|  const float g0 = isfinite(e->g_prev) ? e->g_prev : 0.0f;|  const float g0 = e->g_prev;|'
-run rt_load mix_rt_load omx_rt_load.h 's|#define OMX_RT_LOAD_SMOOTHING 0.9f|#define OMX_RT_LOAD_SMOOTHING 0.8f|'
-run rt_load mix_rt_load omx_rt_load.h 's|  return (seeded \&\& xrun_ns > seen_ns) ? 1u : 0u;|  return (seeded \&\& xrun_ns >= seen_ns) ? 1u : 0u;|'
-run split mix_coef omx_mix_coef.h 's|    omx_pan_gains(l, pan, divergence, img);|    omx_pan_gains(l, -pan, divergence, img);|'
-run route_fill mix_route_gain omx_route_gain.h 's|  for (uint32_t i = 0; i < n; i++) out\[i\] = in\[i\] \* omx_ramp_at(r, i);|  for (uint32_t i = 0; i + 1 < n; i++) out[i] = in[i] * omx_ramp_at(r, i);|'
-run route_fold mix_route_gain omx_route_gain.h 's|  for (uint32_t i = 0; i < n; i++) out\[i\] = (inL\[i\] + inR\[i\]) \* omx_ramp_at(r, i);|  for (uint32_t i = 0; i < n; i++) out[i] = (inL[i] - inR[i]) * omx_ramp_at(r, i);|'
-run fold_fill mix_route_gain omx_route_gain.h 's|    cr += stepR;|    cr += stepR * 0.5f;|'
-run strip_meter mix_meter omx_meter.h 's|  return omx_meter_block_peak(inL, inR, n) \* level;|  return omx_meter_block_peak(inL, inR, n) * level * 0.9999f;|'
-run settled mix_coef omx_mix_coef.h 's|  return tgtL == 0.0f \&\& tgtR == 0.0f \&\& curL == 0.0f \&\& curR == 0.0f;|  return tgtL == 0.0f \&\& tgtR == 0.0f \&\& curL == 0.0f \&\& curR < 1.0f;|'
-run lcr_clev mix_pan_law omx_pan_law.h 's|#define OMX_PAN_LCR_FOLD_CLEV 0.70710678f|#define OMX_PAN_LCR_FOLD_CLEV 0.7071068f|'
-run_arm surround_clev mix_surround omx_pan_law.h 's|#define OMX_PAN_LCR_FOLD_CLEV 0.70710678f|#define OMX_PAN_LCR_FOLD_CLEV 0.70629334f|'
+run pan mix_pan_law pan_law.h 's|  \*g_far = sinf(theta);|  *g_far = sinf(theta) * 0.9999f;|'
+run_arm surround_split mix_surround pan_law.h 's|  \*g_far = sinf(theta);|  *g_far = sinf(theta) * 0.9999f;|'
+run lcr mix_pan_law pan_law.h 's|  const float phantom = sqrtf(phantom_sq);|  const float phantom = sqrtf(phantom_sq) * 0.9999f;|'
+run strip mix_coef coef.h 's|  return gain \* fader \* (mute ? 0.0f : 1.0f);|  return gain * fader * (mute ? 0.0f : 1.0001f);|'
+run fold mix_coef coef.h 's|  float t = level \* fold_coef;|  float t = level * fold_coef * 1.0001f;|'
+run bus_out mix_bus_out bus_out.h 's|    busL\[i\] \*= omx_ramp_at(rl, i);|    busL[i] *= omx_ramp_at(rl, i) * 0.9999f;|'
+run peak mix_meter meter.h 's|      if (y > peak) peak = y;|      if (y > peak) peak = x;|'
+run clip mix_meter meter.h 's|      if (run_b >= need) return true;|      if (run_b > need) return true;|'
+run hold mix_meter meter.h 's|  return peak > held ? peak : held;|  return peak > held ? peak : held * 0.9999f;|'
+run gr mix_meter_gr meter.h 's|    m->hold_left_s = OMX_METER_GR_HOLD_MS \* 0.001f;|    m->hold_left_s = OMX_METER_GR_HOLD_MS * 0.0011f;|'
+run rta mix_rta_tap rta_tap.h 's|  for (uint32_t i = 0; i < n; i++) out\[i\] = 0.5f \* (l\[i\] + r\[i\]);|  for (uint32_t i = 0; i < n; i++) out[i] = 0.5001f * (l[i] + r[i]);|'
+run rta mix_rta_tap rta_tap.h 's|  omx_decimate_halfband(scr->stage2, OMX_RTA_LOW_WINDOW / 4, scr->low_block);|  omx_decimate_halfband(scr->stage1, OMX_RTA_LOW_WINDOW / 4, scr->low_block);|'
+run bus_sum mix_bus_sum bus_sum.h 's|  for (uint32_t i = 0; i < n; i++) y\[i\] += x\[i\] \* (g0 + step \* (float)i);|  for (uint32_t i = 0; i < n; i++) y[i] += x[i] * (g0 + step * (float)i) * 0.9999f;|'
+run bus_sum mix_bus_sum bus_sum.h 's|  for (uint32_t i = 0; i < n; i++) y\[i\] += (a\[i\] + b\[i\]) \* (g0 + step \* (float)i);|  for (uint32_t i = 0; i < n; i++) y[i] += (a[i] + 0.5f * b[i]) * (g0 + step * (float)i);|'
+run_arm bus_sum_heal mix_bus_sum bus_sum.h 's|  const float g1 = isfinite(e->g_cur) ? e->g_cur : 0.0f;|  const float g1 = e->g_cur;|'
+run_arm bus_sum_heal_prev mix_bus_sum bus_sum.h 's|  const float g0 = isfinite(e->g_prev) ? e->g_prev : 0.0f;|  const float g0 = e->g_prev;|'
+run rt_load mix_rt_load rt_load.h 's|#define OMX_RT_LOAD_SMOOTHING 0.9f|#define OMX_RT_LOAD_SMOOTHING 0.8f|'
+run rt_load mix_rt_load rt_load.h 's|  return (seeded \&\& xrun_ns > seen_ns) ? 1u : 0u;|  return (seeded \&\& xrun_ns >= seen_ns) ? 1u : 0u;|'
+run split mix_coef coef.h 's|    omx_pan_gains(l, pan, divergence, img);|    omx_pan_gains(l, -pan, divergence, img);|'
+run route_fill mix_route_gain route_gain.h 's|  for (uint32_t i = 0; i < n; i++) out\[i\] = in\[i\] \* omx_ramp_at(r, i);|  for (uint32_t i = 0; i + 1 < n; i++) out[i] = in[i] * omx_ramp_at(r, i);|'
+run route_fold mix_route_gain route_gain.h 's|  for (uint32_t i = 0; i < n; i++) out\[i\] = (inL\[i\] + inR\[i\]) \* omx_ramp_at(r, i);|  for (uint32_t i = 0; i < n; i++) out[i] = (inL[i] - inR[i]) * omx_ramp_at(r, i);|'
+run fold_fill mix_route_gain route_gain.h 's|    cr += stepR;|    cr += stepR * 0.5f;|'
+run strip_meter mix_meter meter.h 's|  return omx_meter_block_peak(inL, inR, n) \* level;|  return omx_meter_block_peak(inL, inR, n) * level * 0.9999f;|'
+run settled mix_coef coef.h 's|  return tgtL == 0.0f \&\& tgtR == 0.0f \&\& curL == 0.0f \&\& curR == 0.0f;|  return tgtL == 0.0f \&\& tgtR == 0.0f \&\& curL == 0.0f \&\& curR < 1.0f;|'
+run lcr_clev mix_pan_law pan_law.h 's|#define OMX_PAN_LCR_FOLD_CLEV 0.70710678f|#define OMX_PAN_LCR_FOLD_CLEV 0.7071068f|'
+run_arm surround_clev mix_surround pan_law.h 's|#define OMX_PAN_LCR_FOLD_CLEV 0.70710678f|#define OMX_PAN_LCR_FOLD_CLEV 0.70629334f|'
 # the surround law (surround mains, ruled 2026-11-30): every claim of the mix_surround arm has a
 # sabotage that turns it red; a coefficient off by 0.01 dB (×0.998849) must fail. Surround has no golden digest yet
 # (the engine's identity comes with move 3), so only the arm is read.
-run_arm surround_az71 mix_surround omx_pan_law.h 's|-90.0f, 90.0f, -150.0f, 150.0f}|-110.0f, 110.0f, -150.0f, 150.0f}|'
-run_arm surround_az51 mix_surround omx_pan_law.h 's|0.0f, -110.0f, 110.0f}|0.0f, -100.0f, 110.0f}|'
-run_arm surround_wrap mix_surround omx_pan_law.h 's|    span = first + 360.0f - last;|    span = first + 350.0f - last;|'
-run_arm surround_blend mix_surround omx_pan_law.h 's|    \*gi = (1.0f - s) \* \*gi + even;|    *gi = (1.0f - 0.5f * s) * *gi + even;|'
-run_arm surround_norm mix_surround omx_pan_law.h 's|  const float norm = (float)(1.0 / sqrt(power));|  const float norm = (float)(1.0 / sqrt(power)) * 1.0001f;|'
-run_arm surround_xy mix_surround omx_pan_law.h 's|atan2((double)cx, (double)cy)|atan2((double)cy, (double)cx)|'
-run_arm surround_div mix_surround omx_pan_law.h 's|  \*spread = 1.0f - r \* (1.0f - d);|  *spread = 1.0f - r;|'
-run_arm surround_lfe mix_surround omx_pan_law.h 's|  if (l->lfe >= 0) g\[l->lfe\] = lfe;|  if (l->lfe >= 0) g[l->lfe] = lfe * 0.998849f;|'
-run_arm surround_lfe_pre mix_surround omx_mix_coef.h '/omx_pan_surround_gains(l, x, y/,/eff \* g\[i\]/ s|g\[i\] = eff \* g\[i\];|g[i] = (int)i == l->lfe ? g[i] : eff * g[i];|'
-run_arm surround_slev mix_surround omx_pan_law.h 's|#define OMX_PAN_SLEV_INIT {0.70710678f, 0.59566214f, 0.5f}|#define OMX_PAN_SLEV_INIT {0.70710678f, 0.59497625f, 0.5f}|'
-run_arm surround_front mix_surround omx_pan_law.h 's|#define OMX_PAN_DOWNMIX_FRONT_MAX_DEG 60.0f|#define OMX_PAN_DOWNMIX_FRONT_MAX_DEG 120.0f|'
-run_arm surround_lfe_reinject mix_surround omx_pan_law.h 's|    if ((int)i == lfe) {|    if ((int)i == lfe \&\& 0) {|'
-run_arm surround_mono mix_surround omx_pan_law.h 's|    m\[i\] = g_mono \* (cl + cr);|    m[i] = g_mono * cl;|'
-run mix_strip mix_bus_stage omx_bus_stage.h 's|  \*curL = el.g_cur;|  *curL = tgtL;|'
-run_token ramp_self_heals mix_bus_stage omx_bus_stage.h 's|  \*curL = el.g_cur;|  *curL = tgtL;|' "bus/mix-strip post ramp-self-heals-to-finite"
-run_arm finite_coef mix_bus_stage omx_bus_stage.h 's|  OMX_PRE(tgtL - tgtL == 0.0f \&\& tgtR - tgtR == 0.0f, "finite-coef");|  OMX_PRE(1, "finite-coef");|'
-run bus_out_gain mix_bus_stage omx_bus_stage.h 's|  omx_bus_out_apply(busL, busR, n, tgtL, tgtR, curL, curR);|  omx_bus_out_apply(busL, busR, n, tgtR, tgtL, curL, curR);|'
-run_arm balance_range mix_bus_stage omx_bus_stage.h 's|  OMX_PRE(balance >= -1.0f \&\& balance <= 1.0f, "balance-within-declared-range");|  OMX_PRE(1, "balance-within-declared-range");|'
-run_arm fold_range mix_bus_stage omx_bus_stage.h 's|  OMX_POST(tgtL >= -1e-6f \&\& |  OMX_POST(1 ? 1 : |'
-run bus_out_stage mix_bus_stage omx_bus_stage.h 's|  const float next_l = omx_meter_hold_peak(held_l, mL);|  const float next_l = omx_meter_hold_peak(held_l, mR);|'
-run key mix_key omx_key.h 's|    omx_rta_tap_mono_sum(kb, l, r, n);|    omx_rta_tap_mono_sum(kb, l, l, n);|'
-run pb mix_src_blend omx_src_blend.h 's|    track\[i\] = l + a \* (track\[i\] - l);|    track[i] = l + a * (track[i] + l);|'
-run level mix_meter omx_meter.h 's|  const double db = peak > 0.0f ? 20.0 \* log10((double)peak) : min;|  const double db = peak > 0.0f ? 20.0001 * log10((double)peak) : min;|'
-run slew_gain mix_slew omx_slew.h 's|    out\[i\] = in\[i\] \* g;|    out[i] = in[i] * g * 0.9999f;|'
-run slew_gain mix_slew omx_slew.h 's|    return up < tgt ? up : tgt;|    return up;|'
-run slew_hold mix_slew omx_slew.h 's/    if (h < t || xl != 0.0f || xr != 0.0f) h = omx_slew_move(h, t, step);/    h = omx_slew_move(h, t, step);/'
-run_arm slew_step mix_slew omx_slew.h 's|1000.0f / (ms \* sr)|1000.0f / (ms * (sr + 1000.0f))|'
-run_arm slew_heal_tgt mix_slew omx_slew.h 's|  const float t = tgt - tgt == 0.0f ? tgt : 0.0f;|  const float t = tgt;|'
-run_arm slew_heal_cur mix_slew omx_slew.h 's|  float g = \*cur - \*cur == 0.0f ? \*cur : 0.0f;|  float g = *cur;|'
+run_arm surround_az71 mix_surround pan_law.h 's|-90.0f, 90.0f, -150.0f, 150.0f}|-110.0f, 110.0f, -150.0f, 150.0f}|'
+run_arm surround_az51 mix_surround pan_law.h 's|0.0f, -110.0f, 110.0f}|0.0f, -100.0f, 110.0f}|'
+run_arm surround_wrap mix_surround pan_law.h 's|    span = first + 360.0f - last;|    span = first + 350.0f - last;|'
+run_arm surround_blend mix_surround pan_law.h 's|    \*gi = (1.0f - s) \* \*gi + even;|    *gi = (1.0f - 0.5f * s) * *gi + even;|'
+run_arm surround_norm mix_surround pan_law.h 's|  const float norm = (float)(1.0 / sqrt(power));|  const float norm = (float)(1.0 / sqrt(power)) * 1.0001f;|'
+run_arm surround_xy mix_surround pan_law.h 's|atan2((double)cx, (double)cy)|atan2((double)cy, (double)cx)|'
+run_arm surround_div mix_surround pan_law.h 's|  \*spread = 1.0f - r \* (1.0f - d);|  *spread = 1.0f - r;|'
+run_arm surround_lfe mix_surround pan_law.h 's|  if (l->lfe >= 0) g\[l->lfe\] = lfe;|  if (l->lfe >= 0) g[l->lfe] = lfe * 0.998849f;|'
+run_arm surround_lfe_pre mix_surround coef.h '/omx_pan_surround_gains(l, x, y/,/eff \* g\[i\]/ s|g\[i\] = eff \* g\[i\];|g[i] = (int)i == l->lfe ? g[i] : eff * g[i];|'
+run_arm surround_slev mix_surround pan_law.h 's|#define OMX_PAN_SLEV_INIT {0.70710678f, 0.59566214f, 0.5f}|#define OMX_PAN_SLEV_INIT {0.70710678f, 0.59497625f, 0.5f}|'
+run_arm surround_front mix_surround pan_law.h 's|#define OMX_PAN_DOWNMIX_FRONT_MAX_DEG 60.0f|#define OMX_PAN_DOWNMIX_FRONT_MAX_DEG 120.0f|'
+run_arm surround_lfe_reinject mix_surround pan_law.h 's|    if ((int)i == lfe) {|    if ((int)i == lfe \&\& 0) {|'
+run_arm surround_mono mix_surround pan_law.h 's|    m\[i\] = g_mono \* (cl + cr);|    m[i] = g_mono * cl;|'
+run mix_strip mix_bus_stage bus_stage.h 's|  \*curL = el.g_cur;|  *curL = tgtL;|'
+run_token ramp_self_heals mix_bus_stage bus_stage.h 's|  \*curL = el.g_cur;|  *curL = tgtL;|' "bus/mix-strip post ramp-self-heals-to-finite"
+run_arm finite_coef mix_bus_stage bus_stage.h 's|  OMX_PRE(tgtL - tgtL == 0.0f \&\& tgtR - tgtR == 0.0f, "finite-coef");|  OMX_PRE(1, "finite-coef");|'
+run bus_out_gain mix_bus_stage bus_stage.h 's|  omx_bus_out_apply(busL, busR, n, tgtL, tgtR, curL, curR);|  omx_bus_out_apply(busL, busR, n, tgtR, tgtL, curL, curR);|'
+run_arm balance_range mix_bus_stage bus_stage.h 's|  OMX_PRE(balance >= -1.0f \&\& balance <= 1.0f, "balance-within-declared-range");|  OMX_PRE(1, "balance-within-declared-range");|'
+run_arm fold_range mix_bus_stage bus_stage.h 's|  OMX_POST(tgtL >= -1e-6f \&\& |  OMX_POST(1 ? 1 : |'
+run bus_out_stage mix_bus_stage bus_stage.h 's|  const float next_l = omx_meter_hold_peak(held_l, mL);|  const float next_l = omx_meter_hold_peak(held_l, mR);|'
+run key mix_key key.h 's|    omx_rta_tap_mono_sum(kb, l, r, n);|    omx_rta_tap_mono_sum(kb, l, l, n);|'
+run pb mix_src_blend src_blend.h 's|    track\[i\] = l + a \* (track\[i\] - l);|    track[i] = l + a * (track[i] + l);|'
+run level mix_meter meter.h 's|  const double db = peak > 0.0f ? 20.0 \* log10((double)peak) : min;|  const double db = peak > 0.0f ? 20.0001 * log10((double)peak) : min;|'
+run slew_gain mix_slew slew.h 's|    out\[i\] = in\[i\] \* g;|    out[i] = in[i] * g * 0.9999f;|'
+run slew_gain mix_slew slew.h 's|    return up < tgt ? up : tgt;|    return up;|'
+run slew_hold mix_slew slew.h 's/    if (h < t || xl != 0.0f || xr != 0.0f) h = omx_slew_move(h, t, step);/    h = omx_slew_move(h, t, step);/'
+run_arm slew_step mix_slew slew.h 's|1000.0f / (ms \* sr)|1000.0f / (ms * (sr + 1000.0f))|'
+run_arm slew_heal_tgt mix_slew slew.h 's|  const float t = tgt - tgt == 0.0f ? tgt : 0.0f;|  const float t = tgt;|'
+run_arm slew_heal_cur mix_slew slew.h 's|  float g = \*cur - \*cur == 0.0f ? \*cur : 0.0f;|  float g = *cur;|'
 arms_wait
 echo "mix-sabotage: every kernel's sabotage turns its oracle and its digests red"

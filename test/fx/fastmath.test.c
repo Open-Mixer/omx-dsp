@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * The oracle of omx_fastmath.h: each of tanhf, expf, log10f and powf, called from a loop the way the
+ * The oracle of fastmath.h: each of tanhf, expf, log10f and powf, called from a loop the way the
  * kernels call it (so a libmvec build runs the vector symbols), against the double-precision libm over the
  * range the library uses it on. Three arms:
  *   ERROR    the largest error in float ULP of the correctly rounded value, held by OMX_FM_<F>_MAX_ULP;
@@ -18,7 +18,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/omx_fastmath.h>
+#include <omx-dsp/fastmath.h>
 
 #define N 4096
 static int g_fail = 0, g_checks = 0;

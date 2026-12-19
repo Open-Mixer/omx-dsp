@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
 # idelay-perturb.sh — the integer delay line's tests see a re-point that never lands. A SABOTAGED
-# copy of omx_idelay.h leaves the applied delay at the old tap after the cross-fade, so every later
+# copy of idelay.h leaves the applied delay at the old tap after the cross-fade, so every later
 # block cross-fades again; built against it, test/fx/idelay.test.c must go red and
 # test/fx/idelay_golden.test.c must move at every rate it holds. The tree is never edited; a
 # sed that matches nothing is a failure, not a skip.
@@ -14,11 +14,11 @@ OUT="${1:?scratch dir}"
 CC="${CC:-cc}"
 CFLAGS="${CFLAGS:--Wall -Wextra -Werror -O2 -ffp-contract=off}"
 : "${CONTRACT_INC:=$(sh "$PKG/tools/contract-include.sh")}"   # make exports it
-rm -rf "$OUT" && mkdir -p "$OUT/omxdsp"
-cp "$PKG"/include/omxdsp/*.h "$OUT/omxdsp/"
-sed -i 's|^    \*cur = tgt;$|    *cur = d0;|' "$OUT/omxdsp/omx_idelay.h"
-if cmp -s "$PKG/include/omxdsp/omx_idelay.h" "$OUT/omxdsp/omx_idelay.h"; then
-  echo "idelay-perturb: FAIL — the re-point sabotage matched nothing in omx_idelay.h"; exit 1
+rm -rf "$OUT" && mkdir -p "$OUT/omx-dsp"
+cp "$PKG"/include/omx-dsp/*.h "$OUT/omx-dsp/"
+sed -i 's|^    \*cur = tgt;$|    *cur = d0;|' "$OUT/omx-dsp/idelay.h"
+if cmp -s "$PKG/include/omx-dsp/idelay.h" "$OUT/omx-dsp/idelay.h"; then
+  echo "idelay-perturb: FAIL — the re-point sabotage matched nothing in idelay.h"; exit 1
 fi
 # shellcheck disable=SC2086 # CFLAGS is a flag list
 $CC -I"$OUT" -I"$PKG/include" -isystem "$CONTRACT_INC" -I"$PKG/test/fx" $CFLAGS -DOMX_CONTRACTS -pthread \

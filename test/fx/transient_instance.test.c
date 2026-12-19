@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The transient designer's instance oracle (omx_transient_instance.h), at each of the nine oracle rates:
+// The transient designer's instance oracle (transient_instance.h), at each of the nine oracle rates:
 //   A  the instance IS the kernel: bit-identical to omx_transient_resolve + omx_transient_process
 //      over the same controls, in odd block sizes, with separate and aliased in/out buffers;
 //   B  every hostile port word (±Inf, NaN, far outside the travel) is clamped before the kernel:
@@ -10,7 +10,7 @@
 //   D  re-engaging clears the state: the first block after the edge equals a fresh instance's;
 //   E  the output knob's gain at full scale, within 0.05 dB, and the published latency is zero.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_transient_instance.h>
+#include <omx-dsp/fx/transient_instance.h>
 
 #include "instance_oracle.h"
 

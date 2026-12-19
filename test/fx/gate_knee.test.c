@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
 // The gate's knee range (omx-contract#21: kneeStartDb, kneeEndDb), through the instance face
-// fx/omx_gate_instance.h into omx_gate_knee and the gain computer's omx_gaincomp_db_shifted. At
+// fx/gate_instance.h into omx_gate_knee and the gain computer's omx_gaincomp_db_shifted. At
 // every declared rate, contracts on, an empty ledger after each arm:
 //   A  neutral: a knee start equal to its end, wherever the pair sits (the travel's floor and
 //      roof, the threshold, between, out of travel), resolves to the hard knee (width 0, offset 0)
@@ -20,7 +20,7 @@
 //      changes the gate's output against the hard knee;
 //   D  no allocation: init, resolve and run with a knee range, allocators wrapped at link time.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_gate_instance.h>
+#include <omx-dsp/fx/gate_instance.h>
 
 /* The key listen and tilt at their come-up values, the controls this oracle predates: off and flat. */
 #define GATE_KEY_IDLE (int)OMX_GATE_KEY_LISTENS_DEFAULT, (float)OMX_GATE_KEY_TILT_DB_RANGE_DEFAULT

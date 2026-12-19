@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * The 31-band graphic EQ kernel (omx_geq.h) against its closed forms,
+ * The 31-band graphic EQ kernel (geq.h) against its closed forms,
  * at every declared rate (OMX_DECLARED_RATES,
  * the generated header's list, never this file's own). Contracts are compiled in and the last
  * line asserts the ledger came out empty.
@@ -22,7 +22,7 @@
  *   make test-fx
  */
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omx_contract.h>
+#include <omx-dsp/laws.h>
 
 #include <math.h>
 #include <stdint.h>
@@ -30,9 +30,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/omxdsp_definitions.h>
-#include <omxdsp/omx_eq_design.h>
-#include <omxdsp/fx/omx_geq.h>
+#include <omx-dsp/definitions.h>
+#include <omx-dsp/eq_design.h>
+#include <omx-dsp/fx/geq.h>
 
 #include "fx_rates.h"
 

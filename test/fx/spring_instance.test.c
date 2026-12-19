@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The spring (fx/omx_spring_instance.h) at each of the nine oracle rates:
+// The spring (fx/spring_instance.h) at each of the nine oracle rates:
 //   A  a mix of 0 and a bypass are the input, bit for bit; a rate outside the set is refused;
 //   B  the first return of an impulse: the left leg's wet starts at length x sr / 1000 samples, the right
 //      at SPRING_RIGHT_RATIO of it, none sooner;
@@ -14,7 +14,7 @@
 //   F  the engage edge and a length change clear the tank: an old tail does not come back;
 //   G  hostile words land inside the travels, the ledger is clean, nothing allocates.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_spring_instance.h>
+#include <omx-dsp/fx/spring_instance.h>
 
 #include "instance_oracle.h"
 #include "instance_no_alloc.h"

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 /*
- * The width kernel through the generic face (fx/omx_fx_face.h, omx_width_desc()) against the width face's
+ * The width kernel through the generic face (fx/face.h, omx_width_desc()) against the width face's
  * own golden digests, test/golden/width_instance.sha256, unchanged: the render of
  * test/fx/width_instance_golden.test.c with its calls made through the face, the controls handed over as
  * the host's values in the declared order. A generic face that is not the width face bit for bit moves them.
@@ -11,8 +11,8 @@
 #include <stdint.h>
 
 #define OMX_FX_GOLDEN_ORACLE_RATES 1
-#include <omxdsp/fx/omx_fx_face.h>
-#include <omxdsp/omx_width.h>
+#include <omx-dsp/fx/face.h>
+#include <omx-dsp/width.h>
 
 #include "golden.h"
 

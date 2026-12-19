@@ -16,9 +16,9 @@
 # test/engine_kernels/golden.test.c is compiled with -DOMX_GOLDEN_ENGINE against a copy of include/
 # in which the three moved headers forward to the engine's copies:
 #
-#   omxdsp/omx_src.h -> mix_src.h            the converter
-#   omxdsp/omx_gen.h -> mix_dsp.h            the generators
-#   omxdsp/analysis/omx_rta.h -> mix_dsp.h   the spectrum readings and the half-band decimator
+#   omx-dsp/src.h -> mix_src.h            the converter
+#   omx-dsp/gen.h -> mix_dsp.h            the generators
+#   omx-dsp/analysis/rta.h -> mix_dsp.h   the spectrum readings and the half-band decimator
 #
 # and against the installed omx-contract inside this tree's range (tools/contract-include.sh), or the
 # include directory ENGINE_IDENTITY_CONTRACT_INC names, whose header the engine's generated
@@ -52,9 +52,9 @@ build() {
   rm -rf "$out" && mkdir -p "$out"
   shim="$out/include"
   cp -r "$INCLUDE" "$shim"
-  printf '#include "mix_src.h"\n' > "$shim/omxdsp/omx_src.h"
-  printf '#include "mix_dsp.h"\n' > "$shim/omxdsp/omx_gen.h"
-  printf '#include "mix_dsp.h"\n' > "$shim/omxdsp/analysis/omx_rta.h"
+  printf '#include "mix_src.h"\n' > "$shim/omx-dsp/src.h"
+  printf '#include "mix_dsp.h"\n' > "$shim/omx-dsp/gen.h"
+  printf '#include "mix_dsp.h"\n' > "$shim/omx-dsp/analysis/rta.h"
   # shellcheck disable=SC2086
   if ! $CC $CFLAGS -ffp-contract=off -DOMX_GOLDEN_ENGINE -H -I"$shim" -isystem "$eci" -I"$src" \
       -o "$out/golden" "$PKG/test/engine_kernels/golden.test.c" -lm 2>"$out/trace"; then

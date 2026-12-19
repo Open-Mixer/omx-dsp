@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// fastmath_partial_render.c — one render of the loops omx_fastmath.h exists for, compiled twice by
+// fastmath_partial_render.c — one render of the loops fastmath.h exists for, compiled twice by
 // `make fastmath-partial`: once with the flags of a libmvec that has log10f and expf but no powf and no tanhf
 // (aarch64 glibc before 2.40), once on the plain libm. OMX_PARTIAL_SIDE names the side; fastmath_partial.test.c
 // calls both and compares them.
 #include <stdint.h>
 #include <string.h>
 
-#include <omxdsp/fx/omx_drive.h>
-#include <omxdsp/omx_dyn.h>
+#include <omx-dsp/fx/drive.h>
+#include <omx-dsp/dyn.h>
 
 #define OMX_PARTIAL_CAT_(a, b) a##_##b
 #define OMX_PARTIAL_CAT(a, b) OMX_PARTIAL_CAT_(a, b)

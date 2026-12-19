@@ -4,7 +4,7 @@
  * Sorting pass, row V25: RT_HARD_TARGET, ORACLE_FLOOR_RATES and ORACLE_FULL_RATES are this library's
  * (data/primitives/rates.json), no longer omx-contract's data/rates.json, which keeps STANDARD_SAMPLE_RATES and
  * STANDARD_QUANTA. The values are held against the golden frozen from omx-contract's data/rates.json at b89426c; the
- * consumer's read is the C header omxdsp/omxdsp_definitions.h, compiled and run; a union without an item renders
+ * consumer's read is the C header omx-dsp/definitions.h, compiled and run; a union without an item renders
  * a header without its defines.
  */
 import assert from 'node:assert/strict';
@@ -17,7 +17,7 @@ import { DATA, HERE, UNION, editData, relOf, scratchData, scratchDir } from './h
 
 const GOLDEN = JSON.parse(readFileSync(join(HERE, 'test/contract/golden/rates.json'), 'utf8'));
 const NAMES = Object.keys(GOLDEN);
-const DEFS = (dir) => renderC(resolveData(loadData(dir)), { pkg: 'omx-dsp' }).find((f) => f.path === 'omxdsp/omxdsp_definitions.h').text;
+const DEFS = (dir) => renderC(resolveData(loadData(dir)), { pkg: 'omx-dsp' }).find((f) => f.path === 'omx-dsp/definitions.h').text;
 
 test('the owner is this library: the three items live in its data/primitives/rates.json; omx-contract keeps the standard rates and quanta only', () => {
   for (const n of NAMES) assert.equal(relOf(n), 'data/primitives/rates.json', n);
@@ -34,7 +34,7 @@ test('the consumer read: the compiled header gives the 192000/128 target, the 4 
   const dir = scratchDir('omx-dsp-rates-');
   const src = join(dir, 'read.c');
   writeFileSync(src, `#include <stdio.h>
-#include <omxdsp/omxdsp_definitions.h>
+#include <omx-dsp/definitions.h>
 int main(void) {
   static const unsigned f[] = OMX_ORACLE_FLOOR_RATES_INIT;
   static const unsigned a[] = OMX_ORACLE_FULL_RATES_INIT;
@@ -53,7 +53,7 @@ int main(void) {
 });
 
 test('the committed header (held equal to the render by `make definitions-check`) carries the defines of the three items', () => {
-  const h = readFileSync(join(HERE, 'include/omxdsp/omxdsp_definitions.h'), 'utf8');
+  const h = readFileSync(join(HERE, 'include/omx-dsp/definitions.h'), 'utf8');
   for (const m of ['OMX_RT_HARD_TARGET_RATE', 'OMX_RT_HARD_TARGET_QUANTUM', 'OMX_ORACLE_FLOOR_RATES_INIT', 'OMX_ORACLE_FULL_RATES_INIT']) assert.ok(h.includes(`#define ${m} `), m);
 });
 

@@ -3,7 +3,7 @@
   "BUTTERWORTH_Q": {
     "kind": "scalar",
     "source": {
-      "impl": "include/omxdsp/fx/omx_drive_design.h#OMX_DRIVE_DESIGN_Q"
+      "impl": "include/omx-dsp/fx/drive_design.h#OMX_DRIVE_DESIGN_Q"
     },
     "doc": "The Q of a second-order Butterworth section, 1/√2 — maximally flat, the one value every Butterworth biquad in the tree designs at: the LR4 crossover section, the pitch pre-filter and the drive's tilt / band / HF sections, in TS and (as `OMX_BUTTERWORTH_Q`) in C (§7, the scalar door).",
     "unit": "none",

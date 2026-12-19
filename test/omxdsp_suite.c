@@ -12,7 +12,7 @@
  * file pulls in — never committed, never hand-edited.
  */
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/omxdsp.h>
+#include <omx-dsp/all.h>
 
 #include <complex.h>
 #include <math.h>

@@ -100,7 +100,7 @@
     {
       "name": "COMP_KINDS",
       "source": {
-        "origin": "the console engine's compressor kinds (limiter -> peak, comp -> rms); omx-dsp a624f26 include/omxdsp/fx/omx_dynamics_instance.h:84 the rms argument"
+        "origin": "the console engine's compressor kinds (limiter -> peak, comp -> rms); omx-dsp a624f26 include/omx-dsp/fx/omx_dynamics_instance.h:84 the rms argument"
       },
       "value": [
         "comp",
@@ -118,7 +118,7 @@
     {
       "name": "DETECTOR_OVERSAMPLINGS",
       "source": {
-        "origin": "the console engine's detector oversampling choices (auto, off, 4x), defaulting to auto; omx-dsp a624f26 include/omxdsp/omx_dyn.h:46-50 OMX_DYN_OVS_AUTO 0, _OFF 1, _X4 2, fx/omx_dynamics_instance.h:84 ovs_mode"
+        "origin": "the console engine's detector oversampling choices (auto, off, 4x), defaulting to auto; omx-dsp a624f26 include/omx-dsp/dyn.h:46-50 OMX_DYN_OVS_AUTO 0, _OFF 1, _X4 2, fx/omx_dynamics_instance.h:84 ovs_mode"
       },
       "value": [
         "auto",
@@ -138,7 +138,7 @@
     {
       "name": "DETECTOR_TOPOLOGY",
       "source": {
-        "origin": "omx-dsp 91beb6d (lane/salvage-ssl-bus-comp) include/omxdsp/omx_dyn.h:60-68 OMX_DYN_TOPOLOGY_FEEDFORWARD 0, OMX_DYN_TOPOLOGY_FEEDBACK 1, the comp row's detectorTopology (the SSL bus compressor design); :86 a zeroed atom is feedforward"
+        "origin": "omx-dsp 91beb6d (lane/salvage-ssl-bus-comp) include/omx-dsp/dyn.h:60-68 OMX_DYN_TOPOLOGY_FEEDFORWARD 0, OMX_DYN_TOPOLOGY_FEEDBACK 1, the comp row's detectorTopology (the SSL bus compressor design); :86 a zeroed atom is feedforward"
       },
       "value": [
         "feedforward",
@@ -156,7 +156,7 @@
     {
       "name": "DETECTOR_OVERSAMPLE_LATENCY_SAMPLES",
       "source": {
-        "origin": "omx-dsp 0f23bed include/omxdsp/omx_oversampler.h:151 OMX_OVS_LATENCY_4X 72; the console engine's DETECTOR_OVERSAMPLE_LATENCY_SAMPLES"
+        "origin": "omx-dsp 0f23bed include/omx-dsp/oversampler.h:151 OMX_OVS_LATENCY_4X 72; the console engine's DETECTOR_OVERSAMPLE_LATENCY_SAMPLES"
       },
       "value": 72,
       "doc": "What the 4x detector oversampling costs the strip it is engaged on, in samples: the causal linear-phase half-band's reach, by which the audio is delayed so the gain still lands on the sample it was computed from. A sample count, not a time: the same at every rate. omx-dsp's oversampler declares the same number as OMX_OVS_LATENCY_4X, and its comp and gate faces report it while 4x is engaged.",
@@ -167,7 +167,7 @@
       "name": "COMP_KEY_SOURCES",
       "since": "3.0.0",
       "source": {
-        "origin": "first declared in omx-dsp data/kernels/comp.json at c208f5f51395, shipped in omx-dsp 0.27.0; implemented at include/omxdsp/fx/omx_comp_instance.h#key_src"
+        "origin": "first declared in omx-dsp data/kernels/comp.json at c208f5f51395, shipped in omx-dsp 0.27.0; implemented at include/omx-dsp/fx/comp_instance.h#key_src"
       },
       "value": [
         "self",
@@ -184,7 +184,7 @@
       "name": "COMP_KEY_HP_HZ_RANGE",
       "since": "3.0.0",
       "source": {
-        "origin": "first declared in omx-dsp data/kernels/comp.json at c208f5f51395, shipped in omx-dsp 0.27.0; implemented at include/omxdsp/fx/omx_comp_instance.h#hp"
+        "origin": "first declared in omx-dsp data/kernels/comp.json at c208f5f51395, shipped in omx-dsp 0.27.0; implemented at include/omx-dsp/fx/comp_instance.h#hp"
       },
       "value": {
         "min": 0,
@@ -200,7 +200,7 @@
       "name": "COMP_KEY_LP_HZ_RANGE",
       "since": "3.0.0",
       "source": {
-        "origin": "first declared in omx-dsp data/kernels/comp.json at c208f5f51395, shipped in omx-dsp 0.27.0; implemented at include/omxdsp/fx/omx_comp_instance.h#lp"
+        "origin": "first declared in omx-dsp data/kernels/comp.json at c208f5f51395, shipped in omx-dsp 0.27.0; implemented at include/omx-dsp/fx/comp_instance.h#lp"
       },
       "value": {
         "min": 0,
@@ -216,7 +216,7 @@
       "name": "COMP_KEY_TILT_DB_RANGE",
       "since": "3.0.0",
       "source": {
-        "origin": "first declared in omx-dsp data/kernels/comp.json at c208f5f51395, shipped in omx-dsp 0.27.0; implemented at include/omxdsp/fx/omx_comp_instance.h#tilt_slope"
+        "origin": "first declared in omx-dsp data/kernels/comp.json at c208f5f51395, shipped in omx-dsp 0.27.0; implemented at include/omx-dsp/fx/comp_instance.h#tilt_slope"
       },
       "value": {
         "min": -6,
@@ -232,7 +232,7 @@
       "name": "COMP_KEY_LISTENS",
       "since": "3.0.0",
       "source": {
-        "origin": "first declared in omx-dsp data/kernels/comp.json at c208f5f51395, shipped in omx-dsp 0.27.0; implemented at include/omxdsp/fx/omx_comp_instance.h#lis"
+        "origin": "first declared in omx-dsp data/kernels/comp.json at c208f5f51395, shipped in omx-dsp 0.27.0; implemented at include/omx-dsp/fx/comp_instance.h#lis"
       },
       "value": [
         "off",
@@ -249,7 +249,7 @@
       "name": "COMP_HOLD_MS_RANGE",
       "since": "3.0.0",
       "source": {
-        "origin": "first declared in omx-dsp data/kernels/comp.json at c208f5f51395, shipped in omx-dsp 0.27.0; implemented at include/omxdsp/fx/omx_comp_instance.h#hold"
+        "origin": "first declared in omx-dsp data/kernels/comp.json at c208f5f51395, shipped in omx-dsp 0.27.0; implemented at include/omx-dsp/fx/comp_instance.h#hold"
       },
       "value": {
         "min": 0,
@@ -265,7 +265,7 @@
       "name": "COMP_DETECT_LINKS",
       "since": "3.0.0",
       "source": {
-        "origin": "first declared in omx-dsp data/kernels/comp.json at c208f5f51395, shipped in omx-dsp 0.27.0; implemented at include/omxdsp/fx/omx_comp_instance.h#link_fold"
+        "origin": "first declared in omx-dsp data/kernels/comp.json at c208f5f51395, shipped in omx-dsp 0.27.0; implemented at include/omx-dsp/fx/comp_instance.h#link_fold"
       },
       "value": [
         "linked",
@@ -286,7 +286,7 @@
       "name": "COMP_DUCKS",
       "since": "3.0.0",
       "source": {
-        "origin": "first declared in omx-dsp data/kernels/comp.json at c208f5f51395, shipped in omx-dsp 0.27.0; implemented at include/omxdsp/fx/omx_comp_instance.h#duck_on"
+        "origin": "first declared in omx-dsp data/kernels/comp.json at c208f5f51395, shipped in omx-dsp 0.27.0; implemented at include/omx-dsp/fx/comp_instance.h#duck_on"
       },
       "value": [
         "off",
@@ -303,7 +303,7 @@
       "name": "COMP_RANGE_DB_RANGE",
       "since": "3.0.0",
       "source": {
-        "origin": "first declared in omx-dsp data/kernels/comp.json at c208f5f51395, shipped in omx-dsp 0.27.0; implemented at include/omxdsp/fx/omx_comp_instance.h#duck_range"
+        "origin": "first declared in omx-dsp data/kernels/comp.json at c208f5f51395, shipped in omx-dsp 0.27.0; implemented at include/omx-dsp/fx/comp_instance.h#duck_range"
       },
       "value": {
         "min": -40,
@@ -319,7 +319,7 @@
       "name": "COMP_RELEASE_MODES",
       "since": "3.0.0",
       "source": {
-        "origin": "first declared in omx-dsp data/kernels/comp.json at b5bfafee3609, shipped in omx-dsp 0.27.0; implemented at include/omxdsp/fx/omx_comp_instance.h#rel_mode"
+        "origin": "first declared in omx-dsp data/kernels/comp.json at b5bfafee3609, shipped in omx-dsp 0.27.0; implemented at include/omx-dsp/fx/comp_instance.h#rel_mode"
       },
       "value": [
         "fixed",
@@ -338,7 +338,7 @@
       "name": "KEY_TILT_PIVOT_HZ",
       "since": "3.0.0",
       "source": {
-        "origin": "first declared in omx-dsp data/kernels/comp.json at c208f5f51395, shipped in omx-dsp 0.27.0; implemented at include/omxdsp/fx/omx_comp_instance.h#OMX_COMP_INSTANCE_TILT_PIVOT_HZ"
+        "origin": "first declared in omx-dsp data/kernels/comp.json at c208f5f51395, shipped in omx-dsp 0.27.0; implemented at include/omx-dsp/fx/comp_instance.h#OMX_COMP_INSTANCE_TILT_PIVOT_HZ"
       },
       "value": 1000,
       "unit": "Hz",

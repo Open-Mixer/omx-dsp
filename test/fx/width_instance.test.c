@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 //
-// The width face's instance oracle (omx_width_instance.h over omx_width.h, FX-11) at each of the nine
+// The width face's instance oracle (width_instance.h over width.h, FX-11) at each of the nine
 // oracle rates (OMX_FX_ORACLE_RATES, 32 to 192 kHz):
 //   A  width 100 % with no pseudo-stereo and no bass mono is the input bit for bit, at any delay and
 //      corner; so are a fresh instance and a bypassed one;
@@ -21,7 +21,7 @@
 //      in Haas's ring does not come back after off, a bypass, a live word without pseudo-stereo, a
 //      shorter delay or the comb.
 #define OMX_CONTRACT_STORAGE 1
-#include <omxdsp/fx/omx_width_instance.h>
+#include <omx-dsp/fx/width_instance.h>
 
 #include "instance_oracle.h"
 

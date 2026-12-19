@@ -6,13 +6,13 @@
 # whose declared values were MOVED somewhere else, and go red where the code restates one (R-094; owner 2026-12-06:
 # every default is a declaration in our contracts, never a literal).
 #
-# <dir> is one include directory: <dir>/omxcontract/ (omx-contract's headers, omx_contract.h moved) and
-# <dir>/omxdsp/omxdsp_definitions.h (omx-dsp's own definitions, moved). Nothing here moves a value: the move is made
+# <dir> is one include directory: <dir>/ (omx-contract's headers, omx-contract/numbers.h moved) and
+# <dir>/omx-dsp/definitions.h (omx-dsp's own definitions, moved). Nothing here moves a value: the move is made
 # once, by the rule table that renders <dir>, and a nightly job runs this target twice, on an unmoved directory (the control) and on
 # the moved one. A red on the moved directory alone names a copy here.
 #
 # The tree is never edited: it is copied (without build/ and .git) into <BUILD>/perturb-contract/tree, the moved
-# omxdsp_definitions.h replaces the copy's include/omxdsp/omxdsp_definitions.h (the committed render the C reads
+# definitions.h replaces the copy's include/omx-dsp/definitions.h (the committed render the C reads
 # first, through -Iinclude), and the copy's make runs PERTURB_CONTRACT_TESTS with OMX_CONTRACT_INC=<dir> (so
 # tools/contract-include.sh hands <dir> to every compile). The tests are the C that reads declared values: the suite
 # (every primitive's arm at every declared rate), the negative and consumer arms, the kernels' oracles and the
@@ -25,7 +25,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 INC="${OMX_CONTRACT_INC:-}"
 [ -n "$INC" ] || { echo "perturb-contract: OMX_CONTRACT_INC is unset: name the include directory of a (moved) contract render" >&2; exit 2; }
-[ -f "$INC/omxcontract/omx_contract.h" ] || { echo "perturb-contract: OMX_CONTRACT_INC=$INC has no omxcontract/omx_contract.h" >&2; exit 2; }
+[ -f "$INC/omx-contract/numbers.h" ] || { echo "perturb-contract: OMX_CONTRACT_INC=$INC has no omx-contract/numbers.h" >&2; exit 2; }
 INC="$(cd "$INC" && pwd)"
 BUILD_DIR="${BUILD:-build}"
 case "$BUILD_DIR" in /*) ;; *) BUILD_DIR="$HERE/$BUILD_DIR" ;; esac
@@ -34,11 +34,11 @@ TREE="$OUT/tree"
 TESTS="${PERTURB_CONTRACT_TESTS:-suite negative consumer fx-oracles analysis-oracles}"
 rm -rf "$OUT" && mkdir -p "$TREE" || exit 1
 tar -C "$HERE" --exclude=./build --exclude=./.git -cf - . | tar -C "$TREE" -xf - || { echo "perturb-contract: the tree could not be copied" >&2; exit 1; }
-DEFS=include/omxdsp/omxdsp_definitions.h
-if [ -f "$INC/omxdsp/omxdsp_definitions.h" ]; then
-  cp "$INC/omxdsp/omxdsp_definitions.h" "$TREE/$DEFS" || exit 1
-  cmp -s "$HERE/$DEFS" "$TREE/$DEFS" && echo "perturb-contract: omxdsp_definitions.h: the render's equals the tree's" \
-    || echo "perturb-contract: omxdsp_definitions.h: the render's replaces the tree's ($(diff "$HERE/$DEFS" "$TREE/$DEFS" | grep -c '^>') lines moved)"
+DEFS=include/omx-dsp/definitions.h
+if [ -f "$INC/omx-dsp/definitions.h" ]; then
+  cp "$INC/omx-dsp/definitions.h" "$TREE/$DEFS" || exit 1
+  cmp -s "$HERE/$DEFS" "$TREE/$DEFS" && echo "perturb-contract: definitions.h: the render's equals the tree's" \
+    || echo "perturb-contract: definitions.h: the render's replaces the tree's ($(diff "$HERE/$DEFS" "$TREE/$DEFS" | grep -c '^>') lines moved)"
 fi
 echo "perturb-contract: OMX_CONTRACT_INC=$INC, tests: $TESTS"
 # shellcheck disable=SC2086
