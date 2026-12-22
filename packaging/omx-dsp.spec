@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 Name: omx-dsp
-Version: 0.36.2
+Version: 0.36.3
 Release: %{?omx_build}%{!?omx_build:1}%{?dist}
 License: GPL-3.0-or-later
 Summary: The audio toolbox of the OpenMixer console, as a real-time-safe C library
@@ -211,6 +211,11 @@ npm_config_engine_strict=true %make_install PREFIX=%{_prefix} LIBDIR=%{_libdir} 
 %{_datadir}/omx-dsp/catalogs/
 
 %changelog
+* Sat Dec 19 2026 Pau Aliagas <linuxnow@gmail.com> - 0.36.3-1
+- The debs declare that omx-dsp-wasm and omx-dsp-contract took their files
+  from libomxdsp-dev (Replaces and Breaks), so an older libomxdsp-dev is
+  replaced, not refused.
+
 * Fri Dec 18 2026 Pau Aliagas <linuxnow@gmail.com> - 0.36.2-1
 - The debs ship each file of usr/share/omx-dsp from one package: libomxdsp-
   dev no longer ships omx-dsp-wasm's and omx-dsp-contract's files.
