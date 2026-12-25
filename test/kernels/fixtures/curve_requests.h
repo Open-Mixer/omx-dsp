@@ -19,14 +19,14 @@
 /* A four-band parametric with both head filters, at 48 kHz: a bell from an octave width, a low shelf whose gain is
  * a linear factor, a high shelf in kHz from a band_type choice, a notch, a 24 dB/oct high-pass, a 12 dB/oct low-pass (each slope resolved to dB per octave). */
 static const struct omx_curve_term CURVE_GOLDEN_EQ_TERMS[] = {
-    CT(BAND_FREQ, 0, 1000.0, HZ, OMX_CURVE_SHAPES_BELL),
+    CT(BAND_FREQ, 0, 1000.0, HZ, OMX_CURVE_SHAPES_PEAKING),
     CT(BAND_GAIN, 0, 6.0, DB, CT_NS),
     CT(BAND_Q, 0, 1.0, OCT, CT_NS),
-    CT(BAND_TYPE, 1, 2.0, NONE, OMX_CURVE_SHAPES_LOWSHELF),
+    CT(BAND_TYPE, 1, 2.0, NONE, OMX_CURVE_SHAPES_LOW_SHELF),
     CT(BAND_FREQ, 1, 100.0, HZ, CT_NS),
     CT(BAND_GAIN, 1, 2.0, COEF, CT_NS),
     CT(BAND_Q, 1, 0.7071, NONE, CT_NS),
-    CT(BAND_TYPE, 2, 3.0, NONE, OMX_CURVE_SHAPES_HIGHSHELF),
+    CT(BAND_TYPE, 2, 3.0, NONE, OMX_CURVE_SHAPES_HIGH_SHELF),
     CT(BAND_FREQ, 2, 8.0, KHZ, CT_NS),
     CT(BAND_GAIN, 2, -4.0, DB, CT_NS),
     CT(BAND_Q, 2, 0.7071, COEF, CT_NS),
@@ -71,18 +71,18 @@ static const struct omx_curve_request CURVE_GOLDEN_GATE = {
  * 12 dB/oct high-pass; the user-only curve
  * asked for beside the marks. */
 static const struct omx_curve_term CURVE_GOLDEN_FBS_TERMS[] = {
-    CT(BAND_FREQ, 0, 120.0, HZ, OMX_CURVE_SHAPES_BELL),
+    CT(BAND_FREQ, 0, 120.0, HZ, OMX_CURVE_SHAPES_PEAKING),
     CT(BAND_GAIN, 0, 3.0, DB, CT_NS),
     CT(BAND_Q, 0, 0.8, NONE, CT_NS),
-    CT(BAND_FREQ, 1, 4000.0, HZ, OMX_CURVE_SHAPES_HIGHSHELF),
+    CT(BAND_FREQ, 1, 4000.0, HZ, OMX_CURVE_SHAPES_HIGH_SHELF),
     CT(BAND_GAIN, 1, 2.0, DB, CT_NS),
     CT(BAND_Q, 1, 0.7071, NONE, CT_NS),
     CTO(BAND_FREQ, 2, 2500.0, HZ, OMX_CURVE_SHAPES_NOTCH, FBS_FIXED),
     CTO(BAND_Q, 2, 30.0, NONE, CT_NS, FBS_FIXED),
-    CTO(BAND_FREQ, 3, 630.0, HZ, OMX_CURVE_SHAPES_BELL, FBS_LIVE),
+    CTO(BAND_FREQ, 3, 630.0, HZ, OMX_CURVE_SHAPES_PEAKING, FBS_LIVE),
     CTO(BAND_GAIN, 3, -9.0, DB, CT_NS, FBS_LIVE),
     CTO(BAND_Q, 3, 16.0, NONE, CT_NS, FBS_LIVE),
-    CTO(BAND_FREQ, 4, 1800.0, HZ, OMX_CURVE_SHAPES_BELL, HRP),
+    CTO(BAND_FREQ, 4, 1800.0, HZ, OMX_CURVE_SHAPES_PEAKING, HRP),
     CTO(BAND_GAIN, 4, -4.5, DB, CT_NS, HRP),
     CTO(BAND_Q, 4, 24.0, NONE, CT_NS, HRP),
     CT(HPF_FREQ, 0, 60.0, HZ, CT_NS),

@@ -14,9 +14,13 @@
  *               timeline bit for bit at the quantum 32, and at all six from 32 to 1024 at 48 kHz
  *   slots       a release frees its own slot and no other slot's words move (both shells); the HRP set carries
  *               a Q per band
+ *   bad-word    one sample that no sound can be (NaN, an infinity, FLT_MAX) while a band is in force: in `cut` the
+ *               audio, and in both modes every report to the end of the run, are those of a run with 0 there, bit
+ *               for bit; `report` hands the word on as it came (both shells)
  *
  * test/analysis/live-shells-sabotage.sh breaks each in a copy of the header and requires its arm to fail.
  */
+#include <float.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -292,7 +296,7 @@ static void hrp_slots_and_report(void) {
   check(report_free(set.report[0]), "slots", "omx-hrp frees slot 0 in the report", set.report[0].freq_hz);
   check(set.report[1].freq_hz == 990.0f && set.report[1].on == 1.0f &&
             set.report[1].depth_db == -(6.0f - OMX_HRP_GAIN_STEP_DB) && set.report[1].q == (float)OMX_HRP_BAND_Q &&
-            (int)set.report[1].origin == OMX_CURVE_ORIGINS_HRP && (int)set.report[1].shape == OMX_CURVE_SHAPES_BELL,
+            (int)set.report[1].origin == OMX_CURVE_ORIGINS_HRP && (int)set.report[1].shape == OMX_CURVE_SHAPES_PEAKING,
         "slots", "omx-hrp keeps slot 1's six words in slot 1", set.report[1].freq_hz);
   check(set.q[0] == (float)OMX_HRP_BAND_Q, "slots", "omx-hrp's set carries the band's Q", set.q[0]);
   check(omx_hrp_lv2_analysing(h) == 0, "report", "omx-hrp is not analysing before an adopt", 1);
@@ -324,12 +328,150 @@ static void hrp_slots_and_report(void) {
   free(h);
 }
 
+/* ---- a word that no sound can be ------------------------------------------------------------------------- */
+
+/* One corrector as the arm below drives it: one block and every pass that is due, and a report slot by value. */
+typedef struct {
+  const char *name;
+  void *(*make)(uint32_t rate, int report_mode);
+  void (*step)(void *shell, const float *in, float *out, uint32_t n);
+  OmxBandReport (*report)(const void *shell, uint32_t k);
+  uint32_t slots;
+  float (*input)(uint64_t i, uint32_t rate);
+  double word_s, again_s, end_s; /* when the word comes, when a band must be in force again, when the run ends */
+} Corrector;
+
+typedef struct {
+  OmxFbsLv2 s;
+  OmxFbsLv2Set set;
+} FbsRun;
+
+static void *fbs_make(uint32_t rate, int report_mode) {
+  FbsRun *r = calloc(1, sizeof(*r) + omx_fbs_lv2_block_bytes(rate) + 8u);
+  omx_fbs_lv2_init_block(&r->s, rate, (void *)(((uintptr_t)(r + 1) + 7u) & ~(uintptr_t)7u));
+  omx_fbs_lv2_set_mode(&r->s, (float)(report_mode ? OMX_FBS_LV2_REPORT : OMX_FBS_LV2_CUT));
+  return r;
+}
+
+static void fbs_step(void *shell, const float *in, float *out, uint32_t n) {
+  FbsRun *r = shell;
+  const OmxFbsLv2Ask ask = omx_fbs_lv2_ask_of(1.0f, 1.0f, 6.0f, 116.0f, 100.0f, 600.0f);
+  omx_fbs_lv2_run(&r->s, in, out, n);
+  while (omx_fbs_lv2_due(&r->s)) {
+    omx_fbs_lv2_answer(&r->s, &ask, &r->set);
+    omx_fbs_lv2_adopt(&r->s, &r->set);
+  }
+}
+
+static OmxBandReport fbs_report(const void *shell, uint32_t k) {
+  return omx_fbs_lv2_report(&((const FbsRun *)shell)->s, k);
+}
+static float two_rings(uint64_t i, uint32_t rate) { return signal_at(i, rate, 1); }
+
+typedef struct {
+  OmxHrpLv2 s;
+  OmxHrpLv2Set set;
+} HrpRun;
+
+static void *hrp_make(uint32_t rate, int report_mode) {
+  HrpRun *r = calloc(1, sizeof(*r) + omx_hrp_lv2_block_floats(rate) * sizeof(float));
+  omx_hrp_lv2_init_block(&r->s, rate, (float *)(void *)(r + 1));
+  omx_hrp_lv2_set_mode(&r->s, (float)(report_mode ? OMX_HRP_LV2_REPORT : OMX_HRP_LV2_CUT));
+  return r;
+}
+
+static void hrp_step(void *shell, const float *in, float *out, uint32_t n) {
+  HrpRun *r = shell;
+  const OmxHrpLv2Ask ask = omx_hrp_lv2_ask_of(0.0f, (float)OMX_HRP_FAMILY_STRINGS, 1.0f, (float)OMX_HRP_LV2_MAX_BANDS);
+  omx_hrp_lv2_run(&r->s, in, out, n);
+  while (omx_hrp_lv2_wants(&r->s, &ask)) {
+    omx_hrp_lv2_answer(&r->s, &ask, &r->set);
+    omx_hrp_lv2_adopt(&r->s, &r->set);
+  }
+}
+
+static OmxBandReport hrp_report(const void *shell, uint32_t k) {
+  return omx_hrp_lv2_report(&((const HrpRun *)shell)->s, k);
+}
+
+/* A held note of five harmonics; from 6 s its fourth rings 10 dB over what the model learned, one second in three. */
+static float ringing_note(uint64_t i, uint32_t rate) {
+  static const double harmonic[5] = {0.315, 0.14, 0.105, 0.07, 0.056};
+  const double t = (double)i / rate, into = t < 6.0 ? 1.0 : fmod(t - 6.0, 3.0);
+  const double ring = into >= 1.0 ? 0.0 : fmin(1.0, fmin(into, 1.0 - into) / 0.05);
+  double x = 0.0;
+  for (int k = 1; k <= 5; k++)
+    x += harmonic[k - 1] * (k == 4 ? 1.0 + ring * (pow(10.0, 10.0 / 20.0) - 1.0) : 1.0) *
+         sin(2.0 * M_PI * k * 216.796875 * t);
+  return (float)x;
+}
+
+static int band_in_force(const Corrector *c, const void *shell) {
+  int on = 0;
+  for (uint32_t k = 0; k < c->slots; k++) on |= c->report(shell, k).on == 1.0f;
+  return on;
+}
+
+/* Five shells in step over one input, but for one frame: the first hears 0 there, the others a word that no sound
+ * can be. */
+static void bad_word(const Corrector *c, int report_mode) {
+  static const float word[] = {0.0f, NAN, INFINITY, -INFINITY, FLT_MAX};
+  enum { SHELLS = sizeof(word) / sizeof(word[0]), Q = 256 };
+  const uint32_t rate = 48000u, at = (uint32_t)(c->word_s * rate) + 100u;
+  void *shell[SHELLS];
+  int as_zero[SHELLS], same_report[SHELLS], held = 0, again = 0;
+  float x[Q], in[Q], out[Q], zero_out[Q];
+  char what[96];
+  for (unsigned w = 0; w < SHELLS; w++) {
+    shell[w] = c->make(rate, report_mode);
+    as_zero[w] = same_report[w] = 1;
+  }
+  lcg_state = 12345u;
+  for (uint32_t b = 0; b < (uint32_t)(c->end_s * rate); b += Q) {
+    const int here = at >= b && at < b + Q;
+    for (uint32_t i = 0; i < Q; i++) x[i] = c->input(b + i, rate);
+    if (here) held = band_in_force(c, shell[0]);
+    for (unsigned w = 0; w < SHELLS; w++) {
+      memcpy(in, x, sizeof(in));
+      if (here) in[at - b] = word[w];
+      c->step(shell[w], in, out, Q);
+      if (w == 0) memcpy(zero_out, out, sizeof(out));
+      as_zero[w] &= memcmp(out, report_mode ? in : zero_out, sizeof(out)) == 0;
+      for (uint32_t k = 0; k < c->slots; k++) {
+        const OmxBandReport got = c->report(shell[w], k), want = c->report(shell[0], k);
+        same_report[w] &= memcmp(&got, &want, sizeof(got)) == 0;
+      }
+    }
+    if (b >= (uint32_t)(c->again_s * rate)) again |= band_in_force(c, shell[0]);
+  }
+  snprintf(what, sizeof(what), "%s has a band in force when the word comes, and again after it", c->name);
+  check(held && again, "bad-word", what, held);
+  for (unsigned w = 0; w < SHELLS; w++) {
+    snprintf(what, sizeof(what), "%s in %s, bit for bit", c->name,
+             report_mode ? "report hands the word on" : "cut takes it as 0");
+    check(as_zero[w], "bad-word", what, word[w]);
+    snprintf(what, sizeof(what), "%s in %s reports as with 0 there", c->name, report_mode ? "report" : "cut");
+    check(same_report[w], "bad-word", what, word[w]);
+    free(shell[w]);
+  }
+}
+
+static void bad_words(void) {
+  static const Corrector corrector[] = {
+      {"omx-fbs", fbs_make, fbs_step, fbs_report, OMX_FBS_LV2_SLOTS, two_rings, 2.6, 4.0, 5.0},
+      {"omx-hrp", hrp_make, hrp_step, hrp_report, OMX_HRP_LV2_MAX_BANDS, ringing_note, 6.3, 9.5, 10.0},
+  };
+  for (unsigned c = 0; c < sizeof(corrector) / sizeof(corrector[0]); c++)
+    for (int report_mode = 0; report_mode < 2; report_mode++) bad_word(&corrector[c], report_mode);
+}
+
 int main(void) {
   no_worker();
   mode_words();
   fade();
   fbs_slots();
   hrp_slots_and_report();
+  bad_words();
   printf("live_shells: %d checks, %d failures\n", checks, failures);
   return failures ? 1 : 0;
 }

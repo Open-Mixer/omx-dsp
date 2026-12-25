@@ -74,7 +74,7 @@ static struct set quiet(void) {
   memset(&s, 0, sizeof s);
   static const float centres[BANDS_DECLARED] = {80.0f, 250.0f, 800.0f, 2500.0f, 6000.0f, 12000.0f};
   for (int i = 0; i < NB; i++) {
-    s.b[i] = (struct band){0, OMX_DYNEQ_BAND_TYPES_BELL, centres[i], 0.0f, 1.0f, OMX_DYNEQ_DYN_MODES_OFF,
+    s.b[i] = (struct band){0, OMX_DYNEQ_BAND_TYPES_PEAKING, centres[i], 0.0f, 1.0f, OMX_DYNEQ_DYN_MODES_OFF,
                            -30.0f, 2.0f, -6.0f, 5.0f, 100.0f, 0};
   }
   s.mix = 100.0f;
@@ -202,7 +202,7 @@ static double complex_mag(const float c[5], double f, double sr, double *re_out,
 /** `B` designed here, independently of omx_band_dyn_design(): the bell's cookbook bandpass, or the
  * shelf half `½(1 ± A₁)` of the first-order allpass at the corner. */
 static void design_b(int type, double f, double q, double sr, float c[5]) {
-  if (type == OMX_DYNEQ_BAND_TYPES_BELL) {
+  if (type == OMX_DYNEQ_BAND_TYPES_PEAKING) {
     omx_eq_design_f(OMX_EQ_BANDPASS, f, q, 0.0, sr, c);
     return;
   }
@@ -285,7 +285,7 @@ static void arm_static(void) {
   };
   for (unsigned c = 0; c < sizeof CASE / sizeof CASE[0]; c++) {
     double want, ro, ro_want;
-    const double got = steady(OMX_DYNEQ_BAND_TYPES_BELL, 1000.0, 1000.0, CASE[c].gain, CASE[c].mode, -30.0f, 4.0f,
+    const double got = steady(OMX_DYNEQ_BAND_TYPES_PEAKING, 1000.0, 1000.0, CASE[c].gain, CASE[c].mode, -30.0f, 4.0f,
                               CASE[c].range, CASE[c].amp_db, &want, &ro, &ro_want);
     worst = fmax(worst, fabs(got - want));
     ok(fabs(got - want) <= 0.04, "bell at its centre: G + the band's offset (0.04 dB)", got, want);
@@ -348,9 +348,9 @@ static void arm_times(void) {
 static void arm_listen(void) {
   g_arm = "D";
   struct set s = quiet();
-  s.b[1] = (struct band){1, OMX_DYNEQ_BAND_TYPES_BELL, 300.0f, 5.0f, 1.5f, OMX_DYNEQ_DYN_MODES_DOWN, -40.0f, 4.0f, -12.0f, 2.0f, 80.0f, 1};
+  s.b[1] = (struct band){1, OMX_DYNEQ_BAND_TYPES_PEAKING, 300.0f, 5.0f, 1.5f, OMX_DYNEQ_DYN_MODES_DOWN, -40.0f, 4.0f, -12.0f, 2.0f, 80.0f, 1};
   s.b[3] = (struct band){1, OMX_DYNEQ_BAND_TYPES_HIGH_SHELF, 4000.0f, -3.0f, 0.7f, OMX_DYNEQ_DYN_MODES_OFF, -40.0f, 2.0f, -6.0f, 5.0f, 100.0f, 0};
-  s.b[4] = (struct band){1, OMX_DYNEQ_BAND_TYPES_BELL, 7000.0f, 0.0f, 3.0f, OMX_DYNEQ_DYN_MODES_UP, -50.0f, 2.0f, 6.0f, 5.0f, 100.0f, 0};
+  s.b[4] = (struct band){1, OMX_DYNEQ_BAND_TYPES_PEAKING, 7000.0f, 0.0f, 3.0f, OMX_DYNEQ_DYN_MODES_UP, -50.0f, 2.0f, 6.0f, 5.0f, 100.0f, 0};
   for (int two = 0; two < 2; two++) {
     s.b[4].listen = two;
     static OmxDyneqInstance d;
@@ -408,7 +408,7 @@ static int same_bytes_all(void) {
 static void arm_bypass_hostile(void) {
   g_arm = "E";
   struct set s = quiet();
-  s.b[2] = (struct band){1, OMX_DYNEQ_BAND_TYPES_BELL, 1000.0f, 6.0f, 2.0f, OMX_DYNEQ_DYN_MODES_DOWN, -40.0f, 4.0f, -12.0f, 2.0f, 80.0f, 0};
+  s.b[2] = (struct band){1, OMX_DYNEQ_BAND_TYPES_PEAKING, 1000.0f, 6.0f, 2.0f, OMX_DYNEQ_DYN_MODES_DOWN, -40.0f, 4.0f, -12.0f, 2.0f, 80.0f, 0};
   static OmxDyneqInstance d, snap;
   omx_dyneq_instance_init(&d, g_sr);
   apply(&d, 0, &s);
@@ -466,7 +466,7 @@ static void arm_bypass_hostile(void) {
 static void arm_mix(void) {
   g_arm = "F";
   struct set s = quiet();
-  s.b[2] = (struct band){1, OMX_DYNEQ_BAND_TYPES_BELL, 1000.0f, 6.0f, 2.0f, OMX_DYNEQ_DYN_MODES_DOWN, -40.0f, 4.0f, -12.0f, 2.0f, 80.0f, 0};
+  s.b[2] = (struct band){1, OMX_DYNEQ_BAND_TYPES_PEAKING, 1000.0f, 6.0f, 2.0f, OMX_DYNEQ_DYN_MODES_DOWN, -40.0f, 4.0f, -12.0f, 2.0f, 80.0f, 0};
   stimulus(in_l, in_r, N, 0x55aa55u, 1500u);
   static OmxDyneqInstance d, w;
   s.mix = 0.0f;

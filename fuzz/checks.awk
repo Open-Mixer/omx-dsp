@@ -21,7 +21,8 @@
 #
 # `not-a-property` for one line `not a property: <reason>`, and `NONE` for a check that has neither, or `BAD` when the
 # lines are not that form: what the ratchet refuses. With -v records=1 it prints instead one line per record, its
-# fields separated by tabs (or -v sep=<c>): <file> <abort line> <path> <line> <old> <new> <seed>.
+# fields separated by tabs (or -v sep=<c>): <file> <abort line> <path> <line> <old> <new> <seed>. With -v texts=1 it
+# prints one line per check, separated the same way: <file> <abort line> <its comment, less the records and markers>.
 BEGIN { FS = "|"; if (sep == "") sep = "\t" }
 {
 	ln = $1 + 0
@@ -128,12 +129,23 @@ function read_records(s, l,    a, k, t, nrec, pending, rest, path, line, old, ne
 	return nrec
 }
 
+# the text of the last comment over the check guarded from line s
+function check_text(s,    k, t, out) {
+	for (k = above(s); k < s; k++) {
+		t = clean(CM[k])
+		if (S[k] ~ /^[ \t]*\/\*/) out = ""
+		if (t !~ /^(mutant|input):/) out = out (out == "" || t == "" ? "" : " ") t
+	}
+	return out
+}
+
 END {
 	for (i = 1; i <= ns; i++) {
 		l = site[i]
 		s = (C[l] ~ /^abort\(\);/) ? stmt_start(l - 1) : stmt_start(l)
 		if (C[l] ~ /^abort\(\);/ && C[l - 1] ~ /;$/)
 			s = block_if(l, s)
+		if (texts) { printf "%s%s%d%s%s\n", file, sep, l, sep, check_text(s); continue }
 		r = read_records(s, l)
 		if (records) continue
 		st = r < 0 ? "BAD" : r > 0 ? "records=" r : NP ? "not-a-property" : "NONE"

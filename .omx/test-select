@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 # derived from the Makefile and .github/workflows/ci.yml by test-map-make.py (CI protocol rule 2): never edited by hand
-# inputs 5cb1db76e1ec7d234e18955d37035d6c99dc851458ca4e63cc29ebcd0b82a605 Makefile .github/workflows/ci.yml
+# inputs 9e3cf6ed1e6dbe1be8daa8b4ef226991654739de6cc0be6a05683679203898db Makefile .github/workflows/ci.yml
 shared Makefile .github/workflows/ci.yml .omx/test-select .omx/test-select.in
 shared *.pc.in packaging/** debian/** .github/** .forgejo/** .githooks/** include/** version-sites.txt
 none docs/** *.md LICENSE Doxyfile *.1

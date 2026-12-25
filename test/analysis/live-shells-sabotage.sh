@@ -3,10 +3,10 @@
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
 # live-shells-sabotage.sh <dir> — one sabotage per arm of test/analysis/live_shells.test.c: a SABOTAGED COPY of
-# fbs_lv2.h or hrp_lv2.h is placed ahead of the real one, the test is built against it, and it must fail
-# on the check that arm makes. Then the real-time arm: a copy of the tree whose run() calls the worker's pass, and
-# omx-dsp-rt-gate's self-run over it must read it red by its thread tags. The tree is never edited, and a sabotage
-# that matches nothing is a failure, not a skip.
+# fbs_lv2.h, hrp_lv2.h, live_shell.h or hrp_render.h is placed ahead of the real one, the test is built against
+# it, and it must fail on the check that arm makes. Then the real-time arm: a copy of the tree whose run() calls the
+# worker's pass, and omx-dsp-rt-gate's self-run over it must read it red by its thread tags. The tree is never
+# edited, and a sabotage that matches nothing is a failure, not a skip.
 #
 #   fbs-report-cascade  report still runs the cascade
 #   fbs-analysing       a shell that never had a worker says it is analysing
@@ -18,6 +18,10 @@
 #   hrp-compact         the report is written in the cascade's order, not by slot
 #   hrp-analysing       adopt never says the shell is analysing
 #   hrp-q               the set carries no Q
+#   word-cut            in cut a word that no sound can be reaches the cascade
+#   word-report         in report that word is made 0 instead of handed on
+#   word-take           fbs analyses that word as it came
+#   word-feed           hrp analyses that word as it came
 #   rt-fbs, rt-hrp      run() calls the worker's analysis
 #
 # CC, CFLAGS and CONTRACT_INC from the environment (make exports CONTRACT_INC).
@@ -63,6 +67,7 @@ sabotage() {
 
 F=fbs_lv2.h
 H=hrp_lv2.h
+L=live_shell.h
 . "$PKG/tools/arms.sh"
 arms_parallel sabotage
 sabotage fbs-report-cascade $F 'omx-fbs in report passes the audio bit-exact' 's/omx_live_out\(&s->live, s->mode == OMX_FBS_LV2_REPORT,/omx_live_out(\&s->live, 0,/'
@@ -75,6 +80,10 @@ sabotage hrp-report-cascade $H 'omx-hrp in report passes the audio bit-exact' 's
 sabotage hrp-compact $H "omx-hrp keeps slot 1's six words in slot 1" 's/out->report\[i\]\.([a-z_]+) =/out->report[b].\1 =/g'
 sabotage hrp-analysing $H 'omx-hrp reports analysing once a pass is adopted' 's/  s->analysing = 1;\n//'
 sabotage hrp-q $H "omx-hrp's set carries the band's Q" 's/out->q\[b\] = \(float\)OMX_HRP_BAND_Q;/out->q[b] = 0.0f;/'
+sabotage word-cut $L 'omx-fbs in cut takes it as 0, bit for bit' 's/  omx_sample_clean_block\(out, n\);\n(  omx_hrp_cascade_apply)/\1/'
+sabotage word-report $L 'omx-hrp in report hands the word on, bit for bit' 's/(  if \(report\) return;\n)(  omx_sample_clean_block\(out, n\);\n)/\2\1/'
+sabotage word-take $L 'omx-fbs in report reports as with 0 there' 's/  omx_sample_clean_block\(out, n\);\n(  atomic_store_explicit)/\1/'
+sabotage word-feed hrp_render.h 'omx-hrp in report reports as with 0 there' 's/    omx_sample_clean_block\(r->carry \+ r->fill, take\);\n//'
 
 # the real-time arm: run() reaching the worker's pass is read red by the thread tags (omx-dsp-rt-gate's self-run)
 rt() {

@@ -57,7 +57,7 @@ sabotage length fx/spring_instance.h 's|  const uint32_t d0 = (uint32_t)lrint((d
 pids+=($!)
 sabotage clear fx/spring_instance.h 's/  if (s->enabled \&\& (!was || moved)) {/  if (0 \&\& s->enabled \&\& (!was || moved)) {/' F &
 pids+=($!)
-sabotage bypass fx/spring_instance.h 's|  s->enabled = !bypass \&\& mx > 0.0f;|  s->enabled = !bypass;|' F &
+sabotage bypass fx/spring_instance.h 's|  s->enabled = !s->bypass \&\& mx > 0.0f;|  s->enabled = !s->bypass;|' F &
 pids+=($!)
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done

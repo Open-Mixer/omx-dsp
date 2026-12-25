@@ -212,12 +212,12 @@ static void arm_curve(void) {
   }
 
   /* Every code, each by the request that earns it. */
-  const struct omx_curve_term eq1[] = {CT(BAND_FREQ, 0, 1000.0, HZ, OMX_CURVE_SHAPES_BELL), CT(BAND_GAIN, 0, 3.0, DB, CT_NS),
+  const struct omx_curve_term eq1[] = {CT(BAND_FREQ, 0, 1000.0, HZ, OMX_CURVE_SHAPES_PEAKING), CT(BAND_GAIN, 0, 3.0, DB, CT_NS),
                                        CT(BAND_Q, 0, 1.0, NONE, CT_NS)};
   ok(curve_code_of(&CURVE_GOLDEN_EQ, eq1, 3u) == OMX_CURVE_OK, "a one-band EQ draws", 0, 0);
   {
     /* A band switched off is not drawn, nor a head filter switched off: the curve is the flat line. */
-    const struct omx_curve_term parked[] = {CT(BAND_FREQ, 0, 1000.0, HZ, OMX_CURVE_SHAPES_BELL), CT(BAND_GAIN, 0, 9.0, DB, CT_NS),
+    const struct omx_curve_term parked[] = {CT(BAND_FREQ, 0, 1000.0, HZ, OMX_CURVE_SHAPES_PEAKING), CT(BAND_GAIN, 0, 9.0, DB, CT_NS),
                                             CT(BAND_Q, 0, 1.0, NONE, CT_NS), CT(BAND_ON, 0, 0.0, NONE, CT_NS),
                                             CT(HPF_FREQ, 0, 200.0, HZ, CT_NS), CT(HPF_SLOPE, 0, 12.0, DB, CT_NS),
                                             CT(HPF_ON, 0, 0.0, NONE, CT_NS)};
@@ -265,7 +265,7 @@ static void arm_curve(void) {
     const struct omx_curve_term neg_hpf[] = {CT(HPF_FREQ, 0, -100.0, HZ, CT_NS), CT(HPF_SLOPE, 0, 12.0, DB, CT_NS)};
     const struct omx_curve_term zero_lpf[] = {CT(LPF_FREQ, 0, 0.0, KHZ, CT_NS), CT(LPF_SLOPE, 0, 24.0, DB, CT_NS),
                                               CT(LPF_ON, 0, 0.0, NONE, CT_NS)};
-    const struct omx_curve_term neg_band[] = {CT(BAND_FREQ, 0, -1000.0, HZ, OMX_CURVE_SHAPES_BELL), CT(BAND_GAIN, 0, 6.0, DB, CT_NS)};
+    const struct omx_curve_term neg_band[] = {CT(BAND_FREQ, 0, -1000.0, HZ, OMX_CURVE_SHAPES_PEAKING), CT(BAND_GAIN, 0, 6.0, DB, CT_NS)};
     const struct omx_curve_term tiny_hpf[] = {CT(HPF_FREQ, 0, 1e-3, HZ, CT_NS), CT(HPF_SLOPE, 0, 12.0, DB, CT_NS)};
     ok(curve_code_of(&CURVE_GOLDEN_EQ, neg_hpf, 2u) == OMX_CURVE_POINTS_RANGE, "an HPF at -100 Hz: points range", 0, 0);
     ok(curve_code_of(&CURVE_GOLDEN_EQ, zero_lpf, 3u) == OMX_CURVE_POINTS_RANGE, "an LPF at 0 kHz, off: points range", 0, 0);
@@ -278,15 +278,15 @@ static void arm_curve(void) {
   const struct omx_curve_term nofreq[] = {CT(BAND_GAIN, 0, 3.0, DB, CT_NS), CT(BAND_Q, 0, 1.0, NONE, CT_NS)};
   const struct omx_curve_term noshape[] = {CT(BAND_FREQ, 0, 1000.0, HZ, CT_NS), CT(BAND_GAIN, 0, 3.0, DB, CT_NS),
                                            CT(BAND_Q, 0, 1.0, NONE, CT_NS)};
-  const struct omx_curve_term noq[] = {CT(BAND_FREQ, 0, 1000.0, HZ, OMX_CURVE_SHAPES_BELL), CT(BAND_GAIN, 0, 3.0, DB, CT_NS)};
-  const struct omx_curve_term nogain[] = {CT(BAND_FREQ, 0, 1000.0, HZ, OMX_CURVE_SHAPES_LOWSHELF), CT(BAND_Q, 0, 1.0, NONE, CT_NS)};
+  const struct omx_curve_term noq[] = {CT(BAND_FREQ, 0, 1000.0, HZ, OMX_CURVE_SHAPES_PEAKING), CT(BAND_GAIN, 0, 3.0, DB, CT_NS)};
+  const struct omx_curve_term nogain[] = {CT(BAND_FREQ, 0, 1000.0, HZ, OMX_CURVE_SHAPES_LOW_SHELF), CT(BAND_Q, 0, 1.0, NONE, CT_NS)};
   const struct omx_curve_term nopassslope[] = {CT(LPF_FREQ, 0, 9000.0, HZ, CT_NS)};
   const struct omx_curve_term hpnogain[] = {CT(BAND_FREQ, 0, 100.0, HZ, OMX_CURVE_SHAPES_HIGHPASS), CT(BAND_Q, 0, 0.7, NONE, CT_NS)};
   ok(curve_code_of(&CURVE_GOLDEN_EQ, nofreq, 2u) == OMX_CURVE_TERM_MISSING, "a band with no band_freq: term missing", 0, 0);
   ok(curve_code_of(&CURVE_GOLDEN_EQ, noshape, 3u) == OMX_CURVE_TERM_MISSING, "a band with no shape: term missing", 0, 0);
   {
     /* no Q control: the declared default EQ_BAND_DEFAULTS q, clamped for the shape */
-    const struct omx_curve_term withq[] = {CT(BAND_FREQ, 0, 1000.0, HZ, OMX_CURVE_SHAPES_BELL), CT(BAND_GAIN, 0, 3.0, DB, CT_NS),
+    const struct omx_curve_term withq[] = {CT(BAND_FREQ, 0, 1000.0, HZ, OMX_CURVE_SHAPES_PEAKING), CT(BAND_GAIN, 0, 3.0, DB, CT_NS),
                                            CT(BAND_Q, 0, (double)OMX_EQ_BAND_DEFAULTS_Q, NONE, CT_NS)};
     double ya[OMX_CURVE_POINTS_MAX], yb[OMX_CURVE_POINTS_MAX];
     struct omx_curve_request ra = CURVE_GOLDEN_EQ, rb = CURVE_GOLDEN_EQ;
@@ -331,7 +331,7 @@ static void arm_curve(void) {
   ok(curve_code_of(&CURVE_GOLDEN_GATE, gate_half, 4u) == OMX_CURVE_TERM_MISSING, "half a knee range: term missing", 0, 0);
   ok(curve_code_of(&CURVE_GOLDEN_COMP, gate_norange, 2u) == OMX_CURVE_OK, "a compressor needs no range", 0, 0);
 
-  const struct omx_curve_term freq_db[] = {CT(BAND_FREQ, 0, 1000.0, DB, OMX_CURVE_SHAPES_BELL)};
+  const struct omx_curve_term freq_db[] = {CT(BAND_FREQ, 0, 1000.0, DB, OMX_CURVE_SHAPES_PEAKING)};
   const struct omx_curve_term thr_hz[] = {CT(THRESHOLD, 0, -20.0, HZ, CT_NS), CT(RATIO, 0, 4.0, RATIO, CT_NS)};
   const struct omx_curve_term makeup_coef[] = {CT(THRESHOLD, 0, -20.0, DB, CT_NS), CT(RATIO, 0, 4.0, RATIO, CT_NS),
                                                CT(MAKEUP, 0, 2.0, COEF, CT_NS)};
@@ -339,7 +339,7 @@ static void arm_curve(void) {
   ok(curve_code_of(&CURVE_GOLDEN_COMP, thr_hz, 2u) == OMX_CURVE_UNIT_REFUSED, "a threshold in Hz: unit refused", 0, 0);
   ok(curve_code_of(&CURVE_GOLDEN_COMP, makeup_coef, 3u) == OMX_CURVE_UNIT_REFUSED, "a make-up as a factor: unit refused", 0, 0);
 
-  const struct omx_curve_term nan_gain[] = {CT(BAND_FREQ, 0, 1000.0, HZ, OMX_CURVE_SHAPES_BELL), CT(BAND_GAIN, 0, NAN, DB, CT_NS),
+  const struct omx_curve_term nan_gain[] = {CT(BAND_FREQ, 0, 1000.0, HZ, OMX_CURVE_SHAPES_PEAKING), CT(BAND_GAIN, 0, NAN, DB, CT_NS),
                                             CT(BAND_Q, 0, 1.0, NONE, CT_NS)};
   const struct omx_curve_term inf_thr[] = {CT(THRESHOLD, 0, -INFINITY, DB, CT_NS), CT(RATIO, 0, 4.0, RATIO, CT_NS)};
   ok(curve_code_of(&CURVE_GOLDEN_EQ, nan_gain, 3u) == OMX_CURVE_VALUE_NOT_FINITE, "a NaN gain: not finite", 0, 0);
@@ -379,7 +379,7 @@ static void arm_curve(void) {
     ok(curve_run(&rq, x, y, &code) > 0u && code == OMX_CURVE_OK, "256 - 3 x 7 grid points fit seven sections", code, 0);
     rq.points++;
     ok(curve_run(&rq, x, y, &code) == 0u && code == OMX_CURVE_POINTS_RANGE, "one grid point more: points range", code, 0);
-    const struct omx_curve_term far[] = {CT(BAND_FREQ, OMX_CURVE_BANDS_MAX, 1000.0, HZ, OMX_CURVE_SHAPES_BELL)};
+    const struct omx_curve_term far[] = {CT(BAND_FREQ, OMX_CURVE_BANDS_MAX, 1000.0, HZ, OMX_CURVE_SHAPES_PEAKING)};
     ok(curve_code_of(&CURVE_GOLDEN_EQ, far, 1u) == OMX_CURVE_POINTS_RANGE, "a band index past what fits: points range", 0, 0);
   }
   {

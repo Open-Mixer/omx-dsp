@@ -13,7 +13,7 @@
 #   time-feedback  an echo's level feedback^k, not feedback^(k-1) (curve.h);
 #   pingpong-leg   the ping-pong's first echo on the right, not the left (curve.h);
 #   precision      the numbers of an answer written %.6g, not %.17g (curve_json.h);
-#   code-word      termMissing answered as kindUnknown (curve_json.h).
+#   code-word      termMissing answered as kindUnknown (curve_words.h).
 # With a wasm toolchain and ts/dist built, each sabotage is also built to WebAssembly and the --wasm door must go red.
 # The tree is never edited; a sed that matches nothing is a failure, not a skip.
 # Usage: CC=… CONTRACT_INC=… NODE=… curve-vectors-sabotage.sh <scratch-dir>
@@ -73,6 +73,6 @@ run head-slope curve.h 's|  out->slope_24 = slope == 24.0;|  out->slope_24 = 0;|
 run time-feedback curve.h 's|      const double lin = wet > 0.0 \&\& f >= 0.0 ? wet \* pow(f, (double)(k - 1u)) : 0.0;|      const double lin = wet > 0.0 \&\& f >= 0.0 ? wet * pow(f, (double)k) : 0.0;|'
 run pingpong-leg curve.h 's|!pingpong ? OMX_CURVE_LEGS_BOTH : (k \& 1u) ? OMX_CURVE_LEGS_LEFT : OMX_CURVE_LEGS_RIGHT|!pingpong ? OMX_CURVE_LEGS_BOTH : (k \& 1u) ? OMX_CURVE_LEGS_RIGHT : OMX_CURVE_LEGS_LEFT|'
 run precision curve_json.h 's|snprintf(tmp, sizeof tmp, "%.17g", v)|snprintf(tmp, sizeof tmp, "%.6g", v)|'
-run code-word curve_json.h 's|"ok",          "kindUnknown",   "termMissing",|"ok",          "kindUnknown",   "kindUnknown",|'
+run code-word curve_words.h 's|"ok", "kindUnknown", "termMissing",|"ok", "kindUnknown", "kindUnknown",|'
 arms_wait
 echo "curve-vectors-sabotage: all nine sabotages are caught"

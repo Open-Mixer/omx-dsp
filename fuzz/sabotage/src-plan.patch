@@ -1,5 +1,6 @@
 Breaks the check of fuzz/fuzz_src.c:107 (the plan interpolates by the input rate).
 Caught by the seed input "44100-48000" of fuzz_src.
+Its property: The plan is reduced, by the harness's own gcd.
 
 diff --git a/include/omx-dsp/src.h b/include/omx-dsp/src.h
 index 716fc53..a44de12 100644

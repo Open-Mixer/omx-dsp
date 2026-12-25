@@ -55,7 +55,7 @@ sabotage rel fx/upward_instance.h 's|  d->release_coeff = omx_pole_from_time_ms(
 pids+=($!)
 sabotage range fx/upward_instance.h 's|  d->gc.range_db = rg;|  d->gc.range_db = 2.0f * rg;|' B &
 pids+=($!)
-sabotage idle fx/upward_instance.h 's|  s->enabled = !bypass \&\& ra > 1.0f \&\& rg > 0.0f;|  s->enabled = !bypass \&\& rg > -1.0f;|' A &
+sabotage idle fx/upward_instance.h 's|  s->enabled = !s->bypass \&\& ra > 1.0f \&\& rg > 0.0f;|  s->enabled = !s->bypass \&\& rg > -1.0f;|' A &
 pids+=($!)
 sabotage readout fx/upward_instance.h 's|omx_lin_to_db(after / before) : 0.0f|0.5f * omx_lin_to_db(after / before) : 0.0f|' E &
 pids+=($!)

@@ -185,15 +185,14 @@ static inline double omx_tone_instance_magnitude(const OmxToneInstance *s, doubl
  * @param out_l The left output, `n` frames, may be `in_l`.
  * @param out_r The right output, `n` frames, may be `in_r`.
  * @param n The block length, frames; a null port or 0 touches nothing.
- * @pre `finite-in`: the input, copied through to the output legs, is finite.
- * @post `finite-out`: both output legs are finite.
+ * @pre none (any float word may come in: while the face is not bypassed, one that no sound can be counts as 0).
+ * @post `finite-out`: while the face is not bypassed, both output legs are finite.
  * @thread audio
  */
 static inline void omx_tone_instance_run(OmxToneInstance *s, const float *in_l, const float *in_r, float *out_l,
                                          float *out_r, uint32_t n) {
-  if (!omx_instance_copy_through(in_l, in_r, out_l, out_r, n)) return;
-  if (!s || !s->ready || !s->enabled || !(s->tilt_on || s->filter_on)) return;
-  OMX_PRE(omx_block_pair_finite(out_l, out_r, n), "finite-in");
+  if (!omx_instance_through_engaged(in_l, in_r, out_l, out_r, n, s && s->ready && s->enabled)) return;
+  if (!(s->tilt_on || s->filter_on)) return;
   float *legs[2] = {out_l, out_r};
   for (int c = 0; c < 2; c++) {
     float *x = legs[c];

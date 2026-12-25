@@ -139,7 +139,11 @@ OmxFbsThresholds omx_fbs_thresholds_default(void);
  *          `fft_size` (> 0), `bin_slot` (`nbins_cap` entries, the widest frame a push may carry),
  *          `slots` and `free_stack` (`n_slots` entries each, how many bins may be tracked at once).
  *          Every other field is reset.
- * @thread worker
+ * PRE: `tables-given`: `bin_slot`, `slots` and `free_stack` point at their entries (NULL only for a table of none).
+ * POST: `every-slot-free`: `n_free` is `n_slots`, and `frame` and `seq` are 0.
+ * @note One bounded pass over the three tables: no allocation, no lock, no system call. The caller holds the
+ *       detector alone (no push runs).
+ * @thread audio
  */
 void omx_fbs_init(OmxFbsDetector *d);
 

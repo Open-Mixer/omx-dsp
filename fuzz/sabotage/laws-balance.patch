@@ -1,5 +1,6 @@
 Breaks the check of fuzz/fuzz_laws.c:186 (the right leg boosts when the balance is to the right).
 Caught by the seed input "pan-fader" of fuzz_laws.
+Its property: The balance law never boosts: both legs in [0, 1], and one of them is 1.
 
 diff --git a/include/omx-dsp/balance_law.h b/include/omx-dsp/balance_law.h
 index 5c1ecc8..69ffece 100644

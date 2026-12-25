@@ -1,5 +1,6 @@
 Breaks the check of fuzz/fuzz_note_map.c:210 (the transpose goes the other way).
 Caught by the seed input "channel-1-up-an-octave" of fuzz_note_map.
+Its property: A note on makes one message, or two when its key was held, and the last sounds the transposed key.
 
 diff --git a/include/omx-dsp/note_map.h b/include/omx-dsp/note_map.h
 index 5c8850a..d268658 100644

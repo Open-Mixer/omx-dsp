@@ -10,11 +10,11 @@ float word at all), a rate, a table or a stream of MIDI messages. Each harness i
 `-DOMX_CONTRACTS`, so the library's own PRE and POST laws are read after every call as well:
 a broken law, like a sanitizer report, is a crash.
 
-None of this is part of `make test`.
+Of all this only the seeds are part of `make test` (`make fuzz-corpus-check`).
 
 | harness | what it feeds | the properties it holds the library to beyond "no crash" |
 |---|---|---|
-| `fuzz_fx` | every instance face under `include/omx-dsp/fx/` (31 of them): init at a rate, resolve with raw ports, run a block | no contract broken; an init takes exactly the rates its face owes (the grid, or above the face's floor); finite in gives finite out; an in-place run equals an out-of-place one; a refused rate leaves the face the identity |
+| `fuzz_fx` | every instance face under `include/omx-dsp/fx/`: init at a rate, resolve with raw ports, run a block | no contract broken; an init takes exactly the rates its face owes (the grid, or above the face's floor); a face that is on gives finite samples whatever it takes, and takes a word that no sound can be as 0; a bypassed one hands its block on, bit for bit (debleed after its cross-fade); an in-place run equals an out-of-place one; a refused rate leaves the face the identity |
 | `fuzz_laws` | the scalar laws every port goes through: clamps, dB and linear, pan, balance and fader laws, ramp, slew, wet/dry, the one-pole constructors | a clamp lands in its travel; constant-power pan; the balance law never boosts; a ramp follows its rule, sample by sample, and stays between its ends; a mix stays between its inputs; a pole is in [0, 1) |
 | `fuzz_eq` | a bank of up to 24 bands and the head filters, designed at a rate, then a block through the cascade and the bank's magnitude | every designed section finite and stable; at most as many sections as bands; section i has the gain at DC of the i-th band that is on, a bell its gain at its centre (and no more than 5 % past it with the centre at most an eighth of the rate) and a high shelf at least a quarter of it at Nyquist, and is parked exactly when that band is a peaking or shelf band at 0 dB; a bank with nothing live is the identity on each leg it runs, and 0 dB; finite out |
 | `fuzz_src` | a rate pair, the polyphase table, a take cut into blocks and flushed | the plan is taken exactly when it can be sized, and is the reduced ratio; each phase of the table sums to 1; a flushed take makes at least n·l/m outputs; a take is the same cut into blocks as whole, bit for bit; output bounded by the table's own gain; the identity plan returns the take |
@@ -33,6 +33,7 @@ its tables are compiled in. When one is added it gets a harness here.
     make fuzz-records             # every record met, each at its own check
     make fuzz-coverage            # the coverage witness and its floors
     make fuzz-corpus              # regenerate fuzz/corpus/ (fuzz/gen-corpus.c)
+    make fuzz-corpus-check        # every seed it writes is in the tree as it writes it (part of make test)
 
 `make fuzz` needs omx-contract like every other target (see `BUILDING.md`).
 
@@ -66,19 +67,26 @@ alone: the harness, built plain at -O0 with the contracts and no sanitizer and d
 record's own `abort()`, which each `abort()` names on stderr in that build. The count is the proof:
 
 ```
-make fuzz-records: all 115 records and 6 patches met, each by its own check on its own seed (106 checks)
+make fuzz-records: all 117 records and 6 patches met, each by its own check on its own seed (108 checks)
 ```
 
 ## The sabotage patches
 
 `fuzz/sabotage/<harness>-<property>.patch` is a bug in the code a harness drives, at least one for
 each harness, as `git diff` writes it. Above its `diff --git` line it names the check it breaks and
-the seed that shows it, the two lines OSS Verify reads:
+the seed that shows it, the two lines OSS Verify reads, and then the check's property, its comment
+in the harness:
 
 ```
 Breaks the check of fuzz/fuzz_laws.c:186 (the right leg boosts when the balance is to the right).
 Caught by the seed input "pan-fader" of fuzz_laws.
+Its property: The balance law never boosts: both legs in [0, 1], and one of them is 1.
 ```
+
+The line number moves whenever the harness gains or loses a line above the check; the property does
+not. `tools/fuzz-lines-check.sh` finds the check by its property and goes red on a stale number,
+here and in `docs/fuzz-checks.md`, in every `make checks`; `tools/fuzz-lines-check.sh --write` puts
+the numbers right.
 
 `make fuzz-sabotage` applies each, rebuilds the sanitizer harness and runs every seed of its corpus
 once, without fuzzing: the named seed must abort with the message of the check the header names (its
@@ -99,7 +107,7 @@ when coverage rises; lower one only with the change that removed the lines.
 Where a check needs an expected value the harness works it out itself: the gcd of a plan and the output counts of a take, the
 stability of a section, the gain at DC of a band and a section's gain at a bell's centre or at Nyquist, which bands are parked, the rates each instance face takes, the validity of a leg and
 the leg in force, the delay a line owes and the Lagrange weights at its fraction, the last delays of
-the integer pair and the delay in samples, the keys held, whether a sample is finite, none of them through the library's own function.
+the integer pair and the delay in samples, the keys held, whether a sample is finite, which words of a block are sound, none of them through the library's own function.
 
 ## The harnesses read their input as a grammar
 
@@ -122,5 +130,3 @@ the build directory.
   never reach the ledger of `fuzz_fx` and `fuzz_eq`: they include `fuzz.h` before the library, whose
   `fuzz_contract_note()` drops them. An instance face can record the first once per frame, and the
   ledger keeps 64 records, so they would push out every law after them.
-- A block of non-finite samples (the `fuzz_fx` hostile mode) breaks the PRE `finite-in` by the
-  caller's own act; the ledger is not read then and the sanitizers are the oracle.

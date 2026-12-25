@@ -214,15 +214,13 @@ static inline void omx_suboct_instance_resolve(OmxSuboctInstance *s, int bypass,
  * @param out_l The left output, `n` frames, may be `in_l`.
  * @param out_r The right output, `n` frames, may be `in_r`.
  * @param n The block length, frames; a null port or 0 touches nothing.
- * @pre `finite-in`: the input, copied through to the output legs, is finite.
- * @post `finite-out`: both output legs are finite.
+ * @pre none (any float word may come in: while the face is not bypassed, one that no sound can be counts as 0).
+ * @post `finite-out`: while the face is not bypassed, both output legs are finite.
  * @thread audio
  */
 static inline void omx_suboct_instance_run(OmxSuboctInstance *s, const float *in_l, const float *in_r, float *out_l,
                                            float *out_r, uint32_t n) {
-  if (!omx_instance_copy_through(in_l, in_r, out_l, out_r, n)) return;
-  if (!s || !s->ready || !s->enabled) return;
-  OMX_PRE(omx_block_pair_finite(out_l, out_r, n), "finite-in");
+  if (!omx_instance_through_engaged(in_l, in_r, out_l, out_r, n, s && s->ready && s->enabled)) return;
   const int wire = s->o1 == 0.0f && s->o2 == 0.0f && s->dr == 1.0f;
   for (uint32_t i = 0; i < n; i++, s->n++) {
     const float x = 0.5f * (out_l[i] + out_r[i]);

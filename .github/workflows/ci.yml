@@ -155,16 +155,18 @@ jobs:
           pkg-config --modversion omx-contract
           sh tools/contract-include.sh
 
+      # version-sites.txt is the ONE list of the sites (the header, the spec, the changelog, the twins): the same list
+      # ops devel-bump.py moves in a raise. Makefile's version is read from the header, so it must name the same one.
       - name: The version agrees everywhere it is written
         id: handback-version
+        # selected as the version suite, like the step below that carries its guard (test-map-make.py reads that one)
+        if: contains(format(' {0} ', env.OMX_TESTS), ' all ') || contains(format(' {0} ', env.OMX_TESTS), ' version ')
+        uses: Open-Mixer/.github/.github/actions/version-sites@openmixer-v1
+      - name: The Makefile's version is the sites' version
+        id: handback-version-make
         run: |
           case " $OMX_TESTS " in *" all "*|*" version "*) ;; *) echo "NOT SELECTED: version"; exit 0 ;; esac
-          set -euo pipefail
-          v=$(make -s version)
-          grep -q "^Version: $v\$" packaging/omx-dsp.spec
-          head -1 debian/changelog | grep -q "^omx-dsp ($v) "
-          # the test containers carry no node: the twins' version is read as text
-          grep -q "^  \"version\": \"$v\",\$" ts/package.json
+          [ "${{ steps.handback-version.outputs.version }}" = "$(make -s version)" ]
 
       - name: The release workflow builds arm on a dispatch unless told not to
         id: handback-release-arm-gate
@@ -440,6 +442,17 @@ jobs:
       - name: make meter-words-check
         run: make meter-words-check OMX_CONTRACT=/tmp/omx-contract
 
+      # no domain's word list is written again (omx-contract docs/restated-words.md): every
+      # words item of the house vocabulary, installed beside omx-contract (each *-contract package of the channel). The
+      # restatements left are this library's own declarations (data/) and their provenance (recipes/answers/), named on
+      # every run and only going down (--known); --sabotage plants a copy of an item in a scratch file, which must be seen
+      - name: restated-words over every words item, exactly --known
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$PWD"
+          dnf install -y --setopt=install_weak_deps=False --setopt=tsflags=nodocs omx-contract $(dnf repoquery -q --available --qf '%{name}\n' '*-contract' | sort -u)
+          omx-contract restated-words . --all --known 11 --sabotage --contract-dir /usr/share/omx-contract/contract.d
+
   # The libFuzzer harnesses of fuzz/ (clang, libFuzzer, ASan, UBSan, the library's contracts), each run for 60 s from
   # its seed corpus; red on any crash or broken contract, the crashing input uploaded. Then the checks prove
   # themselves: every sabotage patch found at the check it names, every record met by its own check on its own seed,
@@ -453,17 +466,17 @@ jobs:
       OMX_TESTS: ${{ inputs.tests || 'all' }}
     # a backstop: six harnesses of 60 s, their build, and the three proofs, which run seeds only, end well inside this
     timeout-minutes: 30
-    # a Debian container: the channel serves Debian, and the job installs omx-contract's header from it
+    # a Fedora 45 x86_64 container: devel builds and publishes the x86_64 rpms alone (owner 2026-12-21), and the job
+    # installs omx-contract's header from them
     container:
-      image: debian:trixie
+      image: fedora:45  # tool image: the fuzz build reads the devel x86_64 rpms; not a release cell
     defaults:
       run:
         shell: bash
     steps:
       - name: Install clang, libFuzzer's runtime and llvm-cov
         run: |
-          apt-get update -qq
-          apt-get -o Dpkg::Options::=--force-unsafe-io install -y --no-install-recommends make gawk git ca-certificates curl pkgconf clang libclang-rt-dev llvm
+          dnf install -y --setopt=tsflags=nodocs --setopt=install_weak_deps=False make gawk git-core ca-certificates curl pkgconf-pkg-config clang compiler-rt llvm dnf5-plugins
 
       - uses: actions/checkout@v4
 
@@ -477,7 +490,7 @@ jobs:
       - name: Install omx-contract from the channel
         run: |
           set -euo pipefail
-          apt-get -o Dpkg::Options::=--force-unsafe-io install -y --no-install-recommends libomx-contract-dev
+          dnf install -y --setopt=tsflags=nodocs --setopt=install_weak_deps=False omx-contract-devel
           pkg-config --modversion omx-contract
 
       - name: Build the harnesses (clang, libFuzzer, ASan, UBSan, contracts)

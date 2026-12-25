@@ -17,6 +17,8 @@
  *   - a forbidden symbol (forbidden.tbl: allocation, lock, blocking, I/O, logging) is red;
  *   - an external symbol is classified by classes.tbl (maths, bulk memory, word atomic, clock, FTZ
  *     register, wake) or it is red;
+ *   - a ruled function of ours written in assembler (abi_guard.S) is given as a unit too: it has no
+ *     call graph, so its disassembly is read, and it may make one call, through its argument;
  *   - an omx-dsp function tagged `@thread worker` or `@thread control` reached from an audio root
  *     is red;
  *   - an indirect call is classified from the field at its site: a declared role of a bound ABI, or a
@@ -24,6 +26,7 @@
  *     anything else is red;
  *   - the worker's result crosses by value (lv2.abi `result` and `result-out` rows).
  *
+ * A `ROOTS <type>.<field>[<role>]=<n>` line says how many functions each root row judged, zeros included.
  * A red reads `<code> <symbol> at <file>:<line>:<col> via <root>[<role>] -> ...`. Exit 1 red, 2 not
  * judged (a table refused at load, a unit that does not compile, no root, the positive control
  * blind), 0 only when every root was walked and nothing is red. The positive control runs first:
@@ -182,15 +185,24 @@ static int role_of(const char *s) {
 static const char *FORBIDDEN_CODES[] = {"RT-ALLOC", "RT-LOCK", "RT-BLOCK", "RT-IO", "RT-LOG", NULL};
 /* the classes a classification row may carry: nothing else, so no waiver, no known red, no
  * "cannot prove" */
-static const char *CLASSES[] = {"maths", "bulk-memory", "word-atomic", "clock", "ftz-register", "wake", "host-buffer", "thread-identity", "cpu-identity", NULL};
+static const char *CLASSES[] = {"maths", "bulk-memory", "word-atomic", "clock", "ftz-register", "wake", "host-buffer", "thread-identity", "cpu-identity", "context-save", NULL};
 /* host-buffer is the narrowest class: the symbols it may hold are named here, each by a ruling (classes.tbl). A row of
  * that class for any other symbol is refused at load, so no other host call enters it by a table edit alone. */
-static const char *HOST_BUFFER_RULED[] = {"jack_port_get_buffer", NULL};
+static const char *HOST_BUFFER_RULED[] = {"jack_port_get_buffer", "pw_filter_get_dsp_buffer", "pw_filter_dequeue_buffer",
+                                          "pw_filter_queue_buffer", "pw_stream_dequeue_buffer", "pw_stream_queue_buffer", NULL};
 /* thread-identity is a narrow class: the symbols it may hold are named here, each by a ruling (classes.tbl). A row of
  * that class for any other symbol is refused at load, so no other pthread call enters it by a table edit alone. */
 static const char *THREAD_IDENTITY_RULED[] = {"pthread_self", "pthread_equal", "pthread_gettid_np", NULL};
 /* cpu-identity, as narrow: the one symbol a ruling named */
 static const char *CPU_IDENTITY_RULED[] = {"sched_getcpu", NULL};
+/* context-save, as narrow: the symbol sigsetjmp compiles to, and at each call only with the mask argument written 0 */
+static const char *CONTEXT_SAVE_RULED[] = {"__sigsetjmp", NULL};
+/* the functions of ours written in assembler, each with its source file's name: the compiler writes no call graph for
+ * them, so load_asm reads the body from its disassembly. A closed set: another one enters by a ruling. */
+static const struct { const char *sym, *src; } ASM_RULED[] = {
+    {"omx_abi_call6", "abi_guard.S"},      {"omx_abi_call6d", "abi_guard.S"},      {"omx_abi_call6f", "abi_guard.S"},
+    {"omx_lv2_abi_call6", "abi_guard.S"},  {"omx_lv2_abi_call6d", "abi_guard.S"},  {"omx_lv2_abi_call6f", "abi_guard.S"},
+    {NULL, NULL}};
 
 static int in_set(const char *s, const char **set) {
   for (int i = 0; set[i]; i++)
@@ -315,9 +327,9 @@ static void load_classes(const char *path) {
     if (k < 3 || !rest) { refuse(where, "a classification row is `<symbol> <class> <arm>:<case> <reason>`: no reason or no arm"); continue; }
     const char *shape = waiver_shape(w[0]);
     if (shape) { refuse(where, "`%s` names %s, a row names a symbol: a waiver is refused", w[0], shape); continue; }
-    if (!in_set(w[1], CLASSES)) { refuse(where, "`%s` is not a class (maths bulk-memory word-atomic clock ftz-register wake host-buffer thread-identity cpu-identity)", w[1]); continue; }
+    if (!in_set(w[1], CLASSES)) { refuse(where, "`%s` is not a class (maths bulk-memory word-atomic clock ftz-register wake host-buffer thread-identity cpu-identity context-save)", w[1]); continue; }
     if (!strcmp(w[1], "host-buffer") && !in_set(w[0], HOST_BUFFER_RULED)) {
-      refuse(where, "`%s` is no ruled host-buffer symbol (jack_port_get_buffer): another host call enters the class only by a ruling", w[0]);
+      refuse(where, "`%s` is no ruled host-buffer symbol (jack_port_get_buffer, or PipeWire's pw_filter_get_dsp_buffer, pw_filter_ and pw_stream_ dequeue_buffer and queue_buffer): another host call enters the class only by a ruling", w[0]);
       continue;
     }
     if (!strcmp(w[1], "thread-identity") && !in_set(w[0], THREAD_IDENTITY_RULED)) {
@@ -326,6 +338,10 @@ static void load_classes(const char *path) {
     }
     if (!strcmp(w[1], "cpu-identity") && !in_set(w[0], CPU_IDENTITY_RULED)) {
       refuse(where, "`%s` is no ruled cpu-identity symbol (sched_getcpu): another call enters the class only by a ruling", w[0]);
+      continue;
+    }
+    if (!strcmp(w[1], "context-save") && !in_set(w[0], CONTEXT_SAVE_RULED)) {
+      refuse(where, "`%s` is no ruled context-save symbol (__sigsetjmp): another call enters the class only by a ruling", w[0]);
       continue;
     }
     if (!arm_shape(w[2])) { refuse(where, "`%s` names no arm that measured it (`<arm>:<case>`)", w[2]); continue; }
@@ -670,6 +686,21 @@ static int declarator(struct unit *u, int a, int b, int *ptr, int *fnptr, int *a
 struct tyref { char *tag; char *tdef; int scalar; };
 static struct map ANON_AT; /* "unit-token index" -> anonymous struct's synthetic tag index, per unit */
 
+/* The key is built whole, whatever the unit's path is: two structs of a unit under one cut key would share an
+ * entry, and a typedef of one would read the other's fields (a worker interface with no root). */
+static char *anon_key(const struct unit *u, int open) { return xasprintf("%s#%d", u->src, open); }
+static int anon_at(const struct unit *u, int open) {
+  char *key = anon_key(u, open);
+  int k = map_get(&ANON_AT, key);
+  free(key);
+  return k;
+}
+static void anon_put(const struct unit *u, int open, int sd) {
+  char *key = anon_key(u, open);
+  map_put(&ANON_AT, key, sd);
+  free(key);
+}
+
 static struct tyref type_of(struct unit *u, int a, int b) {
   struct tyref r = {0};
   for (int i = a; i < b; i++) {
@@ -684,9 +715,7 @@ static struct tyref type_of(struct unit *u, int a, int b) {
         i++;
         if (i + 1 < b && is_p(&u->t[i + 1], '{')) i = match(u, i + 1);
       } else if (is_p(&u->t[i + 1], '{')) {
-        char key[64];
-        snprintf(key, sizeof key, "%s#%d", u->src, i + 1);
-        int k = map_get(&ANON_AT, key);
+        int k = anon_at(u, i + 1);
         if (k >= 0) r.tag = xstrdup(u->sd[k].tag);
         i = match(u, i + 1);
       }
@@ -700,9 +729,9 @@ static struct tyref type_of(struct unit *u, int a, int b) {
     }
     if (tin(t, SCALAR_WORDS)) { r.scalar = 1; continue; }
     if (t->kind == TK_ID && !tin(t, QUAL_WORDS)) {
-      char name[256];
-      snprintf(name, sizeof name, "%.*s", t->len, t->s);
-      if (tdef_of(u, name)) r.tdef = xstrdup(name);
+      char *name = tstr(t);
+      if (tdef_of(u, name)) r.tdef = name;
+      else free(name);
     }
   }
   return r;
@@ -738,17 +767,13 @@ static void pass_structs(struct unit *u) {
         if (nm >= 0 && !ptr) tag = tstr(&u->t[nm]);
       }
       if (!tag) tag = xasprintf("<anonymous %s#%d>", u->src, ++u->anon);
-      char key[64];
-      snprintf(key, sizeof key, "%s#%d", u->src, open);
-      map_put(&ANON_AT, key, -1);
+      anon_put(u, open, -1);
     } else {
       continue;
     }
     struct sdef *s = sdef_of(u, tag, 1);
     if (open >= 0 && !s->known) {
-      char key[64];
-      snprintf(key, sizeof key, "%s#%d", u->src, open);
-      map_put(&ANON_AT, key, (int)(s - u->sd));
+      anon_put(u, open, (int)(s - u->sd));
       parse_struct_body(u, open, s);
     }
   }
@@ -832,12 +857,12 @@ static void params_of(struct unit *u, int po, struct fdef *f) {
     char *name = NULL;
     if (nm >= 0) {
       /* a lone type (`void`, `int`, a typedef) names no parameter */
-      char buf[256];
-      snprintf(buf, sizeof buf, "%.*s", u->t[nm].len, u->t[nm].s);
+      char *id = tstr(&u->t[nm]);
       int only = 1;
       for (int k = a; k < j; k++)
         if (k != nm && u->t[k].kind == TK_ID && !tin(&u->t[k], QUAL_WORDS)) only = 0;
-      if (!(only && (tin(&u->t[nm], SCALAR_WORDS) || tdef_of(u, buf)))) name = xstrdup(buf);
+      if (!(only && (tin(&u->t[nm], SCALAR_WORDS) || tdef_of(u, id)))) name = id;
+      else free(id);
     }
     if (!(j == pc && j == a)) {
       f->params = xrealloc(f->params, (size_t)(f->nparams + 1) * sizeof *f->params);
@@ -1100,7 +1125,9 @@ static void parse_unit(struct unit *u) {
 
 /* ---- the call graphs -------------------------------------------------------------------------- */
 
-struct edge { int to; char *site; };
+/* text: the call as the source spells it, on the edges whose judgement needs it (TEXT_CALLS). Read from the source for a
+ * unit of this run; a shipped graph carries it on the edge, as its sources are not here. */
+struct edge { int to; char *site, *text; };
 struct node {
   char *title, *name, *loc;
   int defined;
@@ -1110,6 +1137,9 @@ struct node {
 static struct node *N; static int NN, CN;
 static struct map NODE_MAP;
 static int INDIRECT = -1;
+
+static const char *TEXT_CALLS[] = {"syscall", "__sigsetjmp", NULL};
+static char *site_call(const char *site);
 
 static int node_of(const char *title) {
   int i = map_get(&NODE_MAP, title);
@@ -1175,7 +1205,9 @@ static int load_graph(const char *path, int unit) {
       if (!s || !t) continue;
       int a = node_of(s), b = node_of(t);
       if (!strcmp(t, "__indirect_call")) INDIRECT = b;
-      PUSH(N[a].e, N[a].ne, N[a].ce, ((struct edge){b, l ? l : xstrdup("?")}));
+      char *text = NULL;
+      if (l && in_set(N[b].name, TEXT_CALLS)) text = unit < 0 ? ci_field(p, "text:") : site_call(l);
+      PUSH(N[a].e, N[a].ne, N[a].ce, ((struct edge){b, l ? l : xstrdup("?"), text}));
     }
   }
   return nodes;
@@ -1413,6 +1445,20 @@ static void derive_roots(void) {
   }
 }
 
+/* one line per row whose functions this run judges, a zero included: a consumer that stores a worker interface
+ * and reads `work[worker]=0` has lost a root, which the total alone does not show */
+static void print_root_counts(void) {
+  for (int k = 0; k < NABI; k++) {
+    const struct abirow *row = &ABI[k];
+    int handed = row->kind == AB_HANDED && bound_side(row) == 1, n = 0;
+    if (!handed && !row_is_root(row)) continue;
+    for (int r = 0; r < NROOTS; r++) n += ROOTS[r].row == row;
+    char *arg = handed ? xasprintf("(%d)", row->a) : xstrdup("");
+    printf("ROOTS %s.%s%s[%s]=%d\n", row->type, row->field, arg, ROLE_NAMES[row->role], n);
+    free(arg);
+  }
+}
+
 /* ---- reds ------------------------------------------------------------------------------------- */
 
 static struct map RED_SEEN;
@@ -1614,58 +1660,82 @@ static int callable_role(const char *field) {
 
 static void visit(int n);
 
-/* a futex wake through syscall, its operation spelled at the call: `syscall(SYS_futex, <word>,
- * FUTEX_WAKE[_PRIVATE], ...)`, the first and third arguments read from the site's text (up to four
- * lines from the column). The class `wake`, as sem_post is: it never waits. Any other operation,
- * FUTEX_WAKE_OP among them, an operation held in a variable or one the text does not show reads
- * red, as syscall is forbidden (forbidden.tbl). */
-static int syscall_is_futex_wake(const char *site) {
-  char *file;
-  int line, col;
-  if (!site_split(site, &file, &line, &col)) return 0;
-  struct srcfile *f = source(file);
-  free(file);
-  if (line < 1 || line > f->n || (size_t)col - 1 > strlen(f->lines[line - 1])) return 0;
-  char text[1024];
-  size_t have = 0;
-  for (int l = line; l <= f->n && l < line + 4; l++) {
-    const char *s = f->lines[l - 1] + (l == line ? col - 1 : 0);
-    for (; *s && have + 2 < sizeof text; s++) text[have++] = *s;
-    text[have++] = ' ';
-  }
-  text[have] = 0;
-  const char *p = text;
-  if (strncmp(p, "syscall", 7) || isalnum((unsigned char)p[7]) || p[7] == '_') return 0;
-  p += 7;
+/* a call to `fn` as the source spells it, `text` starting at its name: its arguments, each a slice of the text, trimmed.
+ * The first `max` are kept and all are counted. -1 when the text does not start with that call or does not close it. */
+struct arg { const char *s; size_t n; };
+static int call_args(const char *text, const char *fn, struct arg *arg, int max) {
+  size_t l = strlen(fn);
+  if (!text || strncmp(text, fn, l)) return -1;
+  const char *p = text + l;
   while (*p == ' ' || *p == '\t') p++;
-  if (*p++ != '(') return 0;
-  /* the top-level arguments, each trimmed */
-  char arg[3][64];
+  if (*p++ != '(') return -1;
   int na = 0, depth = 0;
-  size_t an = 0;
-  for (; *p && na < 3; p++) {
+  for (const char *from = p; *p; p++) {
     if (depth == 0 && (*p == ',' || *p == ')')) {
-      while (an && arg[na][an - 1] == ' ') an--;
-      arg[na][an] = 0;
+      const char *e = p;
+      while (from < e && (*from == ' ' || *from == '\t')) from++;
+      while (e > from && (e[-1] == ' ' || e[-1] == '\t')) e--;
+      if (na < max) arg[na] = (struct arg){from, (size_t)(e - from)};
       na++;
-      an = 0;
-      if (*p == ')') break;
+      from = p + 1;
+      if (*p == ')') return na;
       continue;
     }
     if (*p == '(' || *p == '[') depth++;
     else if (*p == ')' || *p == ']') depth--;
-    if (na < 3 && (an || (*p != ' ' && *p != '\t')) && an + 1 < sizeof arg[0]) arg[na][an++] = *p == '\t' ? ' ' : *p;
   }
-  if (na < 3) return 0;
-  if (strcmp(arg[0], "SYS_futex") && strcmp(arg[0], "__NR_futex")) return 0;
-  return !strcmp(arg[2], "FUTEX_WAKE") || !strcmp(arg[2], "FUTEX_WAKE_PRIVATE");
+  return -1;
+}
+static int arg_is(struct arg a, const char *w) { return a.n == strlen(w) && !memcmp(a.s, w, a.n); }
+
+/* a futex wake through syscall, its operation spelled at the call: `syscall(SYS_futex, <word>,
+ * FUTEX_WAKE[_PRIVATE], ...)`, the first and third arguments read from the call's text. The class `wake`, as sem_post
+ * is: it never waits. Any other operation, FUTEX_WAKE_OP among them, an operation held in a variable or one the text
+ * does not show reads red, as syscall is forbidden (forbidden.tbl). */
+static int is_futex_wake(const char *text) {
+  struct arg a[3];
+  return call_args(text, "syscall", a, 3) >= 3 && (arg_is(a[0], "SYS_futex") || arg_is(a[0], "__NR_futex")) &&
+         (arg_is(a[2], "FUTEX_WAKE") || arg_is(a[2], "FUTEX_WAKE_PRIVATE"));
 }
 
-static void call_to(int tgt_raw, const char *site) {
+/* sigsetjmp that saves no signal mask: two arguments, the second the digit 0 and nothing beside it. Any other mask makes
+ * a system call; one held in a name, a macro's sigsetjmp, or a call with a comment in it (whose text could show a mask
+ * the compiler never sees) is not known to be 0. */
+static int saves_no_mask(const char *text) {
+  struct arg a[2];
+  int n = call_args(text, "sigsetjmp", a, 2);
+  if (n < 0) n = call_args(text, "__sigsetjmp", a, 2);
+  return n == 2 && arg_is(a[1], "0") && !strstr(text, "//") && !strstr(text, "/*") && !strchr(text, '#');
+}
+
+/* the call at a site as the source spells it, from its column to the end of its argument list, up to four lines and as
+ * long as it is: a path, a cast or a comment before an argument never cuts it off. NULL when it cannot be read there. */
+static char *site_call(const char *site) {
+  char *file;
+  int line, col;
+  if (!site_split(site, &file, &line, &col)) return NULL;
+  struct srcfile *f = source(file);
+  free(file);
+  if (line < 1 || line > f->n || (size_t)col - 1 > strlen(f->lines[line - 1])) return NULL;
+  char *text = xstrdup("");
+  for (int l = line; l <= f->n && l < line + 4; l++) {
+    char *t = xasprintf("%s%s ", text, f->lines[l - 1] + (l == line ? col - 1 : 0));
+    free(text);
+    text = t;
+  }
+  int depth = 0;
+  for (char *p = text; *p; p++) {
+    if (*p == '(') depth++;
+    else if (*p == ')' && --depth <= 0) { p[1] = 0; break; }
+  }
+  return text;
+}
+
+static void call_to(int tgt_raw, const char *site, const char *text) {
   const struct root *r = CUR_ROOT;
   int tgt = resolve(tgt_raw);
   const char *name = N[tgt].name;
-  if (!strcmp(name, "syscall") && syscall_is_futex_wake(site)) return;   /* the class wake */
+  if (!strcmp(name, "syscall") && is_futex_wake(text)) return;   /* the class wake */
   int fi = map_get(&FORB_MAP, name);
   if (fi >= 0) {
     red(FORB[fi].code, name, site, r);
@@ -1680,7 +1750,8 @@ static void call_to(int tgt_raw, const char *site) {
     visit(tgt);
     return;
   }
-  if (map_get(&CLS_MAP, name) >= 0) return;
+  int ci = map_get(&CLS_MAP, name);
+  if (ci >= 0 && (strcmp(CLS[ci].cls, "context-save") || saves_no_mask(text))) return;
   red("RT-EXTERNAL", name, site, r);
 }
 
@@ -1723,7 +1794,7 @@ static void indirect(int from, const char *site) {
       int n = node_for_fn(ui, st->fn);
       if (n < 0) continue;
       targets++;
-      call_to(n, site);
+      call_to(n, site, NULL);
     }
   if (!targets) red("RT-INDIRECT", text, site, r);
 }
@@ -1736,7 +1807,7 @@ static void visit(int n) {
   for (int i = 0; i < N[n].ne; i++) {
     struct edge *e = &N[n].e[i];
     if (e->to == INDIRECT) indirect(n, e->site);
-    else call_to(e->to, e->site);
+    else call_to(e->to, e->site, e->text);
   }
   NPATH--;
 }
@@ -1827,10 +1898,248 @@ static char **cc_argv(char **cc, int ncc, const char *unit, const char *out, int
   return a;
 }
 
+/* ---- the functions of ours in assembler ------------------------------------------------------- */
+
+/* stdout of a command, NULL when it fails */
+static char *output_of(char **argv, const char *work) {
+  char *out = xasprintf("%s/objdump.out", work);
+  pid_t pid = fork();
+  if (pid < 0) die_nj("fork: %s", strerror(errno));
+  if (pid == 0) {
+    if (!freopen(out, "w", stdout)) _exit(127);
+    execvp(argv[0], argv);
+    _exit(127);
+  }
+  int st;
+  while (waitpid(pid, &st, 0) < 0)
+    if (errno != EINTR) die_nj("waitpid: %s", strerror(errno));
+  char *t = WIFEXITED(st) && WEXITSTATUS(st) == 0 ? slurp(out, NULL) : NULL;
+  unlink(out);
+  free(out);
+  return t;
+}
+
+/* one architecture's reading: the register the second argument (the function to call) arrives in, and every
+ * instruction the body may be made of besides its one call. No other call, no system call, no exchange, no string
+ * instruction, no jump back: what is not listed is refused by its name. */
+struct isa {
+  const char *format, *fn_reg, *call;
+  const char *plain[40], *jumps[8];
+};
+static const struct isa ISAS[] = {
+    {"elf64-x86-64", "si", "call",
+     {"push", "pop", "pushf", "mov", "movzbl", "movzwl", "lea", "xor", "or", "and", "add", "sub", "shl", "shr", "cmp", "cmpw",
+      "test", "sete", "setne", "inc", "incq", "orl", "stmxcsr", "ldmxcsr", "fnstcw", "fldcw", "cld", "nop", "nopw", "nopl",
+      "endbr64", "ret", NULL},
+     {"je", "jne", NULL}},
+    {"elf64-littleaarch64", "x1", "blr",
+     {"stp", "ldp", "str", "ldr", "mov", "fmov", "mrs", "msr", "cmp", "cset", "orr", "and", "add", "sub", "nop", "bti", "ret", NULL},
+     {"cbz", "cbnz", "tbz", "tbnz", "b.eq", "b.ne", NULL}},
+};
+
+/* the machine register an operand names, whatever its width: %eax, %ax, %al and %rax are "ax", w9 is x9; NULL when the
+ * operand is no register */
+static char *reg_of(const struct isa *isa, const char *op, size_t n) {
+  while (n && isspace((unsigned char)*op)) op++, n--;
+  while (n && isspace((unsigned char)op[n - 1])) n--;
+  if (isa->fn_reg[0] == 'x') {
+    if (n < 2 || (op[0] != 'x' && op[0] != 'w') || !isdigit((unsigned char)op[1])) return NULL;
+    char *r = xstrndup(op, n);
+    r[0] = 'x';
+    return r;
+  }
+  if (n < 3 || op[0] != '%') return NULL;
+  op++, n--;
+  char *r;
+  if (op[0] == 'r' && isdigit((unsigned char)op[1])) { /* r10, r10d, r10w, r10b */
+    r = xstrndup(op, n);
+    size_t l = strlen(r);
+    if (strchr("dwb", r[l - 1])) r[l - 1] = 0;
+    return r;
+  }
+  if (n == 3 && (op[0] == 'r' || op[0] == 'e')) op++, n--; /* rax, eax: ax */
+  r = xstrndup(op, n);
+  if (n == 3 && r[2] == 'l') r[2] = 0;                                        /* sil: si */
+  if (n == 2 && (r[1] == 'l' || r[1] == 'h') && strchr("abcd", r[0])) r[1] = 'x'; /* al, ah: ax */
+  return r;
+}
+
+/* the body's rule, over its disassembly: one straight line from the entry to the only call, that call through a register
+ * holding the second argument, then forward jumps inside the body and nothing else, ending in ret */
+static const char *asm_body_bad(const struct isa *isa, char **ins, const unsigned long *addr, int n) {
+  int calls = 0, jumps = 0, x86 = isa->fn_reg[0] != 'x';
+  char *held[8] = {xstrdup(isa->fn_reg)};
+  int nh = 1;
+  for (int i = 0; i < n; i++) {
+    char *m = ins[i];
+    size_t ml = strcspn(m, " \t");
+    char *mn = xstrndup(m, ml);
+    char *ops = m + ml;
+    while (*ops == ' ' || *ops == '\t') ops++;
+    char *c = strstr(ops, "//"); /* objdump's own note */
+    if (c) *c = 0;
+    if (x86 && (!strcmp(mn, "callq") || !strcmp(mn, "retq") || !strcmp(mn, "pushq") || !strcmp(mn, "popq") || !strcmp(mn, "pushfq")))
+      mn[strlen(mn) - 1] = 0; /* binutils before 2.37 */
+    if (!strcmp(mn, isa->call) || (!x86 && !strcmp(mn, "bl"))) {
+      if (calls++) return xasprintf("a second call: %s", m);
+      if (jumps) return xasprintf("a jump before the call: which function it calls is not known");
+      if (x86 ? *ops++ != '*' : !strcmp(mn, "bl")) return xasprintf("a call to a named function: %s", m);
+      char *r = reg_of(isa, ops, strlen(ops));
+      int is_fn = 0;
+      for (int k = 0; r && k < nh; k++) is_fn |= !strcmp(held[k], r);
+      if (!is_fn) return xasprintf("a call that is not through its second argument: %s", m);
+      continue;
+    }
+    if (in_set(mn, (const char **)isa->jumps)) {
+      const char *t = strrchr(ops, ',');
+      t = t ? t + 1 : ops;
+      unsigned long to = strtoul(t, NULL, 16);
+      if (to <= addr[i] || to > addr[n - 1]) return xasprintf("a jump back or out of the body: %s", m);
+      jumps++;
+      continue;
+    }
+    if (!in_set(mn, (const char **)isa->plain)) return xasprintf("an instruction it may not hold: %s", m);
+    if (!strcmp(mn, "ret") && ops[strspn(ops, " \t")]) return xasprintf("a return that names an operand: %s", m);
+    if ((!strcmp(mn, "mrs") || !strcmp(mn, "msr")) && !strstr(ops, "fpcr")) return xasprintf("a system register other than fpcr: %s", m);
+    /* which registers hold the argument after this instruction: a register to register mov spreads it, any other
+     * instruction that names a register outside a memory operand may have written it */
+    char *op[4];
+    int no = 0, depth = 0;
+    for (char *p = ops, *from = ops;; p++) {
+      if (*p == '(' || *p == '[') depth++;
+      if (*p == ')' || *p == ']') depth--;
+      if ((*p == ',' && depth == 0) || !*p) {
+        if (no < 4) op[no++] = xstrndup(from, (size_t)(p - from));
+        from = p + 1;
+      }
+      if (!*p) break;
+    }
+    int store = !x86 && (!strcmp(mn, "stp") || !strcmp(mn, "str"));
+    char *a = no > 0 ? reg_of(isa, op[0], strlen(op[0])) : NULL, *b = no > 1 ? reg_of(isa, op[1], strlen(op[1])) : NULL;
+    const char *src = x86 ? a : b, *dst = x86 ? b : a;
+    int spreads = 0;
+    if (!strcmp(mn, "mov") && src && dst && (x86 ? op[0][0] == '%' && !strncmp(op[0], "%r", 2) && strstr(op[1], "%r") : op[1][0] == 'x' || op[1][1] == 'x'))
+      for (int k = 0; k < nh; k++) spreads |= !strcmp(held[k], src);
+    if (!store && strcmp(mn, "push") && strcmp(mn, "cmp") && strcmp(mn, "test"))
+      for (int o = 0; o < no; o++) {
+        char *r = reg_of(isa, op[o], strlen(op[o]));
+        if (!r || (!strcmp(mn, "mov") && src && !strcmp(r, src))) continue;
+        for (int k = 0; k < nh; k++)
+          if (!strcmp(held[k], r)) held[k--] = held[--nh];
+      }
+    /* a base register an aarch64 load or store moves ([x9, #8]!, [x9], #8) */
+    char *base = x86 ? NULL : strchr(ops, '[');
+    if (base && (strstr(base, "]!") || strstr(base, "],"))) {
+      char *r = reg_of(isa, base + 1, strcspn(base + 1, ",]"));
+      for (int k = 0; r && k < nh; k++)
+        if (!strcmp(held[k], r)) held[k--] = held[--nh];
+    }
+    if (spreads && nh < 8) held[nh++] = xstrdup(dst);
+  }
+  if (calls == 0) return "no call: it is listed as the call through its argument";
+  if (n == 0 || strncmp(ins[n - 1], "ret", 3)) return "its body does not end in ret";
+  return NULL;
+}
+
+/* an assembler unit: every function it defines must be ruled (ASM_RULED) and stand at one address, one body under its
+ * names, the object must refer to nothing outside itself, and the body must hold to asm_body_bad's rule. Refused, and
+ * nothing judged, when it does not; else each name is a function of ours that calls nothing the gate has not read. What
+ * it calls is the function its caller hands it: a plugin's entry, which the plugin's own run of the gate judges.
+ * Returns the names, ended by NULL. */
+static char **load_asm(char **cc, int ncc, const char *path, const char *work) {
+  static int seq;
+  const char *slash = strrchr(path, '/'), *base = slash ? slash + 1 : path;
+  char *obj = xasprintf("%s/s%d.o", work, seq), *log = xasprintf("%s/s%d.log", work, seq);
+  seq++;
+  if (run(cc_argv(cc, ncc, path, obj, 0), log) != 0) {
+    show_log(log);
+    die_nj("%s does not assemble with the consumer's flags", path);
+  }
+  char *which = output_of((char *[]){cc[0], "-print-prog-name=objdump", NULL}, work);
+  if (which) which[strcspn(which, "\n")] = 0;
+  char *objdump = which && *which ? which : "objdump";
+  char *syms = output_of((char *[]){objdump, "-t", obj, NULL}, work);
+  char *dis = output_of((char *[]){objdump, "-d", "-w", "--no-show-raw-insn", obj, NULL}, work);
+  if (!syms || !dis) die_nj("%s: %s cannot read its object", path, objdump);
+  char **names = NULL;
+  int nn = 0, cn = 0, before = refusals;
+  unsigned long at = 0;
+  for (char *p = syms, *e; *p; p = e) {
+    e = strchr(p, '\n');
+    if (e) *e++ = 0;
+    else e = p + strlen(p);
+    /* <address> <7 flags> <section>\t<size> [.visibility] <name> */
+    char *tab = strchr(p, '\t');
+    size_t al = strspn(p, "0123456789abcdef");
+    if (!tab || al < 8 || p[al] != ' ' || strlen(p) < al + 10) continue;
+    char *sec = p + al + 9, *name = strrchr(tab, ' ');
+    if (!name) continue;
+    name++;
+    if (memchr(p + al + 1, 'd', 7) || memchr(p + al + 1, 'f', 7) || *name == '$') continue; /* a section, a file, a mapping mark */
+    if (!strncmp(sec, "*UND*", 5)) { refuse(path, "it refers to `%s`: a ruled assembler function stands alone", name); continue; }
+    int ruled = 0;
+    for (int k = 0; ASM_RULED[k].sym; k++) ruled |= !strcmp(ASM_RULED[k].sym, name) && !strcmp(ASM_RULED[k].src, base);
+    if (!ruled) { refuse(path, "`%s` is no ruled assembler function of %s (omx_abi_call6 and omx_lv2_abi_call6 with their d and f names, in abi_guard.S)", name, base); continue; }
+    unsigned long v = strtoul(p, NULL, 16);
+    if (strncmp(sec, ".text\t", 6) || (nn && v != at)) { refuse(path, "`%s` stands apart from the one body in .text", name); continue; }
+    at = v;
+    PUSH(names, nn, cn, xstrdup(name));
+  }
+  if (nn == 0 && refusals == before) refuse(path, "it defines no function");
+  const struct isa *isa = NULL;
+  char **ins = NULL;
+  unsigned long *addr = NULL;
+  int ni = 0, ci = 0, na = 0, ca = 0, sections = 0;
+  for (char *p = dis, *e; *p; p = e) {
+    e = strchr(p, '\n');
+    if (e) *e++ = 0;
+    else e = p + strlen(p);
+    char *f = strstr(p, "file format ");
+    if (f && !isa)
+      for (size_t k = 0; k < sizeof ISAS / sizeof ISAS[0]; k++)
+        if (!strcmp(f + 12, ISAS[k].format)) isa = &ISAS[k];
+    if (!strncmp(p, "Disassembly of section ", 23)) sections++;
+    if (*p != ' ') continue;
+    char *end;
+    unsigned long v = strtoul(p, &end, 16);
+    if (end == p || *end != ':') continue;
+    for (end++; *end == ' ' || *end == '\t';) end++;
+    size_t l = strlen(end);
+    while (l && isspace((unsigned char)end[l - 1])) end[--l] = 0;
+    PUSH(ins, ni, ci, xstrdup(end));
+    PUSH(addr, na, ca, v);
+  }
+  if (!isa) die_nj("%s: no reading of this object's machine code", path);
+  if (sections != 1) refuse(path, "it holds code outside .text");
+  else if (refusals == before) {
+    const char *bad = asm_body_bad(isa, ins, addr, ni);
+    if (bad) refuse(path, "%s: %s", names[0], bad);
+  }
+  if (refusals != before) die_nj("%s refused: a function of ours in assembler makes one call, through its argument, and nothing else", path);
+  unlink(obj);
+  unlink(log);
+  PUSH(names, nn, cn, NULL);
+  return names;
+}
+
+static int is_asm(const char *path) {
+  size_t l = strlen(path);
+  return l > 2 && !strcmp(path + l - 2, ".S");
+}
+
 static void compile_units(char **cc, int ncc, char **units, int nunits, const char *work) {
   UNITS = calloc((size_t)nunits, sizeof *UNITS);
   if (!UNITS) die_nj("out of memory");
   for (int i = 0; i < nunits; i++) {
+    if (is_asm(units[i])) {
+      char **names = load_asm(cc, ncc, units[i], work);
+      for (int k = 0; names[k]; k++) {
+        int n = node_of(names[k]);
+        N[n].defined = 1;
+        N[n].loc = xstrdup(units[i]);
+      }
+      continue;
+    }
     struct unit *u = &UNITS[NUNITS++];
     u->src = xstrdup(units[i]);
     char *obj = xasprintf("%s/u%d.o", work, i);
@@ -1986,9 +2295,11 @@ static int thread_tags(char **cc, int ncc, const char *unit, const char *under, 
         for (const char *p = sf->lines[l - 1]; (p = strstr(p, "@thread")); p += 7) {
           const char *q = p + 7;
           while (*q == ' ' || *q == '\t') q++;
-          char w[16] = {0};
-          for (int k = 0; k < 15 && isalpha((unsigned char)q[k]); k++) w[k] = q[k];
+          size_t wn = 0;
+          while (isalpha((unsigned char)q[wn])) wn++;
+          char *w = xstrndup(q, wn);
           int r = role_of(w);
+          free(w);
           if (r == ROLE_NONE) invalid = 1;
           else role = r;
           count++;
@@ -2026,21 +2337,52 @@ static int thread_tags(char **cc, int ncc, const char *unit, const char *under, 
 
 /* ---- the shipped graphs: each compiled unit's call graph, read the way the gate reads a consumer's ------- */
 
+/* a shipped graph is judged where its sources are not: the calls whose judgement needs their text (TEXT_CALLS) carry it on
+ * their edge. A text with a quote or a backslash is left out, and the call reads red there. */
+static void write_call_texts(const char *ci) {
+  char *text = slurp(ci, NULL);
+  if (!text) die_nj("%s cannot be read: %s", ci, strerror(errno));
+  FILE *f = fopen(ci, "w");
+  if (!f) die_nj("%s: %s", ci, strerror(errno));
+  for (char *p = text, *e; *p; p = e) {
+    e = strchr(p, '\n');
+    if (e) *e++ = 0;
+    else e = p + strlen(p);
+    char *t = strncmp(p, "edge:", 5) ? NULL : ci_field(p, "targetname:"), *l = t ? ci_field(p, "label:") : NULL, *end = strrchr(p, '}');
+    char *call = l && end && in_set(t, TEXT_CALLS) ? site_call(l) : NULL;
+    if (call && !strpbrk(call, "\"\\")) fprintf(f, "%.*stext: \"%s\" }\n", (int)(end - p), p, call);
+    else fprintf(f, "%s\n", p);
+  }
+  if (fclose(f) != 0) die_nj("%s: %s", ci, strerror(errno));
+  free(text);
+}
+
 static int write_graphs(char **cc, int ncc, char **units, int nunits, const char *dir) {
   mkdir(dir, 0755);
   for (int i = 0; i < nunits; i++) {
     const char *slash = strrchr(units[i], '/');
     char *base = xstrdup(slash ? slash + 1 : units[i]);
     size_t l = strlen(base);
-    if (l > 2 && !strcmp(base + l - 2, ".c")) base[l - 2] = 0;
+    if (l > 2 && (!strcmp(base + l - 2, ".c") || is_asm(base))) base[l - 2] = 0;
     char *obj = xasprintf("%s/%s.o", dir, base), *ci = xasprintf("%s/%s.ci", dir, base), *log = xasprintf("%s/%s.log", dir, base);
     unlink(ci);
+    if (is_asm(units[i])) { /* its body read here, where the source is; the graph says each name is defined and calls on */
+      char **names = load_asm(cc, ncc, units[i], dir);
+      FILE *f = fopen(ci, "w");
+      if (!f) die_nj("%s: %s", ci, strerror(errno));
+      fprintf(f, "graph: { title: \"%s\"\n", units[i]);
+      for (int k = 0; names[k]; k++) fprintf(f, "node: { title: \"%s\" label: \"%s\\n%s\" }\n", names[k], names[k], units[i]);
+      fprintf(f, "}\n");
+      if (fclose(f) != 0) die_nj("%s: %s", ci, strerror(errno));
+      continue;
+    }
     if (run(cc_argv(cc, ncc, units[i], obj, 0), log) != 0) {
       show_log(log);
       die_nj("%s does not compile at -O0 -fno-inline -fcallgraph-info", units[i]);
     }
     struct stat sb;
     if (stat(ci, &sb) != 0) die_nj("%s: the compiler wrote no call graph %s", units[i], ci);
+    write_call_texts(ci);
     unlink(obj);
     unlink(log);
   }
@@ -2052,26 +2394,24 @@ static int write_graphs(char **cc, int ncc, char **units, int nunits, const char
 
 static void usage(void) {
   fputs("usage: omx-dsp-rt-gate [--tables DIR] --abi NAME[:host]... [--tags FILE]... [--graphs DIR|FILE]...\n"
-        "                   [--work DIR] [--list-roots] -- CC [FLAGS...] UNIT.c...\n"
+        "                   [--work DIR] [--list-roots] -- CC [FLAGS...] UNIT.c... [UNIT.S...]\n"
         "       omx-dsp-rt-gate [--tables DIR] [--tags FILE]... --check-tables\n"
         "       omx-dsp-rt-gate --thread-tags OUT [--selfrun UNIT.c] [--under DIR] [--except FILE] [--work DIR] -- CC [FLAGS...] HEADERS.c\n"
-        "       omx-dsp-rt-gate --write-graphs DIR -- CC [FLAGS...] UNIT.c...\n", stderr);
+        "       omx-dsp-rt-gate --write-graphs DIR -- CC [FLAGS...] UNIT.c... [UNIT.S...]\n", stderr);
   exit(2);
 }
 
 /* the installed data: <prefix>/share/omx-dsp/rt-gate beside <prefix>/bin/omx-dsp-rt-gate, else the
  * directory this build was configured with */
 static const char *datadir(void) {
-  static char buf[4096];
-  ssize_t n = readlink("/proc/self/exe", buf, sizeof buf - 64);
-  if (n > 0) {
-    buf[n] = 0;
-    char *slash = strrchr(buf, '/');
-    if (slash) {
-      strcpy(slash, "/../share/omx-dsp/rt-gate");
-      struct stat sb;
-      if (stat(buf, &sb) == 0 && S_ISDIR(sb.st_mode)) return buf;
-    }
+  char *exe = realpath("/proc/self/exe", NULL), *slash = exe ? strrchr(exe, '/') : NULL;
+  if (slash) {
+    *slash = 0;
+    char *dir = xasprintf("%s/../share/omx-dsp/rt-gate", exe);
+    free(exe);
+    struct stat sb;
+    if (stat(dir, &sb) == 0 && S_ISDIR(sb.st_mode)) return dir;
+    free(dir);
   }
   return OMX_RT_GATE_DATADIR;
 }
@@ -2114,7 +2454,7 @@ int main(int argc, char **argv) {
     int nc = 0, cc_cap = 0, nu = 0, cu = 0;
     for (int k = i; k < argc; k++) {
       size_t l = strlen(argv[k]);
-      if (k > i && l > 2 && !strcmp(argv[k] + l - 2, ".c") && argv[k][0] != '-') PUSH(units, nu, cu, argv[k]);
+      if (k > i && l > 2 && (!strcmp(argv[k] + l - 2, ".c") || is_asm(argv[k])) && argv[k][0] != '-') PUSH(units, nu, cu, argv[k]);
       else PUSH(cc, nc, cc_cap, argv[k]);
     }
     if (nc < 1 || nu == 0) usage();
@@ -2185,7 +2525,7 @@ int main(int argc, char **argv) {
   int nc = 0, cc_cap = 0, nu = 0, cu = 0;
   for (int k = i; k < argc; k++) {
     size_t l = strlen(argv[k]);
-    if (k > i && l > 2 && !strcmp(argv[k] + l - 2, ".c") && argv[k][0] != '-') PUSH(units, nu, cu, argv[k]);
+    if (k > i && l > 2 && (!strcmp(argv[k] + l - 2, ".c") || is_asm(argv[k])) && argv[k][0] != '-') PUSH(units, nu, cu, argv[k]);
     else PUSH(cc, nc, cc_cap, argv[k]);
   }
   if (nu == 0) die_nj("no translation unit (*.c) after --");
@@ -2219,6 +2559,7 @@ int main(int argc, char **argv) {
       printf("ROOT %s[%s] %s.%s %s\n", ROOTS[r].fn, ROLE_NAMES[ROOTS[r].role], ROOTS[r].row->type, ROOTS[r].row->field,
              N[ROOTS[r].node].loc ? N[ROOTS[r].node].loc : "?");
   }
+  print_root_counts();
   check_results();
   walk();
   fprintf(stderr, "omx-dsp-rt-gate: %d roots (%d audio, %d worker), %d functions reached, %d red\n", NROOTS, na, nw, REACHED, REDS);

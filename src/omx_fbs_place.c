@@ -11,6 +11,7 @@
 
 #include <omx-dsp/analysis/hrp_track.h>
 #include <omx-dsp/analysis/place_clamp.h>
+#include <omx-dsp/laws.h>
 
 
 /* Math.round: half up, exactly (x - floor(x) is exact in double). */
@@ -245,8 +246,17 @@ void omx_fbs_place_advance(OmxFbsPlace *p, double now_ms) {
   if (now_ms > p->now_ms) p->now_ms = now_ms;
 }
 
-/* correct: the edge, one find one band, the pool, then the pool's shape */
+#define OMX_CONTRACT_STAGE "fbs-place/correct"
+/**
+ * @brief correct: the edge, one find one band, the pool, then the pool's shape.
+ * @param p The placement.
+ * @param c The candidate the detector found.
+ * @pre `placement-and-candidate-are-given`.
+ * @post `planted-inside-the-pool`: a band planted here leaves the pool at or under its cap.
+ * @thread worker
+ */
 static void correct(OmxFbsPlace *p, const OmxFbsCandidate *c) {
+  OMX_PRE(p != NULL && c != NULL, "placement-and-candidate-are-given");
   if (!(c->freq_hz >= (double)OMX_FBS_RING_HZ_MIN && c->freq_hz <= (double)OMX_FBS_RING_HZ_MAX)) {
     emit(p, OMX_FBS_REJECTED_EDGE, c->freq_hz, -1);
     return;
@@ -274,7 +284,7 @@ static void correct(OmxFbsPlace *p, const OmxFbsCandidate *c) {
   free_slot(s);
   s->origin = fixed ? OMX_CURVE_ORIGINS_FBS_FIXED : OMX_CURVE_ORIGINS_FBS_LIVE;
   s->freq_hz = omx_place_clamp(c->freq_hz, OMX_EQ_FREQ_RANGE_MIN, OMX_EQ_FREQ_RANGE_MAX);
-  s->shape = fixed ? OMX_CURVE_SHAPES_NOTCH : OMX_CURVE_SHAPES_BELL;
+  s->shape = fixed ? OMX_CURVE_SHAPES_NOTCH : OMX_CURVE_SHAPES_PEAKING;
   s->gain_db = omx_fbs_place_gain_cap(s->origin, fixed ? 0.0 : c->depth_db);
   s->q = fixed ? omx_place_clamp(p->notch_q, OMX_EQ_NOTCH_Q_RANGE_MIN_DOUBLE, OMX_EQ_NOTCH_Q_RANGE_MAX)
                : omx_place_clamp(p->notch_q, OMX_EQ_Q_RANGE_MIN_DOUBLE, OMX_EQ_Q_RANGE_MAX);
@@ -285,7 +295,9 @@ static void correct(OmxFbsPlace *p, const OmxFbsCandidate *c) {
   s->last_ring_ms = p->now_ms;
   s->reclamps = fixed ? 0u : take_memory(p, s->freq_hz);
   emit(p, OMX_FBS_NOTCHED, c->freq_hz, (int)k);
+  OMX_POST(omx_fbs_place_count(p) <= p->max_bands, "planted-inside-the-pool");
 }
+#undef OMX_CONTRACT_STAGE
 
 /* holdSweep: a ring still sounding restarts the hold (and re-arms a release); clean past the hold, ease a stage */
 static void hold_sweep(OmxFbsPlace *p, const double *snapshot_hz, uint32_t n_snapshot) {
@@ -369,6 +381,7 @@ int omx_fbs_place_edit(OmxFbsPlace *p, uint32_t k, int origin, double gain_db) {
   return 0;
 }
 
+#define OMX_CONTRACT_STAGE "fbs-place/seat"
 /* a restored band: in the store before the corrector sees it, so it counts at once and a live one is adopted */
 int omx_fbs_place_seat(OmxFbsPlace *p, int origin, double freq_hz, double gain_db, double q) {
   if (!p || !is_fbs(origin) || !isfinite(freq_hz) || !isfinite(gain_db) || !isfinite(q)) return -1;
@@ -380,12 +393,14 @@ int omx_fbs_place_seat(OmxFbsPlace *p, int origin, double freq_hz, double gain_d
   free_slot(s);
   s->origin = origin;
   s->freq_hz = omx_place_clamp(freq_hz, OMX_EQ_FREQ_RANGE_MIN, OMX_EQ_FREQ_RANGE_MAX);
-  s->shape = fixed ? OMX_CURVE_SHAPES_NOTCH : OMX_CURVE_SHAPES_BELL;
+  s->shape = fixed ? OMX_CURVE_SHAPES_NOTCH : OMX_CURVE_SHAPES_PEAKING;
   s->gain_db = omx_fbs_place_gain_cap(origin, gain_db);
   s->q = fixed ? omx_place_clamp(q, OMX_EQ_NOTCH_Q_RANGE_MIN_DOUBLE, OMX_EQ_NOTCH_Q_RANGE_MAX) : omx_place_clamp(q, OMX_EQ_Q_RANGE_MIN_DOUBLE, OMX_EQ_Q_RANGE_MAX);
   s->on = 1;
   s->seq = ++p->seq;
   s->planted_db = s->gain_db;
   s->adopt = !fixed;
+  OMX_POST(s->gain_db >= (double)OMX_FBS_MAX_CUT_DB && s->gain_db <= 0.0, "seated-gain-inside-the-cap");
   return (int)k;
 }
+#undef OMX_CONTRACT_STAGE

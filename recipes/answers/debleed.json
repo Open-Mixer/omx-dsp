@@ -1,0 +1,346 @@
+{
+  "kernel": "debleed",
+  "since": "3.0.0",
+  "engine": {
+    "repo": "omx-dsp",
+    "ref": "devel",
+    "commit": "7698e593e0fb326d63bdac0e29d44914e7641b9a"
+  },
+  "items": [
+    {
+      "name": "DEBLEED_DEPTH_DB_RANGE",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/debleed.json (Open-Mixer/omx-dsp#239), from the measured reference implementation of the bleed suppressor (debleed.py and its real-time design, the Metropol show of 2026-12-16 at 96 kHz); implemented at include/omx-dsp/fx/debleed_instance.h#dp"
+      },
+      "value": {
+        "min": -30,
+        "max": 0,
+        "step": 0.5,
+        "unit": "dB",
+        "default": -12,
+        "defaultFrom": "desk"
+      },
+      "doc": "The most a band is cut where only bleed is heard, dB: the floor the gain reaches when the band's level is at or below its predicted bleed times sensitivity. 0 cuts nothing."
+    },
+    {
+      "name": "DEBLEED_SENSITIVITY_RANGE",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/debleed.json (Open-Mixer/omx-dsp#239), from the measured reference implementation of the bleed suppressor (debleed.py and its real-time design, the Metropol show of 2026-12-16 at 96 kHz); implemented at include/omx-dsp/fx/debleed_instance.h#ov"
+      },
+      "value": {
+        "min": 1,
+        "max": 3,
+        "step": 0.05,
+        "unit": "coef",
+        "default": 1.5,
+        "defaultFrom": "desk"
+      },
+      "doc": "The predicted-bleed multiplier at or under which a band is fully cut: the target's band level over its predicted bleed, as a power ratio. Higher cuts more of what sits near the bleed."
+    },
+    {
+      "name": "DEBLEED_PROTECT_DB_RANGE",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/debleed.json (Open-Mixer/omx-dsp#239), from the measured reference implementation of the bleed suppressor (debleed.py and its real-time design, the Metropol show of 2026-12-16 at 96 kHz); implemented at include/omx-dsp/fx/debleed_instance.h#op"
+      },
+      "value": {
+        "min": 3,
+        "max": 15,
+        "step": 0.5,
+        "unit": "dB",
+        "default": 9,
+        "defaultFrom": "desk"
+      },
+      "doc": "How far above its predicted bleed a band must be to be left at unity, dB: the target's own source dominates there and the bleed under it is masked. Between sensitivity and this the gain falls dB-linearly to the floor."
+    },
+    {
+      "name": "DEBLEED_ROOM_TAIL_S_RANGE",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/debleed.json (Open-Mixer/omx-dsp#239), from the measured reference implementation of the bleed suppressor (debleed.py and its real-time design, the Metropol show of 2026-12-16 at 96 kHz); implemented at include/omx-dsp/fx/debleed_instance.h#rt"
+      },
+      "value": {
+        "min": 0.2,
+        "max": 2,
+        "step": 0.05,
+        "unit": "s",
+        "default": 0.8,
+        "defaultFrom": "desk"
+      },
+      "doc": "The decay of each reference's reverberant tail, seconds to fall 60 dB: the tail is a peak hold of the reference's band power that models bleed arriving through the room after the source."
+    },
+    {
+      "name": "DEBLEED_LEARN_SPEED_RANGE",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/debleed.json (Open-Mixer/omx-dsp#239), from the measured reference implementation of the bleed suppressor (debleed.py and its real-time design, the Metropol show of 2026-12-16 at 96 kHz); implemented at include/omx-dsp/fx/debleed_instance.h#lsp"
+      },
+      "value": {
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "unit": "coef",
+        "default": 0.2,
+        "defaultFrom": "desk"
+      },
+      "doc": "The step of the leak model's power-domain NLMS, normalised: how fast the model follows a change of the paths. 0 holds the model as it is."
+    },
+    {
+      "name": "DEBLEED_FREEZE_DB_RANGE",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/debleed.json (Open-Mixer/omx-dsp#239), from the measured reference implementation of the bleed suppressor (debleed.py and its real-time design, the Metropol show of 2026-12-16 at 96 kHz); implemented at include/omx-dsp/fx/debleed_instance.h#fz"
+      },
+      "value": {
+        "min": 3,
+        "max": 20,
+        "step": 0.5,
+        "unit": "dB",
+        "default": 10,
+        "defaultFrom": "desk"
+      },
+      "doc": "How far above its tracked bleed-only floor the target-to-references ratio of a band may be and the band still be learned from, dB: the own-source detector. Lower learns only in clearer pauses."
+    },
+    {
+      "name": "DEBLEED_BLOCKS",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/debleed.json (Open-Mixer/omx-dsp#239), from the measured reference implementation of the bleed suppressor (debleed.py and its real-time design, the Metropol show of 2026-12-16 at 96 kHz); implemented at include/omx-dsp/fx/debleed_instance.h#bk"
+      },
+      "value": [
+        "b128",
+        "b256"
+      ],
+      "doc": "The analysis block B, frames: the frame is 2B, the hop B and the latency 2B. The shorter block smears a transient's cut over less time (drums), the longer resolves the low bands better (voices, horns). A change re-arms the instance and its latency.",
+      "kind": "set",
+      "default": "b128",
+      "labels": [
+        "128 frames",
+        "256 frames"
+      ]
+    },
+    {
+      "name": "DEBLEED_LEARNS",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/debleed.json (Open-Mixer/omx-dsp#239), from the measured reference implementation of the bleed suppressor (debleed.py and its real-time design, the Metropol show of 2026-12-16 at 96 kHz); implemented at include/omx-dsp/fx/debleed_instance.h#ln"
+      },
+      "value": [
+        "learn",
+        "hold"
+      ],
+      "doc": "learn updates the leak model while the own-source detector says the target is quiet; hold freezes it, for a passage where the target never pauses.",
+      "kind": "set",
+      "default": "learn",
+      "labels": [
+        "Learn",
+        "Hold"
+      ]
+    },
+    {
+      "name": "DEBLEED_RESETS",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/debleed.json (Open-Mixer/omx-dsp#239), from the measured reference implementation of the bleed suppressor (debleed.py and its real-time design, the Metropol show of 2026-12-16 at 96 kHz); implemented at include/omx-dsp/fx/debleed_instance.h#rst"
+      },
+      "value": [
+        "off",
+        "on"
+      ],
+      "doc": "On forgets the leak model, the tails and the detector's floor, and holds the model empty while it stays on: the instance passes at unity. Off learns again from nothing. Nothing else is reset.",
+      "kind": "set",
+      "default": "off",
+      "labels": [
+        "Off",
+        "On"
+      ]
+    },
+    {
+      "name": "DEBLEED_MIX_PCT_RANGE",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/debleed.json (Open-Mixer/omx-dsp#239), from the measured reference implementation of the bleed suppressor (debleed.py and its real-time design, the Metropol show of 2026-12-16 at 96 kHz); implemented at include/omx-dsp/fx/debleed_instance.h#mx"
+      },
+      "value": {
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "unit": "percent",
+        "default": 100,
+        "defaultFrom": "desk"
+      },
+      "doc": "The share of the cut applied, percent: 0 is the input delayed by the latency, 100 the full cut. Dry and wet share one path, so the latency is the same at every mix."
+    },
+    {
+      "name": "DEBLEED_CANCELS",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/debleed.json (Open-Mixer/omx-dsp#239), from the measured reference implementation of the bleed suppressor (debleed.py and its real-time design, the Metropol show of 2026-12-16 at 96 kHz); implemented at include/omx-dsp/fx/debleed_instance.h#cn"
+      },
+      "value": [
+        "off",
+        "on"
+      ],
+      "doc": "The waveform canceller (a multi-reference partitioned-block frequency-domain NLMS, MDF) ahead of the suppressor: for close, static, phase-coherent paths only. On a live stage it removes nothing, so it comes up off.",
+      "kind": "set",
+      "default": "off",
+      "labels": [
+        "Off",
+        "On"
+      ]
+    },
+    {
+      "name": "DEBLEED_REFS",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/debleed.json (Open-Mixer/omx-dsp#239), from the measured reference implementation of the bleed suppressor (debleed.py and its real-time design, the Metropol show of 2026-12-16 at 96 kHz); implemented at include/omx-dsp/fx/debleed_instance.h#OMX_DEBLEED_INSTANCE_REFS"
+      },
+      "value": 8,
+      "unit": "none",
+      "doc": "The references an instance reads at most: the channels of its auxiliary input. A reference not delivered is silence, which predicts no bleed."
+    },
+    {
+      "name": "DEBLEED_LOW_EDGE_HZ",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/debleed.json (Open-Mixer/omx-dsp#239), from the measured reference implementation of the bleed suppressor (debleed.py and its real-time design, the Metropol show of 2026-12-16 at 96 kHz); implemented at include/omx-dsp/fx/debleed_instance.h#omx_debleed_bands"
+      },
+      "value": 280,
+      "unit": "Hz",
+      "doc": "The top of the lowest band, Hz: one band below it, then bands DEBLEED_BANDS_PER_OCT to the octave up to the Nyquist frequency, the top one running to it; a band no bin falls in is dropped."
+    },
+    {
+      "name": "DEBLEED_BANDS_PER_OCT",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/debleed.json (Open-Mixer/omx-dsp#239), from the measured reference implementation of the bleed suppressor (debleed.py and its real-time design, the Metropol show of 2026-12-16 at 96 kHz); implemented at include/omx-dsp/fx/debleed_instance.h#omx_debleed_bands"
+      },
+      "value": 3,
+      "unit": "none",
+      "doc": "The bands to the octave above DEBLEED_LOW_EDGE_HZ: third-octaves. Band, not bin, decisions keep the cut free of musical noise."
+    },
+    {
+      "name": "DEBLEED_BANDS_MAX",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/debleed.json (Open-Mixer/omx-dsp#239), from the measured reference implementation of the bleed suppressor (debleed.py and its real-time design, the Metropol show of 2026-12-16 at 96 kHz); implemented at include/omx-dsp/fx/debleed_instance.h#OMX_DEBLEED_INSTANCE_BANDS_MAX"
+      },
+      "value": 32,
+      "unit": "none",
+      "doc": "The most bands a rate and block make, the size of every per-band array: 28 at 192 kHz."
+    },
+    {
+      "name": "DEBLEED_DETECT_MS",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/debleed.json (Open-Mixer/omx-dsp#239), from the measured reference implementation of the bleed suppressor (debleed.py and its real-time design, the Metropol show of 2026-12-16 at 96 kHz); implemented at include/omx-dsp/fx/debleed_instance.h#omx_debleed_instance_arm"
+      },
+      "value": 7.47646,
+      "unit": "ms",
+      "doc": "The time constant of the own-source detector's smoothing of the target's and the references' band powers, ms: a pole of 0.7 per hop at 256 frames and 96 kHz, the reference implementation's."
+    },
+    {
+      "name": "DEBLEED_ATTACK_MS",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/debleed.json (Open-Mixer/omx-dsp#239), from the measured reference implementation of the bleed suppressor (debleed.py and its real-time design, the Metropol show of 2026-12-16 at 96 kHz); implemented at include/omx-dsp/fx/debleed_instance.h#omx_debleed_instance_arm"
+      },
+      "value": 3.84719,
+      "unit": "ms",
+      "doc": "The time constant of a band's gain going down, ms: a pole of 0.5 per hop at 256 frames and 96 kHz."
+    },
+    {
+      "name": "DEBLEED_RELEASE_MS",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/debleed.json (Open-Mixer/omx-dsp#239), from the measured reference implementation of the bleed suppressor (debleed.py and its real-time design, the Metropol show of 2026-12-16 at 96 kHz); implemented at include/omx-dsp/fx/debleed_instance.h#omx_debleed_instance_arm"
+      },
+      "value": 11.9505,
+      "unit": "ms",
+      "doc": "The time constant of a band's gain coming back up, ms: a pole of 0.8 per hop at 256 frames and 96 kHz."
+    },
+    {
+      "name": "DEBLEED_NORM_MS",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/debleed.json (Open-Mixer/omx-dsp#239), from the measured reference implementation of the bleed suppressor (debleed.py and its real-time design, the Metropol show of 2026-12-16 at 96 kHz); implemented at include/omx-dsp/fx/debleed_instance.h#omx_debleed_instance_arm"
+      },
+      "value": 265.331,
+      "unit": "ms",
+      "doc": "The time constant of the NLMS normaliser's running feature power, and of the waveform canceller's do-no-harm band energies, ms: a pole of 0.99 per hop at 256 frames and 96 kHz."
+    },
+    {
+      "name": "DEBLEED_FLOOR_RISE_DB_PER_S",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/debleed.json (Open-Mixer/omx-dsp#239), from the measured reference implementation of the bleed suppressor (debleed.py and its real-time design, the Metropol show of 2026-12-16 at 96 kHz); implemented at include/omx-dsp/fx/debleed_instance.h#omx_debleed_instance_arm"
+      },
+      "value": 3,
+      "unit": "dBPerS",
+      "doc": "How fast the detector's tracked floor of the target-to-references ratio rises, dB per second, so it follows a change of the paths; it falls at once."
+    },
+    {
+      "name": "DEBLEED_REF_FLOOR",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/debleed.json (Open-Mixer/omx-dsp#239), from the measured reference implementation of the bleed suppressor (debleed.py and its real-time design, the Metropol show of 2026-12-16 at 96 kHz); implemented at include/omx-dsp/fx/debleed_instance.h#omx_debleed_block"
+      },
+      "value": 1e-09,
+      "unit": "none",
+      "doc": "Under this band power per frame of the hop (the windowed transform's units), the references of a band are silent: the detector neither learns nor moves its floor there."
+    },
+    {
+      "name": "DEBLEED_MDF_PARTITIONS",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/debleed.json (Open-Mixer/omx-dsp#239), from the measured reference implementation of the bleed suppressor (debleed.py and its real-time design, the Metropol show of 2026-12-16 at 96 kHz); implemented at include/omx-dsp/fx/debleed_instance.h#OMX_DEBLEED_INSTANCE_MDF_PARTITIONS"
+      },
+      "value": 12,
+      "unit": "none",
+      "doc": "The waveform canceller's partitions, blocks of B: its filters are this many blocks long, 32 ms at 256 frames and 96 kHz."
+    },
+    {
+      "name": "DEBLEED_MDF_MU",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/debleed.json (Open-Mixer/omx-dsp#239), from the measured reference implementation of the bleed suppressor (debleed.py and its real-time design, the Metropol show of 2026-12-16 at 96 kHz); implemented at include/omx-dsp/fx/debleed_instance.h#omx_debleed_mdf_block"
+      },
+      "value": 1,
+      "unit": "none",
+      "doc": "The waveform canceller's NLMS step, normalised by the summed reference power and shared over its partitions."
+    },
+    {
+      "name": "DEBLEED_MDF_HARM_DB",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/debleed.json (Open-Mixer/omx-dsp#239), from the measured reference implementation of the bleed suppressor (debleed.py and its real-time design, the Metropol show of 2026-12-16 at 96 kHz); implemented at include/omx-dsp/fx/debleed_instance.h#omx_debleed_mdf_block"
+      },
+      "value": 0.3,
+      "unit": "dB",
+      "doc": "The waveform canceller's do-no-harm margin, dB: where a band of its output runs this much louder than its input, its filter there shrinks."
+    },
+    {
+      "name": "DEBLEED_MDF_FMAX_HZ",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/debleed.json (Open-Mixer/omx-dsp#239), from the measured reference implementation of the bleed suppressor (debleed.py and its real-time design, the Metropol show of 2026-12-16 at 96 kHz); implemented at include/omx-dsp/fx/debleed_instance.h#omx_debleed_mdf_bands"
+      },
+      "value": 8000,
+      "unit": "Hz",
+      "doc": "The waveform canceller adapts below this frequency only, Hz: above it no stage path is phase-coherent."
+    },
+    {
+      "name": "DEBLEED_MDF_ENERGY_MS",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/debleed.json (Open-Mixer/omx-dsp#239), from the measured reference implementation of the bleed suppressor (debleed.py and its real-time design, the Metropol show of 2026-12-16 at 96 kHz); implemented at include/omx-dsp/fx/debleed_instance.h#omx_debleed_instance_arm"
+      },
+      "value": 87.5488,
+      "unit": "ms",
+      "doc": "The time constant of the canceller's foreground and background error energies, ms: a pole of 0.97 per hop at 256 frames and 96 kHz."
+    },
+    {
+      "name": "DEBLEED_MDF_SPECTRUM_MS",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/debleed.json (Open-Mixer/omx-dsp#239), from the measured reference implementation of the bleed suppressor (debleed.py and its real-time design, the Metropol show of 2026-12-16 at 96 kHz); implemented at include/omx-dsp/fx/debleed_instance.h#omx_debleed_instance_arm"
+      },
+      "value": 25.3099,
+      "unit": "ms",
+      "doc": "The time constant of the canceller's smoothed reference power per bin, its normaliser, ms: a pole of 0.9 per hop at 256 frames and 96 kHz."
+    },
+    {
+      "name": "DEBLEED_MDF_BAND_EDGES_HZ",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/debleed.json (Open-Mixer/omx-dsp#239), from the measured reference implementation of the bleed suppressor (debleed.py and its real-time design, the Metropol show of 2026-12-16 at 96 kHz); implemented at include/omx-dsp/fx/debleed_instance.h#OMX_DEBLEED_INSTANCE_MDF_EDGES"
+      },
+      "value": [
+        0,
+        280,
+        560,
+        1100,
+        2200,
+        4400,
+        8800,
+        17600
+      ],
+      "unit": "Hz",
+      "doc": "The lower edges of the canceller's detector and do-no-harm bands, Hz, roughly octaves; the top band runs to the Nyquist frequency."
+    }
+  ]
+}

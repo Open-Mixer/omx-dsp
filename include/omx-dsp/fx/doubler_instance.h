@@ -229,15 +229,14 @@ static inline void omx_doubler_instance_resolve(OmxDoublerInstance *s, int bypas
  * @param out_l The left output, `n` frames, may be `in_l`.
  * @param out_r The right output, `n` frames, may be `in_r`.
  * @param n The block length, frames; a null port or 0 touches nothing.
- * @pre `finite-in`: the input, copied through to the output legs, is finite.
- * @post `finite-out`: both output legs are finite.
+ * @pre none (any float word may come in: while the face is not bypassed, one that no sound can be counts as 0).
+ * @post `finite-out`: while the face is not bypassed, both output legs are finite.
  * @thread audio
  */
 static inline void omx_doubler_instance_run(OmxDoublerInstance *s, const float *in_l, const float *in_r, float *out_l,
                                             float *out_r, uint32_t n) {
-  if (!omx_instance_through_engaged(in_l, in_r, out_l, out_r, n, s && s->ready && s->enabled && s->mix > 0.0f))
-    return;
-  OMX_PRE(omx_block_pair_finite(out_l, out_r, n), "finite-in");
+  if (!omx_instance_through_engaged(in_l, in_r, out_l, out_r, n, s && s->ready && s->enabled)) return;
+  if (!(s->mix > 0.0f)) return;
   const float dry = 1.0f - s->mix;
   for (uint32_t i = 0; i < n; i++) {
     const float xl = out_l[i];

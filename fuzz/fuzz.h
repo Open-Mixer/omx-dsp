@@ -140,14 +140,9 @@ static inline int fuzz_all_finite(const float *b, uint32_t n) {
  * held where the design is fixed, by the suite's own xover arm.
  * The ledger is emptied after each check, so a call's records are never pushed out by an earlier
  * call's, and fuzz_contract_note() keeps the two expected laws out of it, so they never push out
- * the records of the call that made them either. `hostile` is set while the blocks hold non-finite samples: the sanitizers are then the
- * oracle, and the ledger is only emptied. */
-static inline void fuzz_ledger_check(const char *ctx, int declared, int hostile) {
+ * the records of the call that made them either. */
+static inline void fuzz_ledger_check(const char *ctx, int declared) {
 #ifdef OMX_CONTRACTS
-  if (hostile) { /* non-finite samples break the finite-in laws by the caller's own act: no law to read */
-    omx_contract_reset();
-    return;
-  }
   const uint32_t n = atomic_load_explicit(&omx_contract_log.count, memory_order_relaxed);
   const uint32_t kept = n < OMX_CONTRACT_MAX ? n : OMX_CONTRACT_MAX;
   const struct omx_contract_record *broken = NULL;
@@ -170,11 +165,10 @@ static inline void fuzz_ledger_check(const char *ctx, int declared, int hostile)
 #else
   (void)ctx;
   (void)declared;
-  (void)hostile;
 #endif
 }
 
-static inline void fuzz_ledger_clean(const char *ctx) { fuzz_ledger_check(ctx, 1, 0); }
+static inline void fuzz_ledger_clean(const char *ctx) { fuzz_ledger_check(ctx, 1); }
 
 /* Forget what an earlier input left in the ledger: each input starts clean. */
 static inline void fuzz_ledger_reset(void) {

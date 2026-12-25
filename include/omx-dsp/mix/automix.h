@@ -26,6 +26,17 @@
  * the strip order and the worker split change no result. The gain is a factor of the fader
  * coefficient; this header adds no sample stage and delays nothing.
  *
+ * A group's MODE is its law: `share` above, or `gate` (omx_automix_gate_gain()), for a section (horns,
+ * choir, strings) whose players must not take level from one another. In a gate group nothing is
+ * shared: an auto member whose power is above the floor is PLAYING and its gain rises to unity; one at
+ * or below the floor is RESTING and its gain falls to the floor read as a level (`floor` dB). Both
+ * moves are straight lines in dB, the group's attack the time of the whole travel up (floor to 0 dB),
+ * its release the time of the whole travel down, so a resting member reaches the floor one release
+ * after it stopped (omx_automix_glide()). While the whole group is idle, `hold` keeps every gain
+ * where it was (the last player stays open) and `share` lets every member fall to the floor. The
+ * modes and their codes are omx-contract's CONSOLE_AUTOMIX_GROUP_MODES, expanded here from its render
+ * (OMX_CONSOLE_AUTOMIX_GROUP_MODES(X)); this header types none of them.
+ *
  * `manual` is 1 and outside the sum, `mute` is 0 and outside the sum, `off` is not a member and is
  * never touched. While the group's override is on, a member whose override is set acts as `manual`
  * and every other member as `mute` (omx_automix_role()).
@@ -42,6 +53,7 @@
 #include <omx-dsp/laws.h>
 #include <omx-dsp/denormal.h>
 #include <omx-dsp/onepole.h>
+#include <omx-contract/vocabulary.h>
 
 /** @brief A member's mode, and the role omx_automix_role() resolves: not a member, untouched (g = 1). */
 #define OMX_AUTOMIX_OFF 0
@@ -51,6 +63,13 @@
 #define OMX_AUTOMIX_MANUAL 2
 /** @brief Silent, outside the sum. */
 #define OMX_AUTOMIX_MUTE 3
+
+/** @brief Expands one word of omx-contract's CONSOLE_AUTOMIX_GROUP_MODES into its code, `OMX_AUTOMIX_GROUP_<NAME>`. */
+#define OMX_AUTOMIX_GROUP_MODE_CODE_(code, word, NAME) OMX_AUTOMIX_GROUP_##NAME = (int)(code),
+/** @brief A group's law, each code its word's place in omx-contract's CONSOLE_AUTOMIX_GROUP_MODES: the item's
+ *         render expanded here, so the list has that one home (`OMX_AUTOMIX_GROUP_SHARE`, `OMX_AUTOMIX_GROUP_GATE`). */
+enum omx_automix_group_mode { OMX_CONSOLE_AUTOMIX_GROUP_MODES(OMX_AUTOMIX_GROUP_MODE_CODE_) };
+#undef OMX_AUTOMIX_GROUP_MODE_CODE_
 
 /** @brief A group's idle behaviour: every member keeps its last gain (the last talker stays open). */
 #define OMX_AUTOMIX_IDLE_HOLD 0
@@ -74,6 +93,13 @@ struct omx_automix_sum {
   uint32_t live;    /**< The auto members whose power is above the floor; 0 is idle. */
 };
 
+/** @brief A gate group's glide: how far, in dB a sample, a member's gain moves toward unity or the floor. */
+struct omx_automix_glide {
+  float rise_db;  /**< dB a sample up: the whole travel, floor to 0 dB, in one attack time. */
+  float fall_db;  /**< dB a sample down: the whole travel in one release time. */
+  float floor_db; /**< The floor read as a level, dB: where a resting member's gain stops. */
+};
+
 /** @brief A group's readings over its auto members' gains: the total and the open microphones. */
 struct omx_automix_reading {
   float g2;         /**< Σ g². */
@@ -91,8 +117,8 @@ struct omx_automix_reading {
  * @return Both poles, from omx_pole_from_time_ms().
  * @pre `times-positive`.
  * @post `poles-in-range`.
- * @note Two `expf`. Thread-safe: pure.
- * @thread control
+ * @note Two `expf`. Thread-safe: pure. A mixer calls it on its audio thread, when a group's time constants move.
+ * @thread audio
  */
 static inline struct omx_automix_poles omx_automix_poles(float attack_ms, float release_ms, float sr) {
   OMX_PRE(attack_ms > 0.0f && release_ms > 0.0f, "times-positive");
@@ -113,14 +139,23 @@ static inline struct omx_automix_poles omx_automix_poles(float attack_ms, float 
  */
 static inline float omx_automix_weight(float db) { return powf(10.0f, db / 10.0f); }
 
+#define OMX_CONTRACT_STAGE "automix/floor"
 /**
  * @brief A floor in dB (of power, dBFS) as the power the share counts at least: `10^(dB/10)`.
  * @param db The floor, dB.
  * @return The power.
- * @note One `powf`. Thread-safe: pure.
- * @thread control
+ * @pre `finite-floor`.
+ * @post `power-not-negative`: finite, at least 0.
+ * @note One `powf`. Thread-safe: pure. A mixer calls it on its audio thread, when a group's floor moves.
+ * @thread audio
  */
-static inline float omx_automix_floor(float db) { return powf(10.0f, db / 10.0f); }
+static inline float omx_automix_floor(float db) {
+  OMX_PRE(db - db == 0.0f, "finite-floor");
+  const float p = powf(10.0f, db / 10.0f);
+  OMX_POST(p >= 0.0f && p - p == 0.0f, "power-not-negative");
+  return p;
+}
+#undef OMX_CONTRACT_STAGE
 
 #define OMX_CONTRACT_STAGE "automix/detect"
 /**
@@ -256,6 +291,73 @@ static inline float omx_automix_gain(int role, const struct omx_automix_sum *s, 
 }
 #undef OMX_CONTRACT_STAGE
 
+#define OMX_CONTRACT_STAGE "automix/glide"
+/**
+ * @brief A gate group's glide: the whole travel between the floor and unity, `-floor_db` dB, in one
+ *        attack time up and one release time down, at `sr`.
+ * @param attack_ms The attack, ms, positive.
+ * @param release_ms The release, ms, positive.
+ * @param floor_db The group's floor, dB, negative.
+ * @param sr The live rate, Hz, positive.
+ * @return The glide.
+ * @pre `times-positive`, `floor-negative`, `rate-positive`.
+ * @post `steps-positive`.
+ * @note Two divides. Thread-safe: pure. A mixer calls it on its audio thread, when a group's time constants or floor
+ *       move.
+ * @thread audio
+ */
+static inline struct omx_automix_glide omx_automix_glide(float attack_ms, float release_ms, float floor_db, float sr) {
+  OMX_PRE(attack_ms > 0.0f && release_ms > 0.0f, "times-positive");
+  OMX_PRE(floor_db < 0.0f, "floor-negative");
+  OMX_PRE(sr > 0.0f, "rate-positive");
+  struct omx_automix_glide gl;
+  gl.floor_db = floor_db;
+  gl.rise_db = -floor_db / (attack_ms * 1e-3f * sr);
+  gl.fall_db = -floor_db / (release_ms * 1e-3f * sr);
+  OMX_POST(gl.rise_db > 0.0f && gl.fall_db > 0.0f, "steps-positive");
+  return gl;
+}
+#undef OMX_CONTRACT_STAGE
+
+#define OMX_CONTRACT_STAGE "automix/gate-gain"
+/**
+ * @brief One member's gain this block in a GATE group: nothing shared. A playing member (its power
+ *        above the floor) rises toward unity, a resting one falls toward the floor, each a straight
+ *        line in dB of `n` samples of the glide; while the group is idle, `hold` keeps the last gain.
+ * @param role The member's role, omx_automix_role().
+ * @param s The group's sum over its auto members, from the last block's powers (its `live` count).
+ * @param p The member's power from the last block.
+ * @param floor_p The group's floor as a power, omx_automix_floor().
+ * @param idle OMX_AUTOMIX_IDLE_HOLD or OMX_AUTOMIX_IDLE_SHARE.
+ * @param gl The group's glide, omx_automix_glide().
+ * @param n The block length, samples.
+ * @param last The gain the member had last block.
+ * @return The amplitude gain, in [0, 1]: 1 off or manual, 0 mute; in auto exactly 1 once a player's
+ *         line reaches unity, the floor's level once a resting member's line reaches it.
+ * @pre `sum-formed`: an auto member is counted in its sum.
+ * @post `gain-in-unit-range`.
+ * @note One `log10f` and one `powf` for an auto member below unity. Thread-safe: pure.
+ * @thread audio
+ */
+static inline float omx_automix_gate_gain(int role, const struct omx_automix_sum *s, float p, float floor_p, int idle,
+                                          const struct omx_automix_glide *gl, uint32_t n, float last) {
+  if (role == OMX_AUTOMIX_MUTE) return 0.0f;
+  if (role != OMX_AUTOMIX_AUTO) return 1.0f;
+  OMX_PRE(s->members > 0u, "sum-formed");
+  const float l = last >= 0.0f && last <= 1.0f ? last : 1.0f;
+  float g;
+  if (s->live == 0u && idle == OMX_AUTOMIX_IDLE_HOLD) g = l;
+  else {
+    float db = l > 0.0f ? 20.0f * log10f(l) : gl->floor_db;
+    db = db < gl->floor_db ? gl->floor_db : db > 0.0f ? 0.0f : db;
+    db = p > floor_p ? db + gl->rise_db * (float)n : db - gl->fall_db * (float)n;
+    g = db >= 0.0f ? 1.0f : powf(10.0f, (db < gl->floor_db ? gl->floor_db : db) / 20.0f);
+  }
+  OMX_POST(g >= 0.0f && g <= 1.0f, "gain-in-unit-range");
+  return g;
+}
+#undef OMX_CONTRACT_STAGE
+
 /**
  * @brief Count one auto member's gain into its group's reading.
  * @param r The reading, zeroed before the first member.
@@ -269,27 +371,39 @@ static inline void omx_automix_reading_add(struct omx_automix_reading *r, float 
   r->members++;
 }
 
+#define OMX_CONTRACT_STAGE "automix/reading"
 /**
  * @brief The group total, `10·log10 Σ g²`, dB: 0 while the group shares.
  * @param r The reading.
  * @return dB; OMX_AUTOMIX_GAIN_DB_FLOOR for no gain.
- * @note One `log10f`. Thread-safe: pure.
- * @thread control
+ * @pre `sums-not-negative`: both sums finite and at least 0.
+ * @post `finite-total`.
+ * @note One `log10f`. Thread-safe: pure. A mixer calls it once a group on its audio thread, after the gains.
+ * @thread audio
  */
 static inline float omx_automix_total_db(const struct omx_automix_reading *r) {
-  return r->g2 > 0.0f ? 10.0f * log10f(r->g2) : OMX_AUTOMIX_GAIN_DB_FLOOR;
+  OMX_PRE(r->g2 >= 0.0f && r->g4 >= 0.0f && r->g2 - r->g2 == 0.0f && r->g4 - r->g4 == 0.0f, "sums-not-negative");
+  const float db = r->g2 > 0.0f ? 10.0f * log10f(r->g2) : OMX_AUTOMIX_GAIN_DB_FLOOR;
+  OMX_POST(db - db == 0.0f, "finite-total");
+  return db;
 }
 
 /**
  * @brief The open microphones, `(Σ g²)² / Σ g⁴`: 1 for one talker, 2 for two equal ones, N idle in share.
  * @param r The reading.
  * @return The count, 0 for no gain. While the group shares Σ g² = 1, and this is the `1/Σ g⁴` of the spec.
- * @note Thread-safe: pure.
- * @thread control
+ * @pre `sums-not-negative`: both sums finite and at least 0.
+ * @post `count-not-negative`: finite, at least 0.
+ * @note Thread-safe: pure. A mixer calls it once a group on its audio thread, after the gains.
+ * @thread audio
  */
 static inline float omx_automix_open_mics(const struct omx_automix_reading *r) {
-  return r->g4 > 0.0f ? r->g2 * r->g2 / r->g4 : 0.0f;
+  OMX_PRE(r->g2 >= 0.0f && r->g4 >= 0.0f && r->g2 - r->g2 == 0.0f && r->g4 - r->g4 == 0.0f, "sums-not-negative");
+  const float m = r->g4 > 0.0f ? r->g2 * r->g2 / r->g4 : 0.0f;
+  OMX_POST(m >= 0.0f && m - m == 0.0f, "count-not-negative");
+  return m;
 }
+#undef OMX_CONTRACT_STAGE
 
 /**
  * @brief A member's gain reading, `20·log10 g`, dB.

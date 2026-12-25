@@ -24,10 +24,11 @@ const GOLDEN = JSON.parse(readFileSync(join(HERE, 'test/contract/golden/fdelay-r
 const FILE = 'data/primitives/fdelay-read-l1-norm.json';
 
 /** omx-contract's standard words this library may read (ruled standard: PARAM_* V21, the two rate lists V25 Q5, the
- *  meter domain's one word list 2026-12-04, which meter_view.h expands and make meter-words-check holds). */
+ *  meter domain's one word list 2026-12-04, which meter_view.h expands and make meter-words-check holds), and the
+ *  automix group's modes, which omx-contract 0.30.1 declares for mix/automix.h to expand. */
 const STANDARD_ITEMS = ['STANDARD_SAMPLE_RATES', 'STANDARD_QUANTA', 'PARAM_SCALES', 'PARAM_UNITS', 'PARAM_UNIT_DIMENSIONS',
   'PARAM_UNIT_SCOPES', 'PARAM_UNITS_CLAP_ENCODED', 'PARAM_MEANINGS', 'PARAM_FILTER_RESPONSES',
-  'METER_KINDS', 'METER_MEASUREMENTS'];
+  'METER_KINDS', 'METER_MEASUREMENTS', 'CONSOLE_AUTOMIX_GROUP_MODES'];
 /** Their C spellings: each item's OMX_ stem, and OMX_DECLARED_RATES, omx-contract's render of STANDARD_SAMPLE_RATES. */
 const STANDARD_C = new RegExp(`^OMX_(${[...STANDARD_ITEMS, 'DECLARED_RATE'].join('|')})(_[A-Z0-9_]*)?S?$|_H$`);
 /** The derivations that are arithmetic on this library's own values, not a kernel's closed form. */
@@ -116,12 +117,12 @@ function strayIdentifiers(sources) {
  */
 function compiledRead(dspData) {
   const dir = scratchDir('omx-dsp-l1-');
-  const ocVersion = JSON.parse(readFileSync(join(OC, 'package.json'), 'utf8')).version;
   const version = execFileSync('make', ['-s', '-C', HERE, 'version'], { encoding: 'utf8' }).trim();
-  const install = (...a) => execFileSync('sh', [join(OC, 'tools/install-contract-dir.sh'), ...a], { stdio: ['ignore', 'ignore', 'inherit'] });
-  install('-x', 'scale-vectors.json', 'omx-contract', ocVersion, join(OC, 'data'), join(dir, 'dir'), 'data');
-  install('omx-dsp', version, dspData, join(dir, 'dir'), 'data');
-  execFileSync('node', [join(OC, 'bin/omx-contract.mjs'), 'render', '--target', 'c', '--package', 'omx-dsp', '--contract-dir', join(dir, 'dir'),
+  const quiet = { stdio: ['ignore', 'ignore', 'inherit'] };
+  execFileSync('make', ['-s', '-C', OC, 'install', `DESTDIR=${dir}/oc`, 'CONTRACTDIR=/contract.d'], quiet);
+  const contracts = join(dir, 'oc/contract.d');
+  execFileSync('sh', [join(OC, 'tools/install-contract-dir.sh'), 'omx-dsp', version, dspData, contracts, 'data'], quiet);
+  execFileSync('node', [join(OC, 'bin/omx-contract.mjs'), 'render', '--target', 'c', '--package', 'omx-dsp', '--contract-dir', contracts,
     '--out', join(dir, 'include')], { cwd: OC, stdio: ['ignore', 'ignore', 'inherit'] });
   const src = join(dir, 'read.c');
   writeFileSync(src, `#include <stdio.h>
@@ -182,9 +183,9 @@ test('sabotage: each pin finds what it pins', () => {
   const dir = scratchData();
   editData(dir, 'primitives/fdelay-read-l1-norm.json', (d) => { d.FDELAY_READ_L1_NORM.value = { derive: 'lagrangeReadL1', order: { ref: 'FDELAY_MOD_READ_ORDER' } }; });
   assert.deepEqual(kernelDerivations(dir), ['data/primitives/fdelay-read-l1-norm.json: lagrangeReadL1']);
-  editData(dir, 'primitives/fdelay-read-l1-norm.json', (d) => { d.FDELAY_READ_L1_NORM.value = { ref: 'RESOURCE_HINTS' }; });
-  assert.deepEqual(strayRefs(dir), [`data/primitives/fdelay-read-l1-norm.json: RESOURCE_HINTS (${relOf('RESOURCE_HINTS')})`]);
-  const stray = [...ocIdentifiers()].find((id) => /^OMX_RESOURCE_/.test(id) && !STANDARD_C.test(id));
-  assert.ok(stray, 'omx-contract renders a resource word to plant');
+  editData(dir, 'primitives/fdelay-read-l1-norm.json', (d) => { d.FDELAY_READ_L1_NORM.value = { ref: 'LAW_KINDS' }; });
+  assert.deepEqual(strayRefs(dir), [`data/primitives/fdelay-read-l1-norm.json: LAW_KINDS (${relOf('LAW_KINDS')})`]);
+  const stray = [...ocIdentifiers()].find((id) => /^OMX_LAW_KINDS_/.test(id) && !STANDARD_C.test(id));
+  assert.ok(stray, 'omx-contract renders a word of its own to plant');
   assert.deepEqual(strayIdentifiers([['planted.c', `/* ${stray} in a comment is no read */ int x = ${stray};`]]), [`planted.c: ${stray}`]);
 });

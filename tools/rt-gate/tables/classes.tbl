@@ -27,18 +27,23 @@
 #   clock         a clock read: clock_gettime on a vDSO clock, no system call.
 #   ftz-register  the floating-point control register (flush to zero, denormals are zero): the
 #                 compiler emits these inline (_mm_setcsr, the aarch64 FPCR builtins); a library
-#                 call that wraps one would be a row here.
+#                 call that wraps one is a row here: fesetenv, which loads the control words from
+#                 the environment it is given.
 #   wake          a wake that never waits. sem_post is a wake, like FUTEX_WAKE: an atomic increment,
 #                 and a futex wake only when a waiter sleeps; it never blocks the caller. sem_wait and
 #                 sem_timedwait are not wakes: they stay forbidden (forbidden.tbl, RT-BLOCK).
 #   host-buffer   an audio host's own lookup of a port's buffer for the current period, documented by the host for
 #                 its process thread: the one call a host's process callback cannot avoid, because it is how the
-#                 callback reaches its audio. jack_port_get_buffer returns the port's buffer for this cycle from
-#                 state the server prepared before calling it: no allocation, no lock, no system call. The class is
-#                 the narrowest in the table: it holds exactly the symbols the gate names (HOST_BUFFER_RULED in
-#                 omx-dsp-rt-gate.c), today one, jack_port_get_buffer (ruled 2026-11-15). Any other host call, JACK's
+#                 callback reaches its audio. The class is the narrowest in the table: it holds exactly the symbols
+#                 the gate names (HOST_BUFFER_RULED in omx-dsp-rt-gate.c). Any other host call, JACK's and PipeWire's
 #                 included, is refused at load in this class and enters it only by a ruling, with its own arm case.
-#                 Where JACK is absent the arm cannot call it: its case is skipped and named, never passed.
+#                 JACK (ruled 2026-11-15): jack_port_get_buffer returns the port's buffer for this cycle from state
+#                 the server prepared before calling it: no allocation, no lock, no system call.
+#                 PipeWire (ruled 2026-12-23): the block of a filter's DSP port (pw_filter_get_dsp_buffer), and the
+#                 pair that takes a buffer from a port or a stream and gives it back (pw_filter_ and pw_stream_
+#                 dequeue_buffer, queue_buffer). The buffers were set up when the format was agreed; the calls move
+#                 an index in a ring. Measured on nodes that follow the graph's driver.
+#                 Where the host is absent the arm cannot call it: its case is skipped and named, never passed.
 #                 syscall has no row (it is forbidden); the gate itself reads one of its operations
 #                 as a wake: syscall(SYS_futex, <word>, FUTEX_WAKE or FUTEX_WAKE_PRIVATE, ...), both
 #                 spelled at the call. Any other operation, one in a variable, or one the call's
@@ -60,6 +65,12 @@
 #                 for it (omx-clap-core's pool, ruling A, 2026-11-15). Closed to sched_getcpu
 #                 (CPU_IDENTITY_RULED); getcpu() and sched_getaffinity, which enter the kernel, never
 #                 enter it.
+#   context-save  the registers of the calling thread written into the caller's own buffer: sigsetjmp, whose symbol is
+#                 __sigsetjmp, and only when it does not save the signal mask, which takes a system call. The gate reads
+#                 that at the call: the mask argument is the digit 0 written there. Any other mask, a name, a macro that
+#                 makes the call or a comment inside it reads RT-EXTERNAL. A shipped graph carries the call's text on its
+#                 edge (--write-graphs); without it the call is red. Closed to __sigsetjmp (CONTEXT_SAVE_RULED, ruled
+#                 2026-12-23): a host that comes back from a plugin's fault needs it before every call into the plugin.
 #
 # The arm: externals-arm (tools/rt-gate/externals-arm.c, make rt-gate) calls each symbol over a
 # spread of arguments with the process's allocator interposed and requires zero allocations; every
@@ -101,6 +112,7 @@ atan2 maths externals-arm:atan2 libm, double precision: arithmetic on the argume
 fmin maths externals-arm:fmin libm, double precision: arithmetic on the arguments
 fmax maths externals-arm:fmax libm, double precision: arithmetic on the arguments
 copysign maths externals-arm:copysign libm, double precision: arithmetic on the arguments
+fmod maths externals-arm:fmod libm, double precision: arithmetic on the arguments
 lrint maths externals-arm:lrint libm, double precision: arithmetic on the arguments
 llround maths externals-arm:llround libm, double precision: arithmetic on the arguments
 lround maths externals-arm:lround libm, double precision: arithmetic on the arguments
@@ -119,8 +131,15 @@ pthread_self thread-identity externals-arm:pthread_self the thread pointer regis
 pthread_equal thread-identity externals-arm:pthread_equal two thread descriptors compared
 pthread_gettid_np thread-identity externals-arm:pthread_gettid_np the kernel id cached in the thread's descriptor (glibc 2.42 and later), no system call
 sched_getcpu cpu-identity externals-arm:sched_getcpu the CPU read from the rseq area or the vDSO, no system call
+fesetenv ftz-register externals-arm:fesetenv the floating-point control words loaded from the given environment: no allocation, no system call (ruled 2026-12-23)
+__sigsetjmp context-save externals-arm:__sigsetjmp the calling thread's registers written into the caller's buffer; only with the mask argument 0 at the call: no allocation, no system call (ruled 2026-12-23)
 
 __aarch64_ldadd4_relax word-atomic externals-arm:__aarch64_ldadd4_relax libgcc's outline atomic add, 4 bytes, relaxed: LSE ldadd or an exclusive loop, lock-free
 __aarch64_ldadd4_rel word-atomic externals-arm:__aarch64_ldadd4_rel libgcc's outline atomic add, 4 bytes, release: LSE ldaddl or an exclusive loop, lock-free
 __aarch64_ldadd8_rel word-atomic externals-arm:__aarch64_ldadd8_rel libgcc's outline atomic add, 8 bytes, release: LSE ldaddl or an exclusive loop, lock-free
-jack_port_get_buffer host-buffer externals-arm:jack_port_get_buffer JACK's own lookup of a port's buffer for this cycle, documented for the process thread: state the server prepared before the call, no allocation, no lock, no system call (ruled 2026-11-15; the only host-buffer row)
+jack_port_get_buffer host-buffer externals-arm:jack_port_get_buffer JACK's own lookup of a port's buffer for this cycle, documented for the process thread: state the server prepared before the call, no allocation, no lock, no system call (ruled 2026-11-15)
+pw_filter_get_dsp_buffer host-buffer externals-arm:pw_filter_get_dsp_buffer PipeWire's own lookup of a DSP port's block for this cycle, documented for the process callback: no allocation, no system call (ruled 2026-12-23)
+pw_filter_dequeue_buffer host-buffer externals-arm:pw_filter_dequeue_buffer the port's next buffer, taken from a ring filled before the callback: no allocation, no system call (ruled 2026-12-23)
+pw_filter_queue_buffer host-buffer externals-arm:pw_filter_queue_buffer the port's buffer given back to its ring: no allocation, no system call (ruled 2026-12-23)
+pw_stream_dequeue_buffer host-buffer externals-arm:pw_stream_dequeue_buffer the stream's next buffer, taken from a ring filled before the callback: no allocation, no system call (ruled 2026-12-23)
+pw_stream_queue_buffer host-buffer externals-arm:pw_stream_queue_buffer the stream's buffer given back to its ring: no allocation, no system call (ruled 2026-12-23)

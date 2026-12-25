@@ -7,7 +7,7 @@
 #
 #   tools/definitions-render.sh [--check] <omx-contract checkout> <build dir>
 #
-# data/ is installed as omx-dsp beside the checkout's own data/ as omx-contract (the way `make install` installs it),
+# data/ is installed as omx-dsp beside omx-contract's own domains (the checkout's `make install`),
 # and `omx-contract render --target c --package omx-dsp` renders omx-dsp's items alone: the header its files' render
 # word names (include/omx-dsp/definitions.h) and the vocabulary header of its words items
 # (include/omx-dsp/vocabulary.h). --check writes nothing and fails when a committed header differs from the render;
@@ -23,19 +23,12 @@ OC="$(cd "$1" 2>/dev/null && pwd)" || { echo "definitions-render: no omx-contrac
 out="$(mkdir -p "$2" && cd "$2" && pwd)"
 command -v node >/dev/null 2>&1 || { echo "definitions-render: node is missing" >&2; exit 2; }
 [ -f "$OC/bin/omx-contract.mjs" ] && [ -f "$OC/tools/install-contract-dir.sh" ] && [ -d "$OC/node_modules" ] || { echo "definitions-render: $OC has no bin/omx-contract.mjs, tools/install-contract-dir.sh or node_modules (npm ci there)" >&2; exit 2; }
-grep -qE 'render --target c\|ts\|json(\|[a-z0-9]+)* .*--package' "$OC/bin/omx-contract.mjs" || { echo "definitions-render: the tool at $OC renders no single package (render --package): it needs omx-contract 2.15.0's tool" >&2; exit 2; }
 version="$(make -s -C "$HERE" version)"
-ocversion="$(sed -n 's/^  "version": "\(.*\)",$/\1/p' "$OC/package.json")"
-[ -n "$ocversion" ] || { echo "definitions-render: $OC states no version" >&2; exit 2; }
-dir="$out/dir"
-rm -rf "$dir"; mkdir -p "$dir"
-sh "$OC/tools/install-contract-dir.sh" -x scale-vectors.json omx-contract "$ocversion" "$OC/data" "$dir" data >/dev/null
-# omx-contract's domains (contract.d/<domain>: PARAM_UNITS lives in contract.d/param), installed as its package installs them;
-# without them the render resolves no unit set's titles and writes the enumerators from the raw ids (OMX_CURVE_UNITS_D_B)
-for d in "$OC"/contract.d/*/; do
-  [ -d "$d" ] || continue
-  sh "$OC/tools/install-contract-dir.sh" --domain "${d%/}" "$dir" omx-contract >/dev/null
-done
+# omx-contract installed by its own recipe (its domains, contract.d/<domain>: PARAM_UNITS lives in param, without which the
+# render writes the enumerators from the raw ids, OMX_CURVE_UNITS_D_B), then this tree's data/ beside it
+dir="$out/oc/contract.d"
+rm -rf "$out/oc"
+make -s -C "$OC" install DESTDIR="$out/oc" CONTRACTDIR=/contract.d >/dev/null
 sh "$OC/tools/install-contract-dir.sh" omx-dsp "$version" "$HERE/data" "$dir" data >/dev/null
 header=omx-dsp/definitions.h
 vocabulary=omx-dsp/vocabulary.h
@@ -47,6 +40,8 @@ rm -rf "$work"; mkdir -p "$work"
 rc=0
 got="$(cd "$OC" && node bin/omx-contract.mjs render --target c --package omx-dsp --contract-dir "$dir" --out "$work" 2>&1)" || rc=$?
 printf '%s\n' "$got"
+# 64 is the tool's refusal of its command line: asked of the tool itself, never read out of its source text
+[ "$rc" != 64 ] || { echo "definitions-render: the tool at $OC refuses 'render --package': it needs omx-contract 2.15.0's tool" >&2; exit 2; }
 [ "$rc" = 0 ] || exit "$rc"
 # a render of no file is no render: the files' render word must name the header
 grep -Eq ' [1-9][0-9]* files? ' <<<"$got" && [ -f "$work/$header" ] && [ -f "$work/$vocabulary" ] || { echo "definitions-render: the render wrote no $header or $vocabulary" >&2; exit 2; }

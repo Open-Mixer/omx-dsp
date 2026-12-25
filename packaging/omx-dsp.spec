@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 Name: omx-dsp
-Version: 0.36.3
+Version: 0.38.1
 Release: %{?omx_build}%{!?omx_build:1}%{?dist}
 License: GPL-3.0-or-later
 Summary: The audio toolbox of the OpenMixer console, as a real-time-safe C library
@@ -27,6 +27,10 @@ BuildRequires: omx-contract-devel
 # only: no package of this spec requires jack2 (omx-dsp-rta-read needs libjack.so.0, which either provides).
 BuildRequires: pkgconfig(jack)
 BuildRequires: jack-audio-connection-kit
+# PipeWire's library and daemon, for the same arm's PipeWire cases: it starts a private daemon and calls the five
+# buffer functions on its process thread. A build requirement only: no package of this spec requires PipeWire.
+BuildRequires: pkgconfig(libpipewire-0.3)
+BuildRequires: pipewire
 # the npm package's module tree (make npm-stage): npm ci fetches the package's pinned TypeScript in ts/, and npm pack's prepack compiles ts/ with it.
 # Node 26, the floor ts/package.json's engines names: nodejs26-npm-bin brings npm and nodejs26-bin, whose /usr/bin/node is 26.
 BuildRequires: nodejs26
@@ -211,6 +215,47 @@ npm_config_engine_strict=true %make_install PREFIX=%{_prefix} LIBDIR=%{_libdir} 
 %{_datadir}/omx-dsp/catalogs/
 
 %changelog
+* Thu Dec 24 2026 Pau Aliagas <linuxnow@gmail.com> - 0.38.1-1
+- a tag on devel whose dependency set is drafted builds for a devel round; a
+  release still needs the tag on main. The library is that of 0.38.0
+
+* Wed Dec 23 2026 Pau Aliagas <linuxnow@gmail.com> - 0.38.0-1
+- a word that no sound can be (not a number, infinite, beyond 2^20) counts
+  as silence: every effect recovers from one bad sample, where 30 of the 40
+  plugins stayed silent until they were loaded again
+- omx-dsp/sample.h, a new public header: omx_sample_clean() and
+  omx_sample_clean_block()
+- the contract ratchet judges the whole tree in one run, every language
+  (omx-contract 0.32.0): make contract-ratchet is the tool's self-test and
+  the tree, the mode words and --src lists are gone; the TypeScript under
+  ts/ is judged on touch too
+- the real-time gate reads a source path or a name of any length, and knows
+  fmod and clap_host's thread-safe requests
+- ten functions a host calls on its audio thread are tagged so, each with
+  its contract checked
+
+* Tue Dec 22 2026 Pau Aliagas <linuxnow@gmail.com> - 0.37.1-1
+- no change to the library: the headers, the kernels and the contract are
+  those of 0.37.0
+- the perturbation test reads the declared rates from definitions.h, where
+  0.37.0 put them, so make test is green against omx-contract 0.31.1
+- the line numbers of the fuzz checks are derived from the harnesses, by
+  tools/fuzz-lines-check.sh
+
+* Tue Dec 22 2026 Pau Aliagas <linuxnow@gmail.com> - 0.37.0-1
+- the guitar amp kernel (omx-dsp !4) and the bleed suppressor kernel,
+  debleed
+- automix: a group's mode, share or gate; omx_automix_gate_gain() is the
+  gate law
+- the EQ band shapes carry omx-contract's one word: peaking, no longer bell
+  (OMX_EQ_LV2_PEAKING, fbs_place.vectors)
+- STANDARD_SAMPLE_RATES and STANDARD_QUANTA are declared here, moved from
+  omx-contract, and definitions.h carries the declared rates' tail,
+  OMX_DECLARED_RATES
+- the curve word tables are rendered from data/primitives/curve.json, in the
+  new header curve_words.h
+- one declared list of version sites (omx-dsp !6)
+
 * Sat Dec 19 2026 Pau Aliagas <linuxnow@gmail.com> - 0.36.3-1
 - The debs declare that omx-dsp-wasm and omx-dsp-contract took their files
   from libomxdsp-dev (Replaces and Breaks), so an older libomxdsp-dev is

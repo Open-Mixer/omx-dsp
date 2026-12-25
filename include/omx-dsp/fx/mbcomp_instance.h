@@ -214,18 +214,20 @@ static inline void omx_mbcomp_instance_resolve(OmxMbcompInstance *s, int bypass,
  * @param out_l The left output, `n` frames, may be `in_l`.
  * @param out_r The right output, `n` frames, may be `in_r`.
  * @param n The block length, frames; a null port or 0 touches nothing.
+ * @pre none (any float word may come in: while the face is not bypassed, one that no sound can be counts as 0).
+ * @post `finite-out`: while the face is not bypassed, both output legs are finite.
  * @thread audio
  */
 static inline void omx_mbcomp_instance_run(OmxMbcompInstance *s, const float *in_l, const float *in_r, float *out_l,
                                            float *out_r, uint32_t n) {
-  if (!omx_instance_copy_through(in_l, in_r, out_l, out_r, n)) return;
-  if (!s || !s->ready || !s->atom.enabled) return;
+  if (!omx_instance_through_engaged(in_l, in_r, out_l, out_r, n, s && s->ready && s->atom.enabled)) return;
   omx_mbcomp_process(out_l, out_r, n, &s->atom, &s->st);
   if (s->out_lin != 1.0f)
     for (uint32_t i = 0; i < n; i++) {
       out_l[i] *= s->out_lin;
       out_r[i] *= s->out_lin;
     }
+  OMX_POST(omx_block_pair_finite(out_l, out_r, n), "finite-out");
 }
 #undef OMX_CONTRACT_STAGE
 

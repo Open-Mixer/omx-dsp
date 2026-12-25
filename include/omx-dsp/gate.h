@@ -92,6 +92,7 @@
 #include <omx-dsp/dyn.h>
 #include <omx-dsp/eq_design.h>
 #include <omx-dsp/param.h>
+#include <omx-dsp/sample.h>
 #include <omx-dsp/tilt.h>
 
 /** @brief Frames per pass through the scratch. Nothing observable depends on it (see above). */
@@ -333,6 +334,8 @@ static inline float omx_gate_latency(const struct omx_dyn *p) {
  *        the detector listens to the filtered key: the external one, or the self key `(l + r) / 2`.
  *        A disabled gate leaves the key filter's history as it was, as it leaves the slot's. With
  *        the listen on, the outputs are what the detector reads (see the file's key listen).
+ *        While the gate is enabled a word of the legs or of the key that no sound can be counts as 0
+ *        (sample.h); the blocks handed in are not written.
  * @param g The instance.
  * @param p The resolved atom.
  * @param key The sidechain block, or NULL (unconnected).
@@ -342,7 +345,9 @@ static inline float omx_gate_latency(const struct omx_dyn *p) {
  * @param out_l The left output block; may alias any input.
  * @param out_r The right output block; may alias any input.
  * @param n Frames.
- * @post `bypass-identity-l`, `bypass-identity-r`: a disabled gate is the identity.
+ * @pre none (any float word may come in, on the legs and on the key).
+ * @post `bypass-identity-l`, `bypass-identity-r`: a disabled gate is the identity. `finite-out`: an
+ *       enabled one gives finite legs.
  * @note No allocation, no lock. Thread-safe on distinct instances.
  * @thread audio
  */
@@ -360,17 +365,23 @@ static inline void omx_gate_run(struct omx_gate *g, const struct omx_dyn *p, con
     uint32_t m = n - off < OMX_GATE_CHUNK ? n - off : OMX_GATE_CHUNK;
     memcpy(g->sl, in_l + off, m * sizeof(float));
     memcpy(g->sr, in_r + off, m * sizeof(float));
-    if (keyed) memcpy(g->sk, key + off, m * sizeof(float));
-    else if (filtered)
-      for (uint32_t i = 0; i < m; i++) g->sk[i] = 0.5f * (g->sl[i] + g->sr[i]);
-    else if (listens)
-      memcpy(g->sk, g->sr, m * sizeof(float)); /* the right leg the listen plays, kept from aliasing */
-    if (filtered && p->enabled) {
-      omx_gate_key_run(&g->key, g->sk, m);
-      if (tilted)
-        for (uint32_t i = 0; i < m; i++) g->sk[i] = omx_tilt_tick(&g->tilt, g->sk[i], g->tilt_s);
+    if (p->enabled) {
+      omx_sample_clean_block(g->sl, m);
+      omx_sample_clean_block(g->sr, m);
+      if (keyed) {
+        memcpy(g->sk, key + off, m * sizeof(float));
+        omx_sample_clean_block(g->sk, m);
+      } else if (filtered)
+        for (uint32_t i = 0; i < m; i++) g->sk[i] = 0.5f * (g->sl[i] + g->sr[i]);
+      else if (listens)
+        memcpy(g->sk, g->sr, m * sizeof(float)); /* the right leg the listen plays, kept from aliasing */
+      if (filtered) {
+        omx_gate_key_run(&g->key, g->sk, m);
+        if (tilted)
+          for (uint32_t i = 0; i < m; i++) g->sk[i] = omx_tilt_tick(&g->tilt, g->sk[i], g->tilt_s);
+      }
+      omx_dynamics_keyed(g->sl, g->sr, hears_key ? g->sk : NULL, m, p, &g->st);
     }
-    omx_dynamics_keyed(g->sl, g->sr, hears_key ? g->sk : NULL, m, p, &g->st);
     /* Disabled is the identity. Checked on the scratch against the input BEFORE the copy-out,
      * so it still means something when the host aliases an output onto its input. */
     OMX_POST(p->enabled || !memcmp(g->sl, in_l + off, m * sizeof(float)), "bypass-identity-l");
@@ -379,6 +390,7 @@ static inline void omx_gate_run(struct omx_gate *g, const struct omx_dyn *p, con
       /* the legs as the detector read them, before the gain. The left is read from the input
        * before any output is written and the right from its copy, so every aliasing is safe. */
       if (out_l != in_l) memmove(out_l + off, in_l + off, m * sizeof(float));
+      omx_sample_clean_block(out_l + off, m);
       memcpy(out_r + off, g->sk, m * sizeof(float));
     } else {
       memcpy(out_l + off, listens ? g->sk : g->sl, m * sizeof(float));
@@ -386,6 +398,7 @@ static inline void omx_gate_run(struct omx_gate *g, const struct omx_dyn *p, con
     }
     off += m;
   }
+  OMX_POST(!p->enabled || omx_block_pair_finite(out_l, out_r, n), "finite-out");
 }
 #undef OMX_CONTRACT_STAGE
 

@@ -13,6 +13,9 @@
  *   externals-arm <case>...  the cases named
  *   externals-arm --sabotage the arm's own check: a case that allocates (strdup) must be read red
  *   externals-arm --sabotage-jack  the same for the jack case: an allocation beside the call is read red
+ *   externals-arm --sabotage-pipewire  the same for the PipeWire cases: an allocation, then a system call, beside
+ *                            each call are read red
+ *   externals-arm --sabotage-context-save  sigsetjmp that saves the signal mask must be read red by its system call
  *
  * jack_port_get_buffer (class host-buffer) is measured where JACK documents it, on the process thread: built with
  * -DOMX_RT_GATE_ARM_JACK and -ljack, the arm starts a private server on the dummy backend, registers a port, and
@@ -24,14 +27,23 @@
  * measured, never a pass. JACK present but failing (the server dies, never comes up, refuses the client or stops
  * cycling: every wait is bounded) is FAILED with its reason.
  *
+ * The PipeWire cases (class host-buffer, ruled 2026-12-23) are in externals-arm-pipewire.h, built with
+ * -DOMX_RT_GATE_ARM_PIPEWIRE: the same rules, on a private daemon, and there the system calls are counted too.
+ *
+ * __sigsetjmp (class context-save) and fesetenv run once more with the system calls counted, one window for each call
+ * (externals-arm-syscalls.h): the reason their classes give is that they make none. Where the kernel does not count
+ * them the line says `syscalls=uncounted`.
+ *
  * What it cannot see: a lock taken inside the library (glibc's internal calls do not go through the
  * interposable symbols), and time. The class table says so beside the classes this matters for.
  */
 #define _GNU_SOURCE
+#include <fenv.h>
 #include <math.h>
 #include <pthread.h>
 #include <sched.h>
 #include <semaphore.h>
+#include <setjmp.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -44,7 +56,7 @@ extern void __libc_free(void *);
 extern void *__libc_memalign(size_t, size_t);
 
 static volatile int armed;
-static _Thread_local int armed_here; /* the jack case's window: this thread only */
+static _Thread_local int armed_here; /* the window of the JACK and PipeWire cases: this thread only */
 static volatile long allocations;
 #define ARMED (armed || armed_here)
 void *malloc(size_t n) { if (ARMED) allocations++; return __libc_malloc(n); }
@@ -77,7 +89,7 @@ F1(log10f, pf) F1(sqrtf, pf) F1(floorf, xf) F1(ceilf, xf) F2(powf, pf, xf) F2(fm
 F2(nextafterf, xf, xf)
 D1(sin, xd) D1(cos, xd) D1(tan, xd) D1(sinh, xd) D1(exp, xd) D1(log, pd) D1(log2, pd) D1(log10, pd) D1(sqrt, pd)
 D1(floor, xd) D1(ceil, xd) D2(pow, pd, xd) D2(hypot, xd, xd) D2(atan2, xd, xd) D2(fmin, xd, xd) D2(fmax, xd, xd)
-D2(copysign, xd, xd)
+D2(copysign, xd, xd) D2(fmod, xd, pd)
 static long case_lrintf(void) { for (int i = 0; i < N; i++) sinkl = lrintf(xf(i)); return N; }
 static long case_lroundf(void) { for (int i = 0; i < N; i++) sinkl = lroundf(xf(i)); return N; }
 static long case_lrint(void) { for (int i = 0; i < N; i++) sinkl = lrint(xd(i)); return N; }
@@ -141,6 +153,13 @@ static long case___aarch64_ldadd4_relax(void) { for (int i = 0; i < N; i++) sink
 static long case___aarch64_ldadd4_rel(void) { for (int i = 0; i < N; i++) sinkl = __aarch64_ldadd4_rel(i, &word4); return N; }
 static long case___aarch64_ldadd8_rel(void) { for (int i = 0; i < N; i++) sinkl = __aarch64_ldadd8_rel(i, &word8); return N; }
 
+/* ftz-register: glibc's own write of the control register, FE_DFL_ENV the only environment a consumer of ours loads */
+static long one_fesetenv(void) { sinkl = fesetenv(FE_DFL_ENV); return 1; }
+/* context-save: the registers written into the caller's buffer, the signal mask not asked for */
+static sigjmp_buf jump;
+static long one___sigsetjmp(void) { sinkl = sigsetjmp(jump, 0); return 1; }
+static long one_mask_sabotage(void) { sinkl = sigsetjmp(jump, 1); return 1; }
+
 static long case_strdup_sabotage(void) {
   for (int i = 0; i < 4; i++) {
     char *s = strdup("x");
@@ -179,50 +198,55 @@ static int arm_process(jack_nframes_t nframes, void *arg) {
   return 0;
 }
 
-/* The path of the first mapping of LIB (e.g. "/libjack.so") in /proc/PID/maps, or "" when none. */
-static void jack_mapped(const char *pid, const char *lib, char *out, size_t n) {
-  char maps[64], line[1024];
-  out[0] = 0;
-  snprintf(maps, sizeof maps, "/proc/%s/maps", pid);
-  FILE *f = fopen(maps, "r");
-  if (!f) return;
-  while (fgets(line, sizeof line, f)) {
+/* The path of the first mapping of LIB (e.g. "/libjack.so") in /proc/PID/maps, whole and allocated ("" when none):
+ * read outside the measured window. */
+static char *jack_mapped(const char *pid, const char *lib) {
+  char *maps = NULL, *line = NULL, *out = NULL;
+  size_t cap = 0;
+  FILE *f = asprintf(&maps, "/proc/%s/maps", pid) < 0 ? NULL : fopen(maps, "r");
+  while (f && !out && getline(&line, &cap, f) >= 0) {
     char *path = strchr(line, '/');
     if (path && strstr(path, lib)) {
       path[strcspn(path, "\n")] = 0;
-      snprintf(out, n, "%s", path);
-      break;
+      out = strdup(path);
     }
   }
-  fclose(f);
+  if (f) fclose(f);
+  free(line);
+  free(maps);
+  return out ? out : strdup("");
 }
 
 /* Names the JACK this run measures (ruled 2026-11-15: jack2, as tools/rt-gate/jack2-env.sh puts it first): jackd's
  * version, the libjackserver jackd loaded and the libjack this arm loaded. 0, with FAILED by name, when either is
  * PipeWire's or is not mapped. */
 static int jack_named(const char *name, pid_t jackd) {
-  char pid[32], server[512], client[512], version[256] = "";
+  char pid[32], *version = NULL, *line = NULL;
+  size_t cap = 0;
+  int ok = 1;
   snprintf(pid, sizeof pid, "%ld", (long)jackd);
-  jack_mapped(pid, "/libjackserver.so", server, sizeof server);
-  jack_mapped("self", "/libjack.so", client, sizeof client);
+  char *server = jack_mapped(pid, "/libjackserver.so"), *client = jack_mapped("self", "/libjack.so");
   FILE *v = popen("jackd --version 2>&1", "r");
   if (v) {
-    char line[256];
-    while (fgets(line, sizeof line, v))
-      if (!version[0] && strstr(line, "version")) {
+    while (getline(&line, &cap, v) >= 0)
+      if (!version && strstr(line, "version")) {
         line[strcspn(line, "\n")] = 0;
-        snprintf(version, sizeof version, "%s", line);
+        version = strdup(line);
       }
     pclose(v);
   }
-  printf("jack: %s; jackd's libjackserver %s; this arm's libjack %s\n", version[0] ? version : "jackd gave no version",
+  printf("jack: %s; jackd's libjackserver %s; this arm's libjack %s\n", version ? version : "jackd gave no version",
          server[0] ? server : "(none mapped)", client[0] ? client : "(none mapped)");
   if (!server[0] || !client[0] || strstr(server, "pipewire") || strstr(client, "pipewire")) {
     printf("FAILED %s the loaded JACK is not jack2's (PipeWire's, or none mapped): put jack2's libdir first "
            "(tools/rt-gate/jack2-env.sh)\n", name);
-    return 0;
+    ok = 0;
   }
-  return 1;
+  free(line);
+  free(version);
+  free(server);
+  free(client);
+  return ok;
 }
 
 /* 1 when nothing allocated (or the case is SKIPPED, JACK being absent), 0 when something did (ALLOCATES), -1 when
@@ -236,14 +260,15 @@ static int measure_jack(void) {
   /* -p 64 before -d is the server's port maximum: jack2 sizes its shared memory by it, and the default (thousands of
    * ports, ~100 MB) does not fit a container's /dev/shm (the server dies of SIGBUS). The -p after -d is the period. */
   char *argv[] = {"jackd", "--no-realtime", "-p", "64", "-n", server, "-d", "dummy", "-r", "48000", "-p", "256", NULL};
-  char own[512];
-  jack_mapped("self", "/libjack.so", own, sizeof own);
-  if (strstr(own, "pipewire")) {
+  char *own = jack_mapped("self", "/libjack.so");
+  int foreign = strstr(own, "pipewire") != NULL;
+  if (foreign) {
     printf("jack: this arm's libjack %s\n", own);
     printf("FAILED %s the loaded libjack is PipeWire's, not jack2's: put jack2's libdir first "
            "(tools/rt-gate/jack2-env.sh)\n", name);
-    return -1;
   }
+  free(own);
+  if (foreign) return -1;
   pid_t jackd;
   if (posix_spawnp(&jackd, "jackd", NULL, NULL, argv, environ) != 0) {
     printf("SKIPPED %s no jackd to start a dummy server\n", name);
@@ -303,17 +328,23 @@ static int measure_jack(void) {
 }
 #endif
 
+#include "externals-arm-syscalls.h"
+#include "externals-arm-pipewire.h"
+
 struct arm_case { const char *name; long (*fn)(void); };
 #define C(f) {#f, case_##f}
 static const struct arm_case CASES[] = {
     C(sinf), C(cosf), C(tanf), C(tanhf), C(expf), C(exp2f), C(logf), C(log2f), C(log10f), C(sqrtf), C(floorf),
     C(ceilf), C(powf), C(fminf), C(fmaxf), C(nextafterf), C(lrintf), C(lroundf),
     C(sin), C(cos), C(tan), C(sinh), C(exp), C(log), C(log2), C(log10), C(sqrt), C(floor), C(ceil), C(pow),
-    C(hypot), C(atan2), C(fmin), C(fmax), C(copysign), C(lrint), C(lround), C(llround), C(ldexp),
+    C(hypot), C(atan2), C(fmin), C(fmax), C(copysign), C(fmod), C(lrint), C(lround), C(llround), C(ldexp),
     C(memcpy), C(memmove), C(memset), C(memcmp), C(strnlen), C(sem_post), C(clock_gettime),
     C(pthread_self), C(pthread_equal), C(pthread_gettid_np), C(sched_getcpu),
     C(__aarch64_ldadd4_relax), C(__aarch64_ldadd4_rel), C(__aarch64_ldadd8_rel),
 };
+
+#define W(f) {#f, one_##f}
+static const struct arm_case WINDOWS[] = {W(fesetenv), W(__sigsetjmp)};
 
 static int measure(const struct arm_case *c) {
   c->fn(); /* warm: lazy binding and first-touch happen outside the window */
@@ -324,6 +355,29 @@ static int measure(const struct arm_case *c) {
   long got = allocations;
   printf("%s %s calls=%ld allocations=%ld\n", got ? "ALLOCATES" : "measured", c->name, calls, got);
   return got == 0;
+}
+
+/* one call to a window, for the symbols whose class says they never enter the kernel */
+static int measure_windows(const struct arm_case *c) {
+  static int counted;
+  if (!counted) counted = sys_count_here() ? 1 : -1;
+  c->fn();
+  long calls = 0, entered = 0;
+  allocations = 0;
+  for (int i = 0; i < N; i++) {
+    sys_entered = 0;
+    armed = 1;
+    if (counted > 0) SYS_SHUT();
+    calls += c->fn();
+    SYS_LET();
+    armed = 0;
+    entered += sys_entered;
+  }
+  long got = allocations;
+  printf("%s %s calls=%ld allocations=%ld ", got ? "ALLOCATES" : entered ? "ENTERS-KERNEL" : "measured", c->name, calls, got);
+  if (counted > 0) printf("syscalls=%ld\n", entered);
+  else printf("syscalls=uncounted\n");
+  return got == 0 && entered == 0;
 }
 
 int main(int argc, char **argv) {
@@ -343,6 +397,27 @@ int main(int argc, char **argv) {
     return 0;
   }
 #endif
+#ifdef OMX_RT_GATE_ARM_PIPEWIRE
+  if (argc == 2 && !strcmp(argv[1], "--sabotage-pipewire")) {
+    const int all[PW_CASES] = {1, 1, 1, 1, 1};
+    for (int plant = PW_ALLOCATES; plant <= PW_ENTERS_KERNEL; plant++) {
+      if (plant == PW_ENTERS_KERNEL && !atomic_load(&pw_dispatch)) {
+        printf("SKIPPED the system call half: this kernel does not count them\n");
+        break;
+      }
+      int r = measure_pipewire(all, plant);
+      if (r != 0 || pw_clean) {
+        printf("externals-arm --sabotage-pipewire: FAIL, %s\n",
+               r < 0 ? "the cases could not be measured (FAILED above)"
+               : plant == PW_ALLOCATES ? "an allocation beside a call was not read red"
+                                       : "a system call beside a call was not read red");
+        return 1;
+      }
+    }
+    printf("externals-arm --sabotage-pipewire: ok, what is planted beside each call on the process thread is read red\n");
+    return 0;
+  }
+#endif
   if (argc == 2 && !strcmp(argv[1], "--sabotage")) {
     struct arm_case s = {"strdup", case_strdup_sabotage};
     if (measure(&s)) {
@@ -352,6 +427,14 @@ int main(int argc, char **argv) {
     printf("externals-arm --sabotage: ok, an allocating case is read red\n");
     return 0;
   }
+  if (argc == 2 && !strcmp(argv[1], "--sabotage-context-save")) {
+    struct arm_case s = {"__sigsetjmp with the mask", one_mask_sabotage};
+    int clean = measure_windows(&s);
+    if (clean && !sys_count_here()) printf("externals-arm --sabotage-context-save: SKIPPED, this kernel does not count system calls\n");
+    else if (clean) printf("externals-arm --sabotage-context-save: FAIL, saving the signal mask was read clean\n");
+    else printf("externals-arm --sabotage-context-save: ok, saving the signal mask is read red\n");
+    return clean && sys_count_here();
+  }
   int ok = 1, n = (int)(sizeof CASES / sizeof CASES[0]);
   for (int i = 0; i < n; i++) {
     int want = argc == 1;
@@ -359,14 +442,33 @@ int main(int argc, char **argv) {
       if (!strcmp(argv[k], CASES[i].name)) want = 1;
     if (want) ok &= measure(&CASES[i]);
   }
+  int nw = (int)(sizeof WINDOWS / sizeof WINDOWS[0]);
+  for (int i = 0; i < nw; i++) {
+    int want = argc == 1;
+    for (int k = 1; k < argc; k++)
+      if (!strcmp(argv[k], WINDOWS[i].name)) want = 1;
+    if (want) ok &= measure_windows(&WINDOWS[i]);
+  }
   int want_jack = argc == 1;
   for (int k = 1; k < argc; k++)
     if (!strcmp(argv[k], "jack_port_get_buffer")) want_jack = 1;
   if (want_jack) ok &= measure_jack() == 1;
+  int want_pw[PW_CASES], any_pw = 0;
+  for (int c = 0; c < PW_CASES; c++) {
+    want_pw[c] = argc == 1;
+    for (int k = 1; k < argc; k++)
+      if (!strcmp(argv[k], PW_CASE[c])) want_pw[c] = 1;
+    any_pw |= want_pw[c];
+  }
+  if (any_pw) ok &= measure_pipewire(want_pw, PW_PLAIN) == 1;
   for (int k = 1; k < argc; k++) {
     int found = !strcmp(argv[k], "jack_port_get_buffer");
+    for (int c = 0; c < PW_CASES; c++)
+      if (!strcmp(argv[k], PW_CASE[c])) found = 1;
     for (int i = 0; i < n; i++)
       if (!strcmp(argv[k], CASES[i].name)) found = 1;
+    for (int i = 0; i < nw; i++)
+      if (!strcmp(argv[k], WINDOWS[i].name)) found = 1;
     if (!found) {
       printf("NO-CASE %s\n", argv[k]);
       ok = 0;

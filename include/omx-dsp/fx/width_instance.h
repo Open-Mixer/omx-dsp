@@ -111,6 +111,7 @@ static inline void omx_width_instance_resolve(OmxWidthInstance *s, int bypass, f
 }
 #undef OMX_CONTRACT_STAGE
 
+#define OMX_CONTRACT_STAGE "width/instance-run"
 /**
  * THE AUDIO CALLBACK'S WHOLE SHARE: the word over both legs, in to out. `in_*` and `out_*` may alias.
  * Not ready, bypassed or at the come-up values is the identity and moves no state.
@@ -120,14 +121,17 @@ static inline void omx_width_instance_resolve(OmxWidthInstance *s, int bypass, f
  * @param out_l The left output, `n` frames, may be `in_l`.
  * @param out_r The right output, `n` frames, may be `in_r`.
  * @param n The block length, frames; a null port or 0 touches nothing.
+ * @pre none (any float word may come in: while the face is not bypassed, one that no sound can be counts as 0).
+ * @post `finite-out`: while the face is not bypassed, both output legs are finite.
  * @thread audio
  */
 static inline void omx_width_instance_run(OmxWidthInstance *s, const float *in_l, const float *in_r, float *out_l,
                                           float *out_r, uint32_t n) {
-  if (!omx_instance_copy_through(in_l, in_r, out_l, out_r, n)) return;
-  if (!s || !s->ready || !s->enabled) return;
+  if (!omx_instance_through_engaged(in_l, in_r, out_l, out_r, n, s && s->ready && s->enabled)) return;
   omx_width_process(out_l, out_r, n, &s->p, &s->st);
+  OMX_POST(omx_block_pair_finite(out_l, out_r, n), "finite-out");
 }
+#undef OMX_CONTRACT_STAGE
 
 /** The frames of latency the instance introduces: none.
  * @param s The instance.

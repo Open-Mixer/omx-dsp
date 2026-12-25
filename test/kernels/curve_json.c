@@ -155,14 +155,14 @@ static void arm_curve_json(void) {
   {
     static const char eq[] =
         "{\"kind\":\"eq_response\",\"family\":\"eq\",\"sampleRate\":48000,\"points\":16,\"userOnly\":true,\"terms\":["
-        "{\"role\":\"band_freq\",\"index\":0,\"value\":1000,\"unit\":\"Hz\",\"shape\":\"bell\"},"
+        "{\"role\":\"band_freq\",\"index\":0,\"value\":1000,\"unit\":\"Hz\",\"shape\":\"peaking\"},"
         "{\"role\":\"band_gain\",\"index\":0,\"value\":6,\"unit\":\"dB\"},"
         "{\"role\":\"band_q\",\"index\":0,\"value\":1,\"unit\":\"oct\"},"
         "{\"role\":\"band_freq\",\"index\":1,\"value\":0.25,\"unit\":\"kHz\",\"shape\":\"notch\",\"origin\":\"fbs-live\"},"
         "{\"role\":\"band_q\",\"index\":1,\"value\":8,\"unit\":\"none\"},"
         "{\"role\":\"hpf_freq\",\"value\":40,\"unit\":\"Hz\"},{\"role\":\"hpf_slope\",\"value\":24,\"unit\":\"dB\"}]}";
     const struct omx_curve_term t[] = {
-        CT(BAND_FREQ, 0, 1000.0, HZ, OMX_CURVE_SHAPES_BELL), CT(BAND_GAIN, 0, 6.0, DB, CT_NS), CT(BAND_Q, 0, 1.0, OCT, CT_NS),
+        CT(BAND_FREQ, 0, 1000.0, HZ, OMX_CURVE_SHAPES_PEAKING), CT(BAND_GAIN, 0, 6.0, DB, CT_NS), CT(BAND_Q, 0, 1.0, OCT, CT_NS),
         CTO(BAND_FREQ, 1, 0.25, KHZ, OMX_CURVE_SHAPES_NOTCH, FBS_LIVE), CT(BAND_Q, 1, 8.0, NONE, CT_NS),
         CT(HPF_FREQ, 0, 40.0, HZ, CT_NS), CT(HPF_SLOPE, 0, 24.0, DB, CT_NS)};
     const struct omx_curve_request rq = {OMX_CURVE_DISPLAYS_EQ_RESPONSE, OMX_CURVE_FAMILIES_EQ, 48000.0, 16u, 0, 0.0, 0.0, t, 7u, 1, 0.0};
@@ -223,7 +223,7 @@ static void arm_curve_json(void) {
         "\"extents\":{\"min\":3.3333333333333e-3,\"max\":7.7777777777777e4},\"terms\":[");
     for (uint32_t b = 0; b < 32u; b++)
       n += (size_t)snprintf(big + n, sizeof big - n,
-          "%s{\"role\":\"band_freq\",\"index\":%u,\"value\":%.17g,\"unit\":\"Hz\",\"shape\":\"bell\",\"origin\":\"hrp\"},"
+          "%s{\"role\":\"band_freq\",\"index\":%u,\"value\":%.17g,\"unit\":\"Hz\",\"shape\":\"peaking\",\"origin\":\"hrp\"},"
           "{\"role\":\"band_gain\",\"index\":%u,\"value\":-1.2345678901234567,\"unit\":\"dB\"},"
           "{\"role\":\"band_q\",\"index\":%u,\"value\":1.2345678901234567,\"unit\":\"none\"}",
           b ? "," : "", b, 100.123456789012345 * (b + 1u), b, b);

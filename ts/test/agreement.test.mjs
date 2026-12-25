@@ -131,7 +131,7 @@ describe('rbjSection (and its matched pair and lowpass handover inside it) agree
 });
 
 describe('clampEqQFor agrees with omx_eq_lv2_clamp_q', () => {
-  const LV2 = { bell: 0, lowShelf: 1, highShelf: 2, notch: 3, allpass1: 4, allpass2: 5 };
+  const LV2 = { peaking: 0, lowShelf: 1, highShelf: 2, notch: 3, allpass1: 4, allpass2: 5 };
   const types = Object.keys(LV2);
   const qs = [-5, 0, 0.01, EQ_Q_RANGE.min, EQ_Q_RANGE.min * 1.0000001, 0.1, 0.299, EQ_NOTCH_Q_RANGE.min, Math.SQRT1_2, 1, 2.5, 50,
     EQ_Q_RANGE.max, EQ_Q_RANGE.max + 0.0001, 115.9, 116, 116.1, 500];
@@ -141,13 +141,13 @@ describe('clampEqQFor agrees with omx_eq_lv2_clamp_q', () => {
     assert.deepEqual(against(asked, (r) => [clampEqQFor(typeOf(r[0]), r[1])], T.clampEqQFor).failures, []);
   });
   it('SABOTAGE: the notch given the general range is red', () => {
-    assert.ok(against(asked, (r) => [clampEqQFor('bell', r[1])], T.clampEqQFor).failures.length > 0);
+    assert.ok(against(asked, (r) => [clampEqQFor('peaking', r[1])], T.clampEqQFor).failures.length > 0);
   });
 });
 
 /** The drawn shapes by the kernel's kind number. */
 const SHAPES = [
-  { type: 'bell', kind: 0 }, { type: 'lowshelf', kind: 1 }, { type: 'highshelf', kind: 2 }, { type: 'highpass', kind: 3 },
+  { type: 'peaking', kind: 0 }, { type: 'lowShelf', kind: 1 }, { type: 'highShelf', kind: 2 }, { type: 'highpass', kind: 3 },
   { type: 'lowpass', kind: 4 }, { type: 'notch', kind: 5 }, { type: 'allpass1', kind: 7 }, { type: 'allpass2', kind: 8 },
 ];
 const shapeOf = (kind) => SHAPES.find((s) => s.kind === kind).type;
@@ -264,7 +264,7 @@ const curveAgainst = (asked, twin, tol) => {
 const withTerm = (rq, f) => ({ ...rq, terms: rq.terms.map(f) });
 
 describe('curvePoints agrees with omx_curve_points at every oracle rate', () => {
-  const SH = ['bell', 'lowshelf', 'highshelf', 'highpass', 'lowpass', 'notch'];
+  const SH = ['peaking', 'lowShelf', 'highShelf', 'highpass', 'lowpass', 'notch'];
   const eqReqs = (coef) => {
     const out = [];
     for (const sr of RATES) for (let seed = 0; seed < 14; seed++) {
@@ -446,7 +446,7 @@ describe('curvePoints agrees with omx_curve_points at every oracle rate', () => 
     const reqs = [];
     for (const sr of RATES) {
       reqs.push({ kind: 'eq_response', family: 'eq', sampleRate: sr, points: 48, terms: [
-        { role: 'band_freq', index: 0, value: 900, unit: 'Hz', shape: 'bell' }, { role: 'band_gain', index: 0, value: 5, unit: 'dB' },
+        { role: 'band_freq', index: 0, value: 900, unit: 'Hz', shape: 'peaking' }, { role: 'band_gain', index: 0, value: 5, unit: 'dB' },
         { role: 'band_freq', index: 1, value: 4000, unit: 'Hz', shape: 'notch' },
         { role: 'band_type', index: 2, value: 3, unit: 'none', shape: 'allpass1' }, { role: 'band_freq', index: 2, value: 300, unit: 'Hz' },
         { role: 'band_freq', index: 3, value: 7000, unit: 'Hz', shape: 'allpass2' },
@@ -462,7 +462,7 @@ describe('curvePoints agrees with omx_curve_points at every oracle rate', () => 
     assert.ok(curveAgainst(asked, noDefault, T.curvePointsEq).failures.length > 0, 'SABOTAGE: a limiter at ratio 4 is red');
   });
   it('every refusal is the same code on both sides', () => {
-    const bell = [{ role: 'band_freq', value: 1000, unit: 'Hz', shape: 'bell' }, { role: 'band_gain', value: 3, unit: 'dB' }, { role: 'band_q', value: 1, unit: 'none' }];
+    const bell = [{ role: 'band_freq', value: 1000, unit: 'Hz', shape: 'peaking' }, { role: 'band_gain', value: 3, unit: 'dB' }, { role: 'band_q', value: 1, unit: 'none' }];
     const eq = { kind: 'eq_response', family: 'eq', sampleRate: 48000, points: 64, terms: bell };
     const comp = { kind: 'transfer_curve', family: 'dynamics', sampleRate: 48000, points: 41, terms: [{ role: 'threshold', value: -20, unit: 'dB' }, { role: 'ratio', value: 4, unit: 'ratio' }] };
     const bad = [
@@ -510,7 +510,7 @@ describe('curvePoints marks the feedback corrector\'s bands and draws the user-o
       const origin = b === 0 ? 'user' : ['fbs-fixed', 'fbs-live', 'hrp', 'room-mode', 'user'][(seed + b) % 5];
       const notch = origin !== 'user' && (seed + b) % 2 === 0;
       const f0 = 200 * (1 + ((seed * 3 + b * 7) % 40));
-      terms.push({ role: 'band_freq', index: b, value: f0, unit: 'Hz', shape: notch ? 'notch' : 'bell', origin });
+      terms.push({ role: 'band_freq', index: b, value: f0, unit: 'Hz', shape: notch ? 'notch' : 'peaking', origin });
       if (!notch) terms.push({ role: 'band_gain', index: b, value: origin === 'user' ? 4 - b : -6 - b, unit: 'dB' });
       terms.push({ role: 'band_q', index: b, value: origin === 'user' ? 0.9 : 12 + b, unit: 'none' });
     }

@@ -109,7 +109,8 @@ static inline struct omx_leveler_row omx_leveler_table(float amount) {
  * Column `t` of the table read between points `k` and `k + 1` at the share `u`: defined and undefined inside
  * omx_leveler_table(), which alone uses it. */
 
-/** One instance: the downward and the upward slot, each an atom and its state, and the controls as resolved. */
+/** One instance: the downward and the upward slot, each an atom and its state, and the controls as resolved.
+ * @invariant `bypassed-is-not-enabled`: `enabled` is clear while `bypass` is set. */
 typedef struct {
   /** The sample rate init bound the instance to, Hz. */
   float sr;
@@ -121,7 +122,9 @@ typedef struct {
   float amt; /**< the amount as resolved, percent */
   int dir;   /**< the direction as resolved, an OMX_LEVELER_DIRECTIONS_* member */
   int spd;   /**< the speed as resolved, an OMX_LEVELER_SPEEDS_* member */
-  /** Non-zero while the effect is engaged, as the last resolve() set it; while zero, run() leaves the output as the input. */
+  /** Non-zero while bypassed, as the last resolve() set it; run() then leaves the output as the input, bit for bit. */
+  int bypass;
+  /** Non-zero while the effect has something to do: not bypassed, and an amount above 0; while zero, run() moves no state. */
   int enabled;
   /** Non-zero once init bound the instance to a usable rate; while zero, resolve() does nothing and run() leaves the output as the input. */
   int ready;
@@ -189,7 +192,9 @@ static inline void omx_leveler_slot(struct omx_dyn *d, int mode, float t, float 
  * @param speed speed, the place in slow, medium, fast (0 to 2), default medium: How fast the leveler follows, in the
  *        order of the integer the kernel reads: slow, medium, fast; each an attack and a release from
  *        LEVELER_SPEED_ATTACK_MS and LEVELER_SPEED_RELEASE_MS.
+ * @pre none (a null or not-ready instance is left as it is, and every control is clamped into its travel).
  * @post `row-inside-the-laws`: both ratios at least 1 and the upward range not negative.
+ * @invariant `bypassed-is-not-enabled`.
  * @thread audio
  */
 static inline void omx_leveler_instance_resolve(OmxLevelerInstance *s, int bypass, float amount, int direction, int speed) {
@@ -205,15 +210,18 @@ static inline void omx_leveler_instance_resolve(OmxLevelerInstance *s, int bypas
   omx_leveler_slot(&s->up, OMX_DYN_UPWARD, row.up_t, row.up_r, row.up_range, 0.0f, att, rel, s->sr);
   s->down.enabled = s->dir != OMX_LEVELER_DIRECTIONS_UP;
   s->up.enabled = s->dir != OMX_LEVELER_DIRECTIONS_DOWN;
-  s->enabled = !bypass && s->amt > 0.0f;
+  s->bypass = bypass ? 1 : 0;
+  s->enabled = !s->bypass && s->amt > 0.0f;
   /* The engage edge, per slot: a slot that comes back into use starts from silence, never from the
    * envelope it held when it stopped. */
   if (s->enabled && s->down.enabled && !down_was) omx_dyn_state_init(&s->down_st, 1u);
   if (s->enabled && s->up.enabled && !up_was) omx_dyn_state_init(&s->up_st, 1u);
+  OMX_INVARIANT(!(s->bypass && s->enabled), "bypassed-is-not-enabled");
   OMX_POST(s->down.gc.ratio >= 1.0f && s->up.gc.ratio >= 1.0f && s->up.gc.range_db >= 0.0f, "row-inside-the-laws");
 }
 #undef OMX_CONTRACT_STAGE
 
+#define OMX_CONTRACT_STAGE "leveler/instance-run"
 /**
  * THE AUDIO CALLBACK'S WHOLE SHARE: the engaged slots over both legs, in to out. `in_*` and `out_*`
  * may alias. Not ready, bypassed or an amount of 0 is the identity and moves no state.
@@ -223,15 +231,19 @@ static inline void omx_leveler_instance_resolve(OmxLevelerInstance *s, int bypas
  * @param out_l The left output, `n` frames, may be `in_l`.
  * @param out_r The right output, `n` frames, may be `in_r`.
  * @param n The block length, frames; a null port or 0 touches nothing.
+ * @pre none (any float word may come in: while the face is not bypassed, one that no sound can be counts as 0).
+ * @post `finite-out`: while the face is not bypassed, both output legs are finite.
  * @thread audio
  */
 static inline void omx_leveler_instance_run(OmxLevelerInstance *s, const float *in_l, const float *in_r, float *out_l,
                                             float *out_r, uint32_t n) {
-  if (!omx_instance_copy_through(in_l, in_r, out_l, out_r, n)) return;
-  if (!s || !s->ready || !s->enabled) return;
+  if (!omx_instance_through_engaged(in_l, in_r, out_l, out_r, n, s && s->ready && !s->bypass)) return;
+  if (!s->enabled) return;
   omx_dynamics(out_l, out_r, n, &s->down, &s->down_st);
   omx_dynamics(out_l, out_r, n, &s->up, &s->up_st);
+  OMX_POST(omx_block_pair_finite(out_l, out_r, n), "finite-out");
 }
+#undef OMX_CONTRACT_STAGE
 
 /** The frames of latency the instance introduces: none.
  * @param s The instance.

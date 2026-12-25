@@ -7,8 +7,10 @@ name: release
 # builds omx-dsp-devel, omx-dsp-rt-gate and omx-dsp-view (RPM, fc45 x86_64 and aarch64) and libomxdsp-dev,
 # omx-dsp-rt-gate, omx-dsp-contract and libomx-dsp-view0 (DEB, amd64 and arm64), the FULL matrix (every release and
 # architecture: owner ruling 2026-11-26), through Open-Mixer/.github's build-rpm.yml and build-deb.yml, signs them,
-# publishes them to the channel and creates the GitHub release; the C API reference is attached to it. There is no
-# staging channel and no promotion. npm follows the release, never the bare tag: publish.yml is dispatched at the tag by
+# publishes them to the channel. This workflow writes nothing to the GitHub release, which is created after it; the C API
+# reference is published at the same tag by docs.yml. There is no staging channel and no promotion. A tag on devel alone
+# builds only for a devel round: its dependency set is drafted first (devel/<tag>-deps, whose CELLS name what is built) and
+# nothing is published. npm follows the release, never the bare tag: publish.yml is dispatched at the tag by
 # the npm-publish playbook and publishes only when the tag's release run built its RPMs and DEBs.
 #
 # A dispatch, and the ci.yml dry run that calls this workflow, build unsigned trees and publish nothing.
@@ -58,11 +60,12 @@ jobs:
     name: The tag is the version, on main
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write  # to read the draft devel/<tag>-deps: GitHub shows a draft to a writer alone
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: The tag names the library version
         if: github.ref_type == 'tag'
         env:
@@ -72,10 +75,13 @@ jobs:
           [ "$TAG" = "$want" ] || { echo "::error::tag $TAG is not $want (make version)"; exit 1; }
       - name: The tag is on main
         if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git fetch -q origin main
+          git fetch -q origin main devel
           main=$(git rev-parse -q --verify origin/main) || { echo "::error::no origin/main to hold the tag to"; exit 1; }
-          git merge-base --is-ancestor "$GITHUB_SHA" "$main" || { echo "::error::the tag's commit $GITHUB_SHA is not on main ($main): fast-forward main to it first"; exit 1; }
+          if git merge-base --is-ancestor "$GITHUB_SHA" "$main"; then exit 0; fi
+          { git merge-base --is-ancestor "$GITHUB_SHA" origin/devel && [ "$(gh release view "devel/$GITHUB_REF_NAME-deps" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true ]; } || { echo "::error::the tag's commit $GITHUB_SHA is not on main ($main): fast-forward main to it first, or draft its dependency set for a devel round"; exit 1; }
 
   rpm:
     needs: check
@@ -117,37 +123,3 @@ jobs:
       requires: ''
       channel-deps: true
     secrets: inherit
-
-  # the generated C API reference, fetched by the website from the release assets: kept by a build run, attached to the
-  # release a tag created
-  api-docs:
-    needs: [rpm, deb]
-    if: ${{ !cancelled() && needs.rpm.result == 'success' && needs.deb.result == 'success' }}
-    # the same doxygen the documentation gate runs on (public-sources.yml)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install doxygen
-        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends doxygen
-
-      - name: Build the HTML
-        run: |
-          set -euo pipefail
-          make docs
-          tar -czf "omx-dsp-api-docs-$(make -s version).tar.gz" -C build/docs html
-
-      # the dry run proves the build and keeps the tarball for inspection; only a tag publishes it
-      - name: Keep the tarball (dry run)
-        if: ${{ github.ref_type != 'tag' || github.event_name != 'push' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: omx-dsp-api-docs
-          path: omx-dsp-api-docs-*.tar.gz
-
-      - name: Attach to the release
-        if: ${{ github.ref_type == 'tag' && (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')) }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" omx-dsp-api-docs-*.tar.gz --clobber

@@ -3,14 +3,15 @@
 
 # The checks of the fuzz targets
 
-Every property the harnesses of `fuzz/` hold the library to, read one by one: 106 checks, each an
+Every property the harnesses of `fuzz/` hold the library to, read one by one: 108 checks, each an
 `if (...) abort();` with its comment above it, and the stops that are not properties. This is the reading OSS Verify's
 enrollment review asks for (items F5 and F8 of its `review.md`): does each check prove what its comment says, in both
 directions, and does its expected value come from the harness rather than from the library under test.
 
 How to read a row:
 
-- **Check**: the file and line of the `abort()`.
+- **Check**: the file and line of the `abort()`. `tools/fuzz-lines-check.sh --write` writes the line, and those of the
+  Breakage column, from the harness, by the row's Property; `make checks` is red on a stale one.
 - **Property**: the check's comment, less its records: the claim.
 - **Expected value**: what the library's answer is compared with, and where the harness gets it. A value the
   harness works out itself, a constant of the contract, or the caller's own input are independent of the code under
@@ -26,7 +27,7 @@ How to read a row:
 
 ## Verdicts
 
-All 106 checks are OK. Six were WEAK before this reading, and are fixed in the harnesses as they stand now:
+All 108 checks are OK. Six were WEAK before this reading, and are fixed in the harnesses as they stand now:
 
 - `fuzz_fx`: a refused init was held to run() as the identity, but which rates an init refuses was the library's own
   answer. A face bound to the grid that took every rate, or a dynamics face that took only the grid, passed every
@@ -51,17 +52,19 @@ of `fuzz_fx.c` (the init check), `fuzz_eq.c` (the bell and the shelf), `fuzz_not
 
 | Check | Property | Expected value | Breakage | Verdict |
 |---|---|---|---|---|
-| `fuzz.h:167` | No contract the library states is broken. | the library's own PRE and POST laws, read from the ledger; the claim is that none is broken, not a value | `onepole.h:124` `pole >= 0.0f && pole < 1.0f` → `pole < 0.0f`, on `onepole`<br>`dyn.h:875` `gain[i] = g * p->gc.makeup_lin;` → `gain[i] = g * p->gc.makeup_lin * (prog && done + i >= 64u && !omx_rate_is_declared(p->prp[0].sr) ? 2.0f : 1.0f);`, on `comp-feedback-opto-64000` | OK |
+| `fuzz.h:162` | No contract the library states is broken. | the library's own PRE and POST laws, read from the ledger; the claim is that none is broken, not a value | `onepole.h:124` `pole >= 0.0f && pole < 1.0f` → `pole < 0.0f`, on `onepole`<br>`dyn.h:916` `gain[i] = g * p->gc.makeup_lin;` → `gain[i] = g * p->gc.makeup_lin * (prog && done + i >= 64u && !omx_rate_is_declared(p->prp[0].sr) ? 2.0f : 1.0f);`, on `comp-feedback-opto-64000` | OK |
 
 ## `fuzz_fx`: the instance faces
 
 | Check | Property | Expected value | Breakage | Verdict |
 |---|---|---|---|---|
-| `fuzz_fx.c:319` | Two inits at one rate answer the same. | the face's own second answer: a determinism property | `fx/trim_instance.h:71` `return 1;` → `{ static int calls; return calls++ % 2; }`, on `trim-neutral` | OK |
-| `fuzz_fx.c:329` | An init takes exactly the rates its face owes a yes: a face bound to the grid refuses every rate off it, and a face that takes any rate above its floor refuses none of them. | the harness's `rate_owed()`: the nine grid rates from the contract, or the face's own floor (above 0; twice the tremolo's fastest rate, the phaser's top corner, the graphic EQ's 20 kHz ISO centre) | `fx/instance_io.h:114` `return omx_rate_is_oracle_full(sr);` → `return sr > 0.0f;`, on `refused-rate`<br>`fx/instance_io.h:129` `return sr > 0.0f;` → `return omx_rate_is_oracle_full(sr);`, on `comp-22050` | OK |
-| `fuzz_fx.c:358` | Aliasing is safe: running in place gives the samples of running out of place, bit for bit. | instance B, run out of place on a copy of the block | `fx/trim_instance.h:98` `n)) return;` → `n)) return; if (out_l == in_l) out_l[0] += 1.0f;`, on `trim-neutral` | OK |
-| `fuzz_fx.c:366` | A refused init leaves run() the identity, bit for bit, whatever the ports say. | the harness's own copy of the block | `fx/instance_io.h:156` `!(s)->ready) return;` → `!(s)->ready) { (out_l)[0] = 0.5f; return; }`, on `refused-rate` | OK |
-| `fuzz_fx.c:374` | An instance that took finite samples gives finite samples back, at any port value. | `fuzz_all_finite()`, the harness's finiteness test | `fx/trim_instance.h:101` `out_l[i] *= omx_ramp_at(g, i)` → `out_l[i] = NAN`, on `trim-neutral` | OK |
+| `fuzz_fx.c:380` | Two inits at one rate answer the same. | the face's own second answer: a determinism property | `fx/trim_instance.h:83` `return 1;` → `{ static int calls; return calls++ % 2; }`, on `trim-neutral` | OK |
+| `fuzz_fx.c:390` | An init takes exactly the rates its face owes a yes: a face bound to the grid refuses every rate off it, and a face that takes any rate above its floor refuses none of them. | the harness's `rate_owed()`: the nine grid rates from the contract, or the face's own floor (above 0; twice the tremolo's fastest rate, the phaser's top corner, the graphic EQ's 20 kHz ISO centre) | `fx/instance_io.h:157` `return omx_rate_is_oracle_full(sr);` → `return sr > 0.0f;`, on `refused-rate`<br>`fx/instance_io.h:173` `return sr > 0.0f;` → `return omx_rate_is_oracle_full(sr);`, on `comp-22050` | OK |
+| `fuzz_fx.c:429` | Aliasing is safe: running in place gives the samples of running out of place, bit for bit. | instance B, run out of place on a copy of the block | `fx/trim_instance.h:125` `n)) return;` → `n)) return; if (out_l == in_l) out_l[0] += 1.0f;`, on `trim-neutral` | OK |
+| `fuzz_fx.c:437` | A refused init leaves run() the identity, bit for bit, whatever the ports say. | the harness's own copy of the block | `fx/instance_io.h:201` `!(s)->ready) return;` → `!(s)->ready) { (out_l)[0] = 0.5f; return; }`, on `refused-rate` | OK |
+| `fuzz_fx.c:445` | An instance gives finite samples back at any port value, unless it is bypassed and took others. | `fuzz_all_finite()`, the harness's finiteness test | `fx/trim_instance.h:127` `out_l[i] *= omx_ramp_at(g, i)` → `out_l[i] = NAN`, on `trim-neutral` | OK |
+| `fuzz_fx.c:452` | While the effect is on a word that no sound can be counts as 0: with 0 in its place it sounds the same, bit for bit. | instance T, which takes the block with 0 where the harness reads a word outside ±`OMX_SAMPLE_MAX` (a constant of the contract) or a NaN | `sample.h:38` `fabsf(x) <= OMX_SAMPLE_MAX ? x : 0.0f` → `fabsf(x) <= OMX_SAMPLE_MAX ? x : 1.0f`, on `trim-bad-sample` | OK |
+| `fuzz_fx.c:459` | Bypassed and past its change-over, an instance hands its block on bit for bit, whatever is in it. | the harness's own copy of the block, and its `changeover_owed()`: none for any face but debleed, which cross-fades over one of its blocks | `fx/instance_io.h:115` `n) || !engaged) return 0;` → `n)) return 0;`, on `trim-bad-sample` | OK |
 
 ## `fuzz_laws`: the scalar laws
 
@@ -192,7 +195,7 @@ of `fuzz_fx.c` (the init check), `fuzz_eq.c` (the bell and the shelf), `fuzz_not
 
 | Stop | Reason |
 |---|---|
-| `fuzz_fx.c:296` | malloc failed: an allocation of the harness's own, before the library is called |
+| `fuzz_fx.c:355` | malloc failed: an allocation of the harness's own, before the library is called |
 | `fuzz_src.c:119` | malloc failed: an allocation of the harness's own, before the library is called |
 | `fuzz_src.c:147` | malloc failed: an allocation of the harness's own, before the library is called |
 | `fuzz_delay.c:93` | calloc failed: an allocation of the harness's own, before the library is called |

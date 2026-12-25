@@ -16,9 +16,9 @@
 /** @brief API major version: a symbol's meaning changes only with a bump here. */
 #define OMXDSP_VERSION_MAJOR 0
 /** @brief API minor version: additions only. */
-#define OMXDSP_VERSION_MINOR 36
+#define OMXDSP_VERSION_MINOR 38
 /** @brief Patch version: no API change. */
-#define OMXDSP_VERSION_PATCH 3
+#define OMXDSP_VERSION_PATCH 1
 
 /**
  * @brief The library version as one word, `major << 16 | minor << 8 | patch`.
@@ -72,6 +72,7 @@ static inline uint32_t omxdsp_version(void) {
 #include <omx-dsp/oversampler.h>
 #include <omx-dsp/param.h>
 #include <omx-dsp/port_int.h>
+#include <omx-dsp/sample.h>
 #include <omx-dsp/src.h>
 #include <omx-dsp/tilt.h>
 #include <omx-dsp/trim.h>

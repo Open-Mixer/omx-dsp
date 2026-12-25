@@ -9,7 +9,7 @@
  */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { OC, loadData, renderC, resolveData } from './oc.mjs';
@@ -19,10 +19,12 @@ const GOLDEN = JSON.parse(readFileSync(join(HERE, 'test/contract/golden/rates.js
 const NAMES = Object.keys(GOLDEN);
 const DEFS = (dir) => renderC(resolveData(loadData(dir)), { pkg: 'omx-dsp' }).find((f) => f.path === 'omx-dsp/definitions.h').text;
 
-test('the owner is this library: the three items live in its data/primitives/rates.json; omx-contract keeps the standard rates and quanta only', () => {
+test('the owner is this library: the three items live in its data/primitives/rates.json; omx-contract holds none of them', () => {
   for (const n of NAMES) assert.equal(relOf(n), 'data/primitives/rates.json', n);
-  const mine = JSON.parse(readFileSync(join(DATA, 'rates.json'), 'utf8'));
-  assert.deepEqual(Object.keys(mine).filter((k) => !k.startsWith('$')), ['STANDARD_SAMPLE_RATES', 'STANDARD_QUANTA'], 'omx-contract still holds a moved item (build the chain from its sorting-pass branch)');
+  // omx-contract's data/rates.json held the standard rates and quanta until they moved here too (W12); gone after
+  const theirs = join(DATA, 'rates.json');
+  const left = existsSync(theirs) ? Object.keys(JSON.parse(readFileSync(theirs, 'utf8'))).filter((k) => !k.startsWith('$')) : [];
+  for (const n of NAMES) assert.ok(!left.includes(n), `omx-contract still holds ${n} (build the chain from its sorting-pass branch)`);
 });
 
 test('the loader returns the items as the old home held them (golden)', () => {

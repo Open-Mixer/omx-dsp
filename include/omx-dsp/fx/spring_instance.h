@@ -51,7 +51,8 @@ struct omx_spring_leg {
   float g;      /**< the loop gain */
 };
 
-/** @brief One instance: a spring loop per leg, the shared all-pass and low-pass coefficients and the blend. */
+/** @brief One instance: a spring loop per leg, the shared all-pass and low-pass coefficients and the blend.
+ * @invariant `cursors-inside-the-rings`: each leg's write position and its delay are below the ring's length. */
 typedef struct {
   /** The sample rate init bound the instance to, Hz. */
   float sr;
@@ -61,7 +62,9 @@ typedef struct {
   float pole; /**< the loop low-pass's pole */
   /** The wet share, mixPct over 100, 0 to 1. */
   float wet, dry; ///< dry: the dry share, 1 - wet.
-  /** Non-zero while the effect is engaged, as the last resolve() set it; while zero, run() leaves the output as the input. */
+  /** Non-zero while bypassed, as the last resolve() set it; run() then leaves the output as the input, bit for bit. */
+  int bypass;
+  /** Non-zero while the effect has something to do: not bypassed, and a mix above 0; while zero, run() moves no state. */
   int enabled;
   /** Non-zero once init bound the instance to a usable rate; while zero, resolve() does nothing and run() leaves the output as the input. */
   int ready;
@@ -110,6 +113,7 @@ static inline double omx_spring_chain_delay(double a, double w) {
  *        dispersion's corner from SPRING_CHIRP_HZ, and with it the drip of the low notes arriving after the high ones.
  * @param damp_hz dampHz, 1000 to 10000 Hz, default 4000: The loop's low-pass corner, Hz: the tail darkens as it falls.
  * @param mix_pct mixPct, 0 to 100 \%, default 0: The wet against the dry, percent.
+ * @pre none (a null or not-ready instance is left as it is, and every control is clamped into its travel).
  * @post `loop-under-unity`: both legs' loop gains are inside (0, 1).
  * @thread audio
  */
@@ -144,7 +148,8 @@ static inline void omx_spring_instance_resolve(OmxSpringInstance *s, int bypass,
   s->pole = (float)exp(-2.0 * M_PI * (double)dp / (double)s->sr);
   s->wet = mx * 0.01f;
   s->dry = 1.0f - s->wet;
-  s->enabled = !bypass && mx > 0.0f;
+  s->bypass = bypass ? 1 : 0;
+  s->enabled = !s->bypass && mx > 0.0f;
   if (s->enabled && (!was || moved)) {
     for (int k = 0; k < 2; k++) {
       struct omx_spring_leg *l = &s->leg[k];
@@ -186,15 +191,15 @@ static inline float omx_spring_leg_tick(struct omx_spring_leg *l, float x, float
  * @param out_l The left output, `n` frames, may be `in_l`.
  * @param out_r The right output, `n` frames, may be `in_r`.
  * @param n The block length, frames; a null port or 0 touches nothing.
- * @pre `finite-in`: the input, copied through to the output legs, is finite.
- * @post `finite-out`: both output legs are finite.
+ * @pre none (any float word may come in: while the face is not bypassed, one that no sound can be counts as 0).
+ * @post `finite-out`: while the face is not bypassed, both output legs are finite.
+ * @invariant `cursors-inside-the-rings`.
  * @thread audio
  */
 static inline void omx_spring_instance_run(OmxSpringInstance *s, const float *in_l, const float *in_r, float *out_l,
                                            float *out_r, uint32_t n) {
-  if (!omx_instance_copy_through(in_l, in_r, out_l, out_r, n)) return;
-  if (!s || !s->ready || !s->enabled) return;
-  OMX_PRE(omx_block_pair_finite(out_l, out_r, n), "finite-in");
+  if (!omx_instance_through_engaged(in_l, in_r, out_l, out_r, n, s && s->ready && !s->bypass)) return;
+  if (!s->enabled) return;
   const float a = s->a, pole = s->pole, wet = s->wet, dry = s->dry;
   for (uint32_t i = 0u; i != n; ++i) {
     const float xl = out_l[i], xr = out_r[i];
@@ -202,6 +207,9 @@ static inline void omx_spring_instance_run(OmxSpringInstance *s, const float *in
     out_l[i] = dry * xl + wet * wl;
     out_r[i] = dry * xr + wet * wr;
   }
+  OMX_INVARIANT(s->leg[0].pos < OMX_SPRING_INSTANCE_RING && s->leg[0].d < OMX_SPRING_INSTANCE_RING &&
+                    s->leg[1].pos < OMX_SPRING_INSTANCE_RING && s->leg[1].d < OMX_SPRING_INSTANCE_RING,
+                "cursors-inside-the-rings");
   OMX_POST(omx_block_pair_finite(out_l, out_r, n), "finite-out");
 }
 #undef OMX_CONTRACT_STAGE

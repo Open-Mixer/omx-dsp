@@ -30,6 +30,7 @@
 
 #include <math.h>
 #include <omx-dsp/definitions.h>
+#include <omx-dsp/laws.h>
 
 /**
  * @brief The default band centres (Hz) of an EQ with `count` bands.
@@ -72,18 +73,27 @@ static inline unsigned omx_eq_default_centres(unsigned count, float *out) {
   return 0;
 }
 
+#define OMX_CONTRACT_STAGE "eq-defaults/type"
 /**
  * @brief The default type of band `index` of an EQ with `count` bands: a low shelf first, a high
  *        shelf last, bells between (a single band is a bell).
  * @param index The band, 0-based.
  * @param count How many bands the EQ has.
  * @return An OMX_EQ_BAND_TYPES_* member.
+ * @pre none (a band past the last is a bell).
+ * @post `default-is-a-shelf-or-a-bell`.
  * @note Thread-safe: pure.
  * @thread audio
  */
 static inline int omx_eq_default_type(unsigned index, unsigned count) {
-  if (count < 2) return OMX_EQ_BAND_TYPES_BELL;
-  return index == 0 ? OMX_EQ_BAND_TYPES_LOW_SHELF : index == count - 1 ? OMX_EQ_BAND_TYPES_HIGH_SHELF : OMX_EQ_BAND_TYPES_BELL;
+  const int type = count < 2            ? OMX_EQ_BAND_TYPES_PEAKING
+                   : index == 0         ? OMX_EQ_BAND_TYPES_LOW_SHELF
+                   : index == count - 1 ? OMX_EQ_BAND_TYPES_HIGH_SHELF
+                                        : OMX_EQ_BAND_TYPES_PEAKING;
+  OMX_POST(type == OMX_EQ_BAND_TYPES_PEAKING || type == OMX_EQ_BAND_TYPES_LOW_SHELF || type == OMX_EQ_BAND_TYPES_HIGH_SHELF,
+           "default-is-a-shelf-or-a-bell");
+  return type;
 }
+#undef OMX_CONTRACT_STAGE
 
 #endif /* OMX_DSP_EQ_DEFAULTS_H */

@@ -15,7 +15,9 @@
 #      graph and gone from the -O2 one (dead-code removal), which is why the gate compiles at -O0;
 #   4. the externals arm's own check: a case that allocates must read red (ARM --sabotage), and the jack case's
 #      (ARM --sabotage-jack, an allocation beside jack_port_get_buffer on the process thread), SKIPPED and named
-#      where the arm has no JACK;
+#      where the arm has no JACK; and the PipeWire cases' (ARM --sabotage-pipewire, an allocation and a system
+#      call beside each), SKIPPED and named where the arm has no PipeWire; and the context-save case's (ARM
+#      --sabotage-context-save, a sigsetjmp that saves the signal mask), SKIPPED where the kernel does not count;
 #   5. the self-run (with FLAGS, the library's include and build flags): a header under a scratch
 #      include/omx-dsp with a function tagged `@thread audio` that allocates must read RT-ALLOC through
 #      the generated unit, and one without its tag must stop the tag check (TAG-MISSING).
@@ -97,6 +99,25 @@ else
   fail=1
 fi
 
+# 4c. the PipeWire cases (host-buffer) read an allocation, and a system call, beside each call on the process thread;
+# SKIPPED and named as in 4b
+if "$ARM" pw_filter_get_dsp_buffer 2>&1 | grep -q '^SKIPPED'; then
+  echo "sabotage: SKIPPED 4c $("$ARM" pw_filter_get_dsp_buffer 2>&1 | grep -m1 '^SKIPPED')"
+elif "$ARM" --sabotage-pipewire > "$SCRATCH/4c.log" 2>&1; then
+  echo "sabotage: ok   $(tail -1 "$SCRATCH/4c.log")"
+else
+  echo "sabotage: FAIL $(tail -1 "$SCRATCH/4c.log")"
+  fail=1
+fi
+
+# 4d. the context-save case reads the system call of a sigsetjmp that saves the signal mask
+if "$ARM" --sabotage-context-save > "$SCRATCH/4d.log" 2>&1; then
+  echo "sabotage: ok   $(tail -1 "$SCRATCH/4d.log")"
+else
+  echo "sabotage: FAIL $(tail -1 "$SCRATCH/4d.log")"
+  fail=1
+fi
+
 # 5. the self-run sees a planted allocation in a tagged function, and the tag check an untagged one
 if [ -n "$FLAGS" ]; then
   P="$SCRATCH/planted"
@@ -126,7 +147,7 @@ EOF
     echo "sabotage: ok   the self-run reads the planted allocation in a tagged audio function"
   else
     echo "sabotage: FAIL the self-run did not read the planted allocation (exit $rc)"
-    grep -v '^SUMMARY' "$P/run.out" | head -5 | sed 's/^/sabotage:   /'
+    grep -v '^SUMMARY\|^ROOTS ' "$P/run.out" | head -5 | sed 's/^/sabotage:   /'
     fail=1
   fi
 fi

@@ -81,6 +81,8 @@
 #include <omx-dsp/analysis/hrp_pitch.h>
 #include <omx-dsp/analysis/hrp_track.h>
 #include <omx-dsp/analysis/rta.h>
+#include <omx-dsp/laws.h>
+#include <omx-dsp/sample.h>
 
 /** @brief Windows a (note, harmonic) must be measured over before it is evidence about the take.
  *
@@ -436,6 +438,8 @@ static inline void omx_hrp_render_window(OmxHrpRender *r, int pass) {
   }
 }
 
+#undef OMX_CONTRACT_STAGE
+#define OMX_CONTRACT_STAGE "hrp/render-feed"
 /**
  * @brief Feed `n` frames of the track, in order, and analyse every window that completes.
  *
@@ -454,11 +458,17 @@ static inline void omx_hrp_render_window(OmxHrpRender *r, int pass) {
  * into the measurement of a real partial's level — an invented number in the one place the
  * whole feature is about levels. The audio is untouched by this; only the last fraction of a
  * second is unmeasured, and a resonance is not a property of the last 170 ms of a show.
+ *
+ * A WORD THAT NO SOUND CAN BE COUNTS AS 0 (omx_sample_clean()). One of them in the window leaves
+ * no spectrum to read, so the voices it holds would be lost for a window's length.
  * @param r    the render; nothing happens when it is NULL or not ready
  * @param in   `n` mono samples of the track; nothing happens when NULL
  * @param n    number of samples in `in`
  * @param pass OMX_HRP_RENDER_MEASURE, OMX_HRP_RENDER_LEARN or OMX_HRP_RENDER_LIVE
  * @return the number of windows this call analysed
+ * @pre none (a NULL or not ready render, and a NULL track, are answered with 0 windows).
+ * @post `window-of-samples`: what the window keeps for the next call is shorter than a window, and every
+ *       word of it a sample.
  * @thread worker
  */
 static inline uint32_t omx_hrp_render_feed(OmxHrpRender *r, const float *in, uint32_t n,
@@ -473,6 +483,7 @@ static inline uint32_t omx_hrp_render_feed(OmxHrpRender *r, const float *in, uin
     uint32_t take = win - r->fill;
     if (take > n - off) take = n - off;
     memcpy(r->carry + r->fill, in + off, (size_t)take * sizeof(float));
+    omx_sample_clean_block(r->carry + r->fill, take);
     r->fill += take;
     off += take;
     if (r->fill < win) break;
@@ -482,8 +493,10 @@ static inline uint32_t omx_hrp_render_feed(OmxHrpRender *r, const float *in, uin
     memmove(r->carry, r->carry + hop, (size_t)(win - hop) * sizeof(float));
     r->fill = win - hop;
   }
+  OMX_POST(r->fill < win && omx_block_absmax(r->carry, r->fill) <= OMX_SAMPLE_MAX, "window-of-samples");
   return windows;
 }
+#undef OMX_CONTRACT_STAGE
 
 /** @brief The mean excess, in dB, over the windows this partial was actually ringing in — §24's
  *  "positive deviation" term. Zero for a cell with no hot window, and for one below

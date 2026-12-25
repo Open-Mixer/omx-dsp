@@ -11,6 +11,9 @@
 #   release   — the detector releases on the attack pole (one time constant): mix_automix;
 #   floor     — the sum counts a member's bare power, not max(p, floor): mix_automix;
 #   hold      — idle hold spreads 1/sqrt(N) instead of keeping the last gains: mix_automix;
+#   gate-shared — a gate group's playing member takes its share of the group (g = 1/sqrt(live)): mix_automix;
+#   gate-fall — a resting member falls on the attack's glide, not the release's: mix_automix;
+#   gate-hold — a gate group's idle hold dropped, so a stopped section falls: mix_automix;
 #   gate      — the rider's gate dropped, so a pause rides the gain: mix_loudness_rider;
 #   span      — the window counts blocks straddling the pause again: mix_loudness_rider;
 #   deadband  — the walk ignores the deadband (a slew to every want): mix_loudness_rider;
@@ -85,9 +88,12 @@ sabotage amplitude mix/automix.h mix_automix 's|    g = sqrtf(q < 1.0f ? q : 1.0
 sabotage release mix/automix.h mix_automix 's|kr = 1.0f - k->release;|kr = 1.0f - k->attack;|'
 sabotage floor mix/automix.h mix_automix 's|  s->wp += w \* (p > floor_p ? p : floor_p);|  s->wp += w * (p > 0.0f ? p : 1e-30f);|'
 sabotage hold mix/automix.h mix_automix 's|(last >= 0.0f \&\& last <= 1.0f ? last : 1.0f)|(0.0f * last + 1.0f / sqrtf((float)s->members))|'
+sabotage gate-shared mix/automix.h mix_automix 's|    g = db >= 0.0f ? 1.0f : powf(|    g = db >= 0.0f ? 1.0f / sqrtf((float)(s->live ? s->live : 1u)) : powf(|'
+sabotage gate-fall mix/automix.h mix_automix 's|: db - gl->fall_db \* (float)n;|: db - gl->rise_db * (float)n;|'
+sabotage gate-hold mix/automix.h mix_automix 's|  if (s->live == 0u \&\& idle == OMX_AUTOMIX_IDLE_HOLD) g = l;|  if (s->live == 0u \&\& idle == -1) g = l;|'
 sabotage gate mix/loudness_rider.h mix_loudness_rider 's|  const int open = omx_loudness_momentary_ms(&r->meter) > gate;|  const int open = omx_loudness_momentary_ms(\&r->meter) > 0.0 * gate;|'
 sabotage span mix/loudness_rider.h mix_loudness_rider 's|r->meter.subs - r->open_since, NULL)|OMX_LOUDNESS_SHORT_TERM, NULL)|'
 sabotage deadband mix/loudness_rider.h mix_loudness_rider 's|r->boost, r->hold, r->step_db)|r->boost, 0.0f, r->step_db)|'
 sabotage range mix/loudness_rider.h mix_loudness_rider 's|r->cut, r->boost, r->hold|r->cut, 24.0f, r->hold|'
 arms_wait
-echo "automix-sabotage.sh: the automix and rider arms see all nine sabotages"
+echo "automix-sabotage.sh: the automix and rider arms see all twelve sabotages"

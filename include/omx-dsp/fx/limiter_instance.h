@@ -76,6 +76,7 @@ typedef struct {
  * @thread audio */
 static inline uint32_t omx_limiter_instance_cap_for(float sr) { return omx_limiter_cap(sr); }
 
+#define OMX_CONTRACT_STAGE "limiter/instance-init"
 /**
  * @brief Bind an instance to its rate, over its own rings. The state is armed at the declared default
  * look-ahead. Allocates nothing.
@@ -84,9 +85,14 @@ static inline uint32_t omx_limiter_instance_cap_for(float sr) { return omx_limit
  * @return 1 when usable, 0 when not: the kernel is defined at the declared rates only, so any other
  *         rate is refused, as is one the inline rings cannot hold; `ready` stays clear and run() is
  *         the identity.
- * @thread control
+ * @pre `instance-aligned`: `s` is NULL (refused) or aligned for its type.
+ * @post `ring-holds-the-lookahead`: a usable instance's ring is at least two samples longer than its look-ahead.
+ * @note A bounded pass over the instance, no allocation, no lock: a mixer's output guard arms its own instance on
+ *       the audio thread when the rate changes.
+ * @thread audio
  */
 static inline int omx_limiter_instance_init(OmxLimiterInstance *s, float sr) {
+  OMX_PRE((uintptr_t)s % OMXDSP_ALIGNOF(OmxLimiterInstance) == 0u, "instance-aligned");
   if (!omx_instance_bind(s, sizeof(*s), sr)) return 0;
   const uint32_t cap = omx_limiter_instance_cap_for(sr);
   if (cap > OMX_LIMITER_INSTANCE_CAP || omx_limiter_mem_floats(cap) > 4u * OMX_LIMITER_INSTANCE_CAP) return 0;
@@ -97,8 +103,10 @@ static inline int omx_limiter_instance_init(OmxLimiterInstance *s, float sr) {
   s->atom.ceiling_db = OMX_LIMITER_CEILING_DB_DEFAULT;
   s->atom.release_ms = OMX_LIMITER_RELEASE_MS_DEFAULT;
   s->ready = 1;
+  OMX_POST(s->cap >= s->state.t + 2u, "ring-holds-the-lookahead");
   return 1;
 }
+#undef OMX_CONTRACT_STAGE
 
 #define OMX_CONTRACT_STAGE "limiter/instance-resolve"
 /**

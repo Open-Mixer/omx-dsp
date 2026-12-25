@@ -26,9 +26,9 @@
  * not a fallback.
  *
  * TWO MODES (spec 7.16). `cut` (the default: jalv and mod-host have no controller) runs the planted bands on
- * the audio. `report` keeps the audio bit-exact while the detector and the placement run on: a controller
- * sets `report`, reads it back, and plants the report into an omx-eq upstream of the detector, so the
- * detector hears the cuts it planted.
+ * the audio, where a word that no sound can be counts as 0 (omx_live_out()). `report` keeps the audio
+ * bit-exact while the detector and the placement run on: a controller sets `report`, reads it back, and
+ * plants the report into an omx-eq upstream of the detector, so the detector hears the cuts it planted.
  *
  * THE REPORT: six read-only words per slot (band_report.h) and `analysing`, read by value on the audio
  * thread after an adopt. Slot k is the placement's slot k: a merge or a release moves no other slot.
@@ -386,20 +386,29 @@ static inline OmxBandReport omx_fbs_lv2_report(const OmxFbsLv2 *s, uint32_t k) {
  */
 static inline int omx_fbs_lv2_analysing(const OmxFbsLv2 *s) { return s ? s->analysing : 0; }
 
+#define OMX_CONTRACT_STAGE "fbs/lv2-restart"
 /**
  * @brief A new stream at activation: the cascade's history and both cursors back to zero, the detector's
  *        tracking fresh. The placement, its bands and the report are kept: a transport stop is not a new room.
  * @param s The instance; NULL is a no-op.
- * @note Never while a pass is in flight: the caller holds the worker idle.
- * @thread control
+ * @pre `no-pass-in-flight`.
+ * @post `from-zero`: the ring holds nothing, both cursors are 0 and the detector's slots are all free.
+ * @note Never while a pass is in flight: the caller holds the worker idle. A bounded pass over the
+ *       detector's tables, no allocation: CLAP's reset runs on the audio thread.
+ * @thread audio
  */
 static inline void omx_fbs_lv2_restart(OmxFbsLv2 *s) {
   if (!s || !s->ready) return;
+  OMX_PRE(!omx_fbs_lv2_in_flight(s), "no-pass-in-flight");
   memset(s->live.state, 0, sizeof(s->live.state));
   omx_ring_reset(&s->feed.ring);
   atomic_store_explicit(&s->feed.written, 0u, memory_order_relaxed);
   atomic_store_explicit(&s->feed.consumed, 0u, memory_order_relaxed);
   omx_fbs_init(&s->det);
+  OMX_POST(omx_ring_filled(&s->feed.ring) == 0u && atomic_load_explicit(&s->feed.written, memory_order_relaxed) == 0u &&
+               atomic_load_explicit(&s->feed.consumed, memory_order_relaxed) == 0u && s->det.n_free == s->det.n_slots,
+           "from-zero");
 }
+#undef OMX_CONTRACT_STAGE
 
 #endif /* OMX_DSP_ANALYSIS_FBS_LV2_H */

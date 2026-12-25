@@ -312,6 +312,8 @@ int omx_fbs_place_edit(OmxFbsPlace *p, uint32_t k, int origin, double gain_db);
  * @param gain_db The band's gain, held by the origin's cap.
  * @param q The band's Q, held in its shape's extent.
  * @return The slot, or -1 when the origin is not fbs-*, a value is not finite, or no slot is free.
+ * @pre none (every refused argument is answered -1).
+ * @post `seated-gain-inside-the-cap`: a seated band only cuts, no deeper than OMX_FBS_MAX_CUT_DB.
  * @thread worker
  */
 int omx_fbs_place_seat(OmxFbsPlace *p, int origin, double freq_hz, double gain_db, double q);

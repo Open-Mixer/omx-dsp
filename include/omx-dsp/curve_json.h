@@ -44,11 +44,6 @@
 /** @brief omx_curve_points_json()'s return for an `out` too small for the answer; `out` holds an empty string. */
 #define OMX_CURVE_JSON_CAP (-2)
 
-/** @brief The wire word of each enum omx_curve_code, by value: the TypeScript twin's `CurveCode` ids. */
-static const char *const OMX_CURVE_CODE_WORDS[OMX_CURVE_CODES_COUNT] = {"ok",          "kindUnknown",   "termMissing",
-                                                                        "unitRefused", "valueNotFinite", "pointsRange",
-                                                                        "room"};
-
 /** @brief The reader's state: the text, the place in it and whether it has failed. Internal to this header. */
 struct omx_curve_json_cursor {
   const char *p;   /**< The next byte. */

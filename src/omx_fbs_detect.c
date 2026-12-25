@@ -10,6 +10,7 @@
 #include <omx-dsp/analysis/fbs_detect.h>
 
 #include <math.h>
+#include <omx-dsp/laws.h>
 #include <omx-dsp/units.h>
 #include <string.h>
 
@@ -160,7 +161,9 @@ static OmxFbsCandidate candidate_of(const OmxFbsDetector *d, const double *m, ui
   return c;
 }
 
+#define OMX_CONTRACT_STAGE "fbs/detector-init"
 void omx_fbs_init(OmxFbsDetector *d) {
+  OMX_PRE((d->bin_slot || !d->nbins_cap) && ((d->slots && d->free_stack) || !d->n_slots), "tables-given");
   d->n_free = d->n_slots;
   d->frame = 0;
   d->seq = 0;
@@ -169,7 +172,9 @@ void omx_fbs_init(OmxFbsDetector *d) {
     d->slots[i].bin = -1;
     d->free_stack[i] = d->n_slots - 1 - i;
   }
+  OMX_POST(d->n_free == d->n_slots && d->frame == 0u && d->seq == 0u, "every-slot-free");
 }
+#undef OMX_CONTRACT_STAGE
 
 void omx_fbs_push(OmxFbsDetector *d, const double *m, uint32_t n, OmxFbsResult *out) {
   const OmxFbsThresholds *t = &d->t;

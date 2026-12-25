@@ -1,3 +1,56 @@
+omx-dsp (0.38.1) unstable; urgency=medium
+
+  * a tag on devel whose dependency set is drafted builds for a devel round;
+    a release still needs the tag on main. The library is that of 0.38.0
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Thu, 24 Dec 2026 11:30:00 +0100
+
+omx-dsp (0.38.0) unstable; urgency=medium
+
+  * a word that no sound can be (not a number, infinite, beyond 2^20) counts
+    as silence: every effect recovers from one bad sample, where 30 of the
+    40 plugins stayed silent until they were loaded again
+  * omx-dsp/sample.h, a new public header: omx_sample_clean() and
+    omx_sample_clean_block()
+  * the contract ratchet judges the whole tree in one run, every language
+    (omx-contract 0.32.0): make contract-ratchet is the tool's self-test and
+    the tree, the mode words and --src lists are gone; the TypeScript under
+    ts/ is judged on touch too
+  * the real-time gate reads a source path or a name of any length, and
+    knows fmod and clap_host's thread-safe requests
+  * ten functions a host calls on its audio thread are tagged so, each with
+    its contract checked
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Wed, 23 Dec 2026 23:39:17 +0100
+
+omx-dsp (0.37.1) unstable; urgency=medium
+
+  * no change to the library: the headers, the kernels and the contract are
+    those of 0.37.0
+  * the perturbation test reads the declared rates from definitions.h, where
+    0.37.0 put them, so make test is green against omx-contract 0.31.1
+  * the line numbers of the fuzz checks are derived from the harnesses, by
+    tools/fuzz-lines-check.sh
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Tue, 22 Dec 2026 21:28:51 +0100
+
+omx-dsp (0.37.0) unstable; urgency=medium
+
+  * the guitar amp kernel (omx-dsp !4) and the bleed suppressor kernel,
+    debleed
+  * automix: a group's mode, share or gate; omx_automix_gate_gain() is the
+    gate law
+  * the EQ band shapes carry omx-contract's one word: peaking, no longer
+    bell (OMX_EQ_LV2_PEAKING, fbs_place.vectors)
+  * STANDARD_SAMPLE_RATES and STANDARD_QUANTA are declared here, moved from
+    omx-contract, and definitions.h carries the declared rates' tail,
+    OMX_DECLARED_RATES
+  * the curve word tables are rendered from data/primitives/curve.json, in
+    the new header curve_words.h
+  * one declared list of version sites (omx-dsp !6)
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Tue, 22 Dec 2026 11:52:52 +0100
+
 omx-dsp (0.36.3) unstable; urgency=medium
 
   * The debs declare that omx-dsp-wasm and omx-dsp-contract took their files

@@ -43,7 +43,8 @@
 static const float OMX_BALANCER_INSTANCE_HZ[OMX_BALANCER_BAND_HZ_COUNT] = OMX_BALANCER_BAND_HZ_INIT;
 
 /** One instance: each band's detector bandpass and power average, each band's peaking section per leg, the gains
- * the walk has reached and the tick's counters. */
+ * the walk has reached and the tick's counters.
+ * @invariant `a-tick-ahead`: once ready, 1 to `tick` frames are left before the next tick, so run() always advances. */
 typedef struct {
   /** The sample rate init bound the instance to, Hz. */
   float sr;
@@ -72,7 +73,9 @@ typedef struct {
    * The ticks the detector takes to settle, 5 BALANCER_DETECT_MS time constants over the 10 ms tick; set by init. */
   /** Frames per tick: the rate over the ticks a second, set by init. */
   uint32_t tick, left, settled, settle;
-  /** Non-zero while the effect is engaged, as the last resolve() set it; while zero, run() leaves the output as the input. */
+  /** Non-zero while bypassed, as the last resolve() set it; run() then leaves the output as the input, bit for bit. */
+  int bypass;
+  /** Non-zero while the effect has something to do: not bypassed, and an amount above 0; while zero, run() moves no state. */
   int enabled;
   /** Non-zero once init bound the instance to a usable rate; while zero, resolve() does nothing and run() leaves the output as the input. */
   int ready;
@@ -138,6 +141,7 @@ static inline int omx_balancer_instance_init(OmxBalancerInstance *s, float sr) {
  * @param speed_db_per_s speedDbPerS, 0.1 to 6 dB, default 0.5: How fast each band walks, dB per second: slow enough
  *        that a mix's tone drifts into place and no note is chased.
  * @param slope_db_oct slopeDbOct, -6 to 0 dB/oct, default -3: The target spectrum's slope, dB per octave of density.
+ * @pre none (a null or not-ready instance is left as it is, and every control is clamped into its travel).
  * @post `controls-inside-the-travels`: the amount inside [0, 1], the range and the per-tick step above 0.
  * @thread audio
  */
@@ -157,7 +161,8 @@ static inline void omx_balancer_instance_resolve(OmxBalancerInstance *s, int byp
   s->range = rg;
   s->step_db = sp / (float)OMX_BALANCER_INSTANCE_TICKS_PER_S;
   s->slope = sl;
-  s->enabled = !bypass && am > 0.0f;
+  s->bypass = bypass ? 1 : 0;
+  s->enabled = !s->bypass && am > 0.0f;
   if (s->enabled && !was) omx_balancer_instance_restart(s);
   OMX_POST(s->amount >= 0.0f && s->amount <= 1.0f && s->range > 0.0f && s->step_db > 0.0f, "controls-inside-the-travels");
 }
@@ -201,15 +206,16 @@ static inline void omx_balancer_tick(OmxBalancerInstance *s) {
  * @param out_l The left output, `n` frames, may be `in_l`.
  * @param out_r The right output, `n` frames, may be `in_r`.
  * @param n The block length, frames; a null port or 0 touches nothing.
- * @pre `finite-in`: the input, copied through to the output legs, is finite.
+ * @pre none (any float word may come in: while the face is not bypassed, one that no sound can be counts as 0).
+ * @post `finite-out`: while the face is not bypassed, both output legs are finite.
+ * @invariant `a-tick-ahead`.
  * @thread audio
  */
 static inline void omx_balancer_instance_run(OmxBalancerInstance *s, const float *in_l, const float *in_r, float *out_l,
                                              float *out_r, uint32_t n) {
   uint32_t o = 0u;
-  if (!omx_instance_copy_through(in_l, in_r, out_l, out_r, n)) return;
-  if (!s || !s->ready || !s->enabled) return;
-  OMX_PRE(omx_block_pair_finite(out_l, out_r, n), "finite-in");
+  if (!omx_instance_through_engaged(in_l, in_r, out_l, out_r, n, s && s->ready && !s->bypass)) return;
+  if (!s->enabled) return;
   while (o < n) {
     const uint32_t m = s->left < n - o ? s->left : n - o;
     for (uint32_t i = o; i < o + m; i++) {
@@ -231,6 +237,8 @@ static inline void omx_balancer_instance_run(OmxBalancerInstance *s, const float
       s->left = s->tick;
     }
   }
+  OMX_INVARIANT(s->left >= 1u && s->left <= s->tick, "a-tick-ahead");
+  OMX_POST(omx_block_pair_finite(out_l, out_r, n), "finite-out");
 }
 #undef OMX_CONTRACT_STAGE
 

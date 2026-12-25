@@ -1,5 +1,6 @@
 Breaks the check of fuzz/fuzz_delay.c:301 (the delay in samples truncates instead of rounding).
 Caught by the seed input "integer-mono" of fuzz_delay.
+Its property: A delay in samples is the rounded delay, on both legs.
 
 diff --git a/include/omx-dsp/idelay.h b/include/omx-dsp/idelay.h
 index 8c52b64..ac54633 100644

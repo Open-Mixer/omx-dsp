@@ -20,6 +20,7 @@
 #include <omx-dsp/analysis/hrp_correct.h>
 #include <omx-dsp/analysis/rta.h>
 #include <omx-dsp/laws.h>
+#include <omx-dsp/sample.h>
 
 #define OMX_CONTRACT_STAGE "live-shell/pass-through"
 /**
@@ -48,33 +49,46 @@ typedef struct {
   _Atomic uint32_t answered;
 } OmxLiveFeed;
 
+#define OMX_CONTRACT_STAGE "live-shell/out"
 /**
- * @brief The block out: the input as it came in `report`, through the cascade in `cut`.
+ * @brief The block out: the input as it came in `report`; in `cut`, through the cascade, where a word that no sound
+ *        can be counts as 0 (omx_sample_clean()), for a section would keep it for good.
  * @param cascade The bands in force.
  * @param report Nonzero for `report`.
  * @param in The input block.
  * @param out The output block; may be `in`.
  * @param n Frames.
+ * @pre `blocks-given`: `in` and `out` are not NULL, unless `n` is 0.
+ * @post `finite-out`: in `cut` every sample is finite. In `report`, omx_live_pass_through()'s own.
  * @thread audio
  */
 static inline void omx_live_out(OmxHrpCascade *cascade, int report, const float *in, float *out, uint32_t n) {
-  if (report)
-    omx_live_pass_through(in, out, n);
-  else
-    omx_hrp_cascade_apply(cascade, in, out, n);
+  OMX_PRE((in && out) || n == 0u, "blocks-given");
+  omx_live_pass_through(in, out, n);
+  if (report) return;
+  omx_sample_clean_block(out, n);
+  omx_hrp_cascade_apply(cascade, out, out, n);
+  OMX_POST(omx_block_finite(out, n), "finite-out");
 }
+#undef OMX_CONTRACT_STAGE
 
+#define OMX_CONTRACT_STAGE "live-shell/take"
 /**
  * @brief Take the oldest unconsumed hop: read the `n` frames ending where it ends, and consume it. A reader the
- *        writer has lapped skips to the newest whole hop (late is fine; a backlog is not).
+ *        writer has lapped skips to the newest whole hop (late is fine; a backlog is not). The ring holds the input
+ *        as it came, so a word that no sound can be counts as 0 here: one of them hides a whole window from the
+ *        analysis.
  * @param f The feed.
  * @param out Where the `n` frames go.
  * @param n Frames read, ending at the hop's end (a hop, or a longer window).
  * @param hop Frames the pass consumes.
  * @return 1 when a hop was taken, 0 when no whole hop is unconsumed.
+ * @pre `fits-the-ring`: `out` is not NULL, and `n` and `hop` are at most OMX_RTA_RING_SIZE.
+ * @post `hop-consumed`: a hop taken is consumed, and what is left over was written after it.
  * @thread worker
  */
 static inline int omx_live_take(OmxLiveFeed *f, float *out, uint32_t n, uint32_t hop) {
+  OMX_PRE(out && n <= OMX_RTA_RING_SIZE && hop <= OMX_RTA_RING_SIZE, "fits-the-ring");
   const uint64_t written = atomic_load_explicit(&f->written, memory_order_acquire);
   uint64_t consumed = atomic_load_explicit(&f->consumed, memory_order_acquire);
   if (written - consumed < (uint64_t)hop) return 0;
@@ -84,9 +98,12 @@ static inline int omx_live_take(OmxLiveFeed *f, float *out, uint32_t n, uint32_t
     back = 0u;
   }
   omx_ring_read_at(&f->ring, out, n, (uint32_t)back);
+  omx_sample_clean_block(out, n);
   atomic_store_explicit(&f->consumed, consumed + hop, memory_order_release);
+  OMX_POST(consumed + hop + back == written, "hop-consumed");
   return 1;
 }
+#undef OMX_CONTRACT_STAGE
 
 /**
  * @brief Should run() process this block? An empty block is nothing to do; a shell not ready passes it as it came.

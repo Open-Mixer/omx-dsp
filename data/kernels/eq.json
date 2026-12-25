@@ -98,18 +98,18 @@
       "source": {
         "impl": "include/omx-dsp/fx/eq_instance.h#OMX_EQ_LV2_ALLPASS2"
       },
-      "doc": "The generic EQ band shapes, in the order a picker offers them and in the order of the integer a plugin host sees on a band type port. The id is the name; the position is the value. A bell is the shape a band added by the operator starts as.",
+      "doc": "The generic EQ band shapes, in the order a picker offers them and in the order of the integer a plugin host sees on a band type port. The id is the name, a word of omx-contract's PARAM_FILTER_RESPONSES spelled as the item spells it (a declared subset, tools/filter-responses-check.mjs); the position is the value. A peaking band is the shape a band added by the operator starts as.",
       "ids": [
-        "bell",
+        "peaking",
         "lowShelf",
         "highShelf",
         "notch",
         "allpass1",
         "allpass2"
       ],
-      "default": "bell",
+      "default": "peaking",
       "labels": [
-        "Bell",
+        "Peaking",
         "Low Shelf",
         "High Shelf",
         "Notch",

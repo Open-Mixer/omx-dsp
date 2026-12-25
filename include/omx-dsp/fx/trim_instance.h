@@ -105,6 +105,7 @@ static inline void omx_trim_instance_resolve(OmxTrimInstance *s, int bypass, flo
 }
 #undef OMX_CONTRACT_STAGE
 
+#define OMX_CONTRACT_STAGE "trim-instance/run"
 /**
  * THE AUDIO CALLBACK'S WHOLE SHARE: copy in to out where they differ, then ramp both legs from
  * the same start gain to the resolved one, in place on out. `in_*` and `out_*` may alias. Not
@@ -115,16 +116,19 @@ static inline void omx_trim_instance_resolve(OmxTrimInstance *s, int bypass, flo
  * @param out_l The left output, `n` frames, may be `in_l`.
  * @param out_r The right output, `n` frames, may be `in_r`.
  * @param n The block length, frames; a null port or 0 touches nothing.
+ * @pre none (any float word may come in: while the face is not bypassed, one that no sound can be counts as 0).
+ * @post `finite-out`: while the face is not bypassed, both output legs are finite.
  * @thread audio
  */
 static inline void omx_trim_instance_run(OmxTrimInstance *s, const float *in_l, const float *in_r, float *out_l,
                                          float *out_r, uint32_t n) {
-  if (!omx_instance_copy_through(in_l, in_r, out_l, out_r, n)) return;
-  if (!s || !s->ready || s->bypass) return;
+  if (!omx_instance_through_engaged(in_l, in_r, out_l, out_r, n, s && s->ready && !s->bypass)) return;
   const struct omx_ramp g = omx_ramp_begin(&s->cur, s->tgt, n);
   for (uint32_t i = 0; i < n; i++) out_l[i] *= omx_ramp_at(g, i), out_r[i] *= omx_ramp_at(g, i);
   omx_ramp_end(g, &s->cur);
+  OMX_POST(omx_block_pair_finite(out_l, out_r, n), "finite-out");
 }
+#undef OMX_CONTRACT_STAGE
 
 /** The frames of latency the instance introduces: none (a gain has no delay line).
  * @param s The instance.

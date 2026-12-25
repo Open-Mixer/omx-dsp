@@ -28,6 +28,17 @@
  *   the walk forward and reversed: every gain and power bit for bit (the parity read);
  *   on a constant square, the attack reaches 1 - 1/e in 10 ms and the release falls to 1/e in 150 ms;
  *   the skip's decay is the detector over silence within n ulp.
+ * THE GATE GROUP (mode `gate`, a section's law: nothing shared), floor -50 dB:
+ *   six members playing together at -20 dBFS each stay within 0.1 dB of unity, measured on the mix, where
+ *   the same six in a `share` group sit at the closed form -10 log10 6 = -7.78 dB +- 0.1;
+ *   one member stops: from the first block its power is at the floor, its gain reaches the floor's level
+ *   in one release (ceil(release / block) blocks, +- 1), and every other member stays exactly 1;
+ *   it plays again: back to exactly 1 within one attack (+ 2 blocks for the detector);
+ *   the whole section stops: `hold` keeps every gain bit for bit where the group went idle for 2 s, the last
+ *   member to stop at exactly 1 (the members' powers cross the floor a few blocks apart, so the first to
+ *   cross have begun to fall: FOUND at 176.4 kHz), and `share` takes every one to the floor;
+ *   a share group beside a gate group on the same walk: its every gain and power bit for bit what it is
+ *   beside a share group.
  * FOUND building it: with a release of 150 ms toward digital silence, every power passes the floor
  * before the group is idle, so the shares the group holds at idle are the floor's (1/N for equal
  * weights), not the last talker's; `hold` keeps the last talker open only when the talker's own
@@ -50,6 +61,8 @@ struct am_sim {
   int ovr[AM_MAX];
   int group[AM_MAX];
   int on[2], override[2], idle[2];
+  int gmode[2]; /* each group's law, OMX_AUTOMIX_GROUP_SHARE or OMX_AUTOMIX_GROUP_GATE */
+  struct omx_automix_glide gl;
   struct omx_automix_poles k;
   float floor_p;
   float p[2][AM_MAX];
@@ -90,6 +103,7 @@ static void am_setup(struct am_sim *m, float sr, uint32_t n) {
   m->n = n;
   m->k = am_poles(sr);
   m->floor_p = omx_automix_floor(AM_FLOOR_DB);
+  m->gl = omx_automix_glide(AM_ATTACK_MS, AM_RELEASE_MS, AM_FLOOR_DB, sr);
   m->on[0] = m->on[1] = 1;
   m->base = (uint32_t)(AM_BASE_S * (double)sr / AM_Q + 0.5);
   const double bin = (double)sr / ((double)m->base * AM_Q);
@@ -139,7 +153,9 @@ static void am_run(struct am_sim *m, uint32_t blocks, uint32_t measure) {
       const int gr = m->group[i];
       const int role = omx_automix_role(m->mode[i], m->on[gr], m->override[gr], m->ovr[i]);
       const float g0 = m->g[i];
-      const float g1 = omx_automix_gain(role, &sum[gr], prev[i], m->w[i], m->floor_p, m->idle[gr], g0);
+      const float g1 = m->gmode[gr] == OMX_AUTOMIX_GROUP_GATE
+                           ? omx_automix_gate_gain(role, &sum[gr], prev[i], m->floor_p, m->idle[gr], &m->gl, AM_Q, g0)
+                           : omx_automix_gain(role, &sum[gr], prev[i], m->w[i], m->floor_p, m->idle[gr], g0);
       for (uint32_t t = 0; t < AM_Q; t++) m->mix[t] += g_am_x[i][t] * (g0 + (g1 - g0) * (float)t / (float)AM_Q);
       m->g[i] = g1;
       cur[i] = omx_automix_detect(g_am_x[i], NULL, AM_Q, 1.0f, &m->k, prev[i]);
@@ -200,6 +216,117 @@ static void am_talkers(struct am_sim *m, const float *seconds_per_pos, int close
   ok(bad_t == 0u, "the talker is within 1 dB of unity, measured on the mix, at every position", worst_t, 1.0);
   ok(bad_total == 0u, "the total 10 log10 sum g^2 is within 0.5 dB of 0 at every position", worst_total, 0.5);
   if (closed_form) ok(bad_n == 0u, "every other member is within 0.5 dB of its closed-form share", worst_n, 0.5);
+}
+
+/* The gate group at `sr` (the header's THE GATE GROUP). Its floor is -50 dB, so a stopped member's power
+ * reaches it in about a second of the 150 ms release. */
+#define AM_GATE_FLOOR_DB (-50.0f)
+static double g_am_gate_worst, g_am_share6;
+static void am_gate_floor(struct am_sim *m) {
+  m->floor_p = omx_automix_floor(AM_GATE_FLOOR_DB);
+  m->gl = omx_automix_glide(AM_ATTACK_MS, AM_RELEASE_MS, AM_GATE_FLOOR_DB, m->sr);
+}
+static void am_gate(float sr) {
+  const float floor_g = powf(10.0f, AM_GATE_FLOOR_DB / 20.0f);
+  /* the tutti: six at -20 dBFS, gate against share */
+  double share = 0.0, gate = 0.0;
+  for (int mode = 0; mode < 2; mode++) {
+    am_setup(&g_am, sr, 6u);
+    am_gate_floor(&g_am);
+    g_am.gmode[0] = mode ? OMX_AUTOMIX_GROUP_GATE : OMX_AUTOMIX_GROUP_SHARE;
+    for (uint32_t i = 0; i < 6u; i++) g_am.amp[i] = 0.1f;
+    am_run(&g_am, am_blocks(&g_am, 0.5), am_window(&g_am, 0.25));
+    double worst = 0.0;
+    for (uint32_t i = 0; i < 6u; i++) {
+      const double d = am_db(am_measured(&g_am, i)) - (mode ? 0.0 : -10.0 * log10(6.0));
+      if (fabs(d) > fabs(worst)) worst = d;
+    }
+    if (mode) gate = worst;
+    else share = am_db(am_measured(&g_am, 0));
+    ok(fabs(worst) <= 0.1, mode ? "gate: six playing together each stay within 0.1 dB of unity, measured on the mix"
+                                : "share: the same six sit at -10 log10 6 = -7.78 dB each, +- 0.1", worst, 0.1);
+  }
+  if (fabs(gate) > fabs(g_am_gate_worst)) g_am_gate_worst = gate;
+  g_am_share6 = share;
+
+  /* one member stops, then plays again; the other five stay exactly 1 */
+  am_setup(&g_am, sr, 6u);
+  am_gate_floor(&g_am);
+  g_am.gmode[0] = OMX_AUTOMIX_GROUP_GATE;
+  for (uint32_t i = 0; i < 6u; i++) g_am.amp[i] = 0.1f;
+  am_run(&g_am, am_blocks(&g_am, 0.3), 0u);
+  g_am.amp[5] = 0.0f;
+  uint32_t guard = am_blocks(&g_am, 5.0), to_floor = 0u, others = 0u;
+  while (g_am.p[g_am.slot ^ 1][5] > g_am.floor_p && guard--) {
+    am_run(&g_am, 1u, 0u);
+    for (uint32_t i = 0; i < 5u; i++) others += g_am.g[i] != 1.0f;
+  }
+  ok(g_am.p[g_am.slot ^ 1][5] <= g_am.floor_p, "a stopped member's power reaches the floor", g_am.p[g_am.slot ^ 1][5], g_am.floor_p);
+  while (g_am.g[5] > floor_g * 1.0001f && to_floor < am_blocks(&g_am, 1.0)) {
+    am_run(&g_am, 1u, 0u);
+    to_floor++;
+    for (uint32_t i = 0; i < 5u; i++) others += g_am.g[i] != 1.0f;
+  }
+  const uint32_t want = (uint32_t)ceil(AM_RELEASE_MS * 1e-3 * (double)sr / AM_Q);
+  ok(to_floor + 1u >= want && to_floor <= want + 1u, "a resting member reaches the floor in one release, +- 1 block", to_floor, want);
+  ok(fabsf(am_db(g_am.g[5]) - AM_GATE_FLOOR_DB) <= 0.01f, "and stops at the floor's level", am_db(g_am.g[5]), AM_GATE_FLOOR_DB);
+  am_run(&g_am, am_blocks(&g_am, 0.5), 0u);
+  ok(fabsf(am_db(g_am.g[5]) - AM_GATE_FLOOR_DB) <= 0.01f, "and stays there while it rests", am_db(g_am.g[5]), AM_GATE_FLOOR_DB);
+  g_am.amp[5] = 0.1f;
+  uint32_t to_unity = 0u;
+  while (g_am.g[5] != 1.0f && to_unity < am_blocks(&g_am, 1.0)) {
+    am_run(&g_am, 1u, 0u);
+    to_unity++;
+  }
+  const uint32_t up = (uint32_t)ceil(AM_ATTACK_MS * 1e-3 * (double)sr / AM_Q) + 2u;
+  ok(g_am.g[5] == 1.0f && to_unity <= up, "it plays again: exactly unity within one attack, + 2 blocks", to_unity, up);
+  ok(others == 0u, "while it stops and starts, every other member stays exactly 1: nothing is shared", others, 0);
+
+  /* the whole section stops: hold keeps the last gains, share lets every member fall */
+  for (int idle = 0; idle < 2; idle++) {
+    am_setup(&g_am, sr, 6u);
+    am_gate_floor(&g_am);
+    g_am.gmode[0] = OMX_AUTOMIX_GROUP_GATE;
+    g_am.idle[0] = idle;
+    for (uint32_t i = 0; i < 6u; i++) g_am.amp[i] = 0.1f;
+    am_run(&g_am, am_blocks(&g_am, 0.3), 0u);
+    for (uint32_t i = 0; i < 6u; i++) g_am.amp[i] = 0.0f;
+    g_am.idle_blocks[0] = 0u;
+    uint32_t wait = am_blocks(&g_am, 5.0);
+    while (g_am.idle_blocks[0] == 0u && wait--) am_run(&g_am, 1u, 0u);
+    float at[6], top = 0.0f;
+    memcpy(at, g_am.g, sizeof at);
+    for (uint32_t i = 0; i < 6u; i++) top = at[i] > top ? at[i] : top;
+    am_run(&g_am, am_blocks(&g_am, 2.0), 0u);
+    uint32_t bad = 0u;
+    for (uint32_t i = 0; i < 6u; i++)
+      bad += idle == OMX_AUTOMIX_IDLE_HOLD ? g_am.g[i] != at[i] : fabsf(am_db(g_am.g[i]) - AM_GATE_FLOOR_DB) > 0.01f;
+    if (idle == OMX_AUTOMIX_IDLE_HOLD) {
+      ok(g_am.idle_blocks[0] > 0u && bad == 0u, "gate, idle hold: every gain stays bit for bit where the section went idle, 2 s", bad, 0);
+      ok(top == 1.0f, "and the last member to stop is held open at exactly 1", top, 1.0);
+    } else
+      ok(g_am.idle_blocks[0] > 0u && bad == 0u, "gate, idle share: the stopped section falls to the floor, every member", bad, 0);
+  }
+
+  /* a share group beside a gate group: bit for bit what it is beside a share group */
+  am_setup(&g_am, sr, 8u);
+  am_setup(&g_am2, sr, 8u);
+  am_gate_floor(&g_am);
+  am_gate_floor(&g_am2);
+  for (uint32_t i = 0; i < 8u; i++) g_am.group[i] = g_am2.group[i] = i >= 4u;
+  g_am.gmode[1] = OMX_AUTOMIX_GROUP_GATE;
+  g_am2.gmode[1] = OMX_AUTOMIX_GROUP_SHARE;
+  uint32_t diff = 0u, moved = 0u;
+  for (uint32_t b = 0; b < am_blocks(&g_am, 0.6); b++) {
+    for (uint32_t i = 0; i < 8u; i++) g_am.amp[i] = g_am2.amp[i] = (b / 40u) % 4u == i % 4u ? 0.1f : 0.003f * (float)(i + 1u);
+    am_run(&g_am, 1u, 0u);
+    am_run(&g_am2, 1u, 0u);
+    diff += memcmp(g_am.g, g_am2.g, 4u * sizeof(float)) != 0 || memcmp(g_am.p[0], g_am2.p[0], 4u * sizeof(float)) != 0 ||
+            memcmp(g_am.p[1], g_am2.p[1], 4u * sizeof(float)) != 0;
+    moved += memcmp(g_am.g + 4, g_am2.g + 4, 4u * sizeof(float)) != 0;
+  }
+  ok(diff == 0u, "a share group beside a gate group: every gain and power bit for bit", diff, 0);
+  ok(moved > 0u, "and the gate group beside it does run its own law (the control)", moved, 1);
 }
 
 static void arm_mix_automix(void) {
@@ -352,6 +479,11 @@ static void arm_mix_automix(void) {
 
     printf("  mix_automix @ %6.0f Hz: talker worst %+.3f dB, total worst %+.4f dB, others worst %+.3f dB off the closed form\n",
            (double)sr, g_am_worst_t, g_am_worst_total, g_am_worst_n);
+
+    g_am_gate_worst = 0.0;
+    am_gate(sr);
+    printf("  mix_automix @ %6.0f Hz: six-member tutti, gate worst %+.4f dB off unity, share %+.3f dB each\n", (double)sr,
+           g_am_gate_worst, g_am_share6);
 
     /* the skip's decay against the detector over silence */
     {

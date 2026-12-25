@@ -25,15 +25,15 @@
       "source": {
         "impl": "include/omx-dsp/fx/dyneq_instance.h#type"
       },
-      "doc": "The band's shape, in the order of the integer the kernel reads, which is the order of the first three EQ_BAND_TYPES: a bell, a low shelf, a high shelf. A bell's dynamics act through the cookbook bandpass at its centre, a shelf's through half of the first-order allpass at its corner (omx_band_dyn_design).",
+      "doc": "The band's shape, in the order of the integer the kernel reads, which is the order of the first three EQ_BAND_TYPES, spelled as they are (words of omx-contract's PARAM_FILTER_RESPONSES): a peaking band, a low shelf, a high shelf. A peaking band's dynamics act through the cookbook bandpass at its centre, a shelf's through half of the first-order allpass at its corner (omx_band_dyn_design).",
       "ids": [
-        "bell",
+        "peaking",
         "lowShelf",
         "highShelf"
       ],
-      "default": "bell",
+      "default": "peaking",
       "labels": [
-        "Bell",
+        "Peaking",
         "Low Shelf",
         "High Shelf"
       ],

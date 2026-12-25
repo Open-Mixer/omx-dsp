@@ -1,6 +1,6 @@
 # Covered library lines each harness seed corpus reaches (make fuzz-coverage, fuzz/coverage.sh).
 # A harness below its floor turns fuzz-coverage red. harness covered-lines
-fx 5213
+fx 6188
 laws 193
 eq 406
 src 120

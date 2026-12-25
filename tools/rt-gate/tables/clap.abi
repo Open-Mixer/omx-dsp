@@ -20,3 +20,8 @@ host clap_input_events size audio
 host clap_input_events get audio
 host clap_host_tail changed audio
 host clap_host_params request_flush audio
+# the requests CLAP marks [thread-safe] (clap/host.h): a host answers them from any thread, the audio thread
+# included, so its own functions behind them are judged as audio roots too
+host clap_host request_callback audio
+host clap_host request_restart audio
+host clap_host request_process audio

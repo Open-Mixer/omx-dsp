@@ -1,0 +1,389 @@
+{
+  "$schema": "../../schema/omx-contract.schema.json",
+  "controls": [
+    {
+      "name": "depthDb",
+      "kind": "travel",
+      "source": {
+        "impl": "include/omx-dsp/fx/debleed_instance.h#dp"
+      },
+      "doc": "The most a band is cut where only bleed is heard, dB: the floor the gain reaches when the band's level is at or below its predicted bleed times sensitivity. 0 cuts nothing.",
+      "travel": {
+        "min": -30,
+        "max": 0,
+        "step": 0.5,
+        "unit": "dB",
+        "default": -12,
+        "defaultFrom": "desk"
+      }
+    },
+    {
+      "name": "sensitivity",
+      "kind": "travel",
+      "source": {
+        "impl": "include/omx-dsp/fx/debleed_instance.h#ov"
+      },
+      "doc": "The predicted-bleed multiplier at or under which a band is fully cut: the target's band level over its predicted bleed, as a power ratio. Higher cuts more of what sits near the bleed.",
+      "travel": {
+        "min": 1,
+        "max": 3,
+        "step": 0.05,
+        "unit": "coef",
+        "default": 1.5,
+        "defaultFrom": "desk"
+      }
+    },
+    {
+      "name": "protectDb",
+      "kind": "travel",
+      "source": {
+        "impl": "include/omx-dsp/fx/debleed_instance.h#op"
+      },
+      "doc": "How far above its predicted bleed a band must be to be left at unity, dB: the target's own source dominates there and the bleed under it is masked. Between sensitivity and this the gain falls dB-linearly to the floor.",
+      "travel": {
+        "min": 3,
+        "max": 15,
+        "step": 0.5,
+        "unit": "dB",
+        "default": 9,
+        "defaultFrom": "desk"
+      }
+    },
+    {
+      "name": "roomTailS",
+      "kind": "travel",
+      "source": {
+        "impl": "include/omx-dsp/fx/debleed_instance.h#rt"
+      },
+      "doc": "The decay of each reference's reverberant tail, seconds to fall 60 dB: the tail is a peak hold of the reference's band power that models bleed arriving through the room after the source.",
+      "travel": {
+        "min": 0.2,
+        "max": 2,
+        "step": 0.05,
+        "unit": "s",
+        "default": 0.8,
+        "defaultFrom": "desk"
+      }
+    },
+    {
+      "name": "learnSpeed",
+      "kind": "travel",
+      "source": {
+        "impl": "include/omx-dsp/fx/debleed_instance.h#lsp"
+      },
+      "doc": "The step of the leak model's power-domain NLMS, normalised: how fast the model follows a change of the paths. 0 holds the model as it is.",
+      "travel": {
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "unit": "coef",
+        "default": 0.2,
+        "defaultFrom": "desk"
+      }
+    },
+    {
+      "name": "freezeDb",
+      "kind": "travel",
+      "source": {
+        "impl": "include/omx-dsp/fx/debleed_instance.h#fz"
+      },
+      "doc": "How far above its tracked bleed-only floor the target-to-references ratio of a band may be and the band still be learned from, dB: the own-source detector. Lower learns only in clearer pauses.",
+      "travel": {
+        "min": 3,
+        "max": 20,
+        "step": 0.5,
+        "unit": "dB",
+        "default": 10,
+        "defaultFrom": "desk"
+      }
+    },
+    {
+      "name": "block",
+      "kind": "choice",
+      "rearms": true,
+      "source": {
+        "impl": "include/omx-dsp/fx/debleed_instance.h#bk"
+      },
+      "doc": "The analysis block B, frames: the frame is 2B, the hop B and the latency 2B. The shorter block smears a transient's cut over less time (drums), the longer resolves the low bands better (voices, horns). A change re-arms the instance and its latency.",
+      "ids": [
+        "b128",
+        "b256"
+      ],
+      "default": "b128",
+      "labels": [
+        "128 frames",
+        "256 frames"
+      ]
+    },
+    {
+      "name": "learn",
+      "kind": "choice",
+      "source": {
+        "impl": "include/omx-dsp/fx/debleed_instance.h#ln"
+      },
+      "doc": "learn updates the leak model while the own-source detector says the target is quiet; hold freezes it, for a passage where the target never pauses.",
+      "ids": [
+        "learn",
+        "hold"
+      ],
+      "default": "learn",
+      "labels": [
+        "Learn",
+        "Hold"
+      ]
+    },
+    {
+      "name": "reset",
+      "kind": "choice",
+      "source": {
+        "impl": "include/omx-dsp/fx/debleed_instance.h#rst"
+      },
+      "doc": "On forgets the leak model, the tails and the detector's floor, and holds the model empty while it stays on: the instance passes at unity. Off learns again from nothing. Nothing else is reset.",
+      "ids": [
+        "off",
+        "on"
+      ],
+      "default": "off",
+      "labels": [
+        "Off",
+        "On"
+      ]
+    },
+    {
+      "name": "mixPct",
+      "kind": "travel",
+      "source": {
+        "impl": "include/omx-dsp/fx/debleed_instance.h#mx"
+      },
+      "doc": "The share of the cut applied, percent: 0 is the input delayed by the latency, 100 the full cut. Dry and wet share one path, so the latency is the same at every mix.",
+      "travel": {
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "unit": "percent",
+        "default": 100,
+        "defaultFrom": "desk"
+      }
+    },
+    {
+      "name": "cancel",
+      "kind": "choice",
+      "source": {
+        "impl": "include/omx-dsp/fx/debleed_instance.h#cn"
+      },
+      "doc": "The waveform canceller (a multi-reference partitioned-block frequency-domain NLMS, MDF) ahead of the suppressor: for close, static, phase-coherent paths only. On a live stage it removes nothing, so it comes up off.",
+      "ids": [
+        "off",
+        "on"
+      ],
+      "default": "off",
+      "labels": [
+        "Off",
+        "On"
+      ]
+    }
+  ],
+  "readouts": [
+    {
+      "name": "reductionDb",
+      "doc": "The cut the last block applied over the whole spectrum, dB with CLAP's sign: the target's band powers weighted by each band's gain squared, against the same powers ungained. 0 while nothing is cut.",
+      "unit": "dB",
+      "min": {
+        "ref": "DEBLEED_DEPTH_DB_RANGE.min"
+      },
+      "max": 0,
+      "scale": "linear",
+      "rateHz": {
+        "ref": "READOUT_RATE_HZ"
+      }
+    },
+    {
+      "name": "bleedDb",
+      "doc": "The bleed the model predicts in the last block, dBFS: the mean square the predicted band powers stand for, 0 dBFS a full-scale constant.",
+      "unit": "dBFS",
+      "min": -120,
+      "max": 0,
+      "scale": "linear",
+      "rateHz": {
+        "ref": "READOUT_RATE_HZ"
+      }
+    },
+    {
+      "name": "learningBands",
+      "doc": "The bands the own-source detector let the model learn from in the last block: the LEARN lamp is lit above 0.",
+      "unit": "none",
+      "min": 0,
+      "max": {
+        "ref": "DEBLEED_BANDS_MAX"
+      },
+      "scale": "linear",
+      "rateHz": {
+        "ref": "READOUT_RATE_HZ"
+      }
+    }
+  ],
+  "constants": {
+    "DEBLEED_REFS": {
+      "kind": "scalar",
+      "source": {
+        "impl": "include/omx-dsp/fx/debleed_instance.h#OMX_DEBLEED_INSTANCE_REFS"
+      },
+      "doc": "The references an instance reads at most: the channels of its auxiliary input. A reference not delivered is silence, which predicts no bleed.",
+      "unit": "none",
+      "value": 8
+    },
+    "DEBLEED_LOW_EDGE_HZ": {
+      "kind": "scalar",
+      "source": {
+        "impl": "include/omx-dsp/fx/debleed_instance.h#omx_debleed_bands"
+      },
+      "doc": "The top of the lowest band, Hz: one band below it, then bands DEBLEED_BANDS_PER_OCT to the octave up to the Nyquist frequency, the top one running to it; a band no bin falls in is dropped.",
+      "unit": "Hz",
+      "value": 280
+    },
+    "DEBLEED_BANDS_PER_OCT": {
+      "kind": "scalar",
+      "source": {
+        "impl": "include/omx-dsp/fx/debleed_instance.h#omx_debleed_bands"
+      },
+      "doc": "The bands to the octave above DEBLEED_LOW_EDGE_HZ: third-octaves. Band, not bin, decisions keep the cut free of musical noise.",
+      "unit": "none",
+      "value": 3
+    },
+    "DEBLEED_BANDS_MAX": {
+      "kind": "scalar",
+      "source": {
+        "impl": "include/omx-dsp/fx/debleed_instance.h#OMX_DEBLEED_INSTANCE_BANDS_MAX"
+      },
+      "doc": "The most bands a rate and block make, the size of every per-band array: 28 at 192 kHz.",
+      "unit": "none",
+      "value": 32
+    },
+    "DEBLEED_DETECT_MS": {
+      "kind": "scalar",
+      "source": {
+        "impl": "include/omx-dsp/fx/debleed_instance.h#omx_debleed_instance_arm"
+      },
+      "doc": "The time constant of the own-source detector's smoothing of the target's and the references' band powers, ms: a pole of 0.7 per hop at 256 frames and 96 kHz, the reference implementation's.",
+      "unit": "ms",
+      "value": 7.47646
+    },
+    "DEBLEED_ATTACK_MS": {
+      "kind": "scalar",
+      "source": {
+        "impl": "include/omx-dsp/fx/debleed_instance.h#omx_debleed_instance_arm"
+      },
+      "doc": "The time constant of a band's gain going down, ms: a pole of 0.5 per hop at 256 frames and 96 kHz.",
+      "unit": "ms",
+      "value": 3.84719
+    },
+    "DEBLEED_RELEASE_MS": {
+      "kind": "scalar",
+      "source": {
+        "impl": "include/omx-dsp/fx/debleed_instance.h#omx_debleed_instance_arm"
+      },
+      "doc": "The time constant of a band's gain coming back up, ms: a pole of 0.8 per hop at 256 frames and 96 kHz.",
+      "unit": "ms",
+      "value": 11.9505
+    },
+    "DEBLEED_NORM_MS": {
+      "kind": "scalar",
+      "source": {
+        "impl": "include/omx-dsp/fx/debleed_instance.h#omx_debleed_instance_arm"
+      },
+      "doc": "The time constant of the NLMS normaliser's running feature power, and of the waveform canceller's do-no-harm band energies, ms: a pole of 0.99 per hop at 256 frames and 96 kHz.",
+      "unit": "ms",
+      "value": 265.331
+    },
+    "DEBLEED_FLOOR_RISE_DB_PER_S": {
+      "kind": "scalar",
+      "source": {
+        "impl": "include/omx-dsp/fx/debleed_instance.h#omx_debleed_instance_arm"
+      },
+      "doc": "How fast the detector's tracked floor of the target-to-references ratio rises, dB per second, so it follows a change of the paths; it falls at once.",
+      "unit": "dBPerS",
+      "value": 3
+    },
+    "DEBLEED_REF_FLOOR": {
+      "kind": "scalar",
+      "source": {
+        "impl": "include/omx-dsp/fx/debleed_instance.h#omx_debleed_block"
+      },
+      "doc": "Under this band power per frame of the hop (the windowed transform's units), the references of a band are silent: the detector neither learns nor moves its floor there.",
+      "unit": "none",
+      "value": 1e-9
+    },
+    "DEBLEED_MDF_PARTITIONS": {
+      "kind": "scalar",
+      "source": {
+        "impl": "include/omx-dsp/fx/debleed_instance.h#OMX_DEBLEED_INSTANCE_MDF_PARTITIONS"
+      },
+      "doc": "The waveform canceller's partitions, blocks of B: its filters are this many blocks long, 32 ms at 256 frames and 96 kHz.",
+      "unit": "none",
+      "value": 12
+    },
+    "DEBLEED_MDF_MU": {
+      "kind": "scalar",
+      "source": {
+        "impl": "include/omx-dsp/fx/debleed_instance.h#omx_debleed_mdf_block"
+      },
+      "doc": "The waveform canceller's NLMS step, normalised by the summed reference power and shared over its partitions.",
+      "unit": "none",
+      "value": 1
+    },
+    "DEBLEED_MDF_HARM_DB": {
+      "kind": "scalar",
+      "source": {
+        "impl": "include/omx-dsp/fx/debleed_instance.h#omx_debleed_mdf_block"
+      },
+      "doc": "The waveform canceller's do-no-harm margin, dB: where a band of its output runs this much louder than its input, its filter there shrinks.",
+      "unit": "dB",
+      "value": 0.3
+    },
+    "DEBLEED_MDF_FMAX_HZ": {
+      "kind": "scalar",
+      "source": {
+        "impl": "include/omx-dsp/fx/debleed_instance.h#omx_debleed_mdf_bands"
+      },
+      "doc": "The waveform canceller adapts below this frequency only, Hz: above it no stage path is phase-coherent.",
+      "unit": "Hz",
+      "value": 8000
+    },
+    "DEBLEED_MDF_ENERGY_MS": {
+      "kind": "scalar",
+      "source": {
+        "impl": "include/omx-dsp/fx/debleed_instance.h#omx_debleed_instance_arm"
+      },
+      "doc": "The time constant of the canceller's foreground and background error energies, ms: a pole of 0.97 per hop at 256 frames and 96 kHz.",
+      "unit": "ms",
+      "value": 87.5488
+    },
+    "DEBLEED_MDF_SPECTRUM_MS": {
+      "kind": "scalar",
+      "source": {
+        "impl": "include/omx-dsp/fx/debleed_instance.h#omx_debleed_instance_arm"
+      },
+      "doc": "The time constant of the canceller's smoothed reference power per bin, its normaliser, ms: a pole of 0.9 per hop at 256 frames and 96 kHz.",
+      "unit": "ms",
+      "value": 25.3099
+    },
+    "DEBLEED_MDF_BAND_EDGES_HZ": {
+      "kind": "list",
+      "source": {
+        "impl": "include/omx-dsp/fx/debleed_instance.h#OMX_DEBLEED_INSTANCE_MDF_EDGES"
+      },
+      "doc": "The lower edges of the canceller's detector and do-no-harm bands, Hz, roughly octaves; the top band runs to the Nyquist frequency.",
+      "unit": "Hz",
+      "values": [
+        0,
+        280,
+        560,
+        1100,
+        2200,
+        4400,
+        8800,
+        17600
+      ]
+    }
+  }
+}

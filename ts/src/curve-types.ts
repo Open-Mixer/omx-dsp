@@ -9,8 +9,8 @@
  */
 import { CURVE_DISPLAYS, CURVE_FAMILIES, CURVE_LEGS, CURVE_ORIGINS, CURVE_ROLE_PREFIXES, CURVE_ROLES, CURVE_SHAPES, CURVE_UNITS, CURVE_CODES } from './definitions.js';
 
-/** A set id as the description spells it: `eqResponse` is `eq_response`; the unshaped band is `-`. */
-const wordOf = (id: string): string => (id === 'unshaped' ? '-' : id.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`));
+/** A set id as the description spells it: `eqResponse` is `eq_response`. */
+const wordOf = (id: string): string => id.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
 
 /** The wire words of each set, in value order. */
 export const CURVE_WORDS = {
@@ -18,7 +18,7 @@ export const CURVE_WORDS = {
   families: CURVE_FAMILIES.map(wordOf),
   roles: CURVE_ROLES.map(wordOf),
   units: [...CURVE_UNITS], // the PARAM_UNITS ids themselves, never re-spelt (#122)
-  shapes: CURVE_SHAPES.map(wordOf),
+  shapes: CURVE_SHAPES.map((id) => (id === 'unshaped' ? '-' : id)), // the PARAM_FILTER_RESPONSES ids themselves, never re-spelt; the unshaped band is `-`
   legs: CURVE_LEGS.map(wordOf),
   /** fbs-fixed and fbs-live: the origins are spelt with a hyphen */
   origins: CURVE_ORIGINS.map((id) => id.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)),

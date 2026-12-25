@@ -6,7 +6,7 @@ omx-dsp-rt-gate \- prove that real-time C never allocates, locks, sleeps or does
 .SH SYNOPSIS
 .B omx-dsp-rt-gate
 \fB\-\-abi\fR \fINAME\fR[\fB:host\fR]... [\fB\-\-tags\fR \fIFILE\fR]... [\fB\-\-graphs\fR \fIDIR\fR]...
-[\fB\-\-list\-roots\fR] \fB\-\-\fR \fICC\fR [\fIFLAGS\fR...] \fIUNIT.c\fR...
+[\fB\-\-list\-roots\fR] \fB\-\-\fR \fICC\fR [\fIFLAGS\fR...] \fIUNIT.c\fR... [\fIUNIT.S\fR...]
 .br
 .B omx-dsp-rt-gate \-\-check\-tables
 .br
@@ -14,7 +14,7 @@ omx-dsp-rt-gate \- prove that real-time C never allocates, locks, sleeps or does
 \fIOUT\fR [\fB\-\-selfrun\fR \fIUNIT.c\fR] [\fB\-\-under\fR \fIDIR\fR] \fB\-\-\fR \fICC\fR [\fIFLAGS\fR...] \fIHEADERS.c\fR
 .br
 .B omx-dsp-rt-gate \-\-write\-graphs
-\fIDIR\fR \fB\-\-\fR \fICC\fR [\fIFLAGS\fR...] \fIUNIT.c\fR...
+\fIDIR\fR \fB\-\-\fR \fICC\fR [\fIFLAGS\fR...] \fIUNIT.c\fR... [\fIUNIT.S\fR...]
 .SH DESCRIPTION
 The gate reads the real-time translation units of a plugin or an engine the
 way the compiler sees them. Each unit is compiled with the flags given after
@@ -68,6 +68,19 @@ type with no pointer field, copied inside the callback that delivers it (LV2
 the body pointer used at most once, as that copy's argument; or word atomics.
 Work's \fBrespond\fR passes the address of a pointer-free local.
 .PP
+A function of ours in assembler has no call graph, so its body is read instead.
+The gate names the ones it knows, each with its source file: \fBomx_abi_call6\fR
+and \fBomx_lv2_abi_call6\fR, with their \fBd\fR and \fBf\fR names, in
+\fIabi_guard.S\fR. The file is given beside the C units. It is assembled with the
+same flags and read with the compiler's objdump, on x86_64 and aarch64. It must be
+one function that refers to nothing outside itself, and make exactly one call:
+through the register that holds its second argument, with no jump before it. After
+the call it may only jump forward, and it ends in a return. Another call, a call to a
+named function, a system call, a jump back or an instruction the gate does not list
+is refused, and nothing is judged. Without the file each call to it is
+\fBRT\-EXTERNAL\fR. The gate does not read which function the caller hands over:
+that is the plugin's, judged by the plugin's own run.
+.PP
 Before judging anything the gate compiles a probe with a planted malloc behind
 a probe root, through the same compiler, tables and walk, and requires it to be
 read red. A gate that cannot see it judges nothing.
@@ -84,19 +97,28 @@ above.
 \fIsymbol class arm:case reason\fR: the external symbols a root may call, each
 with its class from the closed set \fBmaths\fR, \fBbulk\-memory\fR,
 \fBword\-atomic\fR, \fBclock\fR, \fBftz\-register\fR, \fBwake\fR,
-\fBhost\-buffer\fR, \fBthread\-identity\fR, \fBcpu\-identity\fR, the arm that measured it and the reason. \fBsem_post\fR is a
+\fBhost\-buffer\fR, \fBthread\-identity\fR, \fBcpu\-identity\fR,
+\fBcontext\-save\fR, the arm that measured it and the reason. \fBsem_post\fR is a
 wake, like FUTEX_WAKE: an atomic, and a futex wake only when a waiter sleeps;
 \fBsem_wait\fR and \fBsem_timedwait\fR stay forbidden. \fBhost\-buffer\fR is an
 audio host's own lookup of a port's buffer for the current period, documented
 for its process thread: the one call a process callback cannot avoid. It holds
-exactly the symbols the gate names, today \fBjack_port_get_buffer\fR; a row of
-the class for any other symbol is refused at load, so another host call enters
+exactly the symbols the gate names: JACK's \fBjack_port_get_buffer\fR, and
+PipeWire's \fBpw_filter_get_dsp_buffer\fR, \fBpw_filter_dequeue_buffer\fR,
+\fBpw_filter_queue_buffer\fR, \fBpw_stream_dequeue_buffer\fR and
+\fBpw_stream_queue_buffer\fR; a row of the class for any other symbol is refused at load, so another host call enters
 it only by a ruling. \fBthread\-identity\fR is the calling thread's own identity, read from its
 descriptor with no system call, allocation or lock, on any thread: closed to
 \fBpthread_self\fR, \fBpthread_equal\fR and \fBpthread_gettid_np\fR (glibc
 2.42 and later); a row of the class for any other symbol is refused at load.
 \fBcpu\-identity\fR is the CPU the calling thread runs on, read through rseq or
 the vDSO with no system call: closed to \fBsched_getcpu\fR.
+\fBcontext\-save\fR is the thread's registers written into the caller's buffer:
+closed to \fB__sigsetjmp\fR, the symbol of \fBsigsetjmp\fR, and only when it does not
+save the signal mask, which takes a system call. The gate reads that at the call,
+in the source as written, before the preprocessor: \fBsigsetjmp(\fR\fIenv\fR\fB, 0)\fR,
+the mask argument the digit 0. Any other mask, one held in a name, a macro that makes the
+call or a comment inside it is \fBRT\-EXTERNAL\fR.
 \fBsyscall\fR is forbidden, save one
 operation the gate reads at the call: \fBsyscall(SYS_futex,\fR \fIword\fR\fB,
 FUTEX_WAKE\fR or \fBFUTEX_WAKE_PRIVATE\fR\fB, ...)\fR is a wake. Any other
@@ -145,7 +167,21 @@ every tagged function (omx-dsp's own run).
 .BI \-\-write\-graphs " DIR"
 Compile each unit the way the gate reads one and leave its call graph,
 \fIDIR/<unit>.ci\fR, for a library to ship (omx-dsp's own under
-\fI/usr/share/omx-dsp/rt\-gate/graphs\fR).
+\fI/usr/share/omx-dsp/rt\-gate/graphs\fR). A call the gate judges by its text
+(\fBsyscall\fR, \fBsigsetjmp\fR) carries that text on its edge, as \fBtext:\fR; in a
+shipped graph without it the call is red. An assembler unit is checked here and its
+graph says only that its functions exist.
+.SH OUTPUT
+One line per red (see above), then \fBSUMMARY\fR with the totals. Before them, one
+line per field whose functions the run judges, zeros included:
+.PP
+.nf
+ROOTS LV2_Worker_Interface.work[worker]=1
+.fi
+.PP
+A consumer that knows what it stores checks its counts: a field that reads
+\fB0\fR where the consumer stores a function is a root the gate did not find.
+\fB\-\-list\-roots\fR names each function.
 .SH EXIT STATUS
 0 when every root was walked and nothing is red; 1 when something is red; 2
 when nothing was judged: a table refused at load, a unit that does not compile,

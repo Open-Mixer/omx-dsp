@@ -11,16 +11,16 @@
 #
 # release.yml: the trigger is the v* tag push (no branch) and a dispatch; the rpm and deb build jobs wait for check, publish on
 # a tag alone (publish: github.ref_type == 'tag'), take the matrix input, full unless asked (the matrix input offers
-# quick and full, full by default: owner ruling 2026-11-26); a check job holds the tag to `make version` and to main; no
-# promote job and no staged, version or commit input remain.
+# quick and full, full by default: owner ruling 2026-11-26); a check job holds the tag to `make version` and to main, or, for a
+# devel round, to devel with a drafted dependency set; no promote job and no staged, version or commit input remain.
 # publish.yml: a tag alone never publishes (owner ruling 2026-12-02: the organisation's npm-publish playbook dispatches it at
 # the release tag): no push and no workflow_run trigger, a dispatch whose dry-run input defaults to true, a real publish
 # refused off a v* tag ref, a gate that finds the tag's successful release run and refuses one whose rpm or deb jobs
 # failed or never published, and a checkout of the dispatched commit.
 # Publish only by tagging (Open-Mixer/.github#126; omx-dsp#94, where a dispatch of a tag ref with publish=true attached
 # the API reference to the release): no trigger declares a publish input and nothing reads inputs.publish (a dispatch is a
-# dry run), and every step that writes to the GitHub release (gh release upload, create or edit) runs under an if, its
-# own or its job's, holding both github.event_name == 'push' and startsWith(github.ref, 'refs/tags/').
+# dry run). No step of release.yml writes to the GitHub release (gh release upload, create or edit): the release is created
+# after the tag's build, so an upload here finds none and fails; docs.yml publishes the API reference at the tag.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
 REL="${RELEASE_YML:-.github/workflows/release.yml}"
@@ -71,33 +71,25 @@ if "if" in chk:
 steps = " ".join(s.get("run", "") for s in chk.get("steps", []))
 if "make -s version" not in steps:
     bad.append("release.yml: no check job holds the tag to make version")
-if "merge-base --is-ancestor" not in steps or "origin/main" not in steps:
+if "main=$(git rev-parse -q --verify origin/main)" not in steps or 'if git merge-base --is-ancestor "$GITHUB_SHA" "$main"; then exit 0; fi\n' not in steps:
     bad.append("release.yml: no check job holds the tag's commit to main")
+# off main a tag builds only for a devel round: on devel, and its dependency set is a draft (the set names the cells)
+if '{ git merge-base --is-ancestor "$GITHUB_SHA" origin/devel && [ "$(gh release view "devel/$GITHUB_REF_NAME-deps" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true ]; } || {' not in steps:
+    bad.append("release.yml: a tag off main is not held to devel and to a drafted dependency set")
 for s in chk.get("steps", []):
     if s.get("run") and "if" not in s:
         bad.append(f"release.yml: check step '{s.get('name')}' runs on every run, a dry run included: hold it to a tag")
-api = jobs.get("api-docs", {})
-if "promote" in str(api.get("needs")) or "promote" in api.get("if", ""):
-    bad.append("release.yml: api-docs reads a promote job")
 # publish only by tagging (omx-dsp#94): a dispatch is a dry run, whatever its inputs say
 for trigger in ("workflow_dispatch", "workflow_call"):
     if "publish" in ((on.get(trigger) or {}).get("inputs") or {}):
         bad.append(f"release.yml: a publish input under {trigger} (a dispatch is a dry run: only a tag push publishes)")
 if "inputs.publish" in open(sys.argv[1]).read():
     bad.append("release.yml: inputs.publish is read, an input no trigger declares (a dispatch publish is gone)")
-TAG_PUSH = ("github.event_name == 'push'", "startsWith(github.ref, 'refs/tags/')")
-tag_push = lambda cond: all(t in cond for t in TAG_PUSH)
-releasing = 0
 for j, job in jobs.items():
-    for s in job.get("steps", []) or []:
-        verb = re.search(r"gh release (upload|create|edit)", s.get("run", ""))
-        if not verb:
-            continue
-        releasing += 1
-        if not (tag_push(s.get("if", "")) or tag_push(job.get("if", ""))):
-            bad.append(f"release.yml: job {j} step '{s.get('name') or verb.group(0)}' writes to the release (gh release {verb.group(1)}) under if `{s.get('if') or job.get('if') or ''}`: not held to a tag push ({' and '.join(TAG_PUSH)})")
-if not releasing:
-    bad.append("release.yml: no step writes to the GitHub release (the API reference is attached by one): nothing for the tag-push law to hold")
+    for st in job.get("steps", []) or []:
+        verb = re.search(r"gh release (upload|create|edit)", st.get("run", ""))
+        if verb:
+            bad.append(f"release.yml: job {j} step '{st.get('name') or verb.group(0)}' writes to the release (gh release {verb.group(1)}), which does not exist yet when the tag builds")
 pon = pub.get("on", {})
 if "push" in pon:
     bad.append("publish.yml: a push trigger publishes npm on the bare tag")
@@ -149,11 +141,13 @@ if [ "${1:-}" = --sabotage ]; then
       binary-names: omx-dsp-devel" "      matrix: quick
       package-name: omx-dsp
       binary-names: omx-dsp-devel" 'rpm build does not take the matrix input'
-  plant "a promote job back" rel "  # the generated C API reference" "  promote:
+  plant "a promote job back" rel "  rpm:
+    needs: check" "  promote:
     needs: check
     uses: Open-Mixer/.github/.github/workflows/promote-staged.yml@openmixer-v1
 
-  # the generated C API reference" 'promote job'
+  rpm:
+    needs: check" 'promote job'
   plant "a staged input back" rel "      matrix:
         description:" "      staged:
         type: boolean
@@ -168,7 +162,9 @@ if [ "${1:-}" = --sabotage ]; then
 " "    name: The tag is the version, on main
     if: github.ref_type == 'tag'
 " 'check job has an if'
-  plant "no on-main step" rel "git merge-base --is-ancestor" "git merge-base" 'commit to main'
+  plant "no on-main step" rel "if git merge-base --is-ancestor" "if git merge-base" 'commit to main'
+  plant "a tag off main and off devel" rel 'git merge-base --is-ancestor "$GITHUB_SHA" origin/devel && ' '' 'not held to devel and to a drafted'
+  plant "a published set takes a tag off main" rel '--jq .isDraft)" = true ]' '--jq .isDraft)" ]' 'not held to devel and to a drafted'
   plant "the build secrets dropped" rel "      binary-names: omx-dsp-devel omx-dsp-rt-gate omx-dsp-view
       publish: \${{ github.ref_type == 'tag' }}
       needs-mod-host: false
@@ -179,7 +175,16 @@ if [ "${1:-}" = --sabotage ]; then
       needs-mod-host: false
       runner: \${{ inputs.runner || 'ubuntu-latest' }}
       channel-deps: true" 'rpm build does not inherit'
-  plant "the API reference attached on a dispatch of a tag ref (omx-dsp#94)" rel "        if: \${{ github.ref_type == 'tag' && (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')) }}" "        if: \${{ github.ref_type == 'tag' && (github.event_name == 'push' || inputs.publish == true) }}" "step 'Attach to the release' writes to the release .* not held to a tag push"
+  plant "an upload to the release the tag has not got yet" rel "  rpm:
+    needs: check" "  api-docs:
+    if: \${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/') }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Attach to the release
+        run: gh release upload \"\$GITHUB_REF_NAME\" api-docs.tar.gz --clobber
+
+  rpm:
+    needs: check" "job api-docs step 'Attach to the release' writes to the release .gh release upload."
   plant "a publish dispatch input" rel "      matrix:
         description:" "      publish:
         description: 'Sign and publish'
@@ -187,12 +192,11 @@ if [ "${1:-}" = --sabotage ]; then
         default: false
       matrix:
         description:" 'publish input under workflow_dispatch'
-  plant "a read of inputs.publish" rel "          name: omx-dsp-api-docs
-          path: omx-dsp-api-docs-*.tar.gz" "          name: omx-dsp-api-docs
-          path: omx-dsp-api-docs-*.tar.gz
-          retention-days: \${{ inputs.publish && 90 || 2 }}" 'inputs.publish is read'
-  plant "the attach step moved out of its if" rel "        if: \${{ github.ref_type == 'tag' && (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')) }}
-        env:" "        env:" "step 'Attach to the release' writes to the release .* under if .*: not held to a tag push"
+  plant "a read of inputs.publish" rel "      matrix: \${{ inputs.matrix || 'full' }}
+      package-name: omx-dsp
+      binary-names: omx-dsp-devel" "      matrix: \${{ inputs.publish && 'full' || 'quick' }}
+      package-name: omx-dsp
+      binary-names: omx-dsp-devel" 'inputs.publish is read'
   plant "npm on the bare tag" pub "on:
   workflow_dispatch:" "on:
   push:

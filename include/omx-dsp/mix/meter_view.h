@@ -236,17 +236,20 @@ static inline double omx_meter_view_decimate(enum omx_meter_kinds kind, double k
 #undef OMX_CONTRACT_STAGE
 
 #define OMX_CONTRACT_STAGE "meter-view/unit-of"
+/** @brief Expands one row of omx-contract's OMX_METER_MEASUREMENTS_UNITS into a case: the measurement's x-unit. */
+#define OMX_METER_VIEW_UNIT_CASE_(code, NAME, UNIT) case OMX_METER_MEASUREMENT_##NAME: u = OMX_METER_UNITS_##UNIT; break;
 /**
- * @brief The unit a meter's values are in (METER_UNITS), from its kind and, for a level, its measurement
- *        (omx-contract's METER_MEASUREMENTS): a sample peak, an rms, a vu or a ppm dBFS, a true peak dBTP, a loudness
- *        LUFS, a loudness range LU, a gain reduction dB.
+ * @brief The unit a meter's values are in (METER_UNITS), from its kind and, for a level, its measurement: the x-unit
+ *        omx-contract's METER_MEASUREMENTS states for each word (W4, owner ruling 2026-12-21), expanded from its
+ *        OMX_METER_MEASUREMENTS_UNITS render, never a table of this header. A gain reduction is in the unit of the gain
+ *        reduction's own measurement.
  * @param kind The meter's kind (enum omx_meter_kinds).
  * @param measurement A level's measurement (enum omx_meter_measurements); a gain reduction ignores it.
  * @return The unit, or OMX_METER_UNITS_COUNT for a kind or measurement past its set, and for a level that states a
  *         gain reduction's own measurement.
  * @pre none (a kind or a measurement past its set answers OMX_METER_UNITS_COUNT, the refusal, never undefined).
  * @post `a-unit-or-the-refusal`: the result is inside METER_UNITS or is OMX_METER_UNITS_COUNT, and a gain reduction
- *       is in dB.
+ *       is in its own measurement's unit.
  * @note Thread-safe: pure.
  * @thread audio
  * @twin meterUnitOf
@@ -254,20 +257,15 @@ static inline double omx_meter_view_decimate(enum omx_meter_kinds kind, double k
 static inline enum omx_meter_units omx_meter_view_unit_of(enum omx_meter_kinds kind,
                                                           enum omx_meter_measurements measurement) {
   enum omx_meter_units u = (enum omx_meter_units)OMX_METER_UNITS_COUNT;
-  if (kind == OMX_METER_KIND_GAIN_REDUCTION) u = OMX_METER_UNITS_DB;
-  else if (kind == OMX_METER_KIND_LEVEL) switch (measurement) {
-  case OMX_METER_MEASUREMENT_PEAK:
-  case OMX_METER_MEASUREMENT_RMS:
-  case OMX_METER_MEASUREMENT_VU:
-  case OMX_METER_MEASUREMENT_PPM: u = OMX_METER_UNITS_DBFS; break;
-  case OMX_METER_MEASUREMENT_TRUE_PEAK: u = OMX_METER_UNITS_DBTP; break;
-  case OMX_METER_MEASUREMENT_LUFS_M:
-  case OMX_METER_MEASUREMENT_LUFS_S:
-  case OMX_METER_MEASUREMENT_LUFS_I: u = OMX_METER_UNITS_LUFS; break;
-  case OMX_METER_MEASUREMENT_LRA: u = OMX_METER_UNITS_LU; break;
-  case OMX_METER_MEASUREMENT_GAIN_REDUCTION: break;
+  /* a gain reduction measures its own measurement; a level never states the gain reduction's */
+  const enum omx_meter_measurements m = kind == OMX_METER_KIND_GAIN_REDUCTION ? OMX_METER_MEASUREMENT_GAIN_REDUCTION : measurement;
+  if (kind == OMX_METER_KIND_GAIN_REDUCTION || (kind == OMX_METER_KIND_LEVEL && measurement != OMX_METER_MEASUREMENT_GAIN_REDUCTION)) {
+    switch (m) {
+    OMX_METER_MEASUREMENTS_UNITS(OMX_METER_VIEW_UNIT_CASE_)
+    default: break;
+    }
   }
-  OMX_POST((unsigned)u <= OMX_METER_UNITS_COUNT && (kind != OMX_METER_KIND_GAIN_REDUCTION || u == OMX_METER_UNITS_DB),
+  OMX_POST((unsigned)u <= OMX_METER_UNITS_COUNT && (kind != OMX_METER_KIND_GAIN_REDUCTION || u != (enum omx_meter_units)OMX_METER_UNITS_COUNT),
            "a-unit-or-the-refusal");
   return u;
 }

@@ -57,6 +57,11 @@ must describe memory it owns. Build-time data comes from this repository and the
   oracle set and leaves the face unready, so `run()` is the identity; `omx_instance_bind_positive()`
   refuses a non-positive or NaN rate. `omx_sweep_length()` (`src/omx_sweep.c`) returns 0 for a
   non-positive or over-large length.
+- Samples: an effect that is on takes a word that no sound can be (a NaN, an infinity, anything beyond
+  `OMX_SAMPLE_MAX`, 120 dB above full scale) as 0, on its inputs and its key (`omx_sample_clean()`,
+  `include/omx-dsp/sample.h`), so that one bad word from another program never stays in a filter or a detector. A
+  bypassed effect hands its block on as it came. The kernels and the mixer laws themselves (`include/omx-dsp/*.h`,
+  `mix/`) do not look: a consumer that calls them directly cleans its own inputs.
 - Blocks: `omx_instance_block_ok()` refuses a NULL pointer or `n == 0`; in and out may alias.
 - MIDI: `omx_note_map` (`include/omx-dsp/note_map.h`) drops status bytes outside 0x80..0xEF and
   data bytes above 127, validates a leg (`omx_note_leg_valid()`, transpose within
@@ -79,7 +84,7 @@ for 60 s (`.github/workflows/ci.yml`, job `fuzz`).
 
 | untrusted input | harness |
 |---|---|
-| Port words, sample blocks (finite and hostile) and rates of all 31 instance faces in `include/omx-dsp/fx/*_instance.h`, and of the generic face (`fx/face.h`) over align and idelay | `fuzz/fuzz_fx.c` |
+| Port words, sample blocks (finite and hostile) and rates of every instance face in `include/omx-dsp/fx/*_instance.h` (align and idelay through the generic face, `fx/face.h`) | `fuzz/fuzz_fx.c` |
 | Port words through the scalar laws (clamps, dB/linear, pan, balance, fader, ramp, slew, wet/dry, one-pole) | `fuzz/fuzz_laws.c` |
 | EQ bank (up to 24 bands), design rate, blocks through the cascade | `fuzz/fuzz_eq.c` |
 | SRC rate pair, polyphase table, blocks | `fuzz/fuzz_src.c` |
@@ -99,8 +104,6 @@ for 60 s (`.github/workflows/ci.yml`, job `fuzz`).
 - Release builds enforce no PRE; the harnesses only run the contracts flavour, so a path that is
   safe only because a PRE is held by the caller is not exercised as a release build.
 - Block lengths are fuzzed only in 1..512 frames (`fuzz_fx.c`); larger blocks are not driven.
-- In hostile mode (non-finite samples) only the sanitizers are the oracle; no output property is
-  checked.
 - No harness checks a real-time property (allocation, time per block); libFuzzer's 25 s timeout is
   the only bound.
 - The installed tools `omx-dsp-copy-check` and `omx-dsp-rt-gate` parse source trees and are not fuzzed;

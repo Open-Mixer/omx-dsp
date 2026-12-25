@@ -109,15 +109,30 @@ static size_t port_bytes(const struct fx *fx) {
   return sizeof zeros - c.n;
 }
 
-static void fx_step(struct seed *s, const struct fx *fx, const float *table, size_t tn, int bypass, double amp,
-                    unsigned n) {
+/* What a step begins with: the bypass, the ports and the block's length. */
+static void fx_ports(struct seed *s, const struct fx *fx, const float *table, size_t tn, int bypass, unsigned n) {
   u8(s, (unsigned)bypass);
   const size_t bytes = port_bytes(fx);
   for (size_t i = 0; i < bytes / 4; i++) f32(s, table[i % tn]);
   for (size_t i = 0; i < bytes % 4; i++) u8(s, 0);
   u16(s, n - 1u);
+}
+
+static void fx_step(struct seed *s, const struct fx *fx, const float *table, size_t tn, int bypass, double amp,
+                    unsigned n) {
+  fx_ports(s, fx, table, tn, bypass, n);
   sine(s, n, 3.0, amp); /* left */
   sine(s, n, 5.0, amp); /* right */
+}
+
+/* A step of a hostile input, `n` frames: two sines as float words, `word` in the middle of the legs in `legs` (bit 0
+ * left, bit 1 right). */
+static void fx_bad_step(struct seed *s, const struct fx *fx, int bypass, float word, unsigned legs, unsigned n) {
+  fx_ports(s, fx, PORTS_HOT, sizeof PORTS_HOT / sizeof PORTS_HOT[0], bypass, n);
+  for (unsigned leg = 0; leg < 2u; leg++)
+    for (unsigned i = 0; i < n; i++)
+      f32(s, i == n / 2 && (legs >> leg & 1u) ? word
+                                             : (float)(0.5 * sin(6.283185307179586 * (leg ? 5.0 : 3.0) * i / n)));
 }
 
 static void gen_fx(void) {
@@ -141,6 +156,18 @@ static void gen_fx(void) {
     fx_step(&s, fx, PORTS_HOT, sizeof PORTS_HOT / sizeof PORTS_HOT[0], 1, 1.0, 64u);
     fx_step(&s, fx, PORTS_NEUTRAL, sizeof PORTS_NEUTRAL / sizeof PORTS_NEUTRAL[0], 0, 0.9, 150u);
     snprintf(name, sizeof name, "%s-hot", fx->name);
+    finish("fx", name, &s);
+
+    /* words that no sound can be: into the effect at work, into its bypass for as long as it may change over, into the
+     * steady bypass, into the effect back at work */
+    u8(&s, (unsigned)k);
+    u8(&s, 2u); /* hostile */
+    u8(&s, 2u);
+    fx_bad_step(&s, fx, 0, NAN, 1u, 32u);
+    fx_bad_step(&s, fx, 1, INFINITY, 3u, changeover_owed(fx->name) > 32u ? changeover_owed(fx->name) : 32u);
+    fx_bad_step(&s, fx, 1, INFINITY, 2u, 32u);
+    fx_bad_step(&s, fx, 0, -3.0e38f, 3u, 32u);
+    snprintf(name, sizeof name, "%s-bad-sample", fx->name);
     finish("fx", name, &s);
   }
   /* a rate off the grid: the limiter, bound to the grid, refuses it and is the identity (22050 Hz, on the 8..768 kHz scale) */

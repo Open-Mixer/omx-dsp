@@ -31,7 +31,8 @@
 /** @brief Audio legs in and out: TWO, a stereo pair. */
 #define OMX_LOUDLEVEL_INSTANCE_CHANNELS 2
 
-/** @brief One instance: the loudness meter, the resolved controls and the gain cursor it walks per tick. */
+/** @brief One instance: the loudness meter, the resolved controls and the gain cursor it walks per tick.
+ * @invariant `a-tick-ahead`: once ready, 1 to `tick` samples are left in the running tick, so run() always advances. */
 typedef struct {
   /** The sample rate init bound the instance to, Hz. */
   float sr;
@@ -49,7 +50,9 @@ typedef struct {
   uint32_t left;  /**< samples left in the running tick */
   uint32_t ticks; /**< ticks since the meter started, up to the longest window */
   float lufs;     /**< the loudnessLufs readout */
-  /** Non-zero while the effect is engaged, as the last resolve() set it; while zero, run() leaves the output as the input. */
+  /** Non-zero while bypassed, as the last resolve() set it; run() then leaves the output as the input, bit for bit. */
+  int bypass;
+  /** Non-zero while the effect has something to do: not bypassed, and a range above 0; while zero, run() moves no state. */
   int enabled;
   /** Non-zero once init bound the instance to a usable rate; while zero, resolve() does nothing and run() leaves the output as the input. */
   int ready;
@@ -112,6 +115,7 @@ static inline int omx_loudlevel_instance_init(OmxLoudlevelInstance *s, float sr)
  *        is not a quiet passage, and the leveler must not ride up the room between sentences.
  * @param window window, the place in momentary, short (0 to 1), default short: What the loudness is measured over, in
  *        the order of the integer the kernel reads: momentary, 400 ms; short, 3 s.
+ * @pre none (a null or not-ready instance is left as it is, and every control is clamped into its travel).
  * @post `controls-inside-the-travels`: the per-tick step above 0 and the range not negative.
  * @thread audio
  */
@@ -133,7 +137,8 @@ static inline void omx_loudlevel_instance_resolve(OmxLoudlevelInstance *s, int b
   s->step_db = sp / (float)OMX_LOUDNESS_SUBBLOCKS_PER_S;
   s->gate = gt;
   s->win = wn;
-  s->enabled = !bypass && rg > 0.0f;
+  s->bypass = bypass ? 1 : 0;
+  s->enabled = !s->bypass && rg > 0.0f;
   if (s->enabled && !was) omx_loudlevel_instance_restart(s);
   OMX_POST(s->step_db > 0.0f && s->range >= 0.0f, "controls-inside-the-travels");
 }
@@ -166,14 +171,15 @@ static inline void omx_loudlevel_tick(OmxLoudlevelInstance *s) {
  * @param out_l The left output, `n` frames, may be `in_l`.
  * @param out_r The right output, `n` frames, may be `in_r`.
  * @param n The block length, frames; a null port or 0 touches nothing.
- * @pre `finite-in`: the input, copied through to the output legs, is finite.
+ * @pre none (any float word may come in: while the face is not bypassed, one that no sound can be counts as 0).
+ * @post `finite-out`: while the face is not bypassed, both output legs are finite.
+ * @invariant `a-tick-ahead`.
  * @thread audio
  */
 static inline void omx_loudlevel_instance_run(OmxLoudlevelInstance *s, const float *in_l, const float *in_r, float *out_l,
                                               float *out_r, uint32_t n) {
-  if (!omx_instance_copy_through(in_l, in_r, out_l, out_r, n)) return;
-  if (!s || !s->ready || !s->enabled) return;
-  OMX_PRE(omx_block_pair_finite(out_l, out_r, n), "finite-in");
+  if (!omx_instance_through_engaged(in_l, in_r, out_l, out_r, n, s && s->ready && !s->bypass)) return;
+  if (!s->enabled) return;
   uint32_t o = 0u;
   while (o < n) {
     const uint32_t m = n - o < s->left ? n - o : s->left;
@@ -189,6 +195,8 @@ static inline void omx_loudlevel_instance_run(OmxLoudlevelInstance *s, const flo
     o += m;
     if (s->left == 0u) omx_loudlevel_tick(s);
   }
+  OMX_INVARIANT(s->left >= 1u && s->left <= s->tick, "a-tick-ahead");
+  OMX_POST(omx_block_pair_finite(out_l, out_r, n), "finite-out");
 }
 #undef OMX_CONTRACT_STAGE
 

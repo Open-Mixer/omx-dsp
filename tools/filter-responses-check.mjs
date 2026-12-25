@@ -14,7 +14,12 @@
 //     item: the list typed again (BIQUAD_KINDS was one);
 //   - an OMX_BIQUAD_KINDS_ name in the header: the copy's render, read again;
 //   - an OMX_EQ_ kind of enum omx_eq_kind set to a number, or to anything but its OMX_FILTER_RESPONSE_ code;
-//   - a header that does not expand OMX_PARAM_FILTER_RESPONSES(X), or misses a kind's member.
+//   - a header that does not expand OMX_PARAM_FILTER_RESPONSES(X), or misses a kind's member;
+//   - a band-shape item (BAND_SHAPE_ITEMS below: an EQ's and a dynamic EQ's band types, the curve's shapes) holding an id
+//     the item does not hold, or a word of it spelled another way (`bell`, `lowshelf`): each is a declared subset of the
+//     words, spelled the same (owner ruling 2026-12-21, audit N3); only the states it names, which draw no filter, are its own;
+//   - a band-shape item's label naming a bell (`Bell`): peaking is the one word, the label too (owner ruling 2026-12-21);
+//   - an id (a set's or a choice's `ids`) anywhere in data/ spelled as a word of the item in another case (`lowshelf`).
 // Exit 0 clean; 1 a finding; 2 usage or environment (no checkout, no item), never a pass.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
@@ -40,6 +45,16 @@ if (!Array.isArray(words) || words.length === 0) {
   process.exit(2);
 }
 
+/**
+ * The band-shape items of data/, each a declared subset of PARAM_FILTER_RESPONSES spelled the same, in its own order (a
+ * port's integer, a shape's value): the file, how to find the item, and the ids it keeps that are no filter response.
+ */
+const BAND_SHAPE_ITEMS = [
+  { file: 'kernels/eq.json', control: 'bandType', states: [] },
+  { file: 'kernels/dyneq.json', control: 'bandType', states: [] },
+  { file: 'primitives/curve.json', item: 'CURVE_SHAPES', states: ['off', 'unshaped'] },
+];
+
 const findings = [];
 const holdsAll = (list) => words.every((w) => list.includes(w));
 
@@ -62,6 +77,50 @@ function walk(dir) {
   }
 }
 walk(dataDir);
+
+for (const b of BAND_SHAPE_ITEMS) {
+  const p = join(dataDir, b.file);
+  const name = b.item ?? `controls[${b.control}]`;
+  let ids, labels;
+  try {
+    const doc = JSON.parse(readFileSync(p, 'utf8'));
+    const at = b.item ? doc[b.item] : doc.controls?.find((c) => c.name === b.control);
+    ids = at?.ids;
+    labels = at?.labels ?? [];
+  } catch (e) {
+    console.error(`filter-responses-check: cannot read ${p}: ${e.message}`);
+    process.exit(2);
+  }
+  if (!Array.isArray(ids)) {
+    console.error(`filter-responses-check: ${relative(HERE, p) || p} has no ${name} ids: the band-shape item moved, name it here`);
+    process.exit(2);
+  }
+  for (const id of ids) {
+    if (words.includes(id) || b.states.includes(id)) continue;
+    findings.push(`${relative(HERE, p) || p}#${name}: '${id}' is no word of PARAM_FILTER_RESPONSES: a band shape is spelled as omx-contract's item spells it`);
+  }
+  for (const l of labels) if (/\bbell\b/i.test(l)) findings.push(`${relative(HERE, p) || p}#${name}: label '${l}' names a bell: the shape is peaking, one word (owner ruling 2026-12-21)`);
+}
+
+/** Every id list in data/ (a set's or a choice's `ids`; labels are prose) against the words, case folded: a word spelled in
+ * another case is the word typed again. */
+function folds(rel, v, at) {
+  if (Array.isArray(v)) {
+    if (at.endsWith('/ids')) for (const x of v) {
+      if (typeof x !== 'string') continue;
+      const w = words.find((w) => w !== x && w.toLowerCase() === x.toLowerCase());
+      if (w) findings.push(`${rel}${at}: '${x}' is ${w} of PARAM_FILTER_RESPONSES spelled another way`);
+    }
+    v.forEach((x, i) => folds(rel, x, `${at}/${i}`));
+  } else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) folds(rel, x, `${at}/${k}`);
+}
+(function walkFolds(dir) {
+  for (const name of readdirSync(dir).sort()) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) walkFolds(p);
+    else if (name.endsWith('.json')) folds(relative(HERE, p) || p, JSON.parse(readFileSync(p, 'utf8')), '#');
+  }
+})(dataDir);
 
 const text = readFileSync(header, 'utf8');
 const hrel = relative(HERE, header) || header;

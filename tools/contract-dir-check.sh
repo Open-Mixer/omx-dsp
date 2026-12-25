@@ -8,8 +8,8 @@
 #   tools/contract-dir-check.sh <omx-contract checkout> <build dir>
 #
 # The checkout gives the reader (bin/omx-contract.mjs, its node_modules installed), the installer
-# (tools/install-contract-dir.sh) and omx-contract's own data/, installed as the package omx-contract. Both
-# packages go into <build dir>/dir; then, with that directory:
+# (tools/install-contract-dir.sh) and omx-contract's own domains, installed by its `make install`. Both
+# packages go into <build dir>/dir/contract.d; then, with that directory:
 #   validate --catalogs catalogs                   every file found, hashed, validated and merged, and every key of
 #                                                  this tree's catalogs one of its words
 #   links --check --package omx-dsp                every source link resolves in this tree
@@ -35,11 +35,11 @@ ocversion="$(sed -n 's/^  "version": "\(.*\)",$/\1/p' "$OC/package.json")"
 [ -n "$ocversion" ] || { echo "contract-dir-check: $OC states no version" >&2; exit 2; }
 oc() { (cd "$OC" && node bin/omx-contract.mjs "$@"); }
 
-# install <dir> <omx-dsp data dir>: the two packages of the contract directory under <dir>
+# install_both <dir> <omx-dsp data dir>: the two packages of the contract directory under <dir>/contract.d
 install_both() {
   rm -rf "$1"; mkdir -p "$1"
-  sh "$installer" -x scale-vectors.json omx-contract "$ocversion" "$OC/data" "$1" data >/dev/null
-  sh "$installer" omx-dsp "$version" "$2" "$1" data >/dev/null
+  make -s -C "$OC" install DESTDIR="$1" CONTRACTDIR=/contract.d >/dev/null
+  sh "$installer" omx-dsp "$version" "$2" "$1/contract.d" data >/dev/null
 }
 
 # refused <code> <what> <command...>: the command exits 1 and names the code first on a line
@@ -65,8 +65,8 @@ if [ -n "$held" ]; then
   exit 2
 fi
 
-dir="$out/dir"
-install_both "$dir" "$HERE/data"
+install_both "$out/dir" "$HERE/data"
+dir="$out/dir/contract.d"
 oc validate --contract-dir "$dir" --catalogs "$HERE/catalogs"
 oc links --check --root "$HERE" --contract-dir "$dir" --package omx-dsp
 oc fmt --check --data "$HERE/data"
@@ -82,7 +82,7 @@ scratch="$out/bad-link"; rm -rf "$scratch"; cp -r "$HERE/data" "$scratch"
 f="$(cd "$scratch" && grep -l '"impl": "' -r . | LC_ALL=C sort | head -1)"
 sed -i '0,/\("impl": "[^"#]*#\)\([A-Za-z_]*\)"/s//\1\2_absent"/' "$scratch/$f"
 install_both "$out/dir-bad-link" "$scratch"
-refused contract.source.symbol-absent "an impl link to an undefined symbol" oc links --check --root "$HERE" --contract-dir "$out/dir-bad-link" --package omx-dsp || bad=1
+refused contract.source.symbol-absent "an impl link to an undefined symbol" oc links --check --root "$HERE" --contract-dir "$out/dir-bad-link/contract.d" --package omx-dsp || bad=1
 
 [ "$bad" = 0 ] || exit 1
 echo "contract-dir-check: data/ installs as omx-dsp $version beside omx-contract $ocversion and reads back whole; two arms refused"

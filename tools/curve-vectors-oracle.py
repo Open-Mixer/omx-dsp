@@ -190,6 +190,11 @@ def base(kind="transfer_curve", family="dynamics", **kw):
 
 
 def rows():
+    """The rows of the contract document, in the order it holds them.
+
+    PRE: none.
+    POST: a list of rows, each with a name no other row has.
+    """
     dyn = [t("threshold", -20, "dB"), t("ratio", 4, "ratio")]
     out = [
         transfer_row("dynamics hard knee", "dynamics", dyn, -60, 0, 13),
@@ -201,8 +206,8 @@ def rows():
                      [t("threshold", -40, "dB"), t("ratio", 3, "ratio"), t("range", -30, "dB")], -80, -20, 13),
         eq_head_row("high-pass 12 dB/oct at 100 Hz, 48 kHz", False, 100, 48000, 24),
         eq_head_row("high-pass 24 dB/oct at 250 Hz, 96 kHz", True, 250, 96000, 24),
-        eq_centre_row("bell +6 dB at its centre", "bell", 6, 1000, 1, 48000),
-        eq_centre_row("bell -9 dB at its centre, 192 kHz", "bell", -9, 4000, 2, 192000),
+        eq_centre_row("bell +6 dB at its centre", "peaking", 6, 1000, 1, 48000),
+        eq_centre_row("bell -9 dB at its centre, 192 kHz", "peaking", -9, 4000, 2, 192000),
         eq_centre_row("notch at its centre is the drawing's floor", "notch", None, 3000, 8, 48000, floor_db=-120),
         delay_row("delay, half mix, half feedback", 250, 0.5, 0.5, False),
         delay_row("delay, ping-pong, light feedback", 120, 0.4, 0.3, True),
@@ -220,6 +225,7 @@ def rows():
         refusal("a delay with no feedback", base(kind="time_response", family="delay",
                                                  terms=[t("time", 100, "ms")]), "termMissing"),
     ]
+    assert len({r["name"] for r in out}) == len(out), "POST rows: two rows have one name"
     return out
 
 

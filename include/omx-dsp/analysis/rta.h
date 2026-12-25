@@ -111,6 +111,7 @@ struct omx_ring {
   _Atomic uint32_t head;
 };
 
+#define OMX_CONTRACT_STAGE "dsp/ring-reset"
 /**
  * @brief Start ring `ring` EMPTY without clearing its buffer — the control thread's door, taken when a
  * lane is armed after a spell disarmed. With `pos` and `filled` both at zero, the newest `n`
@@ -118,13 +119,21 @@ struct omx_ring {
  * arming left behind can never be read: omx_ring_has() refuses the window until then.
  * Call it only while nothing is writing the ring (a disarmed lane), and publish the ring
  * afterwards, so the RT thread sees the zeroed counters before the pointer.
+ * An audio thread that writes the ring itself may call it between two of its own writes: two relaxed stores.
  * @param ring The ring; `pos` and `filled` are set to 0, `buf` and `head` are left as they are.
- * @thread control
+ * @pre `ring-given`: not NULL.
+ * @post `ring-empty`: `pos` and `filled` read 0.
+ * @thread audio
  */
 static inline void omx_ring_reset(struct omx_ring *ring) {
+  OMX_PRE(ring != NULL, "ring-given");
   atomic_store_explicit(&ring->pos, 0, memory_order_relaxed);
   atomic_store_explicit(&ring->filled, 0, memory_order_relaxed);
+  OMX_POST(atomic_load_explicit(&ring->pos, memory_order_relaxed) == 0u &&
+               atomic_load_explicit(&ring->filled, memory_order_relaxed) == 0u,
+           "ring-empty");
 }
+#undef OMX_CONTRACT_STAGE
 
 /** @brief How many real samples the ring holds since its reset, capped at its capacity. ACQUIRE: a
  * caller that gates a read on this count must also see the samples the count describes.

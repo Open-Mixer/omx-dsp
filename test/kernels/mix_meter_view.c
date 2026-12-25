@@ -169,21 +169,25 @@ static void arm_mix_meter_view(void) {
   ok(OMX_METER_VIEW_HOST_READ_HZ == 50 && OMX_METER_VIEW_STREAM_HZ == 20, "the host reads at 50 Hz, the stream is 20 Hz",
      OMX_METER_VIEW_HOST_READ_HZ, 50);
 
-  /* the unit of each kind and measurement */
-  /* one row per word of omx-contract's METER_MEASUREMENTS, in its order: a level's unit, none for a reduction's own */
-  static const enum omx_meter_units UNIT_OF[OMX_METER_MEASUREMENTS_COUNT] = {
-      OMX_METER_UNITS_DBFS, OMX_METER_UNITS_DBTP, OMX_METER_UNITS_LUFS, OMX_METER_UNITS_LUFS, OMX_METER_UNITS_LUFS,
-      OMX_METER_UNITS_LU,   (enum omx_meter_units)OMX_METER_UNITS_COUNT,  OMX_METER_UNITS_DBFS, OMX_METER_UNITS_DBFS,
-      OMX_METER_UNITS_DBFS};
-  _Static_assert(OMX_METER_MEASUREMENTS_COUNT == 10u, "UNIT_OF has a row for each of omx-contract's ten measurements");
-  uint32_t wrong = 0;
+  /* the unit of each kind and measurement: each row the x-unit omx-contract's METER_MEASUREMENTS states (W4), read from
+   * its OMX_METER_MEASUREMENTS_UNITS render, never a table of this test; a level never states a reduction's own */
+#define UNIT_ROW_(code, NAME, UNIT) [code] = OMX_METER_UNITS_##UNIT,
+  static const enum omx_meter_units UNIT_OF[OMX_METER_MEASUREMENTS_COUNT] = {OMX_METER_MEASUREMENTS_UNITS(UNIT_ROW_)};
+#undef UNIT_ROW_
+  uint32_t wrong = 0, rows = 0;
   for (uint32_t i = 0; i < OMX_METER_MEASUREMENTS_COUNT; i++) {
-    if (omx_meter_view_unit_of(OMX_METER_KIND_LEVEL, (enum omx_meter_measurements)i) != UNIT_OF[i]) wrong++;
-    if (omx_meter_view_unit_of(OMX_METER_KIND_GAIN_REDUCTION, (enum omx_meter_measurements)i) != OMX_METER_UNITS_DB) wrong++;
+    const enum omx_meter_units want = i == OMX_METER_MEASUREMENT_GAIN_REDUCTION ? (enum omx_meter_units)OMX_METER_UNITS_COUNT : UNIT_OF[i];
+    if (omx_meter_view_unit_of(OMX_METER_KIND_LEVEL, (enum omx_meter_measurements)i) != want) wrong++;
+    if (omx_meter_view_unit_of(OMX_METER_KIND_GAIN_REDUCTION, (enum omx_meter_measurements)i) != UNIT_OF[OMX_METER_MEASUREMENT_GAIN_REDUCTION]) wrong++;
+    rows++;
   }
+  /* positive controls with no unit copied here: every measurement has a row inside METER_UNITS (an expansion that lost a
+   * row leaves it 0, the first unit, so the count is held too), and a level's units are not all one */
+  for (uint32_t i = 0; i < OMX_METER_MEASUREMENTS_COUNT; i++)
+    if ((unsigned)UNIT_OF[i] >= OMX_METER_UNITS_COUNT) wrong++;
+  if (rows != OMX_METER_MEASUREMENTS_COUNT || UNIT_OF[OMX_METER_MEASUREMENT_PEAK] == UNIT_OF[OMX_METER_MEASUREMENT_LUFS_I]) wrong++;
   if (omx_meter_view_unit_of((enum omx_meter_kinds)OMX_METER_KINDS_COUNT, OMX_METER_MEASUREMENT_PEAK) != OMX_METER_UNITS_COUNT) wrong++;
-  if (omx_meter_view_unit_of(OMX_METER_KIND_LEVEL, OMX_METER_MEASUREMENT_RMS) != OMX_METER_UNITS_DBFS) wrong++;
-  ok(wrong == 0, "unit: dBFS (peak, rms, vu, ppm), dBTP, LUFS, LU for a level, dB for a reduction, none past the set", wrong, 0);
+  ok(wrong == 0, "unit: each level measurement in its METER_MEASUREMENTS x-unit, a reduction in its own measurement's, none past the set", wrong, 0);
 
   /* the fill: linear in dB from the floor to 0 dBFS */
   ok(omx_meter_view_fill_db(-60.0, -60.0) == 0.0 && omx_meter_view_fill_db(-30.0, -60.0) == 0.5 &&

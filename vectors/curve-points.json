@@ -559,7 +559,7 @@
       "role": "band_freq",
       "value": 1000,
       "unit": "Hz",
-      "shape": "bell"
+      "shape": "peaking"
      },
      {
       "role": "band_gain",
@@ -603,7 +603,7 @@
       "role": "band_freq",
       "value": 4000,
       "unit": "Hz",
-      "shape": "bell"
+      "shape": "peaking"
      },
      {
       "role": "band_gain",

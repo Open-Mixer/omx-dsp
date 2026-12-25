@@ -113,14 +113,14 @@ static inline int omx_fx_face_init(struct omx_fx_face *f, const struct omx_kerne
  * @param out_l The left output, `n` frames, may be `in_l`.
  * @param out_r The right output, `n` frames, may be `in_r`.
  * @param n The block length, frames; a null port or 0 touches nothing.
- * @pre none (null ports and an empty block touch nothing; a null or not-ready face is the identity).
+ * @pre none (null ports and an empty block touch nothing; a null or not-ready face is the identity; while the
+ *        face is not bypassed, a word that no sound can be counts as 0).
  * @post `run-keeps-the-face`: a block never changes whether the face is ready or bypassed; only resolve does.
  * @thread audio
  */
 static inline void omx_fx_face_run(struct omx_fx_face *f, const float *in_l, const float *in_r, float *out_l, float *out_r,
                                    uint32_t n) {
-  if (!omx_instance_copy_through(in_l, in_r, out_l, out_r, n)) return;
-  if (!f || !f->ready || f->bypass) return;
+  if (!omx_instance_through_engaged(in_l, in_r, out_l, out_r, n, f && f->ready && !f->bypass)) return;
   f->desc->process(f->state, out_l, out_r, n);
   OMX_POST(f->ready && !f->bypass, "run-keeps-the-face");
 }

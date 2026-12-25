@@ -1,0 +1,12 @@
+# Every site that writes this repository's version, one per line (the format is in Open-Mixer/.github's
+# actions/version-sites/check.sh). ONE list, two readers: the CI step "The version agrees everywhere it is written" and
+# ops devel-bump.py, which moves every site of a raise in the same edit and refuses one that does not name the old version.
+# The spec's Version: is the declared one (the first site). The header stays a written site: it is the installed API
+# version every consumer compiles against, read from the source tree by this repository's own builds.
+packaging/omx-dsp.spec	^Version:[ \t]*([0-9]+\.[0-9]+\.[0-9]+)[ \t]*$
+debian/changelog	^omx-dsp \(([0-9]+\.[0-9]+\.[0-9]+)\) .*$
+ts/package.json	^  "version": "([0-9]+\.[0-9]+\.[0-9]+)",$
+include/omx-dsp/all.h	^#define OMXDSP_VERSION_MAJOR ([0-9]+)$	^#define OMXDSP_VERSION_MINOR ([0-9]+)$	^#define OMXDSP_VERSION_PATCH ([0-9]+)$
+ts/package-lock.json	^  "version": "([0-9]+\.[0-9]+\.[0-9]+)",$
+# the lock's root package entry (packages[""]), the first six-space "version" line
+ts/package-lock.json	^      "version": "([0-9]+\.[0-9]+\.[0-9]+)",$

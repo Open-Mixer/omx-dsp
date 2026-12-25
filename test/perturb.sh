@@ -3,11 +3,11 @@
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
 # perturb.sh <dir> — the C reads the generated headers, not a copy of them.
-# A PERTURBED omx_contract.h (one declared rate dropped) and definitions.h (the comp's
+# A PERTURBED definitions.h (one declared rate dropped, the comp's
 # ratio floor moved +0.5, the opto release's fastMs moved +5 ms; then, one at a time, the LR4 section Q
-# and the all-pass/crossover tolerances; the ledger cap untouched) are written from the real ones into a
-# directory searched ahead of include/ and the contract include, and test/omxdsp_perturb.c is built
-# against those copies: the rate
+# and the all-pass/crossover tolerances) is written from the real one into a
+# directory searched ahead of include/, and test/omxdsp_perturb.c is built
+# against that copy: the rate
 # that was dropped must now be refused by omx_rate_is_declared and recorded by a rate
 # precondition, and a ratio between the real floor and the moved one recorded by the gain
 # computer's precondition. The same source built against the REAL header is the control and records
@@ -21,23 +21,24 @@ OUT="${1:?scratch dir}"
 CC="${CC:-cc}"
 CFLAGS="${CFLAGS:--Wall -Wextra -Werror -O2}"
 : "${CONTRACT_INC:=$(sh "$PKG/tools/contract-include.sh")}"   # make exports it
-rm -rf "$OUT" && mkdir -p "$OUT" "$OUT/omx-dsp" "$OUT/omx-contract"
+rm -rf "$OUT" && mkdir -p "$OUT" "$OUT/omx-dsp"
 # The generated case list: make passes the directory its one generation rule wrote (OMXDSP_GEN);
 # run by hand, the script generates into its own scratch, never into build/ beside a parallel make.
 GEN="${OMXDSP_GEN:-$OUT/gen}"
 [ -n "${OMXDSP_GEN:-}" ] || bash "$PKG/tools/kernels-gen.sh" "$GEN" >/dev/null
-cp "$CONTRACT_INC"/omx-contract/*.h "$OUT/omx-contract/"
-LIMITS=omx-contract/numbers.h
 DEFS=omx-dsp/definitions.h
 cp "$PKG/include/$DEFS" "$OUT/$DEFS"
-REAL_LIMITS="$CONTRACT_INC/$LIMITS"
 REAL="$PKG/include/$DEFS"
 CINC="-I$PKG/include -isystem $CONTRACT_INC"
 # drop 96000 from the declared list and lower the count by one
-sed -i 's|, 96000.0f||; s|^#define OMX_DECLARED_RATE_COUNT \([0-9]*\)u$|#define OMX_DECLARED_RATE_COUNT $((\1 - 1))u|' "$OUT/$LIMITS"
-count="$(grep -oE '^#define OMX_DECLARED_RATE_COUNT \$\(\([0-9]+ - 1\)\)u' "$OUT/$LIMITS" | grep -oE '[0-9]+' | head -1)"
+count="$(sed -n 's/^#define OMX_DECLARED_RATE_COUNT \([0-9]*\)u$/\1/p' "$REAL")"
 [ -n "$count" ] || { echo "perturb.sh: FAIL — the declared rate count line was not found in the header"; exit 1; }
-sed -i "s|^#define OMX_DECLARED_RATE_COUNT .*|#define OMX_DECLARED_RATE_COUNT $((count - 1))u|" "$OUT/$LIMITS"
+sed -i "/OMX_DECLARED_RATES\[/s|, 96000.0f||; s|^#define OMX_DECLARED_RATE_COUNT .*|#define OMX_DECLARED_RATE_COUNT $((count - 1))u|" "$OUT/$DEFS"
+declared="$(sed -n '/^static const float OMX_DECLARED_RATES\[/p' "$OUT/$DEFS")"
+[ -n "$declared" ] || { echo "perturb.sh: FAIL — the declared rates line was not found in the header"; exit 1; }
+case "$declared" in *96000.0f*) echo "perturb.sh: FAIL — 96000 is still declared in the perturbed header"; exit 1 ;; esac
+[ "$declared" != "$(sed -n '/^static const float OMX_DECLARED_RATES\[/p' "$REAL")" ] ||
+  { echo "perturb.sh: FAIL — the rate perturbation changed nothing"; exit 1; }
 # Every moved value is the REAL one plus a step, read off the header — never a typed target, which
 # a header that an earlier perturbation run already moved could hold.
 define_of() { sed -n "s/^#define $1 \([-0-9.e]*\)f\{0,1\}\$/\1/p" "$REAL"; }
@@ -57,9 +58,7 @@ grep -q "^#define OMX_COMP_RATIO_MIN ${moved_floor}f\$" "$OUT/$DEFS" || { echo "
 # move one profile constant: the opto release's fastMs from its declared value by +5 ms
 sed -i "s|^#define OMX_PROGRAM_RELEASE_PROFILES_OPTO_FAST_MS .*\$|#define OMX_PROGRAM_RELEASE_PROFILES_OPTO_FAST_MS ${moved_opto}f|" "$OUT/$DEFS"
 grep -q "^#define OMX_PROGRAM_RELEASE_PROFILES_OPTO_FAST_MS ${moved_opto}f\$" "$OUT/$DEFS" || { echo "perturb.sh: FAIL — the opto fastMs was not moved"; exit 1; }
-if cmp -s "$REAL_LIMITS" "$OUT/$LIMITS"; then echo "perturb.sh: FAIL — the rate perturbation changed nothing"; exit 1; fi
 if cmp -s "$REAL" "$OUT/$DEFS"; then echo "perturb.sh: FAIL — the perturbation changed nothing"; exit 1; fi
-grep -q "96000.0f" "$OUT/$LIMITS" && { echo "perturb.sh: FAIL — 96000 is still declared in the perturbed header"; exit 1; }
 
 # shellcheck disable=SC2086
 $CC $CFLAGS $PDEFS -I"$OUT" $CINC -I"$GEN" -DOMX_CONTRACTS -DOMXDSP_PERTURBED=1 -o "$OUT/perturbed" "$HERE/omxdsp_perturb.c" -lm

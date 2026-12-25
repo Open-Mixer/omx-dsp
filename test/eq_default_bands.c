@@ -36,7 +36,7 @@ static void ok(int cond, unsigned n, const char *what) {
 static int type_of(const char *s) {
   if (!strcmp(s, "lowShelf")) return OMX_EQ_BAND_TYPES_LOW_SHELF;
   if (!strcmp(s, "highShelf")) return OMX_EQ_BAND_TYPES_HIGH_SHELF;
-  if (!strcmp(s, "bell")) return OMX_EQ_BAND_TYPES_BELL;
+  if (!strcmp(s, "peaking")) return OMX_EQ_BAND_TYPES_PEAKING;
   return -1;
 }
 
@@ -94,8 +94,8 @@ int main(int argc, char **argv) {
   float c[MAXN];
   ok(omx_eq_default_centres(4, c) == 4 && c[0] == 100.0f && c[1] == 400.0f && c[2] == 2000.0f && c[3] == 8000.0f, 4,
      "four bands start at 100, 400, 2000 and 8000 Hz");
-  ok(omx_eq_default_type(0, 4) == OMX_EQ_BAND_TYPES_LOW_SHELF && omx_eq_default_type(1, 4) == OMX_EQ_BAND_TYPES_BELL &&
-         omx_eq_default_type(2, 4) == OMX_EQ_BAND_TYPES_BELL && omx_eq_default_type(3, 4) == OMX_EQ_BAND_TYPES_HIGH_SHELF,
+  ok(omx_eq_default_type(0, 4) == OMX_EQ_BAND_TYPES_LOW_SHELF && omx_eq_default_type(1, 4) == OMX_EQ_BAND_TYPES_PEAKING &&
+         omx_eq_default_type(2, 4) == OMX_EQ_BAND_TYPES_PEAKING && omx_eq_default_type(3, 4) == OMX_EQ_BAND_TYPES_HIGH_SHELF,
      4, "four bands: a low shelf, two bells, a high shelf");
   ok((float)OMX_EQ_BAND_DEFAULTS_GAIN_DB == 0.0f && (float)OMX_EQ_BAND_DEFAULTS_Q == 1.0f, 4, "every band flat, Q 1");
   static const float eight[] = {31.5f, 80, 160, 400, 1000, 2500, 5000, 12500};
@@ -116,7 +116,7 @@ int main(int argc, char **argv) {
   ok(omx_eq_default_centres(0, c) == 0, 0, "no answer for 0 bands");
   ok(omx_eq_default_centres(OMX_EQ_CENTRE_SERIES_R20_HZ_COUNT + 1, c) == 0, OMX_EQ_CENTRE_SERIES_R20_HZ_COUNT + 1,
      "no answer for more bands than R20 holds");
-  ok(omx_eq_default_type(0, 1) == OMX_EQ_BAND_TYPES_BELL, 1, "a single band is a bell");
+  ok(omx_eq_default_type(0, 1) == OMX_EQ_BAND_TYPES_PEAKING, 1, "a single band is a bell");
   ok(omx_eq_default_type(0, 2) == OMX_EQ_BAND_TYPES_LOW_SHELF && omx_eq_default_type(1, 2) == OMX_EQ_BAND_TYPES_HIGH_SHELF, 2,
      "two bands: a low shelf and a high shelf");
 

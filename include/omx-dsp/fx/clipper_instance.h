@@ -96,6 +96,7 @@ static inline void omx_clipper_instance_resolve(OmxClipperInstance *s, int bypas
 }
 #undef OMX_CONTRACT_STAGE
 
+#define OMX_CONTRACT_STAGE "clipper/instance-run"
 /**
  * THE AUDIO CALLBACK'S WHOLE SHARE: the clip over both legs, in to out (omx_clipper_block()). `in_*` and
  * `out_*` may alias. Not ready or bypassed is the identity.
@@ -105,8 +106,8 @@ static inline void omx_clipper_instance_resolve(OmxClipperInstance *s, int bypas
  * @param out_l The left output, `n` frames, may be `in_l`.
  * @param out_r The right output, `n` frames, may be `in_r`.
  * @param n The block length, frames; a null port or 0 touches nothing.
- * @pre `finite-in`: the input, copied through to the output legs, is finite.
- * @post `finite-out`: both output legs are finite.
+ * @pre none (any float word may come in: while the face is not bypassed, one that no sound can be counts as 0).
+ * @post `finite-out`: while the face is not bypassed, both output legs are finite.
  * @thread audio
  */
 static inline void omx_clipper_instance_run(OmxClipperInstance *s, const float *in_l, const float *in_r, float *out_l,
@@ -116,8 +117,11 @@ static inline void omx_clipper_instance_run(OmxClipperInstance *s, const float *
     if (s) s->gr_db = 0.0f;
     return;
   }
+  omx_instance_clean(out_l, out_r, n);
   s->gr_db = omx_clipper_block(out_l, out_r, n, s->drive_lin, s->ceiling_lin, s->knee_lin);
+  OMX_POST(omx_block_pair_finite(out_l, out_r, n), "finite-out");
 }
+#undef OMX_CONTRACT_STAGE
 
 /** The gainReductionDb readout: the last block's reduction, dB, 0 or negative.
  * @param s The instance; null reads 0.

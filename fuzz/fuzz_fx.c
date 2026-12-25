@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-/* libFuzzer harness: the instance faces of every effect (include/omx-dsp/fx/*_instance.h), and the
- * generic face (fx/face.h) over each kernel that has no hand-written one, align and idelay:
+/* libFuzzer harness: the instance face of every effect (include/omx-dsp/fx/, each <kernel>_instance.h), and
+ * the generic face (fx/face.h) over each kernel that has no hand-written one, align and idelay:
  * the code a host's audio callback runs: init at a rate, resolve the control ports, run a block.
  *
  * Input:  [0]     which effect (modulo the table below)
@@ -18,7 +18,9 @@
  *                 frames, modulo) and the two channels' samples (fuzz_block).
  *
  * Two instances of the effect take the same calls: A runs each block IN PLACE (out == in, the
- * aliasing every face documents as safe), B copies it out of place.
+ * aliasing every face documents as safe), B copies it out of place. When the blocks are hostile a
+ * third, T, takes them with 0 in the place of every word that no sound can be (sample.h), while the
+ * effect is on.
  *
  * Properties, each an abort():
  *   - two inits at one rate answer the same, and an init takes exactly the rates its face owes a
@@ -26,7 +28,10 @@
  *   - a refused init leaves run() the identity, bit for bit, whatever the ports say;
  *   - no contract the library states is broken, on any port value or block (the ledger of
  *     omx_contract.h stays empty);
- *   - an instance that took finite samples gives finite samples back, at every port value;
+ *   - an instance gives finite samples back at every port value, unless it is bypassed and took others;
+ *   - while the effect is on a word that no sound can be counts as 0: A sounds as T does, bit for bit;
+ *   - bypassed, and past the frames it may take to change over, an instance hands its block on, bit for bit,
+ *     whatever is in it;
  *   - ALIASING IS SAFE: A's in-place output equals B's out-of-place output, bit for bit;
  */
 #define OMX_CONTRACT_STORAGE 1
@@ -36,6 +41,7 @@
 #include <omx-dsp/fx/chorus_instance.h>
 #include <omx-dsp/fx/clipper_instance.h>
 #include <omx-dsp/fx/comp_instance.h>
+#include <omx-dsp/fx/debleed_instance.h>
 #include <omx-dsp/fx/deesser_instance.h>
 #include <omx-dsp/fx/delay_instance.h>
 #include <omx-dsp/fx/doubler_instance.h>
@@ -61,6 +67,7 @@
 #include <omx-dsp/fx/glue_instance.h>
 #include <omx-dsp/fx/loudlevel_instance.h>
 #include <omx-dsp/fx/spring_instance.h>
+#include <omx-dsp/fx/amp_instance.h>
 #include <omx-dsp/fx/upward_instance.h>
 #include <omx-dsp/fx/width_instance.h>
 #include <omx-dsp/fx/face.h>
@@ -167,6 +174,9 @@ FX_STD(loudlevel, OmxLoudlevelInstance,
        { float t = F(), r = F(), v = F(), g = F(); int w = I(); omx_loudlevel_instance_resolve(s, bypass, t, r, v, g, w); })
 FX_STD(spring, OmxSpringInstance,
        { float d = F(), l = F(), t = F(), p = F(), m = F(); omx_spring_instance_resolve(s, bypass, d, l, t, p, m); })
+FX_STD(amp, OmxAmpInstance,
+       { float g = F(), b = F(), m = F(), t = F(), p = F(), sg = F(), ms = F(); int cb = I(); float mc = F(), o = F();
+         omx_amp_instance_resolve(s, bypass, g, b, m, t, p, sg, ms, cb, mc, o); })
 FX_STD(balancer, OmxBalancerInstance,
        { float a = F(), r = F(), v = F(), l = F(); omx_balancer_instance_resolve(s, bypass, a, r, v, l); })
 FX_STD(upward, OmxUpwardInstance,
@@ -276,6 +286,22 @@ static void mbcomp_resolve(void *s_, int bypass, struct fuzz_in *c) {
   omx_mbcomp_instance_resolve(s, bypass, bands, xo, th, ra, at, re, mk, so, bb, mix, out);
 }
 
+/* the bleed suppressor is mono with references: the left leg is the target, the right its one reference, and the
+ * right leg comes out as it went in */
+FX_INIT_STD(debleed, OmxDebleedInstance)
+static void debleed_run(void *s, const float *il, const float *ir, float *ol, float *or_, uint32_t n) {
+  const float *refs[1] = {ir};
+  if (or_ != ir) memmove(or_, ir, n * sizeof(float));
+  omx_debleed_instance_run((OmxDebleedInstance *)s, il, refs, 1u, ol, n);
+}
+static void debleed_resolve(void *s_, int bypass, struct fuzz_in *c) {
+  float dp = F(), ov = F(), op = F(), rt = F(), mu = F(), fz = F();
+  int bk = I(), ln = I(), rs = I();
+  float mx = F();
+  int cn = I();
+  omx_debleed_instance_resolve((OmxDebleedInstance *)s_, bypass, dp, ov, op, rt, mu, fz, bk, ln, rs, mx, cn);
+}
+
 #define ROW(prefix, T) {#prefix, sizeof(T), prefix##_init, prefix##_resolve, prefix##_run}
 static const struct fx FX[] = {
     ROW(chorus, OmxChorusInstance),   ROW(comp, OmxCompInstance),       ROW(deesser, OmxDeesserInstance),
@@ -292,6 +318,9 @@ static const struct fx FX[] = {
     ROW(balancer, OmxBalancerInstance),
     /* appended, so every older seed's first byte still picks its face: the generic face's kernels */
     ROW(align, struct face_align),    ROW(idelay, struct face_idelay),
+    /* appended: the guitar amp */
+    ROW(amp, OmxAmpInstance),
+    ROW(debleed, OmxDebleedInstance),
 };
 #define FX_COUNT (sizeof FX / sizeof FX[0])
 
@@ -313,6 +342,12 @@ static int rate_owed(const char *name, float sr) {
   return 0;
 }
 
+/* The frames a face may take to change over into its bypass, by the harness's own reading of each face: debleed
+ * cross-fades over one of its blocks, every other face is bypassed from the first frame. */
+static uint32_t changeover_owed(const char *name) {
+  return !strcmp(name, "debleed") ? OMX_DEBLEED_INSTANCE_BLOCK_MAX : 0u;
+}
+
 static void *fx_alloc(size_t size) {
   size = (size + 63u) & ~(size_t)63u;
   void *p = aligned_alloc(64, size);
@@ -327,14 +362,16 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
   const struct fx *fx = &FX[fuzz_u8(&in) % FX_COUNT];
   const uint8_t flags = fuzz_u8(&in);
   const unsigned bmode = (unsigned)(flags >> 1);
+  const int hostile = (int)(bmode & 1u);
   const float rate = (flags & 1u) ? fuzz_range(&in, 8000.0f, 768000.0f) : fuzz_rate(&in);
 
   fuzz_rate_undeclared = !omx_rate_is_declared(rate);
   char ctx[64];
   snprintf(ctx, sizeof ctx, "%s at %g Hz", fx->name, (double)rate);
   fuzz_ledger_reset();
-  void *a = fx_alloc(fx->size), *b = fx_alloc(fx->size);
+  void *a = fx_alloc(fx->size), *b = fx_alloc(fx->size), *t = hostile ? fx_alloc(fx->size) : NULL;
   const int ra = fx->init(a, rate), rb = fx->init(b, rate);
+  if (t) (void)fx->init(t, rate);
   /* Two inits at one rate answer the same.
    * mutant: include/omx-dsp/fx/trim_instance.h:83 `return 1;` -> `{ static int calls; return calls++ % 2; }`
    * input: trim-neutral */
@@ -344,26 +381,29 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
   }
   /* An init takes exactly the rates its face owes a yes: a face bound to the grid refuses every
    * rate off it, and a face that takes any rate above its floor refuses none of them.
-   * mutant: include/omx-dsp/fx/instance_io.h:114 `return omx_rate_is_oracle_full(sr);` -> `return sr > 0.0f;`
+   * mutant: include/omx-dsp/fx/instance_io.h:157 `return omx_rate_is_oracle_full(sr);` -> `return sr > 0.0f;`
    * input: refused-rate
-   * mutant: include/omx-dsp/fx/instance_io.h:129 `return sr > 0.0f;` -> `return omx_rate_is_oracle_full(sr);`
+   * mutant: include/omx-dsp/fx/instance_io.h:173 `return sr > 0.0f;` -> `return omx_rate_is_oracle_full(sr);`
    * input: comp-22050 */
   if (!(ra == rate_owed(fx->name, rate))) {
     FUZZ_SAY("%s: init at %g answered %d, the face owes %d", fx->name, (double)rate, ra, rate_owed(fx->name, rate));
     abort();
   }
-  fuzz_ledger_check(ctx, omx_rate_is_declared(rate), bmode & 1u);
+  fuzz_ledger_check(ctx, omx_rate_is_declared(rate));
   const int ready = ra;
+  uint32_t bypassed = 0; /* the bypassed frames since the effect was last on */
+  const int one_output = !strcmp(fx->name, "debleed"); /* its right leg is the reference, handed on by debleed_run() */
 
   for (int step = 0; step < STEPS_MAX && in.n > 0; step++) {
     const int bypass = (int)fuzz_u8(&in) & 1;
     /* the ports: the words the resolve reads are the next bytes of the input; it works on a copy
      * of the cursor so both instances take the same ones, and the real cursor then skips them. */
-    struct fuzz_in pa = in, pb = in;
+    struct fuzz_in pa = in, pb = in, pt = in;
     fx->resolve(a, bypass, &pa);
     fx->resolve(b, bypass, &pb);
+    if (t) fx->resolve(t, bypass, &pt);
     in = pa;
-    fuzz_ledger_check(ctx, omx_rate_is_declared(rate), bmode & 1u);
+    fuzz_ledger_check(ctx, omx_rate_is_declared(rate));
 
     const uint32_t n = 1u + fuzz_u16(&in) % BLOCK_MAX;
     float il[BLOCK_MAX], ir[BLOCK_MAX], ol[BLOCK_MAX], orr[BLOCK_MAX], al[BLOCK_MAX], ar[BLOCK_MAX];
@@ -373,9 +413,16 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     memcpy(ar, ir, n * sizeof(float));
     fx->run(a, al, ar, al, ar, n);
     fx->run(b, il, ir, ol, orr, n);
+    float tl[BLOCK_MAX], tr[BLOCK_MAX]; /* T's block */
+    for (uint32_t i = 0; t && i < n; i++) {
+      const int as_it_is = bypass || !ready;
+      tl[i] = as_it_is || fabsf(il[i]) <= OMX_SAMPLE_MAX ? il[i] : 0.0f;
+      tr[i] = as_it_is || fabsf(ir[i]) <= OMX_SAMPLE_MAX ? ir[i] : 0.0f;
+    }
+    if (t) fx->run(t, tl, tr, tl, tr, n);
 
     /* Aliasing is safe: running in place gives the samples of running out of place, bit for bit.
-     * mutant: include/omx-dsp/fx/trim_instance.h:122 `n)) return;` -> `n)) return; if (out_l == in_l) out_l[0] += 1.0f;`
+     * mutant: include/omx-dsp/fx/trim_instance.h:125 `!s->bypass)) return;` -> `!s->bypass)) return; if (out_l == in_l) out_l[0] += 1.0f;`
      * input: trim-neutral */
     if (!(memcmp(al, ol, n * sizeof(float)) == 0 && memcmp(ar, orr, n * sizeof(float)) == 0)) {
       FUZZ_SAY("%s: running in place gives other samples than running out of place", fx->name);
@@ -383,24 +430,40 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     }
     if (!ready) {
       /* A refused init leaves run() the identity, bit for bit, whatever the ports say.
-       * mutant: include/omx-dsp/fx/instance_io.h:156 `!(s)->ready) return;` -> `!(s)->ready) { (out_l)[0] = 0.5f; return; }`
+       * mutant: include/omx-dsp/fx/instance_io.h:201 `!(s)->ready) return;` -> `!(s)->ready) { (out_l)[0] = 0.5f; return; }`
        * input: refused-rate */
       if (!(memcmp(il, ol, n * sizeof(float)) == 0 && memcmp(ir, orr, n * sizeof(float)) == 0)) {
         FUZZ_SAY("%s: a refused init leaves run() other than the identity", fx->name);
         abort();
       }
-    } else if (!(bmode & 1u)) {
-      /* An instance that took finite samples gives finite samples back, at any port value.
-       * mutant: include/omx-dsp/fx/trim_instance.h:125 `out_l[i] *= omx_ramp_at(g, i)` -> `out_l[i] = NAN`
+    } else {
+      /* An instance gives finite samples back at any port value, unless it is bypassed and took others.
+       * mutant: include/omx-dsp/fx/trim_instance.h:127 `out_l[i] *= omx_ramp_at(g, i)` -> `out_l[i] = NAN`
        * input: trim-neutral */
-      if (!(fuzz_all_finite(ol, n) && fuzz_all_finite(orr, n))) {
-        FUZZ_SAY("%s: finite samples in, a non-finite sample out", fx->name);
+      if (!(fuzz_all_finite(ol, n) && (one_output || fuzz_all_finite(orr, n))) && !(bypass && hostile)) {
+        FUZZ_SAY("%s: a non-finite sample out", fx->name);
+        abort();
+      }
+      /* While the effect is on a word that no sound can be counts as 0: with 0 in its place it sounds the same, bit for bit.
+       * mutant: include/omx-dsp/sample.h:38 `fabsf(x) <= OMX_SAMPLE_MAX ? x : 0.0f` -> `fabsf(x) <= OMX_SAMPLE_MAX ? x : 1.0f`
+       * input: trim-bad-sample */
+      if (t && !(memcmp(al, tl, n * sizeof(float)) == 0 && (one_output || memcmp(ar, tr, n * sizeof(float)) == 0))) {
+        FUZZ_SAY("%s: a word that no sound can be is not taken as 0", fx->name);
+        abort();
+      }
+      /* Bypassed and past its change-over, an instance hands its block on bit for bit, whatever is in it.
+       * mutant: include/omx-dsp/fx/instance_io.h:115 `n) || !engaged) return 0;` -> `n)) return 0;`
+       * input: trim-bad-sample */
+      if (bypass && bypassed >= changeover_owed(fx->name) && !(memcmp(il, ol, n * sizeof(float)) == 0 && memcmp(ir, orr, n * sizeof(float)) == 0)) {
+        FUZZ_SAY("%s: a bypassed instance changes its block", fx->name);
         abort();
       }
     }
-    fuzz_ledger_check(ctx, omx_rate_is_declared(rate), bmode & 1u);
+    bypassed = bypass ? bypassed + n : 0u;
+    fuzz_ledger_check(ctx, omx_rate_is_declared(rate));
   }
   free(a);
   free(b);
+  free(t);
   return 0;
 }

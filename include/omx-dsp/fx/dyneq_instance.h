@@ -59,7 +59,7 @@
 #define OMX_DYNEQ_INSTANCE_CHUNK 256u
 
 _Static_assert(OMX_DYNEQ_INSTANCE_BANDS <= OMX_EQ_INSTANCE_BANDS, "the EQ face carries every band of the dynamic EQ");
-_Static_assert((int)OMX_DYNEQ_BAND_TYPES_BELL == (int)OMX_EQ_BAND_TYPES_BELL &&
+_Static_assert((int)OMX_DYNEQ_BAND_TYPES_PEAKING == (int)OMX_EQ_BAND_TYPES_PEAKING &&
                    (int)OMX_DYNEQ_BAND_TYPES_LOW_SHELF == (int)OMX_EQ_BAND_TYPES_LOW_SHELF &&
                    (int)OMX_DYNEQ_BAND_TYPES_HIGH_SHELF == (int)OMX_EQ_BAND_TYPES_HIGH_SHELF,
                "a dynamic band's type is the EQ band type of the same index");
@@ -371,14 +371,13 @@ static inline void omx_dyneq_instance_chunk(OmxDyneqInstance *s, float *l, float
  * @param out_l The left output, `n` frames, may be `in_l`.
  * @param out_r The right output, `n` frames, may be `in_r`.
  * @param n The block length, frames; a null port or 0 touches nothing.
- * @pre `finite-in`: the input, copied through to the output legs, is finite.
+ * @pre none (any float word may come in: while the face is not bypassed, one that no sound can be counts as 0).
+ * @post none here: omx_dyneq_instance_chunk() checks `finite-out`.
  * @thread audio
  */
 static inline void omx_dyneq_instance_run(OmxDyneqInstance *s, const float *in_l, const float *in_r, float *out_l,
                                           float *out_r, uint32_t n) {
-  if (!omx_instance_copy_through(in_l, in_r, out_l, out_r, n)) return;
-  if (!s || !s->ready || !s->enabled) return;
-  OMX_PRE(omx_block_pair_finite(out_l, out_r, n), "finite-in");
+  if (!omx_instance_through_engaged(in_l, in_r, out_l, out_r, n, s && s->ready && s->enabled)) return;
   for (uint32_t o = 0; o < n; o += OMX_DYNEQ_INSTANCE_CHUNK) {
     const uint32_t m = n - o < OMX_DYNEQ_INSTANCE_CHUNK ? n - o : OMX_DYNEQ_INSTANCE_CHUNK;
     omx_dyneq_instance_chunk(s, out_l + o, out_r + o, m);

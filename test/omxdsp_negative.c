@@ -8,6 +8,7 @@
  */
 #define OMX_CONTRACT_STORAGE 1
 #include <omx-dsp/all.h>
+#include <omx-dsp/curve.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -93,6 +94,11 @@ int main(void) {
   omx_allpass1_coef_d(1000.0, 12345.0);
   static const char *const rate_pre[] = {"rate-is-declared"};
   expect_exactly(1u, "allpass1/coef_d", "pre", rate_pre);
+
+  /* A curve word is looked up in a table that holds words. */
+  ok(omx_curve_word(OMX_CURVE_ROLE_WORDS, 0u, "knee_start") == -1, "an empty table holds no word");
+  static const char *const word_pre[] = {"a-table-of-words"};
+  expect_exactly(1u, "curve/word", "pre", word_pre);
 
   /* No entry-invariant scenario here (unlike the lattice this replaced, dedup decision
    * 2026-09-25/R-097): omx_allpass1_tick() checks state-finite-and-flushed only on the way OUT,

@@ -31,3 +31,8 @@ static LV2_Worker_Status end_run(LV2_Handle h) { drain(h); return LV2_WORKER_SUC
 static const LV2_Worker_Interface worker = {work, work_response, end_run};
 static const void *ext(const char *uri) { (void)uri; return &worker; }
 FIXTURE_DESCRIPTOR(run, connect_port, ext)
+// roots: ROOTS LV2_Descriptor.run[audio]=1
+// roots: ROOTS LV2_Descriptor.connect_port[audio]=1
+// roots: ROOTS LV2_Worker_Interface.work_response[audio]=1
+// roots: ROOTS LV2_Worker_Interface.end_run[audio]=1
+// roots: ROOTS LV2_Worker_Interface.work[worker]=1

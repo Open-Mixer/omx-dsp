@@ -8,6 +8,7 @@ mix/
 band_dyn.h
 curve.h
 curve_json.h
+curve_words.h
 doppler.h
 vocabulary.h
 duck.h

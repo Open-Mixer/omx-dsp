@@ -1,5 +1,6 @@
 Breaks the check of fuzz/fuzz_eq.c:175 (every section is parked).
 Caught by the seed input "parked-and-live" of fuzz_eq.
+Its property: A section is parked exactly when its band is a peaking or shelf band at 0 dB.
 
 diff --git a/include/omx-dsp/eq_design.h b/include/omx-dsp/eq_design.h
 index f36ccf8..6e8593b 100644

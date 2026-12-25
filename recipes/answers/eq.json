@@ -181,19 +181,19 @@
         "origin": "the console engine's EQ band types and their labels; omx-dsp e5267a4 include/omx-dsp/fx/eq_instance.h enum omx_eq_lv2_type; omx-plugins 3778732 the eq decls' band type values"
       },
       "value": [
-        "bell",
+        "peaking",
         "lowShelf",
         "highShelf",
         "notch",
         "allpass1",
         "allpass2"
       ],
-      "doc": "The generic EQ band shapes, in the order a picker offers them and in the order of the integer a plugin host sees on a band type port. The id is the name; the position is the value. A bell is the shape a band added by the operator starts as.",
+      "doc": "The generic EQ band shapes, in the order a picker offers them and in the order of the integer a plugin host sees on a band type port. The id is the name, a word of omx-contract's PARAM_FILTER_RESPONSES spelled as the item spells it (a declared subset, tools/filter-responses-check.mjs); the position is the value. A peaking band is the shape a band added by the operator starts as.",
       "since": "1.3.0",
       "kind": "set",
-      "default": "bell",
+      "default": "peaking",
       "labels": [
-        "Bell",
+        "Peaking",
         "Low Shelf",
         "High Shelf",
         "Notch",

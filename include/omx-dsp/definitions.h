@@ -275,6 +275,286 @@
 /** OMX_ALLPASS_UNITY_TOLERANCE as a double literal. */
 #define OMX_ALLPASS_UNITY_TOLERANCE_DOUBLE 0.0001
 /// @}
+/**
+ * @name AMP_BASS_RANGE
+ * The tone stack's bass knob, 0 to 10: the bass pot of the modelled three-knob network (AMP_TONESTACK_R, AMP_TONESTACK_C), its rotation a tenth of the knob.
+ */
+/// @{
+/** The `default` of AMP_BASS_RANGE. */
+#define OMX_AMP_BASS_RANGE_DEFAULT 5
+/** The `max` of AMP_BASS_RANGE. */
+#define OMX_AMP_BASS_RANGE_MAX 10
+/** The `min` of AMP_BASS_RANGE. */
+#define OMX_AMP_BASS_RANGE_MIN 0
+/** The `step` of AMP_BASS_RANGE. */
+#define OMX_AMP_BASS_RANGE_STEP 0.1f
+/** OMX_AMP_BASS_RANGE_STEP as a double literal. */
+#define OMX_AMP_BASS_RANGE_STEP_DOUBLE 0.1
+/// @}
+/**
+ * @name AMP_CABINET_MODELS
+ * Each built-in cabinet's response, rendered by this library into an impulse response at the live rate: a high-pass at `hpHz`, `hpQ` (the speaker's low resonance), a bell at `peakHz` of `peakDb`, `peakQ` (the cone's break-up), a bell at `dipHz` of `dipDb`, `dipQ` (the box), and two low-passes at `lpHz`, `lpQ` (the speaker's high roll-off, 24 dB per octave). One entry per `cabinet` id but `off`. Our own voicing, written for this library; no recorded or third-party impulse response.
+ */
+/// @{
+/** The `bass1x15.dipDb` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_BASS1X15_DIP_DB -3
+/** The `bass1x15.dipHz` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_BASS1X15_DIP_HZ 400
+/** The `bass1x15.dipQ` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_BASS1X15_DIP_Q 0.9f
+/** OMX_AMP_CABINET_MODELS_BASS1X15_DIP_Q as a double literal. */
+#define OMX_AMP_CABINET_MODELS_BASS1X15_DIP_Q_DOUBLE 0.9
+/** The `bass1x15.hpHz` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_BASS1X15_HP_HZ 45
+/** The `bass1x15.hpQ` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_BASS1X15_HP_Q 1
+/** The `bass1x15.lpHz` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_BASS1X15_LP_HZ 3500
+/** The `bass1x15.lpQ` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_BASS1X15_LP_Q 0.7f
+/** OMX_AMP_CABINET_MODELS_BASS1X15_LP_Q as a double literal. */
+#define OMX_AMP_CABINET_MODELS_BASS1X15_LP_Q_DOUBLE 0.7
+/** The `bass1x15.peakDb` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_BASS1X15_PEAK_DB 2
+/** The `bass1x15.peakHz` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_BASS1X15_PEAK_HZ 1200
+/** The `bass1x15.peakQ` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_BASS1X15_PEAK_Q 1
+/** The `closed2x12.dipDb` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_CLOSED2X12_DIP_DB -2
+/** The `closed2x12.dipHz` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_CLOSED2X12_DIP_HZ 700
+/** The `closed2x12.dipQ` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_CLOSED2X12_DIP_Q 1
+/** The `closed2x12.hpHz` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_CLOSED2X12_HP_HZ 80
+/** The `closed2x12.hpQ` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_CLOSED2X12_HP_Q 1.2f
+/** OMX_AMP_CABINET_MODELS_CLOSED2X12_HP_Q as a double literal. */
+#define OMX_AMP_CABINET_MODELS_CLOSED2X12_HP_Q_DOUBLE 1.2
+/** The `closed2x12.lpHz` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_CLOSED2X12_LP_HZ 5000
+/** The `closed2x12.lpQ` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_CLOSED2X12_LP_Q 0.75f
+/** OMX_AMP_CABINET_MODELS_CLOSED2X12_LP_Q as a double literal. */
+#define OMX_AMP_CABINET_MODELS_CLOSED2X12_LP_Q_DOUBLE 0.75
+/** The `closed2x12.peakDb` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_CLOSED2X12_PEAK_DB 3
+/** The `closed2x12.peakHz` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_CLOSED2X12_PEAK_HZ 2500
+/** The `closed2x12.peakQ` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_CLOSED2X12_PEAK_Q 1.2f
+/** OMX_AMP_CABINET_MODELS_CLOSED2X12_PEAK_Q as a double literal. */
+#define OMX_AMP_CABINET_MODELS_CLOSED2X12_PEAK_Q_DOUBLE 1.2
+/** The `closed4x12.dipDb` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_CLOSED4X12_DIP_DB -4
+/** The `closed4x12.dipHz` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_CLOSED4X12_DIP_HZ 600
+/** The `closed4x12.dipQ` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_CLOSED4X12_DIP_Q 1
+/** The `closed4x12.hpHz` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_CLOSED4X12_HP_HZ 75
+/** The `closed4x12.hpQ` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_CLOSED4X12_HP_Q 1.5f
+/** OMX_AMP_CABINET_MODELS_CLOSED4X12_HP_Q as a double literal. */
+#define OMX_AMP_CABINET_MODELS_CLOSED4X12_HP_Q_DOUBLE 1.5
+/** The `closed4x12.lpHz` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_CLOSED4X12_LP_HZ 4500
+/** The `closed4x12.lpQ` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_CLOSED4X12_LP_Q 0.8f
+/** OMX_AMP_CABINET_MODELS_CLOSED4X12_LP_Q as a double literal. */
+#define OMX_AMP_CABINET_MODELS_CLOSED4X12_LP_Q_DOUBLE 0.8
+/** The `closed4x12.peakDb` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_CLOSED4X12_PEAK_DB 4
+/** The `closed4x12.peakHz` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_CLOSED4X12_PEAK_HZ 3000
+/** The `closed4x12.peakQ` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_CLOSED4X12_PEAK_Q 1.5f
+/** OMX_AMP_CABINET_MODELS_CLOSED4X12_PEAK_Q as a double literal. */
+#define OMX_AMP_CABINET_MODELS_CLOSED4X12_PEAK_Q_DOUBLE 1.5
+/** The `open1x12.dipDb` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_OPEN1X12_DIP_DB -3
+/** The `open1x12.dipHz` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_OPEN1X12_DIP_HZ 500
+/** The `open1x12.dipQ` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_OPEN1X12_DIP_Q 1.2f
+/** OMX_AMP_CABINET_MODELS_OPEN1X12_DIP_Q as a double literal. */
+#define OMX_AMP_CABINET_MODELS_OPEN1X12_DIP_Q_DOUBLE 1.2
+/** The `open1x12.hpHz` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_OPEN1X12_HP_HZ 90
+/** The `open1x12.hpQ` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_OPEN1X12_HP_Q 0.9f
+/** OMX_AMP_CABINET_MODELS_OPEN1X12_HP_Q as a double literal. */
+#define OMX_AMP_CABINET_MODELS_OPEN1X12_HP_Q_DOUBLE 0.9
+/** The `open1x12.lpHz` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_OPEN1X12_LP_HZ 5500
+/** The `open1x12.lpQ` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_OPEN1X12_LP_Q 0.7f
+/** OMX_AMP_CABINET_MODELS_OPEN1X12_LP_Q as a double literal. */
+#define OMX_AMP_CABINET_MODELS_OPEN1X12_LP_Q_DOUBLE 0.7
+/** The `open1x12.peakDb` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_OPEN1X12_PEAK_DB 4
+/** The `open1x12.peakHz` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_OPEN1X12_PEAK_HZ 2200
+/** The `open1x12.peakQ` of AMP_CABINET_MODELS. */
+#define OMX_AMP_CABINET_MODELS_OPEN1X12_PEAK_Q 1.4f
+/** OMX_AMP_CABINET_MODELS_OPEN1X12_PEAK_Q as a double literal. */
+#define OMX_AMP_CABINET_MODELS_OPEN1X12_PEAK_Q_DOUBLE 1.4
+/// @}
+/** The share of the impulse response, at its end, under a half-Hann fade, so the truncation adds no edge. (none) */
+#define OMX_AMP_CAB_FADE_SHARE 0.25f
+/** OMX_AMP_CAB_FADE_SHARE as a double literal. */
+#define OMX_AMP_CAB_FADE_SHARE_DOUBLE 0.25
+/** The length of every cabinet's impulse response, ms; the whole convolution at every rate. (ms) */
+#define OMX_AMP_CAB_IR_MS 20
+/** The corner of the first-order high-pass after each preamp stage, Hz: the coupling capacitor, which takes away the DC the biased curve makes. (Hz) */
+#define OMX_AMP_COUPLING_HZ 30
+/**
+ * @name AMP_GAIN_DB_RANGE
+ * The preamp's gain, dB, shared equally by its AMP_PREAMP_STAGES gain stages: the drive into the tube curves. At 0 a quiet note passes at its level.
+ */
+/// @{
+/** The `default` of AMP_GAIN_DB_RANGE. */
+#define OMX_AMP_GAIN_DB_RANGE_DEFAULT 18
+/** The `max` of AMP_GAIN_DB_RANGE. */
+#define OMX_AMP_GAIN_DB_RANGE_MAX 48
+/** The `min` of AMP_GAIN_DB_RANGE. */
+#define OMX_AMP_GAIN_DB_RANGE_MIN 0
+/** The `step` of AMP_GAIN_DB_RANGE. */
+#define OMX_AMP_GAIN_DB_RANGE_STEP 0.5f
+/** OMX_AMP_GAIN_DB_RANGE_STEP as a double literal. */
+#define OMX_AMP_GAIN_DB_RANGE_STEP_DOUBLE 0.5
+/// @}
+/**
+ * @name AMP_MASTER_DB_RANGE
+ * The power amp's drive, dB: how hard the tone stack's output pushes the power stage's curve.
+ */
+/// @{
+/** The `default` of AMP_MASTER_DB_RANGE. */
+#define OMX_AMP_MASTER_DB_RANGE_DEFAULT 6
+/** The `max` of AMP_MASTER_DB_RANGE. */
+#define OMX_AMP_MASTER_DB_RANGE_MAX 24
+/** The `min` of AMP_MASTER_DB_RANGE. */
+#define OMX_AMP_MASTER_DB_RANGE_MIN 0
+/** The `step` of AMP_MASTER_DB_RANGE. */
+#define OMX_AMP_MASTER_DB_RANGE_STEP 0.5f
+/** OMX_AMP_MASTER_DB_RANGE_STEP as a double literal. */
+#define OMX_AMP_MASTER_DB_RANGE_STEP_DOUBLE 0.5
+/// @}
+/**
+ * @name AMP_MIC_PCT_RANGE
+ * Where the microphone sits on the speaker, percent: 0 on the cone's centre, 100 at its edge, the sound darker by a tilt of up to AMP_MIC_TILT_DB_PER_OCT around AMP_REF_HZ.
+ */
+/// @{
+/** The `default` of AMP_MIC_PCT_RANGE. */
+#define OMX_AMP_MIC_PCT_RANGE_DEFAULT 25
+/** The `max` of AMP_MIC_PCT_RANGE. */
+#define OMX_AMP_MIC_PCT_RANGE_MAX 100
+/** The `min` of AMP_MIC_PCT_RANGE. */
+#define OMX_AMP_MIC_PCT_RANGE_MIN 0
+/** The `step` of AMP_MIC_PCT_RANGE. */
+#define OMX_AMP_MIC_PCT_RANGE_STEP 1
+/// @}
+/** The mic's tilt at the speaker's edge, dB per octave darker around AMP_REF_HZ; at the centre the tilt is flat. (dBPerOct) */
+#define OMX_AMP_MIC_TILT_DB_PER_OCT 3
+/**
+ * @name AMP_MID_RANGE
+ * The tone stack's middle knob, 0 to 10: the mid pot of the modelled network, its rotation a tenth of the knob.
+ */
+/// @{
+/** The `default` of AMP_MID_RANGE. */
+#define OMX_AMP_MID_RANGE_DEFAULT 5
+/** The `max` of AMP_MID_RANGE. */
+#define OMX_AMP_MID_RANGE_MAX 10
+/** The `min` of AMP_MID_RANGE. */
+#define OMX_AMP_MID_RANGE_MIN 0
+/** The `step` of AMP_MID_RANGE. */
+#define OMX_AMP_MID_RANGE_STEP 0.1f
+/** OMX_AMP_MID_RANGE_STEP as a double literal. */
+#define OMX_AMP_MID_RANGE_STEP_DOUBLE 0.1
+/// @}
+/**
+ * @name AMP_OUTPUT_DB_RANGE
+ * The level out of the amp, dB.
+ */
+/// @{
+/** The `default` of AMP_OUTPUT_DB_RANGE. */
+#define OMX_AMP_OUTPUT_DB_RANGE_DEFAULT 0
+/** The `max` of AMP_OUTPUT_DB_RANGE. */
+#define OMX_AMP_OUTPUT_DB_RANGE_MAX 12
+/** The `min` of AMP_OUTPUT_DB_RANGE. */
+#define OMX_AMP_OUTPUT_DB_RANGE_MIN -24
+/** The `step` of AMP_OUTPUT_DB_RANGE. */
+#define OMX_AMP_OUTPUT_DB_RANGE_STEP 0.5f
+/** OMX_AMP_OUTPUT_DB_RANGE_STEP as a double literal. */
+#define OMX_AMP_OUTPUT_DB_RANGE_STEP_DOUBLE 0.5
+/// @}
+/** The preamp's gain stages, each a gain, the tube curve and a coupling high-pass: gainDb is shared equally between them. (none) */
+#define OMX_AMP_PREAMP_STAGES 2
+/** The presence shelf's gain per step of the knob away from 5, dB. (dB) */
+#define OMX_AMP_PRESENCE_DB_PER_STEP 1.2f
+/** OMX_AMP_PRESENCE_DB_PER_STEP as a double literal. */
+#define OMX_AMP_PRESENCE_DB_PER_STEP_DOUBLE 1.2
+/** The presence shelf's corner, Hz. (Hz) */
+#define OMX_AMP_PRESENCE_HZ 3500
+/**
+ * @name AMP_PRESENCE_RANGE
+ * The power amp's presence, 0 to 10: a high shelf at AMP_PRESENCE_HZ, AMP_PRESENCE_DB_PER_STEP per step away from 5, flat at 5.
+ */
+/// @{
+/** The `default` of AMP_PRESENCE_RANGE. */
+#define OMX_AMP_PRESENCE_RANGE_DEFAULT 5
+/** The `max` of AMP_PRESENCE_RANGE. */
+#define OMX_AMP_PRESENCE_RANGE_MAX 10
+/** The `min` of AMP_PRESENCE_RANGE. */
+#define OMX_AMP_PRESENCE_RANGE_MIN 0
+/** The `step` of AMP_PRESENCE_RANGE. */
+#define OMX_AMP_PRESENCE_RANGE_STEP 0.1f
+/** OMX_AMP_PRESENCE_RANGE_STEP as a double literal. */
+#define OMX_AMP_PRESENCE_RANGE_STEP_DOUBLE 0.1
+/// @}
+/** The reference frequency, Hz: the tone stack at noon, every cabinet and the mic's tilt pivot are 0 dB here, so gainDb at 0 with the knobs at 5 passes a quiet note at its level. (Hz) */
+#define OMX_AMP_REF_HZ 1000
+/** The time the sag's envelope takes to rise, ms. (ms) */
+#define OMX_AMP_SAG_ATTACK_MS 10
+/** The sag's depth: at 100 % and a full-scale envelope the power stage's drive is halved. (none) */
+#define OMX_AMP_SAG_DEPTH 1
+/**
+ * @name AMP_SAG_PCT_RANGE
+ * How far the power supply sags under a loud note, percent: the power stage's drive is divided by 1 + AMP_SAG_DEPTH x sag x its output's envelope, so a hard chord compresses and blooms back. At 0 there is no sag.
+ */
+/// @{
+/** The `default` of AMP_SAG_PCT_RANGE. */
+#define OMX_AMP_SAG_PCT_RANGE_DEFAULT 30
+/** The `max` of AMP_SAG_PCT_RANGE. */
+#define OMX_AMP_SAG_PCT_RANGE_MAX 100
+/** The `min` of AMP_SAG_PCT_RANGE. */
+#define OMX_AMP_SAG_PCT_RANGE_MIN 0
+/** The `step` of AMP_SAG_PCT_RANGE. */
+#define OMX_AMP_SAG_PCT_RANGE_STEP 1
+/// @}
+/** The time the sag's envelope takes to fall back, ms: the bloom after a hard note. (ms) */
+#define OMX_AMP_SAG_RELEASE_MS 120
+/** Each preamp stage's bias weight on the drive kernel's tube curve (omx_drive_bias_for, its bias the weight times DRIVE_BIAS_MAX): a triode's operating point off the curve's middle, so the stages add even harmonics as a tube does. (none) */
+#define OMX_AMP_STAGE_BIAS 0.4f
+/** OMX_AMP_STAGE_BIAS as a double literal. */
+#define OMX_AMP_STAGE_BIAS_DOUBLE 0.4
+/**
+ * @name AMP_TREBLE_RANGE
+ * The tone stack's treble knob, 0 to 10: the treble pot of the modelled network, its rotation a tenth of the knob.
+ */
+/// @{
+/** The `default` of AMP_TREBLE_RANGE. */
+#define OMX_AMP_TREBLE_RANGE_DEFAULT 5
+/** The `max` of AMP_TREBLE_RANGE. */
+#define OMX_AMP_TREBLE_RANGE_MAX 10
+/** The `min` of AMP_TREBLE_RANGE. */
+#define OMX_AMP_TREBLE_RANGE_MIN 0
+/** The `step` of AMP_TREBLE_RANGE. */
+#define OMX_AMP_TREBLE_RANGE_STEP 0.1f
+/** OMX_AMP_TREBLE_RANGE_STEP as a double literal. */
+#define OMX_AMP_TREBLE_RANGE_STEP_DOUBLE 0.1
+/// @}
 /** The dB a member's gain reads when it is 0: what `20·log10(0)` is written as. The automix kernel answers it for a gain of 0 and clamps every reading to it, so no reading is below it and no reader needs its own copy; a muted member's gain reads this. (dB) */
 #define OMX_AUTOMIX_GAIN_DB_FLOOR -120
 /**
@@ -611,6 +891,172 @@
 #define OMX_CURVE_POINTS_MAX 256
 /** The most taps a delay's time_response carries, the dry tap included (since 0.32.4): a runaway feedback near 1 must not make the train unbounded, and 32 taps at the picture's resolution are a ladder the eye reads as one. (none; since 3.0.0) */
 #define OMX_CURVE_TAPS_MAX 32
+/** The time constant of a band's gain going down, ms: a pole of 0.5 per hop at 256 frames and 96 kHz. (ms) */
+#define OMX_DEBLEED_ATTACK_MS 3.84719f
+/** OMX_DEBLEED_ATTACK_MS as a double literal. */
+#define OMX_DEBLEED_ATTACK_MS_DOUBLE 3.84719
+/** The most bands a rate and block make, the size of every per-band array: 28 at 192 kHz. (none) */
+#define OMX_DEBLEED_BANDS_MAX 32
+/** The bands to the octave above DEBLEED_LOW_EDGE_HZ: third-octaves. Band, not bin, decisions keep the cut free of musical noise. (none) */
+#define OMX_DEBLEED_BANDS_PER_OCT 3
+/**
+ * @name DEBLEED_DEPTH_DB_RANGE
+ * The most a band is cut where only bleed is heard, dB: the floor the gain reaches when the band's level is at or below its predicted bleed times sensitivity. 0 cuts nothing.
+ */
+/// @{
+/** The `default` of DEBLEED_DEPTH_DB_RANGE. */
+#define OMX_DEBLEED_DEPTH_DB_RANGE_DEFAULT -12
+/** The `max` of DEBLEED_DEPTH_DB_RANGE. */
+#define OMX_DEBLEED_DEPTH_DB_RANGE_MAX 0
+/** The `min` of DEBLEED_DEPTH_DB_RANGE. */
+#define OMX_DEBLEED_DEPTH_DB_RANGE_MIN -30
+/** The `step` of DEBLEED_DEPTH_DB_RANGE. */
+#define OMX_DEBLEED_DEPTH_DB_RANGE_STEP 0.5f
+/** OMX_DEBLEED_DEPTH_DB_RANGE_STEP as a double literal. */
+#define OMX_DEBLEED_DEPTH_DB_RANGE_STEP_DOUBLE 0.5
+/// @}
+/** The time constant of the own-source detector's smoothing of the target's and the references' band powers, ms: a pole of 0.7 per hop at 256 frames and 96 kHz, the reference implementation's. (ms) */
+#define OMX_DEBLEED_DETECT_MS 7.47646f
+/** OMX_DEBLEED_DETECT_MS as a double literal. */
+#define OMX_DEBLEED_DETECT_MS_DOUBLE 7.47646
+/** How fast the detector's tracked floor of the target-to-references ratio rises, dB per second, so it follows a change of the paths; it falls at once. (dBPerS) */
+#define OMX_DEBLEED_FLOOR_RISE_DB_PER_S 3
+/**
+ * @name DEBLEED_FREEZE_DB_RANGE
+ * How far above its tracked bleed-only floor the target-to-references ratio of a band may be and the band still be learned from, dB: the own-source detector. Lower learns only in clearer pauses.
+ */
+/// @{
+/** The `default` of DEBLEED_FREEZE_DB_RANGE. */
+#define OMX_DEBLEED_FREEZE_DB_RANGE_DEFAULT 10
+/** The `max` of DEBLEED_FREEZE_DB_RANGE. */
+#define OMX_DEBLEED_FREEZE_DB_RANGE_MAX 20
+/** The `min` of DEBLEED_FREEZE_DB_RANGE. */
+#define OMX_DEBLEED_FREEZE_DB_RANGE_MIN 3
+/** The `step` of DEBLEED_FREEZE_DB_RANGE. */
+#define OMX_DEBLEED_FREEZE_DB_RANGE_STEP 0.5f
+/** OMX_DEBLEED_FREEZE_DB_RANGE_STEP as a double literal. */
+#define OMX_DEBLEED_FREEZE_DB_RANGE_STEP_DOUBLE 0.5
+/// @}
+/**
+ * @name DEBLEED_LEARN_SPEED_RANGE
+ * The step of the leak model's power-domain NLMS, normalised: how fast the model follows a change of the paths. 0 holds the model as it is.
+ */
+/// @{
+/** The `default` of DEBLEED_LEARN_SPEED_RANGE. */
+#define OMX_DEBLEED_LEARN_SPEED_RANGE_DEFAULT 0.2f
+/** OMX_DEBLEED_LEARN_SPEED_RANGE_DEFAULT as a double literal. */
+#define OMX_DEBLEED_LEARN_SPEED_RANGE_DEFAULT_DOUBLE 0.2
+/** The `max` of DEBLEED_LEARN_SPEED_RANGE. */
+#define OMX_DEBLEED_LEARN_SPEED_RANGE_MAX 1
+/** The `min` of DEBLEED_LEARN_SPEED_RANGE. */
+#define OMX_DEBLEED_LEARN_SPEED_RANGE_MIN 0
+/** The `step` of DEBLEED_LEARN_SPEED_RANGE. */
+#define OMX_DEBLEED_LEARN_SPEED_RANGE_STEP 0.01f
+/** OMX_DEBLEED_LEARN_SPEED_RANGE_STEP as a double literal. */
+#define OMX_DEBLEED_LEARN_SPEED_RANGE_STEP_DOUBLE 0.01
+/// @}
+/** The top of the lowest band, Hz: one band below it, then bands DEBLEED_BANDS_PER_OCT to the octave up to the Nyquist frequency, the top one running to it; a band no bin falls in is dropped. (Hz) */
+#define OMX_DEBLEED_LOW_EDGE_HZ 280
+/** The time constant of the canceller's foreground and background error energies, ms: a pole of 0.97 per hop at 256 frames and 96 kHz. (ms) */
+#define OMX_DEBLEED_MDF_ENERGY_MS 87.5488f
+/** OMX_DEBLEED_MDF_ENERGY_MS as a double literal. */
+#define OMX_DEBLEED_MDF_ENERGY_MS_DOUBLE 87.5488
+/** The waveform canceller adapts below this frequency only, Hz: above it no stage path is phase-coherent. (Hz) */
+#define OMX_DEBLEED_MDF_FMAX_HZ 8000
+/** The waveform canceller's do-no-harm margin, dB: where a band of its output runs this much louder than its input, its filter there shrinks. (dB) */
+#define OMX_DEBLEED_MDF_HARM_DB 0.3f
+/** OMX_DEBLEED_MDF_HARM_DB as a double literal. */
+#define OMX_DEBLEED_MDF_HARM_DB_DOUBLE 0.3
+/** The waveform canceller's NLMS step, normalised by the summed reference power and shared over its partitions. (none) */
+#define OMX_DEBLEED_MDF_MU 1
+/** The waveform canceller's partitions, blocks of B: its filters are this many blocks long, 32 ms at 256 frames and 96 kHz. (none) */
+#define OMX_DEBLEED_MDF_PARTITIONS 12
+/** The time constant of the canceller's smoothed reference power per bin, its normaliser, ms: a pole of 0.9 per hop at 256 frames and 96 kHz. (ms) */
+#define OMX_DEBLEED_MDF_SPECTRUM_MS 25.3099f
+/** OMX_DEBLEED_MDF_SPECTRUM_MS as a double literal. */
+#define OMX_DEBLEED_MDF_SPECTRUM_MS_DOUBLE 25.3099
+/**
+ * @name DEBLEED_MIX_PCT_RANGE
+ * The share of the cut applied, percent: 0 is the input delayed by the latency, 100 the full cut. Dry and wet share one path, so the latency is the same at every mix.
+ */
+/// @{
+/** The `default` of DEBLEED_MIX_PCT_RANGE. */
+#define OMX_DEBLEED_MIX_PCT_RANGE_DEFAULT 100
+/** The `max` of DEBLEED_MIX_PCT_RANGE. */
+#define OMX_DEBLEED_MIX_PCT_RANGE_MAX 100
+/** The `min` of DEBLEED_MIX_PCT_RANGE. */
+#define OMX_DEBLEED_MIX_PCT_RANGE_MIN 0
+/** The `step` of DEBLEED_MIX_PCT_RANGE. */
+#define OMX_DEBLEED_MIX_PCT_RANGE_STEP 1
+/// @}
+/** The time constant of the NLMS normaliser's running feature power, and of the waveform canceller's do-no-harm band energies, ms: a pole of 0.99 per hop at 256 frames and 96 kHz. (ms) */
+#define OMX_DEBLEED_NORM_MS 265.331f
+/** OMX_DEBLEED_NORM_MS as a double literal. */
+#define OMX_DEBLEED_NORM_MS_DOUBLE 265.331
+/**
+ * @name DEBLEED_PROTECT_DB_RANGE
+ * How far above its predicted bleed a band must be to be left at unity, dB: the target's own source dominates there and the bleed under it is masked. Between sensitivity and this the gain falls dB-linearly to the floor.
+ */
+/// @{
+/** The `default` of DEBLEED_PROTECT_DB_RANGE. */
+#define OMX_DEBLEED_PROTECT_DB_RANGE_DEFAULT 9
+/** The `max` of DEBLEED_PROTECT_DB_RANGE. */
+#define OMX_DEBLEED_PROTECT_DB_RANGE_MAX 15
+/** The `min` of DEBLEED_PROTECT_DB_RANGE. */
+#define OMX_DEBLEED_PROTECT_DB_RANGE_MIN 3
+/** The `step` of DEBLEED_PROTECT_DB_RANGE. */
+#define OMX_DEBLEED_PROTECT_DB_RANGE_STEP 0.5f
+/** OMX_DEBLEED_PROTECT_DB_RANGE_STEP as a double literal. */
+#define OMX_DEBLEED_PROTECT_DB_RANGE_STEP_DOUBLE 0.5
+/// @}
+/** The references an instance reads at most: the channels of its auxiliary input. A reference not delivered is silence, which predicts no bleed. (none) */
+#define OMX_DEBLEED_REFS 8
+/** Under this band power per frame of the hop (the windowed transform's units), the references of a band are silent: the detector neither learns nor moves its floor there. (none) */
+#define OMX_DEBLEED_REF_FLOOR 1e-9f
+/** OMX_DEBLEED_REF_FLOOR as a double literal. */
+#define OMX_DEBLEED_REF_FLOOR_DOUBLE 1e-9
+/** The time constant of a band's gain coming back up, ms: a pole of 0.8 per hop at 256 frames and 96 kHz. (ms) */
+#define OMX_DEBLEED_RELEASE_MS 11.9505f
+/** OMX_DEBLEED_RELEASE_MS as a double literal. */
+#define OMX_DEBLEED_RELEASE_MS_DOUBLE 11.9505
+/**
+ * @name DEBLEED_ROOM_TAIL_S_RANGE
+ * The decay of each reference's reverberant tail, seconds to fall 60 dB: the tail is a peak hold of the reference's band power that models bleed arriving through the room after the source.
+ */
+/// @{
+/** The `default` of DEBLEED_ROOM_TAIL_S_RANGE. */
+#define OMX_DEBLEED_ROOM_TAIL_S_RANGE_DEFAULT 0.8f
+/** OMX_DEBLEED_ROOM_TAIL_S_RANGE_DEFAULT as a double literal. */
+#define OMX_DEBLEED_ROOM_TAIL_S_RANGE_DEFAULT_DOUBLE 0.8
+/** The `max` of DEBLEED_ROOM_TAIL_S_RANGE. */
+#define OMX_DEBLEED_ROOM_TAIL_S_RANGE_MAX 2
+/** The `min` of DEBLEED_ROOM_TAIL_S_RANGE. */
+#define OMX_DEBLEED_ROOM_TAIL_S_RANGE_MIN 0.2f
+/** OMX_DEBLEED_ROOM_TAIL_S_RANGE_MIN as a double literal. */
+#define OMX_DEBLEED_ROOM_TAIL_S_RANGE_MIN_DOUBLE 0.2
+/** The `step` of DEBLEED_ROOM_TAIL_S_RANGE. */
+#define OMX_DEBLEED_ROOM_TAIL_S_RANGE_STEP 0.05f
+/** OMX_DEBLEED_ROOM_TAIL_S_RANGE_STEP as a double literal. */
+#define OMX_DEBLEED_ROOM_TAIL_S_RANGE_STEP_DOUBLE 0.05
+/// @}
+/**
+ * @name DEBLEED_SENSITIVITY_RANGE
+ * The predicted-bleed multiplier at or under which a band is fully cut: the target's band level over its predicted bleed, as a power ratio. Higher cuts more of what sits near the bleed.
+ */
+/// @{
+/** The `default` of DEBLEED_SENSITIVITY_RANGE. */
+#define OMX_DEBLEED_SENSITIVITY_RANGE_DEFAULT 1.5f
+/** OMX_DEBLEED_SENSITIVITY_RANGE_DEFAULT as a double literal. */
+#define OMX_DEBLEED_SENSITIVITY_RANGE_DEFAULT_DOUBLE 1.5
+/** The `max` of DEBLEED_SENSITIVITY_RANGE. */
+#define OMX_DEBLEED_SENSITIVITY_RANGE_MAX 3
+/** The `min` of DEBLEED_SENSITIVITY_RANGE. */
+#define OMX_DEBLEED_SENSITIVITY_RANGE_MIN 1
+/** The `step` of DEBLEED_SENSITIVITY_RANGE. */
+#define OMX_DEBLEED_SENSITIVITY_RANGE_STEP 0.05f
+/** OMX_DEBLEED_SENSITIVITY_RANGE_STEP as a double literal. */
+#define OMX_DEBLEED_SENSITIVITY_RANGE_STEP_DOUBLE 0.05
+/// @}
 /** The DEEP plateau tier's dwell: ~2 s at the watcher's 10 Hz — the TIME that buys the deeper floor its music safety (see DetectThresholds.deepPlateauFloorDb). (none) */
 #define OMX_DEEP_PLATEAU_FRAMES 20
 /**
@@ -3543,10 +3989,22 @@
 /// @}
 
 /* Every list rendered to C, sorted by list: OMX_<LIST>_COUNT and OMX_<LIST>_INIT { a, b, … }. */
+/** The number of values of AMP_TONESTACK_C, the length of OMX_AMP_TONESTACK_C_INIT. */
+#define OMX_AMP_TONESTACK_C_COUNT 3u
+/** The modelled tone stack's capacitors, nanofarads, in order C1 (treble), C2 (bass), C3 (mid), of the same network. The values in declaration order, an initialiser. (none) */
+#define OMX_AMP_TONESTACK_C_INIT { 0.25f, 20, 20 }
+/** The number of values of AMP_TONESTACK_R, the length of OMX_AMP_TONESTACK_R_INIT. */
+#define OMX_AMP_TONESTACK_R_COUNT 4u
+/** The modelled tone stack's resistors, ohms, in order R1 (treble pot), R2 (bass pot), R3 (mid pot), R4 (slope resistor): the Fender 5F6-A Bassman's three-knob network, after Yeh and Smith, 'Discretization of the 59 Fender Bassman tone stack' (DAFx 2006). Circuit values of a published schematic, no recorded data. The values in declaration order, an initialiser. (none) */
+#define OMX_AMP_TONESTACK_R_INIT { 250000, 1000000, 25000, 56000 }
 /** The number of values of BALANCER_BAND_HZ, the length of OMX_BALANCER_BAND_HZ_INIT. */
 #define OMX_BALANCER_BAND_HZ_COUNT 4u
 /** The centres of the bands measured and moved, Hz, two octaves apart. The values in declaration order, an initialiser. (Hz) */
 #define OMX_BALANCER_BAND_HZ_INIT { 125, 500, 2000, 8000 }
+/** The number of values of DEBLEED_MDF_BAND_EDGES_HZ, the length of OMX_DEBLEED_MDF_BAND_EDGES_HZ_INIT. */
+#define OMX_DEBLEED_MDF_BAND_EDGES_HZ_COUNT 8u
+/** The lower edges of the canceller's detector and do-no-harm bands, Hz, roughly octaves; the top band runs to the Nyquist frequency. The values in declaration order, an initialiser. (Hz) */
+#define OMX_DEBLEED_MDF_BAND_EDGES_HZ_INIT { 0, 280, 560, 1100, 2200, 4400, 8800, 17600 }
 /** The number of values of DELAY_DIVISION_BEATS, the length of OMX_DELAY_DIVISION_BEATS_INIT. */
 #define OMX_DELAY_DIVISION_BEATS_COUNT 18u
 /** The beats each division of the delay lasts, in the order of its ids: whole, half, quarter, eighth, sixteenth, thirty-second, each straight, dotted (x 3/2) and triplet (x 2/3). A quarter note is one beat. The values in declaration order, an initialiser. (none) */
@@ -3671,6 +4129,14 @@
 #define OMX_SPRING_CHIRP_HZ_COUNT 2u
 /** The all-pass sections' corner at a tension of 0 and of 100 %, Hz, moved linearly between. The values in declaration order, an initialiser. (Hz) */
 #define OMX_SPRING_CHIRP_HZ_INIT { 1200, 3600 }
+/** The number of values of STANDARD_QUANTA, the length of OMX_STANDARD_QUANTA_INIT. */
+#define OMX_STANDARD_QUANTA_COUNT 6u
+/** The quanta (buffer sizes, in frames, a count with no unit of its own) the console offers: the set a measurement grid or a probe takes its quanta from, beside the rates STANDARD_SAMPLE_RATES lists. A consumer that measures at fewer quanta takes a subset of this list and states it; it never keeps a list of its own. What the operator is OFFERED is still the engine's own choice, this is the ceiling a request is refused by. The values in declaration order, an initialiser. (none; since 3.5.0) */
+#define OMX_STANDARD_QUANTA_INIT { 32, 64, 128, 256, 512, 1024 }
+/** The number of values of STANDARD_SAMPLE_RATES, the length of OMX_STANDARD_SAMPLE_RATES_INIT. */
+#define OMX_STANDARD_SAMPLE_RATES_COUNT 6u
+/** The standard sample rates (Hz) the desk recognises, the pro-audio superset. One source of truth for the clock controller's `clock.allowed-rates` seed, the force row's validation ceiling and the device-rate probe fallback. What the operator is OFFERED is always the DEVICE's own `supportedRates`; this is the ceiling a write is refused by, never a menu. The values in declaration order, an initialiser. (Hz) */
+#define OMX_STANDARD_SAMPLE_RATES_INIT { 44100, 48000, 88200, 96000, 176400, 192000 }
 /** The number of values of SUBOCT_POST1_HZ, the length of OMX_SUBOCT_POST1_HZ_INIT. */
 #define OMX_SUBOCT_POST1_HZ_COUNT 3u
 /** Each range's low-pass on the first octave, Hz, 24 dB per octave. The values in declaration order, an initialiser. (Hz) */
@@ -3690,6 +4156,18 @@
 
 /* Every set rendered to C, sorted by set: an enum of the ids (a named id's position, or a numeric id's number), `OMX_<SET>_COUNT` and,
  * where the set names a default, `OMX_<SET>_DEFAULT`. */
+/** The cabinet the amp plays into: a short impulse response this library renders from the cabinet's declared sections (AMP_CABINET_MODELS) at the live rate, convolved with the amp's output; `off` is the amp alone, for an outside cabinet. Every response is generated here, no recorded IR is shipped (recipes/answers/amp.json, provenance). A named id's value is its position. */
+enum omx_amp_cabinets {
+  OMX_AMP_CABINETS_OFF = 0, ///< Off
+  OMX_AMP_CABINETS_OPEN1X12 = 1, ///< 1x12 open
+  OMX_AMP_CABINETS_CLOSED2X12 = 2, ///< 2x12 closed
+  OMX_AMP_CABINETS_CLOSED4X12 = 3, ///< 4x12 closed
+  OMX_AMP_CABINETS_BASS1X15 = 4, ///< 1x15 bass
+};
+/** The number of ids of AMP_CABINETS. */
+#define OMX_AMP_CABINETS_COUNT 5u
+/** The id AMP_CABINETS names as its default. */
+#define OMX_AMP_CABINETS_DEFAULT OMX_AMP_CABINETS_CLOSED2X12
 /** How the detector folds the key's two legs into one level, in the order of the integer the kernel reads: linked, the louder leg (the compressor's own detection, the come-up value); mid, the mid (L + R)/2; side, the side (L - R)/2; max, the louder of the mid and the side. One gain serves both legs whatever the fold. A named id's value is its position. */
 enum omx_comp_detect_links {
   OMX_COMP_DETECT_LINKS_LINKED = 0, ///< Linked
@@ -3839,12 +4317,12 @@ enum omx_curve_roles {
 };
 /** The number of ids of CURVE_ROLES. */
 #define OMX_CURVE_ROLES_COUNT 36u
-/** The shape of an EQ band, as the caller resolves it from the description: a `band_type` role's `shapes` list indexed by the control's choice value, or the fixed `shape` of a band no control selects. `off` is a band that is not drawn, and so is `unshaped`, spelt `-` on the wire, a choice value with no shape. The others design the band through omx_eq_design: a bell, the two shelves, the pass filters, the notch, and the first- and second-order allpasses, which draw what they run, 0 dB. (since 3.0.0) A named id's value is its position. */
+/** The shape of an EQ band, as the caller resolves it from the description: a `band_type` role's `shapes` list indexed by the control's choice value, or the fixed `shape` of a band no control selects. `off` is a band that is not drawn, and so is `unshaped`, spelt `-` on the wire, a choice value with no shape. Every other id is a word of omx-contract's PARAM_FILTER_RESPONSES spelled as the item spells it (a declared subset, tools/filter-responses-check.mjs; owner ruling 2026-12-21). The others design the band through omx_eq_design: a bell, the two shelves, the pass filters, the notch, and the first- and second-order allpasses, which draw what they run, 0 dB. (since 3.0.0) A named id's value is its position. */
 enum omx_curve_shapes {
   OMX_CURVE_SHAPES_OFF = 0, ///< The id `off`.
-  OMX_CURVE_SHAPES_BELL = 1, ///< The id `bell`.
-  OMX_CURVE_SHAPES_LOWSHELF = 2, ///< The id `lowshelf`.
-  OMX_CURVE_SHAPES_HIGHSHELF = 3, ///< The id `highshelf`.
+  OMX_CURVE_SHAPES_PEAKING = 1, ///< The id `peaking`.
+  OMX_CURVE_SHAPES_LOW_SHELF = 2, ///< The id `lowShelf`.
+  OMX_CURVE_SHAPES_HIGH_SHELF = 3, ///< The id `highShelf`.
   OMX_CURVE_SHAPES_HIGHPASS = 4, ///< The id `highpass`.
   OMX_CURVE_SHAPES_LOWPASS = 5, ///< The id `lowpass`.
   OMX_CURVE_SHAPES_NOTCH = 6, ///< The id `notch`.
@@ -3873,6 +4351,42 @@ enum omx_curve_units {
 };
 /** The number of ids of CURVE_UNITS. */
 #define OMX_CURVE_UNITS_COUNT 14u
+/** The analysis block B, frames: the frame is 2B, the hop B and the latency 2B. The shorter block smears a transient's cut over less time (drums), the longer resolves the low bands better (voices, horns). A change re-arms the instance and its latency. A named id's value is its position. */
+enum omx_debleed_blocks {
+  OMX_DEBLEED_BLOCKS_B128 = 0, ///< 128 frames
+  OMX_DEBLEED_BLOCKS_B256 = 1, ///< 256 frames
+};
+/** The number of ids of DEBLEED_BLOCKS. */
+#define OMX_DEBLEED_BLOCKS_COUNT 2u
+/** The id DEBLEED_BLOCKS names as its default. */
+#define OMX_DEBLEED_BLOCKS_DEFAULT OMX_DEBLEED_BLOCKS_B128
+/** The waveform canceller (a multi-reference partitioned-block frequency-domain NLMS, MDF) ahead of the suppressor: for close, static, phase-coherent paths only. On a live stage it removes nothing, so it comes up off. A named id's value is its position. */
+enum omx_debleed_cancels {
+  OMX_DEBLEED_CANCELS_OFF = 0, ///< Off
+  OMX_DEBLEED_CANCELS_ON = 1, ///< On
+};
+/** The number of ids of DEBLEED_CANCELS. */
+#define OMX_DEBLEED_CANCELS_COUNT 2u
+/** The id DEBLEED_CANCELS names as its default. */
+#define OMX_DEBLEED_CANCELS_DEFAULT OMX_DEBLEED_CANCELS_OFF
+/** learn updates the leak model while the own-source detector says the target is quiet; hold freezes it, for a passage where the target never pauses. A named id's value is its position. */
+enum omx_debleed_learns {
+  OMX_DEBLEED_LEARNS_LEARN = 0, ///< Learn
+  OMX_DEBLEED_LEARNS_HOLD = 1, ///< Hold
+};
+/** The number of ids of DEBLEED_LEARNS. */
+#define OMX_DEBLEED_LEARNS_COUNT 2u
+/** The id DEBLEED_LEARNS names as its default. */
+#define OMX_DEBLEED_LEARNS_DEFAULT OMX_DEBLEED_LEARNS_LEARN
+/** On forgets the leak model, the tails and the detector's floor, and holds the model empty while it stays on: the instance passes at unity. Off learns again from nothing. Nothing else is reset. A named id's value is its position. */
+enum omx_debleed_resets {
+  OMX_DEBLEED_RESETS_OFF = 0, ///< Off
+  OMX_DEBLEED_RESETS_ON = 1, ///< On
+};
+/** The number of ids of DEBLEED_RESETS. */
+#define OMX_DEBLEED_RESETS_COUNT 2u
+/** The id DEBLEED_RESETS names as its default. */
+#define OMX_DEBLEED_RESETS_DEFAULT OMX_DEBLEED_RESETS_OFF
 /** The de-esser's modes, in the order of the integer the kernel reads: split attenuates the detected band only, wideband the whole signal while the sibilance lasts. A named id's value is its position. */
 enum omx_deess_modes {
   OMX_DEESS_MODES_SPLIT = 0, ///< The id `split`.
@@ -4094,16 +4608,16 @@ enum omx_dyneq_band_ons {
 #define OMX_DYNEQ_BAND_ONS_COUNT 2u
 /** The id DYNEQ_BAND_ONS names as its default. */
 #define OMX_DYNEQ_BAND_ONS_DEFAULT OMX_DYNEQ_BAND_ONS_OFF
-/** The band's shape, in the order of the integer the kernel reads, which is the order of the first three EQ_BAND_TYPES: a bell, a low shelf, a high shelf. A bell's dynamics act through the cookbook bandpass at its centre, a shelf's through half of the first-order allpass at its corner (omx_band_dyn_design). A named id's value is its position. */
+/** The band's shape, in the order of the integer the kernel reads, which is the order of the first three EQ_BAND_TYPES, spelled as they are (words of omx-contract's PARAM_FILTER_RESPONSES): a peaking band, a low shelf, a high shelf. A peaking band's dynamics act through the cookbook bandpass at its centre, a shelf's through half of the first-order allpass at its corner (omx_band_dyn_design). A named id's value is its position. */
 enum omx_dyneq_band_types {
-  OMX_DYNEQ_BAND_TYPES_BELL = 0, ///< Bell
+  OMX_DYNEQ_BAND_TYPES_PEAKING = 0, ///< Peaking
   OMX_DYNEQ_BAND_TYPES_LOW_SHELF = 1, ///< Low Shelf
   OMX_DYNEQ_BAND_TYPES_HIGH_SHELF = 2, ///< High Shelf
 };
 /** The number of ids of DYNEQ_BAND_TYPES. */
 #define OMX_DYNEQ_BAND_TYPES_COUNT 3u
 /** The id DYNEQ_BAND_TYPES names as its default. */
-#define OMX_DYNEQ_BAND_TYPES_DEFAULT OMX_DYNEQ_BAND_TYPES_BELL
+#define OMX_DYNEQ_BAND_TYPES_DEFAULT OMX_DYNEQ_BAND_TYPES_PEAKING
 /** Whether and when the band's dynamics act, in the order of the integer the kernel reads: off, the band is its static section alone; down, it acts above its threshold, when the band is loud (band_dyn's above); up, it acts below its threshold, when the band is quiet (band_dyn's below). The range's sign says whether it cuts or boosts. A band comes up off, so a fresh dynamic EQ is an EQ. A named id's value is its position. */
 enum omx_dyneq_dyn_modes {
   OMX_DYNEQ_DYN_MODES_OFF = 0, ///< Off
@@ -4132,9 +4646,9 @@ enum omx_eq_band_ons {
 #define OMX_EQ_BAND_ONS_COUNT 2u
 /** The id EQ_BAND_ONS names as its default. */
 #define OMX_EQ_BAND_ONS_DEFAULT OMX_EQ_BAND_ONS_OFF
-/** The generic EQ band shapes, in the order a picker offers them and in the order of the integer a plugin host sees on a band type port. The id is the name; the position is the value. A bell is the shape a band added by the operator starts as. A named id's value is its position. */
+/** The generic EQ band shapes, in the order a picker offers them and in the order of the integer a plugin host sees on a band type port. The id is the name, a word of omx-contract's PARAM_FILTER_RESPONSES spelled as the item spells it (a declared subset, tools/filter-responses-check.mjs); the position is the value. A peaking band is the shape a band added by the operator starts as. A named id's value is its position. */
 enum omx_eq_band_types {
-  OMX_EQ_BAND_TYPES_BELL = 0, ///< Bell
+  OMX_EQ_BAND_TYPES_PEAKING = 0, ///< Peaking
   OMX_EQ_BAND_TYPES_LOW_SHELF = 1, ///< Low Shelf
   OMX_EQ_BAND_TYPES_HIGH_SHELF = 2, ///< High Shelf
   OMX_EQ_BAND_TYPES_NOTCH = 3, ///< Notch
@@ -4144,7 +4658,7 @@ enum omx_eq_band_types {
 /** The number of ids of EQ_BAND_TYPES. */
 #define OMX_EQ_BAND_TYPES_COUNT 6u
 /** The id EQ_BAND_TYPES names as its default. */
-#define OMX_EQ_BAND_TYPES_DEFAULT OMX_EQ_BAND_TYPES_BELL
+#define OMX_EQ_BAND_TYPES_DEFAULT OMX_EQ_BAND_TYPES_PEAKING
 /** The HPF's switch: off, the filter is not in the EQ's bank at all; on, its one or two Butterworth sections run after the bands. It comes up off, on the console's channel EQ and in omx-dsp's EQ face (see EQ_PASS_FILTER_DEFAULTS). A named id's value is its position. */
 enum omx_eq_hpf_ons {
   OMX_EQ_HPF_ONS_OFF = 0, ///< Off
@@ -4527,6 +5041,44 @@ enum omx_comp_readouts {
 #define OMX_COMP_READOUT_EFFECTIVE_ATTACK_MS_SCALE OMX_PARAM_SCALES_LOG
 /** The unit of the `effectiveAttackMs` readout, as a string. */
 #define OMX_COMP_READOUT_EFFECTIVE_ATTACK_MS_UNIT "ms"
+/** The readouts of the debleed kernel, the meters a host draws, each at its position. */
+enum omx_debleed_readouts {
+  OMX_DEBLEED_READOUT_REDUCTION_DB = 0, ///< The cut the last block applied over the whole spectrum, dB with CLAP's sign: the target's band powers weighted by each band's gain squared, against the same powers ungained. 0 while nothing is cut. (dB)
+  OMX_DEBLEED_READOUT_BLEED_DB = 1, ///< The bleed the model predicts in the last block, dBFS: the mean square the predicted band powers stand for, 0 dBFS a full-scale constant. (dBFS)
+  OMX_DEBLEED_READOUT_LEARNING_BANDS = 2, ///< The bands the own-source detector let the model learn from in the last block: the LEARN lamp is lit above 0. (none)
+};
+/** The number of readouts of the debleed kernel. */
+#define OMX_DEBLEED_READOUT_COUNT 3u
+/** The least value the `reductionDb` readout shows. (dB) */
+#define OMX_DEBLEED_READOUT_REDUCTION_DB_MIN -30.0f
+/** The greatest value the `reductionDb` readout shows. (dB) */
+#define OMX_DEBLEED_READOUT_REDUCTION_DB_MAX 0.0f
+/** How often the `reductionDb` readout is published (Hz). */
+#define OMX_DEBLEED_READOUT_REDUCTION_DB_RATE_HZ 50
+/** How a host draws the `reductionDb` readout, an enum omx_param_scales member. */
+#define OMX_DEBLEED_READOUT_REDUCTION_DB_SCALE OMX_PARAM_SCALES_LINEAR
+/** The unit of the `reductionDb` readout, as a string. */
+#define OMX_DEBLEED_READOUT_REDUCTION_DB_UNIT "dB"
+/** The least value the `bleedDb` readout shows. (dBFS) */
+#define OMX_DEBLEED_READOUT_BLEED_DB_MIN -120.0f
+/** The greatest value the `bleedDb` readout shows. (dBFS) */
+#define OMX_DEBLEED_READOUT_BLEED_DB_MAX 0.0f
+/** How often the `bleedDb` readout is published (Hz). */
+#define OMX_DEBLEED_READOUT_BLEED_DB_RATE_HZ 50
+/** How a host draws the `bleedDb` readout, an enum omx_param_scales member. */
+#define OMX_DEBLEED_READOUT_BLEED_DB_SCALE OMX_PARAM_SCALES_LINEAR
+/** The unit of the `bleedDb` readout, as a string. */
+#define OMX_DEBLEED_READOUT_BLEED_DB_UNIT "dBFS"
+/** The least value the `learningBands` readout shows. (none) */
+#define OMX_DEBLEED_READOUT_LEARNING_BANDS_MIN 0.0f
+/** The greatest value the `learningBands` readout shows. (none) */
+#define OMX_DEBLEED_READOUT_LEARNING_BANDS_MAX 32.0f
+/** How often the `learningBands` readout is published (Hz). */
+#define OMX_DEBLEED_READOUT_LEARNING_BANDS_RATE_HZ 50
+/** How a host draws the `learningBands` readout, an enum omx_param_scales member. */
+#define OMX_DEBLEED_READOUT_LEARNING_BANDS_SCALE OMX_PARAM_SCALES_LINEAR
+/** The unit of the `learningBands` readout, as a string. */
+#define OMX_DEBLEED_READOUT_LEARNING_BANDS_UNIT "none"
 /** The readouts of the deesser kernel, the meters a host draws, each at its position. */
 enum omx_deesser_readouts {
   OMX_DEESSER_READOUT_GAIN_REDUCTION_DB = 0, ///< The de-esser's gain reduction, in dB with CLAP's sign: 0 while it reduces nothing, negative the reduction it applies. The display range runs down to DEESS_RANGE_RANGE.min: the de-esser reduces by its range at most. (dB)
@@ -4853,3 +5405,36 @@ enum omx_upward_readouts {
 #define OMX_UPWARD_READOUT_GAIN_DB_UNIT "dB"
 
 #endif /* OMX_DSP_DEFINITIONS_H */
+
+/* The standard sample rates (STANDARD_SAMPLE_RATES, declared in omx-dsp's primitives/rates.json): the set
+ * a rate is checked against and the grid a native tool iterates. Guarded on its own, outside the
+ * include guard, so a tool built against an older copy of this header can include this one after
+ * it and gain the rates without mixing the two copies' limits. */
+#ifndef OMX_DECLARED_RATE_COUNT
+#include <assert.h>
+/** The number of declared sample rates, the length of OMX_DECLARED_RATES. */
+#define OMX_DECLARED_RATE_COUNT 6u
+/** The declared sample rates (Hz) in declaration order, as floats: the set a rate is checked against and the grid a tool iterates. */
+static const float OMX_DECLARED_RATES[OMX_DECLARED_RATE_COUNT] = { 44100.0f, 48000.0f, 88200.0f, 96000.0f, 176400.0f, 192000.0f };
+/**
+ * The declared rates that are whole multiples of `base` (a tool's default grid: the 48 kHz family), in declaration
+ * order, at most `cap` of them.
+ *
+ * PRE: `base` is above 0; `out` is not NULL when `cap` is above 0.
+ * POST: the count is at most OMX_DECLARED_RATE_COUNT, and at most `cap` or 0.
+ * @param base the rate (Hz) every written rate is a whole multiple of, above 0
+ * @param out the caller's array of at least `cap` ints, filled from its start; the caller owns it
+ * @param cap the most rates written; 0 or less writes none
+ * @return how many rates were written to `out`, 0 to `cap`
+ */
+static inline int omx_declared_rates_multiple_of(unsigned base, int *out, int cap) {
+  assert(base > 0u);
+  assert(cap <= 0 || out);
+  int n = 0;
+  for (unsigned k = 0; k < OMX_DECLARED_RATE_COUNT && n < cap; k++)
+    if ((unsigned)OMX_DECLARED_RATES[k] % base == 0) out[n++] = (int)OMX_DECLARED_RATES[k];
+  assert(n <= (int)OMX_DECLARED_RATE_COUNT);
+  assert(n == 0 || n <= cap);
+  return n;
+}
+#endif

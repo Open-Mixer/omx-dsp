@@ -42,4 +42,14 @@ typedef struct clap_plugin_params {
   uint32_t(CLAP_ABI *count)(const clap_plugin_t *plugin);
   void(CLAP_ABI *flush)(const clap_plugin_t *plugin, const clap_input_events_t *in, const clap_output_events_t *out);
 } clap_plugin_params_t;
+typedef struct clap_host {
+  void *host_data;
+  const void *(CLAP_ABI *get_extension)(const struct clap_host *host, const char *extension_id);
+  void(CLAP_ABI *request_restart)(const struct clap_host *host);
+  void(CLAP_ABI *request_process)(const struct clap_host *host);
+  void(CLAP_ABI *request_callback)(const struct clap_host *host);
+} clap_host_t;
+typedef struct clap_host_params {
+  void(CLAP_ABI *rescan)(const clap_host_t *host, uint32_t flags);
+} clap_host_params_t;
 #endif

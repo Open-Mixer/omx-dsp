@@ -115,7 +115,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
       FUZZ_SAY("head section %u is unstable or not finite", (unsigned)i);
       abort();
     }
-  fuzz_ledger_check("eq pass", omx_rate_is_declared((float)rate), 0);
+  fuzz_ledger_check("eq pass", omx_rate_is_declared((float)rate));
 
   const uint32_t nb = 1u + fuzz_below(&in, OMX_EQ_MAX_BANDS);
   struct omx_eq_band bands[OMX_EQ_MAX_BANDS];
@@ -219,7 +219,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
       }
     }
   }
-  fuzz_ledger_check("eq bank", omx_rate_is_declared((float)rate), 0);
+  fuzz_ledger_check("eq bank", omx_rate_is_declared((float)rate));
 
   /* the magnitude of the bank: finite at any frequency, and 0 dB with nothing live */
   double f[4] = {fin_or(fuzz_f64(&in), 1000.0), 20.0, 1000.0, rate * 0.5}, db[4];
@@ -242,7 +242,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
       }
     }
   }
-  fuzz_ledger_check("eq magnitude", omx_rate_is_declared((float)rate), 0);
+  fuzz_ledger_check("eq magnitude", omx_rate_is_declared((float)rate));
 
   /* the cascade over a finite block */
   const uint32_t n = 1u + fuzz_below(&in, BLOCK_MAX);
@@ -279,7 +279,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
       abort();
     }
   }
-  fuzz_ledger_check("eq cascade", omx_rate_is_declared((float)rate), 0);
+  fuzz_ledger_check("eq cascade", omx_rate_is_declared((float)rate));
 
   /* the width conversions */
   const double bw = fin_or(fuzz_f64(&in), 1.0);
@@ -301,6 +301,6 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     FUZZ_SAY("omx_eq_octaves_q(%g) gave %g", bw, q2);
     abort();
   }
-  fuzz_ledger_check("eq widths", omx_rate_is_declared((float)rate), 0);
+  fuzz_ledger_check("eq widths", omx_rate_is_declared((float)rate));
   return 0;
 }

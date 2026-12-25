@@ -122,12 +122,12 @@
     "source": {
       "impl": "include/omx-dsp/curve.h#omx_curve_shape_kind"
     },
-    "doc": "The shape of an EQ band, as the caller resolves it from the description: a `band_type` role's `shapes` list indexed by the control's choice value, or the fixed `shape` of a band no control selects. `off` is a band that is not drawn, and so is `unshaped`, spelt `-` on the wire, a choice value with no shape. The others design the band through omx_eq_design: a bell, the two shelves, the pass filters, the notch, and the first- and second-order allpasses, which draw what they run, 0 dB.",
+    "doc": "The shape of an EQ band, as the caller resolves it from the description: a `band_type` role's `shapes` list indexed by the control's choice value, or the fixed `shape` of a band no control selects. `off` is a band that is not drawn, and so is `unshaped`, spelt `-` on the wire, a choice value with no shape. Every other id is a word of omx-contract's PARAM_FILTER_RESPONSES spelled as the item spells it (a declared subset, tools/filter-responses-check.mjs; owner ruling 2026-12-21). The others design the band through omx_eq_design: a bell, the two shelves, the pass filters, the notch, and the first- and second-order allpasses, which draw what they run, 0 dB.",
     "ids": [
       "off",
-      "bell",
-      "lowshelf",
-      "highshelf",
+      "peaking",
+      "lowShelf",
+      "highShelf",
       "highpass",
       "lowpass",
       "notch",

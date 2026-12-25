@@ -39,7 +39,7 @@ jobs:
   docs:
     name: make docs-check (every installed header's public declarations, against a baseline that only shrinks)
     # Pinned: the baseline is what THIS runner's doxygen (1.9.8) warns; another version's extra doc-error
-    # rows would be read as new declarations. The release's api-docs job renders with the same pin.
+    # rows would be read as new declarations. docs.yml publishes the reference with the same doxygen.
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

@@ -5,7 +5,7 @@
  * TypeScript form of an eq_design.h / magnitude.h / eq_instance.h kernel, pinned to it by
  * test/agreement.test.mjs. A browser draws the curve with these; the engine runs the C.
  */
-import { EQ_NOTCH_Q_RANGE, EQ_Q_RANGE, LOWPASS_HANDOVER } from './definitions.js';
+import { CURVE_SHAPES, EQ_NOTCH_Q_RANGE, EQ_Q_RANGE, LOWPASS_HANDOVER } from './definitions.js';
 import { linearToDbFloored } from './units.js';
 
 const clamp = (x: number, lo: number, hi: number): number => (x < lo ? lo : x > hi ? hi : x);
@@ -230,19 +230,15 @@ function sectionMagnitudeDb(section: BiquadSection, freq: number, fs: number, fl
   return linearToDbFloored(num / den, floorDb);
 }
 
-/** The shapes a drawn band takes: the plugin and surface spelling. */
-export type BiquadType = 'bell' | 'lowshelf' | 'highshelf' | 'highpass' | 'lowpass' | 'notch' | 'allpass1' | 'allpass2';
+/**
+ * The shapes a drawn band takes: the words of {@link CURVE_SHAPES} that draw a filter, which are omx-contract's
+ * PARAM_FILTER_RESPONSES words spelled the same (owner ruling 2026-12-21; tools/filter-responses-check.mjs holds the set
+ * to the item), so a shape is its own section kind and no table maps one spelling to another.
+ */
+export type BiquadType = Exclude<(typeof CURVE_SHAPES)[number], 'off' | 'unshaped'>;
 
-const SHAPE_KIND: Readonly<Record<BiquadType, BiquadKind>> = {
-  bell: 'peaking',
-  lowshelf: 'lowShelf',
-  highshelf: 'highShelf',
-  highpass: 'highpass',
-  lowpass: 'lowpass',
-  notch: 'notch',
-  allpass1: 'allpass1',
-  allpass2: 'allpass2',
-};
+/** A drawn shape is a section kind: the compiler holds every {@link BiquadType} to a {@link BiquadKind}. */
+const kindOf = (type: BiquadType): BiquadKind => type;
 
 /** One drawn band in engineering units. */
 export interface BiquadBand {
@@ -262,7 +258,7 @@ export interface BiquadBand {
  */
 export function biquadMagnitudeDb(band: BiquadBand, freq: number, fs: number, floorDb: number): number {
   if (!(freq > 0) || !(fs > 0) || freq >= fs / 2) return 0;
-  return sectionMagnitudeDb(rbjSection(SHAPE_KIND[band.type], band.freq, band.q, band.gainDb, fs), freq, fs, floorDb);
+  return sectionMagnitudeDb(rbjSection(kindOf(band.type), band.freq, band.q, band.gainDb, fs), freq, fs, floorDb);
 }
 
 /**

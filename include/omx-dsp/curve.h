@@ -46,9 +46,11 @@
 #include <omx-dsp/fx/drive_instance.h>
 #include <omx-dsp/fx/eq_instance.h>
 #include <omx-dsp/fx/reverb.h>
+#include <omx-dsp/curve_words.h>
 #include <omx-dsp/eq_design.h>
 #include <omx-dsp/gaincomp.h>
 #include <omx-dsp/gate.h>
+#include <omx-dsp/laws.h>
 #include <omx-dsp/magnitude.h>
 #include <omx-dsp/units.h>
 #include <omx-dsp/vocabulary.h>
@@ -121,10 +123,6 @@ struct omx_curve_mark {
   enum omx_curve_origins origin; /**< Its origin, never OMX_CURVE_ORIGINS_USER. */
 };
 
-/** @brief The wire words of CURVE_ORIGINS, by value. */
-static const char *const OMX_CURVE_ORIGIN_WORDS[OMX_CURVE_ORIGINS_COUNT] = {"user", "fbs-fixed", "fbs-live", "hrp",
-                                                                            "room-mode"};
-
 /** @brief What omx_curve_points_marked() answers beside the points; the caller's buffers, any of them NULL when not
  *         asked for. */
 struct omx_curve_extra {
@@ -137,45 +135,27 @@ struct omx_curve_extra {
   uint32_t nstems;              /**< Set to the stems written. */
 };
 
-/** @brief The wire words of CURVE_DISPLAYS, by value: the description's display words. */
-static const char *const OMX_CURVE_DISPLAY_WORDS[OMX_CURVE_DISPLAYS_COUNT] = {"eq_response", "transfer_curve",
-                                                                            "time_response"};
-/** @brief The wire words of CURVE_FAMILIES, by value: the description's family words. */
-static const char *const OMX_CURVE_FAMILY_WORDS[OMX_CURVE_FAMILIES_COUNT] = {"eq",   "dynamics", "limiter",
-                                                                           "gate", "deesser",  "drive",
-                                                                           "delay", "reverb"};
-/** @brief The wire words of CURVE_ROLES, by value: the description's role words. */
-static const char *const OMX_CURVE_ROLE_WORDS[OMX_CURVE_ROLES_COUNT] = {
-    "band_type", "band_freq", "band_gain", "band_q",  "band_on", "hpf_freq",   "hpf_slope",  "hpf_on",   "lpf_freq",
-    "lpf_slope", "lpf_on",    "threshold", "ratio",   "knee",    "makeup",     "range",      "knee_start", "knee_end",
-    "drive",     "tone",      "model",     "mix",     "output",     "time",       "feedback",   "pingpong",
-    "sync",      "division",  "size",      "decay",   "algorithm", "predelay",  "damping",    "width",      "low_cut",
-    "high_cut"};
-/** @brief The wire words of CURVE_UNITS, by value: the PARAM_UNITS ids themselves, never another spelling. */
-static const char *const OMX_CURVE_UNIT_WORDS[OMX_CURVE_UNITS_COUNT] = {"Hz",   "kHz",  "dB",  "dBFS", "dBu",
-                                                                        "LUFS", "coef", "oct", "none", "ratio",
-                                                                        "percent", "ms", "s", "dBPerOct"};
-/** @brief The wire words of CURVE_LEGS, by value: the leg a delay's tap lands on. */
-static const char *const OMX_CURVE_LEG_WORDS[OMX_CURVE_LEGS_COUNT] = {"both", "left", "right"};
-/** @brief The wire words of CURVE_SHAPES, by value; `unshaped` is spelt `-`. */
-static const char *const OMX_CURVE_SHAPE_WORDS[OMX_CURVE_SHAPES_COUNT] = {
-    "off", "bell", "lowshelf", "highshelf", "highpass", "lowpass", "notch", "-", "allpass1", "allpass2"};
-
+#define OMX_CONTRACT_STAGE "curve/word"
 /**
- * @brief The value of `word` in one of the word tables above, the way a host reads a bound line.
+ * @brief The value of `word` in one of the word tables of curve_words.h, the way a host reads a bound line.
  * @param words One of the OMX_CURVE_*_WORDS tables.
  * @param n The table's count (the set's `OMX_CURVE_*_COUNT`).
  * @param word The word, NUL-terminated; NULL is no word.
  * @return The value, or -1 for a word the table does not hold.
+ * @pre `a-table-of-words`: `words` is a table and `n` is at least 1.
+ * @post `the-word-or-none`: the value is below `n` and its word is `word`, or it is -1.
  * @note Thread-safe: pure.
  * @thread control
  */
 static inline int omx_curve_word(const char *const *words, uint32_t n, const char *word) {
-  if (!word) return -1;
-  for (uint32_t i = 0; i < n; i++)
-    if (strcmp(words[i], word) == 0) return (int)i;
-  return -1;
+  OMX_PRE(words != NULL && n > 0u, "a-table-of-words");
+  int value = -1;
+  for (uint32_t i = 0; word && value < 0 && i < n; i++)
+    if (strcmp(words[i], word) == 0) value = (int)i;
+  OMX_POST(value == -1 || ((uint32_t)value < n && strcmp(words[value], word) == 0), "the-word-or-none");
+  return value;
 }
+#undef OMX_CONTRACT_STAGE
 
 /**
  * @brief Whether a role word is an indexed band role's: it starts with CURVE_ROLE_PREFIXES `band`
@@ -292,26 +272,34 @@ static inline double omx_curve_share_value(const struct omx_curve_term *t) {
   return t->unit == OMX_CURVE_UNITS_PERCENT ? t->value / 100.0 : t->value;
 }
 
+#define OMX_CONTRACT_STAGE "curve/shape-kind"
 /**
  * @brief The design kind a drawn shape is.
  * @param shape An enum omx_curve_shapes.
  * @return The enum omx_eq_kind, or -1 for `off` and `unshaped`, which are not drawn.
+ * @pre none (a value outside the set is not drawn).
+ * @post `kind-is-drawn-or-none`: -1, or a kind the shapes name (never the band-pass, which no shape is).
  * @note Thread-safe: a switch, pure.
  * @thread audio
  */
 static inline int omx_curve_shape_kind(int shape) {
+  int kind;
   switch (shape) {
-  case OMX_CURVE_SHAPES_BELL: return OMX_EQ_PEAKING;
-  case OMX_CURVE_SHAPES_LOWSHELF: return OMX_EQ_LOWSHELF;
-  case OMX_CURVE_SHAPES_HIGHSHELF: return OMX_EQ_HIGHSHELF;
-  case OMX_CURVE_SHAPES_HIGHPASS: return OMX_EQ_HIGHPASS;
-  case OMX_CURVE_SHAPES_LOWPASS: return OMX_EQ_LOWPASS;
-  case OMX_CURVE_SHAPES_NOTCH: return OMX_EQ_NOTCH;
-  case OMX_CURVE_SHAPES_ALLPASS1: return OMX_EQ_ALLPASS1;
-  case OMX_CURVE_SHAPES_ALLPASS2: return OMX_EQ_ALLPASS2;
-  default: return -1;
+  case OMX_CURVE_SHAPES_PEAKING: kind = OMX_EQ_PEAKING; break;
+  case OMX_CURVE_SHAPES_LOW_SHELF: kind = OMX_EQ_LOWSHELF; break;
+  case OMX_CURVE_SHAPES_HIGH_SHELF: kind = OMX_EQ_HIGHSHELF; break;
+  case OMX_CURVE_SHAPES_HIGHPASS: kind = OMX_EQ_HIGHPASS; break;
+  case OMX_CURVE_SHAPES_LOWPASS: kind = OMX_EQ_LOWPASS; break;
+  case OMX_CURVE_SHAPES_NOTCH: kind = OMX_EQ_NOTCH; break;
+  case OMX_CURVE_SHAPES_ALLPASS1: kind = OMX_EQ_ALLPASS1; break;
+  case OMX_CURVE_SHAPES_ALLPASS2: kind = OMX_EQ_ALLPASS2; break;
+  default: kind = -1; break;
   }
+  OMX_POST(kind == -1 || (kind >= OMX_EQ_PEAKING && kind <= OMX_EQ_ALLPASS2 && kind != OMX_EQ_BANDPASS),
+           "kind-is-drawn-or-none");
+  return kind;
 }
+#undef OMX_CONTRACT_STAGE
 
 /**
  * @brief The term of `role` at `index` in the request: the last, since a later term replaces an earlier.
@@ -362,6 +350,7 @@ static inline int omx_curve_pass(const struct omx_curve_request *rq, enum omx_cu
   return OMX_CURVE_OK;
 }
 
+#define OMX_CONTRACT_STAGE "curve/eq"
 /**
  * @brief An `eq_response`: the bands and head filters the terms make, drawn by omx_eq_curve_bands() and
  *        omx_eq_curve_db() from `x_min` to `x_max`, each band floored at CURVE_EXTENTS `eqFloorDb`.
@@ -374,11 +363,14 @@ static inline int omx_curve_pass(const struct omx_curve_request *rq, enum omx_cu
  * @param ex The marks and the user-only curve, or NULL.
  * @param code The answer's code.
  * @return The points written; 0 with a code other than OMX_CURVE_OK.
+ * @pre `edges-bound-a-range`: `x_min` is above 0 Hz and below `x_max`.
+ * @post `points-inside-the-room`: at most `room` points are written.
  * @note Thread-safe on distinct output.
  * @thread control
  */
 static inline uint32_t omx_curve_eq(const struct omx_curve_request *rq, double x_min, double x_max, double *x,
                                     double *y, uint32_t room, struct omx_curve_extra *ex, int *code) {
+  OMX_PRE(x_min > 0.0 && x_max > x_min, "edges-bound-a-range");
   struct omx_eq_band bands[OMX_CURVE_BANDS_MAX];
   enum omx_curve_origins origin[OMX_CURVE_BANDS_MAX];
   uint32_t nb = 0;
@@ -408,7 +400,7 @@ static inline uint32_t omx_curve_eq(const struct omx_curve_request *rq, double x
     bands[used].gain_db = gains ? omx_curve_term_value(gain) : 0.0;
     /* no Q control: the band's declared default (EQ_BAND_DEFAULTS), clamped for its shape as clampEqQFor clamps */
     bands[used].q = q ? omx_curve_term_value(q)
-                      : (double)omx_eq_lv2_clamp_q(kind == OMX_EQ_NOTCH ? OMX_EQ_LV2_NOTCH : OMX_EQ_LV2_BELL,
+                      : (double)omx_eq_lv2_clamp_q(kind == OMX_EQ_NOTCH ? OMX_EQ_LV2_NOTCH : OMX_EQ_LV2_PEAKING,
                                                    (float)OMX_EQ_BAND_DEFAULTS_Q);
     bands[used].on = on ? omx_curve_term_value(on) != 0.0 : 1;
     origin[used] = freq->origin;
@@ -434,6 +426,7 @@ static inline uint32_t omx_curve_eq(const struct omx_curve_request *rq, double x
   *code = OMX_CURVE_OK;
   const uint32_t n =
       omx_eq_curve_db(drawn, nd, x_min, x_max, rq->points, rq->sample_rate, OMX_CURVE_EXTENTS_EQ_FLOOR_DB, x, y);
+  OMX_POST(n <= room, "points-inside-the-room");
   if (!ex) return n;
   /* the user bands and the head filters alone, the same rule over fewer bands, at the same x */
   struct omx_eq_band mine[OMX_CURVE_BANDS_MAX];
@@ -461,6 +454,7 @@ static inline uint32_t omx_curve_eq(const struct omx_curve_request *rq, double x
   }
   return n;
 }
+#undef OMX_CONTRACT_STAGE
 
 /**
  * @brief A `transfer_curve`: the gain computer of the family's mode at each grid level, `y = x + g(x)` plus the

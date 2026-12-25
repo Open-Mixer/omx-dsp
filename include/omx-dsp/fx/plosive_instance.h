@@ -257,14 +257,13 @@ static inline void omx_plosive_instance_resolve(OmxPlosiveInstance *s, int bypas
  * @param out_l The left output, `n` frames, may be `in_l`.
  * @param out_r The right output, `n` frames, may be `in_r`.
  * @param n The block length, frames; a null port or 0 touches nothing.
- * @pre `finite-in`: the input, copied through to the output legs, is finite.
- * @post `finite-out`: both output legs are finite.
+ * @pre none (any float word may come in: while the face is not bypassed, one that no sound can be counts as 0).
+ * @post `finite-out`: while the face is not bypassed, both output legs are finite.
  * @thread audio
  */
 static inline void omx_plosive_instance_run(OmxPlosiveInstance *s, const float *in_l, const float *in_r, float *out_l,
                                             float *out_r, uint32_t n) {
   if (!omx_instance_through_engaged(in_l, in_r, out_l, out_r, n, s && s->ready && s->enabled)) return;
-  OMX_PRE(omx_block_pair_finite(out_l, out_r, n), "finite-in");
   float pmin = 1.0f, cmin = 1.0f;
   for (uint32_t i = 0; i < n; i++) {
     const float xl = out_l[i], xr = out_r[i];

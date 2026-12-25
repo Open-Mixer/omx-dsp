@@ -88,10 +88,10 @@ slot 1 2000 0 116 1 fbs-fixed notch
 log
 pool live
 tick 30100 c 4000 -9
-slot 2 4000 -9 8 1 fbs-live bell
+slot 2 4000 -9 8 1 fbs-live peaking
 set 5 6 4 100 600
 tick 30200 c 8000 -40
-slot 3 8000 -24 4 1 fbs-live bell
+slot 3 8000 -24 4 1 fbs-live peaking
 pool fixed
 tick 30300 c 12000 -9
 slot 4 12000 0 4 1 fbs-fixed notch
@@ -102,8 +102,8 @@ end
 vector edge-refused-never-clamped
 tick 100 c 59.9 -6 c 16000.5 -6 c 60 -6 c 16000 -6
 log rejected-edge 59.9 -1 rejected-edge 16000.5 -1 notched 60 0 notched 16000 1
-slot 0 60 -6 8 1 fbs-live bell
-slot 1 16000 -6 8 1 fbs-live bell
+slot 0 60 -6 8 1 fbs-live peaking
+slot 1 16000 -6 8 1 fbs-live peaking
 count 2
 end
 
@@ -122,7 +122,7 @@ log notched 1000 0
 count 1
 tick 300 c 1059.5 -12 s 1000
 log notched 1059.5 1
-slot 1 1059.5 -12 8 1 fbs-live bell
+slot 1 1059.5 -12 8 1 fbs-live peaking
 tick 400 c 1014.9 -12 s 1000 s 1059.5
 log
 count 2
@@ -140,42 +140,42 @@ tick 9000 c 1087.4 -6
 log
 ticks 9100 13100 100
 advance 13400
-slot 0 1182.3 -5.8 8 1 fbs-live bell
-slot 1 1000 -6 8 1 fbs-live bell
+slot 0 1182.3 -5.8 8 1 fbs-live peaking
+slot 1 1000 -6 8 1 fbs-live peaking
 end
 
 vector staged-fade
 tick 0 c 1000 -12
 log notched 1000 0
 ticks 100 4900 100
-slot 0 1000 -12 8 1 fbs-live bell
+slot 0 1000 -12 8 1 fbs-live peaking
 tick 5000
-slot 0 1000 -12 8 1 fbs-live bell
+slot 0 1000 -12 8 1 fbs-live peaking
 advance 5300
-slot 0 1000 -11.6 8 1 fbs-live bell
+slot 0 1000 -11.6 8 1 fbs-live peaking
 advance 5600
-slot 0 1000 -11.2 8 1 fbs-live bell
+slot 0 1000 -11.2 8 1 fbs-live peaking
 log
 ticks 5700 7900 100
 log
 tick 8000
-slot 0 1000 -8 8 1 fbs-live bell
+slot 0 1000 -8 8 1 fbs-live peaking
 log easing 1000 0
 ticks 8100 15900 100
-slot 0 1000 -8 8 1 fbs-live bell
+slot 0 1000 -8 8 1 fbs-live peaking
 log
 ticks 16000 19000 100
-slot 0 1000 -5.333333333333333 8 1 fbs-live bell
+slot 0 1000 -5.333333333333333 8 1 fbs-live peaking
 log easing 1000 0
 ticks 19100 30000 100
-slot 0 1000 -3.5555555555555545 8 1 fbs-live bell
+slot 0 1000 -3.5555555555555545 8 1 fbs-live peaking
 log easing 1000 0
 ticks 30100 41000 100
-slot 0 1000 -2.37037037037037 8 1 fbs-live bell
+slot 0 1000 -2.37037037037037 8 1 fbs-live peaking
 ticks 41100 52000 100
-slot 0 1000 -1.5802469135802464 8 1 fbs-live bell
+slot 0 1000 -1.5802469135802464 8 1 fbs-live peaking
 ticks 52100 63000 100
-slot 0 1000 -1.053497942386831 8 1 fbs-live bell
+slot 0 1000 -1.053497942386831 8 1 fbs-live peaking
 log easing 1000 0 easing 1000 0 easing 1000 0
 ticks 63100 73900 100
 count 1
@@ -189,23 +189,23 @@ vector regrowth-re-arms-deeper-and-doubles-the-hold
 tick 0 c 1000 -12
 ticks 100 5000 100
 advance 5600
-slot 0 1000 -11.2 8 1 fbs-live bell
+slot 0 1000 -11.2 8 1 fbs-live peaking
 tick 5700 s 1000
-slot 0 1000 -15 8 1 fbs-live bell
+slot 0 1000 -15 8 1 fbs-live peaking
 log notched 1000 0 re-armed 1000 0
 ticks 5800 15600 100
-slot 0 1000 -15 8 1 fbs-live bell
+slot 0 1000 -15 8 1 fbs-live peaking
 tick 15700
 advance 16000
-slot 0 1000 -14.5 8 1 fbs-live bell
+slot 0 1000 -14.5 8 1 fbs-live peaking
 ticks 16100 18700 100
-slot 0 1000 -10 8 1 fbs-live bell
+slot 0 1000 -10 8 1 fbs-live peaking
 log easing 1000 0
 tick 18800 c 1003 -9
-slot 0 1000 -18 8 1 fbs-live bell
+slot 0 1000 -18 8 1 fbs-live peaking
 log re-armed 1000 0
 tick 18900 s 1000
-slot 0 1000 -18 8 1 fbs-live bell
+slot 0 1000 -18 8 1 fbs-live peaking
 log
 end
 
@@ -213,9 +213,9 @@ vector re-arm-deepens-to-the-cut-bound
 tick 0 c 2000 -22.5
 ticks 100 5000 100
 advance 5300
-slot 0 2000 -21.75 8 1 fbs-live bell
+slot 0 2000 -21.75 8 1 fbs-live peaking
 tick 5300 s 2000
-slot 0 2000 -24 8 1 fbs-live bell
+slot 0 2000 -24 8 1 fbs-live peaking
 log notched 2000 0 re-armed 2000 0
 end
 
@@ -223,7 +223,7 @@ vector never-releases
 set never 6 116 100 600
 tick 0 c 1000 -12
 ticks 1000 60000 1000
-slot 0 1000 -12 8 1 fbs-live bell
+slot 0 1000 -12 8 1 fbs-live peaking
 log notched 1000 0
 end
 
@@ -231,7 +231,7 @@ vector ring-memory-keeps-the-escalation
 tick 0 c 1000 -1.2
 ticks 100 5000 100
 tick 5300 s 1000
-slot 0 1000 -4.2 8 1 fbs-live bell
+slot 0 1000 -4.2 8 1 fbs-live peaking
 log notched 1000 0 re-armed 1000 0
 ticks 5400 51300 100
 free 0
@@ -239,30 +239,30 @@ log easing 1000 0 easing 1000 0 easing 1000 0 lifted 1000 0
 tick 52000 c 1010 -6
 log notched 1010 0
 ticks 52100 61900 100
-slot 0 1010 -6 8 1 fbs-live bell
+slot 0 1010 -6 8 1 fbs-live peaking
 tick 62000
 advance 62300
-slot 0 1010 -5.8 8 1 fbs-live bell
+slot 0 1010 -5.8 8 1 fbs-live peaking
 end
 
 vector slots-keep-their-finds
 tick 100 c 500 -6 c 1000 -6 c 2000 -6
 log notched 500 0 notched 1000 1 notched 2000 2
 ticks 200 49000 100 s 500 s 2000
-slot 1 1000 -1.185185185185185 8 1 fbs-live bell
+slot 1 1000 -1.185185185185185 8 1 fbs-live peaking
 log easing 1000 1 easing 1000 1 easing 1000 1 easing 1000 1
 ticks 49100 52000 100 s 500 s 2000
 log
 tick 52100 s 500 s 2000
 log lifted 1000 1
-slot 0 500 -6 8 1 fbs-live bell
+slot 0 500 -6 8 1 fbs-live peaking
 free 1
-slot 2 2000 -6 8 1 fbs-live bell
+slot 2 2000 -6 8 1 fbs-live peaking
 tick 52200 c 505 -9 c 4000 -9 s 500 s 2000
 log notched 4000 1
-slot 0 500 -6 8 1 fbs-live bell
-slot 1 4000 -9 8 1 fbs-live bell
-slot 2 2000 -6 8 1 fbs-live bell
+slot 0 500 -6 8 1 fbs-live peaking
+slot 1 4000 -9 8 1 fbs-live peaking
+slot 2 2000 -6 8 1 fbs-live peaking
 count 3
 end
 
@@ -275,7 +275,7 @@ set 1 6 116 100 600
 tick 0 c 1000 -18 s 1000
 log notched 1000 0
 ticks 250 2250 250
-slot 0 1000 -15.6 8 1 fbs-live bell
+slot 0 1000 -15.6 8 1 fbs-live peaking
 advance 2500
 remove 0
 tick 2500
@@ -285,7 +285,7 @@ ticks 2750 20000 250
 log
 tick 20250 c 1000 -18
 log notched 1000 0
-slot 0 1000 -18 8 1 fbs-live bell
+slot 0 1000 -18 8 1 fbs-live peaking
 end
 
 vector operator-regains-a-live-band
@@ -293,19 +293,19 @@ set 1 6 116 100 600
 tick 0 c 1000 -18 s 1000
 log notched 1000 0
 edit 0 fbs-live -10
-slot 0 1000 -10 8 1 fbs-live bell
+slot 0 1000 -10 8 1 fbs-live peaking
 ticks 250 1250 250
 advance 1300
-slot 0 1000 -10.2 8 1 fbs-live bell
+slot 0 1000 -10.2 8 1 fbs-live peaking
 ticks 1500 4750 250
 log easing 1000 0
-slot 0 1000 -12 8 1 fbs-live bell
+slot 0 1000 -12 8 1 fbs-live peaking
 edit 0 fbs-live -18
 tick 5000 s 1000
 log
-slot 0 1000 -18 8 1 fbs-live bell
+slot 0 1000 -18 8 1 fbs-live peaking
 edit 0 fbs-live -40
-slot 0 1000 -24 8 1 fbs-live bell
+slot 0 1000 -24 8 1 fbs-live peaking
 end
 
 vector operator-retags-a-band
@@ -317,8 +317,8 @@ count 1
 free 0
 tick 250 c 1000 -18
 log notched 1000 0
-slot 0 1000 -18 8 1 fbs-live bell
-slot 1 2000 -12 8 1 fbs-live bell
+slot 0 1000 -18 8 1 fbs-live peaking
+slot 1 2000 -12 8 1 fbs-live peaking
 end
 
 vector operator-retags-fixed-to-live
@@ -360,11 +360,11 @@ vector seat-a-restored-band
 set 1 1 116 100 600
 seat fbs-live 1000 -18 8
 count 1
-slot 0 1000 -18 8 1 fbs-live bell
+slot 0 1000 -18 8 1 fbs-live peaking
 tick 500 c 3000 -12
 log pool-full 3000 -1
 ticks 750 4250 250
-slot 0 1000 -12.6 8 1 fbs-live bell
+slot 0 1000 -12.6 8 1 fbs-live peaking
 ticks 4500 120000 250
 log easing 1000 0 easing 1000 0 easing 1000 0 easing 1000 0 easing 1000 0 easing 1000 0 easing 1000 0 lifted 1000 0
 count 0
@@ -394,7 +394,7 @@ edit 0 fbs-fixed -18
 ticks 250 60000 250
 log
 count 1
-slot 0 1000 -18 8 1 fbs-fixed bell
+slot 0 1000 -18 8 1 fbs-fixed peaking
 tick 60250 c 1000 -18 s 1000
 log
 end
@@ -406,11 +406,11 @@ set 1 6 116 100 600
 tick 0 c 1000 -18 s 1000
 log notched 1000 0
 ticks 250 2250 250
-slot 0 1000 -15.6 8 1 fbs-live bell
+slot 0 1000 -15.6 8 1 fbs-live peaking
 edit 0 fbs-fixed -16
 ticks 2500 60000 250
 log
-slot 0 1000 -16 8 1 fbs-fixed bell
+slot 0 1000 -16 8 1 fbs-fixed peaking
 tick 60250 c 1000 -18 s 1000
 log
 count 1

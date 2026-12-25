@@ -481,34 +481,43 @@ static inline void omx_hrp_lv2_clear(OmxHrpLv2 *s) {
   omx_hrp_cascade_init(&s->live);
 }
 
+#define OMX_CONTRACT_STAGE "hrp/lv2-restart"
 /**
  * @brief A new stream, at every activation, keeping the learned model.
  * @param s The instance; NULL is a no-op.
+ * @pre `no-pass-in-flight`.
+ * @post `from-zero`: no section in the cascade and both ring cursors at 0.
  * @note No correction in force, every band slot free, and both ring cursors back at zero, so no
  *       pass ever analyses a hop that straddles a stop. The baseline, the current report, the
  *       pass counter and the asked/answered counters are kept: a transport stop is not a new
  *       instrument. Never while a pass is in flight (omx_hrp_lv2_in_flight()): the caller
  *       holds the worker idle (LV2: activate is in the instantiation class; CLAP: only when no
- *       pass is in flight). Constant time, no allocation.
- * @thread control
+ *       pass is in flight). Constant time, no allocation: CLAP's reset runs on the audio thread.
+ * @thread audio
  */
 static inline void omx_hrp_lv2_restart(OmxHrpLv2 *s) {
   if (!s) return;
+  OMX_PRE(!omx_hrp_lv2_in_flight(s), "no-pass-in-flight");
   omx_hrp_lv2_clear(s);
   memset(s->slot, 0, sizeof(s->slot));
   omx_live_report_clear(s->report, OMX_HRP_LV2_MAX_BANDS);
   atomic_store_explicit(&s->written, 0u, memory_order_relaxed);
   atomic_store_explicit(&s->consumed, 0u, memory_order_relaxed);
+  OMX_POST(s->live.count == 0u && atomic_load_explicit(&s->written, memory_order_relaxed) == 0u &&
+               atomic_load_explicit(&s->consumed, memory_order_relaxed) == 0u,
+           "from-zero");
 }
+#undef OMX_CONTRACT_STAGE
 
 #define OMX_CONTRACT_STAGE "hrp/lv2-run"
 /**
  * THE AUDIO CALLBACK'S WHOLE SHARE OF HRP. One memcpy into the ring, one biquad cascade.
  *
  * `in` and `out` may be the same buffer (LV2 hosts do connect a port in place). With no live
- * section the frames are copied and nothing else happens, byte for byte — which is what makes
+ * section every sample comes out as it came in, bit for bit — which is what makes
  * a racked-but-idle corrector safe to leave in the chain, and it is the reason the default
- * control values ship the plugin inert.
+ * control values ship the plugin inert. A word that no sound can be counts as 0 in `cut`
+ * (omx_live_out()) and is handed on in `report`.
  *
  * Note what is NOT here: no FFT, no allocation, no lock, no logging, no decision that depends
  * on what the audio contains. §2, and the reason it is a law rather than a preference.
@@ -516,6 +525,7 @@ static inline void omx_hrp_lv2_restart(OmxHrpLv2 *s) {
  * @param in The input, `n` frames.
  * @param out The output, `n` frames, may be `in`.
  * @param n The block length, frames; 0 or a null port touches nothing.
+ * @pre none (a null or not ready instance, a null port and an empty block are answered).
  * @post `bypass-identity`: not ready, `out` is `in`, byte for byte.
  * @thread audio
  */
@@ -627,6 +637,7 @@ static inline float omx_hrp_lv2_ramp(float now, float target) {
   return now;
 }
 
+#define OMX_CONTRACT_STAGE "hrp/lv2-analyse"
 /**
  * @brief ONE ANALYSIS PASS, on the host's worker thread. Never called from `run()`.
  *
@@ -645,6 +656,8 @@ static inline float omx_hrp_lv2_ramp(float now, float target) {
  * @param s The instance; NULL or not ready leaves `out` zeroed.
  * @param bypass Nonzero walks every band to 0 dB instead of selecting new candidates.
  * @param out The correction set; zeroed first, then filled. NULL does nothing.
+ * @pre none (a null or not ready instance, and a null `out`, are answered).
+ * @post `set-inside-the-slots`: the set holds at most one section per slot.
  * @thread worker
  */
 static inline void omx_hrp_lv2_analyse(OmxHrpLv2 *s, int bypass, OmxHrpLv2Set *out) {
@@ -746,9 +759,11 @@ static inline void omx_hrp_lv2_analyse(OmxHrpLv2 *s, int bypass, OmxHrpLv2Set *o
     out->report[i].q = (float)OMX_HRP_BAND_Q;
     out->report[i].on = 1.0f;
     out->report[i].origin = (float)OMX_CURVE_ORIGINS_HRP;
-    out->report[i].shape = (float)OMX_CURVE_SHAPES_BELL;
+    out->report[i].shape = (float)OMX_CURVE_SHAPES_PEAKING;
   }
+  OMX_POST(out->count <= OMX_HRP_LV2_MAX_BANDS, "set-inside-the-slots");
 }
+#undef OMX_CONTRACT_STAGE
 
 /**
  * @brief Is a pass due under the controls a snapshot holds?

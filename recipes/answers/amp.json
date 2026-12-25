@@ -1,0 +1,361 @@
+{
+  "kernel": "amp",
+  "since": "3.0.0",
+  "engine": {
+    "repo": "omx-dsp",
+    "ref": "devel",
+    "commit": "af8135bdf052ec5ee480b7e94414a7c7ff068f17"
+  },
+  "items": [
+    {
+      "name": "AMP_GAIN_DB_RANGE",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/amp.json at 932c19df9b0e (omx-dsp#1, Open-Mixer/omx-plugins#1); implemented at include/omx-dsp/fx/amp_instance.h#gd"
+      },
+      "value": {
+        "min": 0,
+        "max": 48,
+        "step": 0.5,
+        "unit": "dB",
+        "default": 18,
+        "defaultFrom": "desk"
+      },
+      "doc": "The preamp's gain, dB, shared equally by its AMP_PREAMP_STAGES gain stages: the drive into the tube curves. At 0 a quiet note passes at its level."
+    },
+    {
+      "name": "AMP_BASS_RANGE",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/amp.json at 932c19df9b0e (omx-dsp#1, Open-Mixer/omx-plugins#1); implemented at include/omx-dsp/fx/amp_instance.h#bs"
+      },
+      "value": {
+        "min": 0,
+        "max": 10,
+        "step": 0.1,
+        "unit": "none",
+        "default": 5,
+        "defaultFrom": "desk"
+      },
+      "doc": "The tone stack's bass knob, 0 to 10: the bass pot of the modelled three-knob network (AMP_TONESTACK_R, AMP_TONESTACK_C), its rotation a tenth of the knob."
+    },
+    {
+      "name": "AMP_MID_RANGE",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/amp.json at 932c19df9b0e (omx-dsp#1, Open-Mixer/omx-plugins#1); implemented at include/omx-dsp/fx/amp_instance.h#md"
+      },
+      "value": {
+        "min": 0,
+        "max": 10,
+        "step": 0.1,
+        "unit": "none",
+        "default": 5,
+        "defaultFrom": "desk"
+      },
+      "doc": "The tone stack's middle knob, 0 to 10: the mid pot of the modelled network, its rotation a tenth of the knob."
+    },
+    {
+      "name": "AMP_TREBLE_RANGE",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/amp.json at 932c19df9b0e (omx-dsp#1, Open-Mixer/omx-plugins#1); implemented at include/omx-dsp/fx/amp_instance.h#tb"
+      },
+      "value": {
+        "min": 0,
+        "max": 10,
+        "step": 0.1,
+        "unit": "none",
+        "default": 5,
+        "defaultFrom": "desk"
+      },
+      "doc": "The tone stack's treble knob, 0 to 10: the treble pot of the modelled network, its rotation a tenth of the knob."
+    },
+    {
+      "name": "AMP_PRESENCE_RANGE",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/amp.json at 932c19df9b0e (omx-dsp#1, Open-Mixer/omx-plugins#1); implemented at include/omx-dsp/fx/amp_instance.h#pr"
+      },
+      "value": {
+        "min": 0,
+        "max": 10,
+        "step": 0.1,
+        "unit": "none",
+        "default": 5,
+        "defaultFrom": "desk"
+      },
+      "doc": "The power amp's presence, 0 to 10: a high shelf at AMP_PRESENCE_HZ, AMP_PRESENCE_DB_PER_STEP per step away from 5, flat at 5."
+    },
+    {
+      "name": "AMP_SAG_PCT_RANGE",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/amp.json at 932c19df9b0e (omx-dsp#1, Open-Mixer/omx-plugins#1); implemented at include/omx-dsp/fx/amp_instance.h#sg"
+      },
+      "value": {
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "unit": "percent",
+        "default": 30,
+        "defaultFrom": "desk"
+      },
+      "doc": "How far the power supply sags under a loud note, percent: the power stage's drive is divided by 1 + AMP_SAG_DEPTH x sag x its output's envelope, so a hard chord compresses and blooms back. At 0 there is no sag."
+    },
+    {
+      "name": "AMP_MASTER_DB_RANGE",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/amp.json at 932c19df9b0e (omx-dsp#1, Open-Mixer/omx-plugins#1); implemented at include/omx-dsp/fx/amp_instance.h#ms"
+      },
+      "value": {
+        "min": 0,
+        "max": 24,
+        "step": 0.5,
+        "unit": "dB",
+        "default": 6,
+        "defaultFrom": "desk"
+      },
+      "doc": "The power amp's drive, dB: how hard the tone stack's output pushes the power stage's curve."
+    },
+    {
+      "name": "AMP_CABINETS",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/amp.json at 932c19df9b0e (omx-dsp#1, Open-Mixer/omx-plugins#1); implemented at include/omx-dsp/fx/amp_instance.h#OMX_AMP_INSTANCE_CABS; the ids are the built-in cabinets of AMP_CABINET_MODELS and off"
+      },
+      "value": [
+        "off",
+        "open1x12",
+        "closed2x12",
+        "closed4x12",
+        "bass1x15"
+      ],
+      "doc": "The cabinet the amp plays into: a short impulse response this library renders from the cabinet's declared sections (AMP_CABINET_MODELS) at the live rate, convolved with the amp's output; `off` is the amp alone, for an outside cabinet. Every response is generated here, no recorded IR is shipped (recipes/answers/amp.json, provenance).",
+      "kind": "set",
+      "default": "closed2x12",
+      "labels": [
+        "Off",
+        "1x12 open",
+        "2x12 closed",
+        "4x12 closed",
+        "1x15 bass"
+      ]
+    },
+    {
+      "name": "AMP_MIC_PCT_RANGE",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/amp.json at 932c19df9b0e (omx-dsp#1, Open-Mixer/omx-plugins#1); implemented at include/omx-dsp/fx/amp_instance.h#mc"
+      },
+      "value": {
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "unit": "percent",
+        "default": 25,
+        "defaultFrom": "desk"
+      },
+      "doc": "Where the microphone sits on the speaker, percent: 0 on the cone's centre, 100 at its edge, the sound darker by a tilt of up to AMP_MIC_TILT_DB_PER_OCT around AMP_REF_HZ."
+    },
+    {
+      "name": "AMP_OUTPUT_DB_RANGE",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/amp.json at 932c19df9b0e (omx-dsp#1, Open-Mixer/omx-plugins#1); implemented at include/omx-dsp/fx/amp_instance.h#ot"
+      },
+      "value": {
+        "min": -24,
+        "max": 12,
+        "step": 0.5,
+        "unit": "dB",
+        "default": 0,
+        "defaultFrom": "desk"
+      },
+      "doc": "The level out of the amp, dB."
+    },
+    {
+      "name": "AMP_PREAMP_STAGES",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/amp.json at 932c19df9b0e (omx-dsp#1, Open-Mixer/omx-plugins#1); implemented at include/omx-dsp/fx/amp_instance.h#omx_amp_instance_resolve"
+      },
+      "value": 2,
+      "unit": "none",
+      "doc": "The preamp's gain stages, each a gain, the tube curve and a coupling high-pass: gainDb is shared equally between them."
+    },
+    {
+      "name": "AMP_STAGE_BIAS",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/amp.json at 932c19df9b0e (omx-dsp#1, Open-Mixer/omx-plugins#1); implemented at include/omx-dsp/fx/amp_instance.h#omx_amp_instance_init"
+      },
+      "value": 0.4,
+      "unit": "none",
+      "doc": "Each preamp stage's bias weight on the drive kernel's tube curve (omx_drive_bias_for, its bias the weight times DRIVE_BIAS_MAX): a triode's operating point off the curve's middle, so the stages add even harmonics as a tube does."
+    },
+    {
+      "name": "AMP_COUPLING_HZ",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/amp.json at 932c19df9b0e (omx-dsp#1, Open-Mixer/omx-plugins#1); implemented at include/omx-dsp/fx/amp_instance.h#omx_amp_instance_init"
+      },
+      "value": 30,
+      "unit": "Hz",
+      "doc": "The corner of the first-order high-pass after each preamp stage, Hz: the coupling capacitor, which takes away the DC the biased curve makes."
+    },
+    {
+      "name": "AMP_TONESTACK_R",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/amp.json at 932c19df9b0e (omx-dsp#1, Open-Mixer/omx-plugins#1); implemented at include/omx-dsp/fx/amp_instance.h#OMX_AMP_INSTANCE_R; circuit values of the Fender 5F6-A Bassman tone stack as published by D. T. Yeh and J. O. Smith, 'Discretization of the 59 Fender Bassman tone stack', DAFx 2006; a schematic's component values, no recorded data"
+      },
+      "value": [
+        250000,
+        1000000,
+        25000,
+        56000
+      ],
+      "unit": "none",
+      "doc": "The modelled tone stack's resistors, ohms, in order R1 (treble pot), R2 (bass pot), R3 (mid pot), R4 (slope resistor): the Fender 5F6-A Bassman's three-knob network, after Yeh and Smith, 'Discretization of the 59 Fender Bassman tone stack' (DAFx 2006). Circuit values of a published schematic, no recorded data."
+    },
+    {
+      "name": "AMP_TONESTACK_C",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/amp.json at 932c19df9b0e (omx-dsp#1, Open-Mixer/omx-plugins#1); implemented at include/omx-dsp/fx/amp_instance.h#OMX_AMP_INSTANCE_C_NF; the same network's capacitors, nF"
+      },
+      "value": [
+        0.25,
+        20,
+        20
+      ],
+      "unit": "none",
+      "doc": "The modelled tone stack's capacitors, nanofarads, in order C1 (treble), C2 (bass), C3 (mid), of the same network."
+    },
+    {
+      "name": "AMP_REF_HZ",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/amp.json at 932c19df9b0e (omx-dsp#1, Open-Mixer/omx-plugins#1); implemented at include/omx-dsp/fx/amp_instance.h#omx_amp_instance_init"
+      },
+      "value": 1000,
+      "unit": "Hz",
+      "doc": "The reference frequency, Hz: the tone stack at noon, every cabinet and the mic's tilt pivot are 0 dB here, so gainDb at 0 with the knobs at 5 passes a quiet note at its level."
+    },
+    {
+      "name": "AMP_PRESENCE_HZ",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/amp.json at 932c19df9b0e (omx-dsp#1, Open-Mixer/omx-plugins#1); implemented at include/omx-dsp/fx/amp_instance.h#omx_amp_instance_resolve"
+      },
+      "value": 3500,
+      "unit": "Hz",
+      "doc": "The presence shelf's corner, Hz."
+    },
+    {
+      "name": "AMP_PRESENCE_DB_PER_STEP",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/amp.json at 932c19df9b0e (omx-dsp#1, Open-Mixer/omx-plugins#1); implemented at include/omx-dsp/fx/amp_instance.h#omx_amp_instance_resolve"
+      },
+      "value": 1.2,
+      "unit": "dB",
+      "doc": "The presence shelf's gain per step of the knob away from 5, dB."
+    },
+    {
+      "name": "AMP_SAG_DEPTH",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/amp.json at 932c19df9b0e (omx-dsp#1, Open-Mixer/omx-plugins#1); implemented at include/omx-dsp/fx/amp_instance.h#omx_amp_instance_resolve"
+      },
+      "value": 1,
+      "unit": "none",
+      "doc": "The sag's depth: at 100 % and a full-scale envelope the power stage's drive is halved."
+    },
+    {
+      "name": "AMP_SAG_ATTACK_MS",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/amp.json at 932c19df9b0e (omx-dsp#1, Open-Mixer/omx-plugins#1); implemented at include/omx-dsp/fx/amp_instance.h#omx_amp_instance_init"
+      },
+      "value": 10,
+      "unit": "ms",
+      "doc": "The time the sag's envelope takes to rise, ms."
+    },
+    {
+      "name": "AMP_SAG_RELEASE_MS",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/amp.json at 932c19df9b0e (omx-dsp#1, Open-Mixer/omx-plugins#1); implemented at include/omx-dsp/fx/amp_instance.h#omx_amp_instance_init"
+      },
+      "value": 120,
+      "unit": "ms",
+      "doc": "The time the sag's envelope takes to fall back, ms: the bloom after a hard note."
+    },
+    {
+      "name": "AMP_CAB_IR_MS",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/amp.json at 932c19df9b0e (omx-dsp#1, Open-Mixer/omx-plugins#1); implemented at include/omx-dsp/fx/amp_instance.h#omx_amp_cab_render"
+      },
+      "value": 20,
+      "unit": "ms",
+      "doc": "The length of every cabinet's impulse response, ms; the whole convolution at every rate."
+    },
+    {
+      "name": "AMP_CAB_FADE_SHARE",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/amp.json at 932c19df9b0e (omx-dsp#1, Open-Mixer/omx-plugins#1); implemented at include/omx-dsp/fx/amp_instance.h#omx_amp_cab_render"
+      },
+      "value": 0.25,
+      "unit": "none",
+      "doc": "The share of the impulse response, at its end, under a half-Hann fade, so the truncation adds no edge."
+    },
+    {
+      "name": "AMP_MIC_TILT_DB_PER_OCT",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/amp.json at 932c19df9b0e (omx-dsp#1, Open-Mixer/omx-plugins#1); implemented at include/omx-dsp/fx/amp_instance.h#omx_amp_instance_resolve"
+      },
+      "value": 3,
+      "unit": "dBPerOct",
+      "doc": "The mic's tilt at the speaker's edge, dB per octave darker around AMP_REF_HZ; at the centre the tilt is flat."
+    },
+    {
+      "name": "AMP_CABINET_MODELS",
+      "source": {
+        "origin": "first declared in omx-dsp data/kernels/amp.json at 932c19df9b0e (omx-dsp#1, Open-Mixer/omx-plugins#1); implemented at include/omx-dsp/fx/amp_instance.h#OMX_AMP_INSTANCE_CAB; OUR OWN VOICING, written for this library on 2026-12-10: no recorded, sampled or third-party impulse response is used or shipped. The responses are rendered at init from these sections (omx_amp_cab_render), so their provenance is this declaration and its licence the library's (GPL-3.0-or-later)"
+      },
+      "value": {
+        "open1x12": {
+          "hpHz": 90,
+          "hpQ": 0.9,
+          "peakHz": 2200,
+          "peakDb": 4,
+          "peakQ": 1.4,
+          "dipHz": 500,
+          "dipDb": -3,
+          "dipQ": 1.2,
+          "lpHz": 5500,
+          "lpQ": 0.7
+        },
+        "closed2x12": {
+          "hpHz": 80,
+          "hpQ": 1.2,
+          "peakHz": 2500,
+          "peakDb": 3,
+          "peakQ": 1.2,
+          "dipHz": 700,
+          "dipDb": -2,
+          "dipQ": 1,
+          "lpHz": 5000,
+          "lpQ": 0.75
+        },
+        "closed4x12": {
+          "hpHz": 75,
+          "hpQ": 1.5,
+          "peakHz": 3000,
+          "peakDb": 4,
+          "peakQ": 1.5,
+          "dipHz": 600,
+          "dipDb": -4,
+          "dipQ": 1,
+          "lpHz": 4500,
+          "lpQ": 0.8
+        },
+        "bass1x15": {
+          "hpHz": 45,
+          "hpQ": 1,
+          "peakHz": 1200,
+          "peakDb": 2,
+          "peakQ": 1,
+          "dipHz": 400,
+          "dipDb": -3,
+          "dipQ": 0.9,
+          "lpHz": 3500,
+          "lpQ": 0.7
+        }
+      },
+      "doc": "Each built-in cabinet's response, rendered by this library into an impulse response at the live rate: a high-pass at `hpHz`, `hpQ` (the speaker's low resonance), a bell at `peakHz` of `peakDb`, `peakQ` (the cone's break-up), a bell at `dipHz` of `dipDb`, `dipQ` (the box), and two low-passes at `lpHz`, `lpQ` (the speaker's high roll-off, 24 dB per octave). One entry per `cabinet` id but `off`. Our own voicing, written for this library; no recorded or third-party impulse response."
+    }
+  ]
+}

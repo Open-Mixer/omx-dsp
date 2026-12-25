@@ -27,11 +27,11 @@ for (const [name, set, copy] of [['CURVE_UNITS', CURVE, 'standard'], ['METER_UNI
   });
 }
 
-test('curve.h reads the CURVE_UNITS ids, in their order: OMX_CURVE_UNIT_WORDS is no other spelling', () => {
-  const h = readFileSync(join(HERE, 'include/omx-dsp/curve.h'), 'utf8');
+test('curve_words.h reads the CURVE_UNITS ids, in their order: OMX_CURVE_UNIT_WORDS is no other spelling', () => {
+  const h = readFileSync(join(HERE, 'include/omx-dsp/curve_words.h'), 'utf8');
   const m = h.match(/OMX_CURVE_UNIT_WORDS\[OMX_CURVE_UNITS_COUNT\] = \{([^}]*)\};/);
-  assert.ok(m, 'no OMX_CURVE_UNIT_WORDS table in curve.h');
-  assert.deepEqual(JSON.parse(`[${m[1]}]`), CURVE.ids);
+  assert.ok(m, 'no OMX_CURVE_UNIT_WORDS table in curve_words.h');
+  assert.deepEqual(JSON.parse(`[${m[1].replace(/,\s*$/, '')}]`), CURVE.ids);
 });
 
 test('the shipped request shape (shapes/curve-io.schema.json) names the CURVE_UNITS ids as its unit words, in their order', () => {

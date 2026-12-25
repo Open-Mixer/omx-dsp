@@ -36,7 +36,7 @@
 #   make contract-proof OMX_CONTRACT=<checkout>  the kernel completeness over data/ and recipes/answers/
 #               (tools/contract-proof.mjs)
 #   make filter-responses-check OMX_CONTRACT=<checkout>  the EQ's section kinds are omx-contract's PARAM_FILTER_RESPONSES,
-#               typed nowhere here, and its two sabotages (tools/filter-responses-check.mjs)
+#               typed nowhere here, its band shapes spelled as it spells them, and its three sabotages (tools/filter-responses-check.mjs)
 #   make meter-words-check OMX_CONTRACT=<checkout>  the meter words are omx-contract's meter domain, written nowhere here
 #               (its restated-words gate), and its sabotage
 #   make contract-tests OMX_CONTRACT=<checkout>  the declaration tests (test/contract/): each fact of data/ they hold,
@@ -67,6 +67,9 @@
 #               for 1..62 bands, and every count EQ_BAND_COUNTS declares has its default bands
 #   make eq-defaults-table  test/golden/eq_default_bands.txt is the rule's JavaScript spelling over data/
 #               (tools/eq-defaults-golden.mjs, node)
+#   make curve-words  include/omx-dsp/curve_words.h and shapes/curve-io.schema.json written from
+#               data/primitives/curve.json; make curve-words-check holds the committed files equal to that
+#               (tools/curve-words.mjs, node; make contract-tests runs it with its sabotages)
 #   make public-sources  no tracked file names a private repository, path or issue (Open-Mixer/.github's
 #               private-refs-check, from a checkout of it: DOTGITHUB=<dir>)
 #   make docs   the API reference by doxygen (build-time only), over every installed header
@@ -83,6 +86,8 @@
 #               table measured by the externals arm, its planted fixtures red and clean twins green, its
 #               load refusals;  make rt-gate-sabotage  the guards broken one at a time, the -O2 arm
 #   make cost-prel  omx_env_program_release's ns/sample at every declared rate (its cost row)
+#   make debleed-render  build/debleed-render, the bleed suppressor over recorded raw float32 tracks offline, as a host
+#               runs it: the latency-aligned output, the CPU per second of audio and the readouts (tools/debleed-render.c)
 #   make cost-deesser  the de-esser's ns/frame at every declared rate, default and stereo, by the
 #               plugin cost method (1 kHz sine at -6 dBFS, 512-frame blocks, 64 discarded, p50/p95)
 #   make bench-mixmatrix  omx_mixmatrix dense/sparse ns per strip-output-frame, 32/64/97 strips x
@@ -207,7 +212,7 @@ VERSION    := $(shell sed -n 's/^\#define OMXDSP_VERSION_\(MAJOR\|MINOR\|PATCH\)
 
 
 
-.PHONY: curve-vectors-wasm wasm wasm-check wasm-sabotage install-wasm npm-stage wasm-loader-check wasm-loader-sabotage fuzz fuzz-run fuzz-sabotage fuzz-records fuzz-coverage fuzz-corpus all lib test lint docs docs-check docs-baseline docs-sabotage clean contract-dir definitions definitions-check contract-proof contract-tests units-check filter-responses-check meter-words-check test-tsan suite negative consumer gen-once perturb fdelay-sabotage doppler-sabotage onepole-sabotage automix-sabotage threads threads-sabotage checks cost-prel test-fx test-analysis install version golden-write flavours bench-mixmatrix bench-gate bench-drive bench-flanger check-log10f strip-input-identity analysis-engine-identity test-mix mix-engine-identity test-engine-kernels engine-kernels-identity magnitude-sabotage eq-sabotage curve-golden curve-sabotage curve-json-sabotage curve-vectors curve-vectors-write curve-vectors-sabotage meter-view-golden rta-bands-golden meter-view-sabotage rta-bands-sabotage geq-true-sabotage delay-taps-sabotage align-fdelay-sabotage pitch-rates-sabotage instance-rates-sabotage bandwidth-q-table bandwidth-q-sabotage eq-default-bands eq-defaults-table public-sources private-refs deps-check cost-deesser note-map-sabotage exports copy-check eq-q-range-sabotage rtsan
+.PHONY: curve-vectors-wasm wasm wasm-check wasm-sabotage install-wasm npm-stage wasm-loader-check wasm-loader-sabotage fuzz fuzz-run fuzz-sabotage fuzz-records fuzz-coverage fuzz-corpus fuzz-corpus-check all lib test lint docs docs-check docs-baseline docs-sabotage clean contract-dir definitions definitions-check contract-proof contract-tests units-check filter-responses-check meter-words-check test-tsan suite negative consumer gen-once perturb fdelay-sabotage doppler-sabotage onepole-sabotage automix-sabotage threads threads-sabotage checks cost-prel test-fx test-analysis install version golden-write flavours bench-mixmatrix bench-gate bench-drive bench-flanger check-log10f strip-input-identity analysis-engine-identity test-mix mix-engine-identity test-engine-kernels engine-kernels-identity magnitude-sabotage eq-sabotage curve-golden curve-sabotage curve-json-sabotage curve-vectors curve-vectors-write curve-vectors-sabotage meter-view-golden rta-bands-golden meter-view-sabotage rta-bands-sabotage geq-true-sabotage delay-taps-sabotage align-fdelay-sabotage pitch-rates-sabotage instance-rates-sabotage bandwidth-q-table bandwidth-q-sabotage eq-default-bands eq-defaults-table curve-words curve-words-check public-sources private-refs deps-check cost-deesser debleed-render note-map-sabotage exports copy-check eq-q-range-sabotage rtsan
 
 all: lib
 
@@ -464,6 +469,9 @@ wasm-loader-check: npm-stage
 wasm-loader-sabotage: wasm-loader-check test/wasm-loader-sabotage.sh tools/wasm-loader-check.mjs
 	bash test/wasm-loader-sabotage.sh $(abspath $(BUILD))/wasm-loader-root/usr/share/omx-dsp $(abspath $(BUILD))/wasm-loader-sabotage
 
+curve-words curve-words-check:
+	node tools/curve-words.mjs $(if $(filter curve-words-check,$@),--check)
+
 eq-defaults-table:
 	node tools/eq-defaults-golden.mjs --check
 
@@ -533,7 +541,7 @@ note-map-sabotage: $(HEADERS) $(KERNELS) $(SRC) test/note-map-sabotage.sh tools/
 onepole-sabotage: $(HEADERS) $(FX_HEADERS) $(KERNELS) $(SRC) test/onepole-sabotage.sh tools/kernels-gen.sh | $(BUILD)
 	CC="$(CC)" CFLAGS="$(CFLAGS)" bash test/onepole-sabotage.sh $(BUILD)/onepole-sabotage
 
-# The automix and loudness-rider arms (test/kernels/mix_automix.c, mix_loudness_rider.c) against nine
+# The automix and loudness-rider arms (test/kernels/mix_automix.c, mix_loudness_rider.c) against twelve
 # sabotages of mix/automix.h and mix/loudness_rider.h, each on a copy of the include tree, with
 # those two arms alone: each must go red on its arm (test/automix-sabotage.sh). The tree is never edited.
 automix-sabotage: $(HEADERS) $(MIX_HEADERS) $(SRC) test/kernels/mix_automix.c test/kernels/mix_loudness_rider.c test/automix-sabotage.sh | $(BUILD)
@@ -582,6 +590,8 @@ checks:
 	bash tools/gen-scratch-check.sh --self-test
 	bash tools/fuzz-targets-check.sh
 	bash tools/fuzz-targets-check.sh --self-test
+	bash tools/fuzz-lines-check.sh
+	bash tools/fuzz-lines-check.sh --self-test
 	bash tools/arms-check.sh
 	bash tools/arms-check.sh --self-test
 
@@ -618,8 +628,11 @@ units-check:
 
 # The EQ design's section kinds have one home, omx-contract's PARAM_FILTER_RESPONSES (omx-dsp#170): no item of data/
 # types its words again, and enum omx_eq_kind takes every code from the item's render (tools/filter-responses-check.mjs).
-# Two sabotages, each wanted refused by name: a set holding the words planted in a scratch copy of data/ (BIQUAD_KINDS
-# put back), and a kind set to a number in a scratch copy of the header.
+# The band-shape items (EQ_BAND_TYPES, DYNEQ_BAND_TYPES, CURVE_SHAPES) are declared subsets of the item, spelled the same
+# (owner ruling 2026-12-21, audit N3). Three sabotages, each wanted refused by name: a set holding the words planted in a
+# scratch copy of data/ (BIQUAD_KINDS put back), a kind set to a number in a scratch copy of the header, and the old
+# spellings put back in a scratch copy of data/ (`bell` in EQ_BAND_TYPES, `lowshelf` in CURVE_SHAPES, the label `Bell` in
+# DYNEQ_BAND_TYPES).
 filter-responses-check:
 	@test -n "$(OMX_CONTRACT)" || { echo "$@: name an omx-contract checkout: make $@ OMX_CONTRACT=<dir>" >&2; exit 2; }
 	node tools/filter-responses-check.mjs $(OMX_CONTRACT)
@@ -632,6 +645,16 @@ filter-responses-check:
 	grep -q '^  OMX_EQ_NOTCH = 5,' $(BUILD)/filter-responses-sabotage/eq_design.h
 	node tools/filter-responses-check.mjs $(OMX_CONTRACT) data $(BUILD)/filter-responses-sabotage/eq_design.h > $(BUILD)/filter-responses-sabotage/header.out 2>&1; \
 	  rc=$$?; cat $(BUILD)/filter-responses-sabotage/header.out; test $$rc = 1 && grep -q 'OMX_EQ_NOTCH = 5: a kind takes its code from omx-contract' $(BUILD)/filter-responses-sabotage/header.out
+	rm -rf $(BUILD)/filter-responses-sabotage/shapes && cp -r data $(BUILD)/filter-responses-sabotage/shapes
+	sed -i 's/^        "peaking",$$/        "bell",/' $(BUILD)/filter-responses-sabotage/shapes/kernels/eq.json
+	sed -i 's/^      "lowShelf",$$/      "lowshelf",/' $(BUILD)/filter-responses-sabotage/shapes/primitives/curve.json
+	sed -i 's/^        "Peaking",$$/        "Bell",/' $(BUILD)/filter-responses-sabotage/shapes/kernels/dyneq.json
+	grep -q '^        "bell",$$' $(BUILD)/filter-responses-sabotage/shapes/kernels/eq.json && grep -q '^      "lowshelf",$$' $(BUILD)/filter-responses-sabotage/shapes/primitives/curve.json
+	node tools/filter-responses-check.mjs $(OMX_CONTRACT) $(BUILD)/filter-responses-sabotage/shapes include/omx-dsp/eq_design.h > $(BUILD)/filter-responses-sabotage/shapes.out 2>&1; \
+	  rc=$$?; cat $(BUILD)/filter-responses-sabotage/shapes.out; test $$rc = 1 && \
+	  grep -q "kernels/eq.json#controls\[bandType\]: 'bell' is no word of PARAM_FILTER_RESPONSES" $(BUILD)/filter-responses-sabotage/shapes.out && \
+	  grep -q "primitives/curve.json#/CURVE_SHAPES/ids: 'lowshelf' is lowShelf of PARAM_FILTER_RESPONSES spelled another way" $(BUILD)/filter-responses-sabotage/shapes.out && \
+	  grep -q "kernels/dyneq.json#controls\[bandType\]: label 'Bell' names a bell" $(BUILD)/filter-responses-sabotage/shapes.out
 
 # The meter words have one home, omx-contract's meter domain (METER_KINDS, METER_MEASUREMENTS; operator ruling
 # 2026-12-04): no file of this tree writes the list again (omx-contract's restated-words gate), and enum omx_meter_kinds
@@ -696,11 +719,11 @@ check-log10f: tools/log10f-check.c test/support/log10f_cr.h | $(BUILD)
 #   test/fx/<k>_math.test.c    the contracts battery, contracts compiled in, the ledger read;
 #                              a kernel whose oracle reads the ledger itself may have none
 #   test/fx/<k>_golden.test.c  the golden digests, compared with test/golden/<k>.sha256
-FX_KERNELS = delay geq pitch transient drive chorus flanger phaser reverb tremolo rotor rotary transient_instance geq_instance eq_instance limiter dynamics_keyed dynamics gate gate_instance gate_knee gate_keyfilter comp_instance band_dyn deesser dyn_controls trim_instance align reverse_render dynamics_feedback idelay loudness mbcomp dyneq_instance mbcomp_instance doubler_instance tone_instance leveler_instance plosive_instance width_instance suboct_instance clipper_instance upward_instance glue_instance loudlevel_instance spring_instance balancer_instance
+FX_KERNELS = delay geq pitch transient drive chorus flanger phaser reverb tremolo rotor rotary transient_instance geq_instance eq_instance limiter dynamics_keyed dynamics gate gate_instance gate_knee gate_keyfilter comp_instance band_dyn deesser dyn_controls trim_instance align reverse_render dynamics_feedback idelay loudness mbcomp dyneq_instance mbcomp_instance doubler_instance tone_instance leveler_instance plosive_instance width_instance suboct_instance clipper_instance upward_instance glue_instance loudlevel_instance spring_instance balancer_instance amp_instance debleed_instance
 # Oracles that read the contract ledger themselves build with contracts and threads.
-FX_CONTRACT_ORACLES = delay_taps geq pitch transient chorus flanger phaser tremolo rotor rotary transient_instance geq_instance eq_instance limiter dynamics_keyed dynamics gate gate_instance gate_knee gate_keyfilter comp_instance band_dyn dyn_controls trim_instance align_fdelay dynamics_feedback idelay loudness mbcomp geq_true dyneq_instance comp_key mbcomp_instance delay_color gate_key reverb_return doubler_instance tone_instance dyn_upward leveler_instance comp_release comp_models comp_key_isolation comp_feedback plosive_instance transient_readouts width_instance suboct_instance clipper_instance upward_instance glue_instance loudlevel_instance spring_instance balancer_instance delay_instances face face_align face_idelay $(addsuffix _instance,$(FX_INSTANCES))
+FX_CONTRACT_ORACLES = delay_taps geq pitch transient chorus flanger phaser tremolo rotor rotary transient_instance geq_instance eq_instance limiter dynamics_keyed dynamics gate gate_instance gate_knee gate_keyfilter comp_instance band_dyn dyn_controls trim_instance align_fdelay dynamics_feedback idelay loudness mbcomp geq_true dyneq_instance comp_key mbcomp_instance delay_color gate_key reverb_return doubler_instance tone_instance dyn_upward leveler_instance comp_release comp_models comp_key_isolation comp_feedback plosive_instance transient_readouts width_instance suboct_instance clipper_instance upward_instance glue_instance loudlevel_instance spring_instance balancer_instance amp_instance debleed_instance delay_instances face face_align face_idelay bad_sample $(addsuffix _instance,$(FX_INSTANCES))
 # Further oracles of a kernel in FX_KERNELS, each test/fx/<o>.test.c, built by the same rule.
-FX_ORACLES = align_fdelay delay_taps dyn_flat gate_chain_steady gaincomp_fpflags geq_true band_dyn_poly comp_key delay_color gate_key reverb_return dyn_upward comp_release comp_models transient_readouts comp_key_isolation comp_feedback delay_instances face face_align face_idelay
+FX_ORACLES = align_fdelay delay_taps dyn_flat gate_chain_steady gaincomp_fpflags geq_true band_dyn_poly comp_key delay_color gate_key reverb_return dyn_upward comp_release comp_models transient_readouts comp_key_isolation comp_feedback delay_instances face face_align face_idelay bad_sample
 # The effects that carry a host-agnostic instance core, include/omx-dsp/fx/<k>_instance.h: each
 # adds test/fx/<k>_instance.test.c, its oracle at every declared rate, contracts compiled in.
 FX_INSTANCES = chorus flanger drive reverb tremolo phaser pitch rotary limiter deesser delay
@@ -765,10 +788,15 @@ FX_LDFLAGS_glue_instance = $(FX_NO_ALLOC_LDFLAGS)
 FX_LDFLAGS_loudlevel_instance = $(FX_NO_ALLOC_LDFLAGS)
 FX_LDFLAGS_spring_instance = $(FX_NO_ALLOC_LDFLAGS)
 FX_LDFLAGS_balancer_instance = $(FX_NO_ALLOC_LDFLAGS)
+FX_LDFLAGS_amp_instance = $(FX_NO_ALLOC_LDFLAGS)
+FX_LDFLAGS_debleed_instance = $(FX_NO_ALLOC_LDFLAGS)
 FX_LDFLAGS_suboct_instance = $(FX_NO_ALLOC_LDFLAGS)
 FX_LDFLAGS_face = $(FX_NO_ALLOC_LDFLAGS)
 FX_LDFLAGS_face_align = $(FX_NO_ALLOC_LDFLAGS)
 FX_LDFLAGS_face_idelay = $(FX_NO_ALLOC_LDFLAGS)
+
+# bad_sample drives the faces through the table of the fuzz harness.
+$(BUILD)/fx_bad_sample: fuzz/fuzz.h fuzz/fuzz_fx.c
 
 $(BUILD)/fx_%: test/fx/%.test.c $(FX_DEPS)
 	$(if $(filter $*,$(FX_CONTRACT_ORACLES)),$(CC) $(TESTFLAGS) -pthread -Itest/fx -o $@ $< $(LIB_CONTRACTS) -lm $(FX_LDFLAGS_$*),$(CC) $(CFLAGS) $(INC) -Itest/fx -o $@ $< $(LIB) -lm $(FX_LDFLAGS_$*))
@@ -1044,7 +1072,7 @@ RT_GATE_DIR    = $(BUILD)/rt-gate
 RT_GATE        = $(RT_GATE_DIR)/omx-dsp-rt-gate
 RT_GATE_ARM    = $(RT_GATE_DIR)/externals-arm
 RT_GATE_TABLES = tools/rt-gate/tables
-RT_GATE_FIXTURES = $(wildcard tools/rt-gate/fixtures/*)
+RT_GATE_FIXTURES = $(wildcard tools/rt-gate/fixtures/* tools/rt-gate/fixtures/asm/*)
 
 $(RT_GATE): tools/rt-gate/omx-dsp-rt-gate.c | $(BUILD)
 	@mkdir -p $(@D)
@@ -1054,9 +1082,12 @@ $(RT_GATE): tools/rt-gate/omx-dsp-rt-gate.c | $(BUILD)
 # jack_port_get_buffer (host-buffer) is measured with JACK where jack.pc is found, and named SKIPPED where it is not
 RT_GATE_ARM_JACK := $(shell pkg-config --exists jack 2>/dev/null && echo -DOMX_RT_GATE_ARM_JACK $$(pkg-config --cflags jack))
 RT_GATE_ARM_JACK_LIBS := $(if $(RT_GATE_ARM_JACK),$(shell pkg-config --libs jack))
-$(RT_GATE_ARM): tools/rt-gate/externals-arm.c | $(BUILD)
+# and the five PipeWire buffer calls with PipeWire, where libpipewire-0.3.pc is found
+RT_GATE_ARM_PW := $(shell pkg-config --exists libpipewire-0.3 2>/dev/null && echo -DOMX_RT_GATE_ARM_PIPEWIRE $$(pkg-config --cflags libpipewire-0.3))
+RT_GATE_ARM_PW_LIBS := $(if $(RT_GATE_ARM_PW),$(shell pkg-config --libs libpipewire-0.3))
+$(RT_GATE_ARM): tools/rt-gate/externals-arm.c tools/rt-gate/externals-arm-pipewire.h tools/rt-gate/externals-arm-syscalls.h | $(BUILD)
 	@mkdir -p $(@D)
-	$(CC) -O0 -fno-builtin -Wall -Wextra -Werror $(RT_GATE_ARM_JACK) -o $@ $< -lm $(RT_GATE_ARM_JACK_LIBS)
+	$(CC) -O0 -fno-builtin -Wall -Wextra -Werror $(RT_GATE_ARM_JACK) $(RT_GATE_ARM_PW) -o $@ $< -lm $(RT_GATE_ARM_JACK_LIBS) $(RT_GATE_ARM_PW_LIBS)
 
 # the thread tags: every function the shipped headers declare carries exactly one `@thread audio|worker|control`
 # in the comment above it, under each set of flags a consumer builds with (the plain libm, this toolchain's
@@ -1099,7 +1130,7 @@ $(RT_GATE_DIR)/graphs-%.stamp: $(RT_GATE) $(SRC) $(HEADERS) $(ANALYSIS_HEADERS) 
 rt-gate-selfrun-%: $(RT_GATE) $(RT_GATE_DIR)/%.tags $(RT_GATE_DIR)/graphs-%.stamp
 	./$(RT_GATE) --tables $(RT_GATE_TABLES) --abi omxdsp --tags $(RT_GATE_DIR)/$*.tags --graphs $(RT_GATE_DIR)/graphs-$* \
 	  --work $(RT_GATE_DIR)/selfrun-$*.work -- $(CC) $(RT_GATE_FLAGS_$*) $(RT_GATE_DIR)/selfrun-$*.c > $(RT_GATE_DIR)/selfrun-$*.out \
-	  || { echo "rt-gate-selfrun-$*: the gate's reds, each with its path:" >&2; grep -v '^SUMMARY ' $(RT_GATE_DIR)/selfrun-$*.out >&2; exit 1; }
+	  || { echo "rt-gate-selfrun-$*: the gate's reds, each with its path:" >&2; grep -v '^SUMMARY \|^ROOTS ' $(RT_GATE_DIR)/selfrun-$*.out >&2; exit 1; }
 	@want=$$(awk '$$2 == "audio" || $$2 == "worker"' $(RT_GATE_DIR)/$*.tags | wc -l); \
 	  got=$$(sed -n 's/^SUMMARY roots=\([0-9]*\) .*/\1/p' $(RT_GATE_DIR)/selfrun-$*.out); \
 	  [ "$$got" = "$$want" ] || { echo "rt-gate-selfrun-$*: $$got roots walked, $$want tagged audio or worker"; exit 1; }; \
@@ -1162,8 +1193,8 @@ rt-gate-sabotage: $(RT_GATE) $(RT_GATE_ARM) $(RT_GATE_FIXTURES)
 # The one list is TEST_TARGETS (make test's); CHECK_PACKAGE is derived from it: everything but PROVE_TESTS, with a
 # target that holds an oracle together with its sabotage (test-fx, test-analysis, ...) replaced by its oracle half.
 # tools/check-package-derived.sh (part of make checks) holds it to this shape.
-TEST_TARGETS = lib checks gen-once suite negative magnitude-sabotage eq-sabotage curve-sabotage curve-json-sabotage meter-view-sabotage rta-bands-sabotage geq-true-sabotage delay-taps-sabotage align-fdelay-sabotage pitch-rates-sabotage instance-rates-sabotage bandwidth-q-table bandwidth-q-sabotage eq-default-bands consumer perturb fdelay-sabotage doppler-sabotage onepole-sabotage automix-sabotage note-map-sabotage threads threads-sabotage test-fx test-analysis test-engine-kernels test-mix flavours flavour-probe-sabotage fastmath fastmath-diff fastmath-sabotage fastmath-plain fastmath-partial rt-gate rt-gate-sabotage view-door-test view-door-sabotage
-PROVE_TESTS = checks gen-once fastmath-plain perturb $(filter %-sabotage,$(TEST_TARGETS))
+TEST_TARGETS = lib checks gen-once fuzz-corpus-check suite negative magnitude-sabotage eq-sabotage curve-sabotage curve-json-sabotage meter-view-sabotage rta-bands-sabotage geq-true-sabotage delay-taps-sabotage align-fdelay-sabotage pitch-rates-sabotage instance-rates-sabotage bandwidth-q-table bandwidth-q-sabotage eq-default-bands consumer perturb fdelay-sabotage doppler-sabotage onepole-sabotage automix-sabotage note-map-sabotage threads threads-sabotage test-fx test-analysis test-engine-kernels test-mix flavours flavour-probe-sabotage fastmath fastmath-diff fastmath-sabotage fastmath-plain fastmath-partial rt-gate rt-gate-sabotage view-door-test view-door-sabotage
+PROVE_TESTS = checks gen-once fuzz-corpus-check fastmath-plain perturb $(filter %-sabotage,$(TEST_TARGETS))
 ORACLE_HALVES = test-fx=fx-oracles test-analysis=analysis-oracles test-engine-kernels=engine-kernels-golden test-mix=mix-golden
 CHECK_PACKAGE = $(foreach t,$(filter-out $(PROVE_TESTS),$(TEST_TARGETS)),$(or $(patsubst $(t)=%,%,$(filter $(t)=%,$(ORACLE_HALVES))),$(t)))
 
@@ -1342,17 +1373,17 @@ docs: $(HEADERS) $(FX_HEADERS) $(ANALYSIS_HEADERS) $(MIX_HEADERS) | $(BUILD)
 # the baseline), a failed git read, a baseline not sorted and unique, and a missing warning log. The
 # one header outside the guard is the one the Doxyfile excludes, rendered from data/ and documented
 # there. #70 is closed when the baseline is empty.
-# The contract ratchet (omx-contract's omx-contract-ratchet, docs/contract-ratchet.md there; never a copy here): every
-# exported function a change touches (non-static, declared in a header) states PRE: and POST: in its doc comment and
-# checks its PRE with an assertion (OMX_PRE of include/omx-dsp/laws.h, compiled only with OMX_CONTRACTS, so
-# nothing reaches the audio thread of a release build); the Python tools' public functions likewise. Judged against
-# the merge base with devel (CONTRACT_BASE names another), so only touched code is held to it.
+# The contract ratchet (omx-contract's omx-contract-ratchet, docs/contract-ratchet.md there; never a copy here): one run
+# judges the whole tree, every language (omx-contract 0.32.0): every function a change touches, in C, Python and
+# TypeScript alike and internal ones too, states PRE: and POST: in its doc comment and checks both with an assertion
+# (OMX_PRE and OMX_POST of include/omx-dsp/laws.h, compiled only with OMX_CONTRACTS, so nothing reaches the audio thread of a
+# release build), and a C struct that keeps state between calls states its invariant, checked by a function that takes it
+# (OMX_INVARIANT). Judged against the merge base with devel (CONTRACT_BASE names another), so only touched code is held to it.
 OMX_CONTRACT_RATCHET ?= omx-contract-ratchet
 .PHONY: contract-ratchet
 contract-ratchet:
-	$(OMX_CONTRACT_RATCHET) --self-test c py
-	$(OMX_CONTRACT_RATCHET) c . --src include --src src --src door --src wasm
-	$(OMX_CONTRACT_RATCHET) py . --src tools
+	$(OMX_CONTRACT_RATCHET) --self-test
+	$(OMX_CONTRACT_RATCHET) .
 
 docs-check: docs
 	@test -f $(DOCS_BASELINE) || { echo "docs-check: FAIL — $(DOCS_BASELINE) is missing: the baseline of undocumented public declarations" >&2; exit 1; }
@@ -1434,6 +1465,9 @@ cost-prel: tools/prel-cost.c $(HEADERS) | $(BUILD)
 	$(CC) $(CFLAGS) $(INC) -o $(BUILD)/prel-cost tools/prel-cost.c -lm
 	./$(BUILD)/prel-cost
 
+debleed-render: tools/debleed-render.c $(HEADERS) $(FX_HEADERS) | $(BUILD)
+	$(CC) $(CFLAGS) $(INC) -o $(BUILD)/debleed-render tools/debleed-render.c -lm
+
 cost-deesser: tools/deesser-cost.c $(HEADERS) $(FX_HEADERS) | $(BUILD)
 	$(CC) $(CFLAGS) $(INC) -o $(BUILD)/deesser-cost tools/deesser-cost.c -lm
 	./$(BUILD)/deesser-cost
@@ -1462,7 +1496,7 @@ bench-flanger: tools/flanger-cost.c $(LIB) $(HEADERS) $(FX_HEADERS) | $(BUILD)
 # own: the same src/*.c compiled with clang, ASan, UBSan, the library's contracts (-DOMX_CONTRACTS) and
 # libFuzzer's coverage hooks into build/fuzz/obj, so the ordinary build above is never touched. None of these
 # targets is part of `make test`. The only addition to the toolchain is clang with libFuzzer's runtime
-# (apt-get install -y clang libclang-rt-dev).
+# (dnf install clang compiler-rt llvm; on Debian apt-get install -y clang libclang-rt-dev).
 #
 #   make fuzz                   build every harness
 #   make fuzz-run FUZZ_TIME=60  run each for the budget from its seed corpus; red on any crash, the
@@ -1474,6 +1508,8 @@ bench-flanger: tools/flanger-cost.c $(LIB) $(HEADERS) $(FX_HEADERS) | $(BUILD)
 #   make fuzz-coverage          line coverage of the library each harness reaches over its seed corpus, red
 #                               below fuzz/coverage-floor.txt or on a property check no seed reaches
 #   make fuzz-corpus            regenerate fuzz/corpus/ from the library's own tables (fuzz/gen-corpus.c)
+#   make fuzz-corpus-check      every seed the writer writes is in the tree as it writes it: red when it does not build,
+#                               and when a face of fuzz_fx.c's table has no seeds (part of make test)
 FUZZ_CC        ?= clang
 FUZZ_TIME      ?= 60
 FUZZ_BUILD     := $(BUILD)/fuzz
@@ -1542,3 +1578,10 @@ $(FUZZ_BUILD)/fuzz-gen-corpus: fuzz/gen-corpus.c fuzz/fuzz_fx.c $(FUZZ_DEPS) $(L
 
 fuzz-corpus: $(FUZZ_BUILD)/fuzz-gen-corpus
 	$(FUZZ_BUILD)/fuzz-gen-corpus fuzz/corpus
+
+fuzz-corpus-check: $(FUZZ_BUILD)/fuzz-gen-corpus
+	rm -rf $(FUZZ_BUILD)/corpus && mkdir -p $(FUZZ_BUILD)/corpus
+	$(FUZZ_BUILD)/fuzz-gen-corpus $(FUZZ_BUILD)/corpus
+	@n=0; for f in $$(cd $(FUZZ_BUILD)/corpus && ls -d */*); do \
+	  cmp $(FUZZ_BUILD)/corpus/$$f fuzz/corpus/$$f || { echo "fuzz-corpus-check: run make fuzz-corpus"; exit 1; }; n=$$((n + 1)); \
+	done; [ $$n -gt 0 ] && echo "fuzz-corpus-check: the tree holds all $$n seeds as the writer writes them"

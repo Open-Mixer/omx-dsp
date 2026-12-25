@@ -10,6 +10,9 @@
 #
 #   Breaks the check of fuzz/fuzz_<harness>.c:<abort line> (<what the bug is>).
 #   Caught by the seed input "<seed>" of fuzz_<harness>.
+#   Its property: <the check's comment in the harness, less its records>
+#
+# The third line is ours: tools/fuzz-lines-check.sh derives <abort line> from it.
 #
 # This applies each, rebuilds the sanitizer harness, and runs it over every seed of its
 # corpus, one at a time; no fuzzing, so the corpus alone must catch it. A patch is found when

@@ -72,6 +72,7 @@
 #include <omx-dsp/fx/instance_io.h>
 #include <omx-dsp/param.h>
 #include <omx-dsp/port_int.h>
+#include <omx-dsp/sample.h>
 
 /* The band count, a compile-time constant: OMX_EQ_INSTANCE_BANDS, one of the contract's
  * EQ_BAND_COUNTS variants (eq8, eq16, eq32), the eq8 one unless the build names another
@@ -96,7 +97,7 @@ _Static_assert(OMX_EQ_INSTANCE_BANDS == OMX_EQ_BAND_COUNTS_EQ8_MAX || OMX_EQ_INS
 
 /** The band type enum, in `EQ_BAND_TYPES` order: the integer a host sees on the type port. */
 enum omx_eq_lv2_type {
-  OMX_EQ_LV2_BELL = OMX_EQ_BAND_TYPES_BELL,
+  OMX_EQ_LV2_PEAKING = OMX_EQ_BAND_TYPES_PEAKING,
   OMX_EQ_LV2_LOWSHELF = OMX_EQ_BAND_TYPES_LOW_SHELF,
   OMX_EQ_LV2_HIGHSHELF = OMX_EQ_BAND_TYPES_HIGH_SHELF,
   OMX_EQ_LV2_NOTCH = OMX_EQ_BAND_TYPES_NOTCH,
@@ -201,7 +202,7 @@ static inline enum omx_eq_kind omx_eq_lv2_kind(int type) {
     case OMX_EQ_LV2_NOTCH: k = OMX_EQ_NOTCH; break;
     case OMX_EQ_LV2_ALLPASS1: k = OMX_EQ_ALLPASS1; break;
     case OMX_EQ_LV2_ALLPASS2: k = OMX_EQ_ALLPASS2; break;
-    case OMX_EQ_LV2_BELL:
+    case OMX_EQ_LV2_PEAKING:
     default: k = OMX_EQ_PEAKING; break;
   }
   OMX_POST(k == OMX_EQ_PEAKING || k == OMX_EQ_LOWSHELF || k == OMX_EQ_HIGHSHELF || k == OMX_EQ_NOTCH ||
@@ -254,7 +255,7 @@ static inline int omx_eq_lv2_set_band(struct omx_eq_lv2 *e, uint32_t i, int type
   OMX_PRE(e->rate > 0.0, "rate-positive");
   if (i >= (uint32_t)OMX_EQ_LV2_BANDS) return 0;
   struct omx_eq_lv2_band *b = &e->band[i];
-  if (type < 0 || type >= OMX_EQ_LV2_TYPE_COUNT) type = OMX_EQ_LV2_BELL;
+  if (type < 0 || type >= OMX_EQ_LV2_TYPE_COUNT) type = OMX_EQ_LV2_PEAKING;
   freq_hz = omx_clampf(freq_hz, OMX_EQ_FREQ_RANGE_MIN, OMX_EQ_FREQ_RANGE_MAX);
   gain_db = omx_clamp_or(gain_db, OMX_EQ_GAIN_RANGE_MIN, OMX_EQ_GAIN_RANGE_MAX, 0.0f);
   q = omx_eq_lv2_clamp_q(type, q);
@@ -407,12 +408,12 @@ static inline void omx_eq_lv2_publish(struct omx_eq_lv2 *e) {
  * @param e The core; its bank is published first.
  * @param buf `n` samples, read and written in place.
  * @param n The block length, samples.
- * @pre `buf` is finite and the bank is within OMX_EQ_LV2_SECTIONS.
- * @post `buf` and the cascade's state are finite.
+ * @pre `buf` is finite while the EQ is on, and the bank is within OMX_EQ_LV2_SECTIONS.
+ * @post While the EQ is on, `buf` is finite; the cascade's state is finite.
  * @thread audio
  */
 static inline void omx_eq_lv2_process(struct omx_eq_lv2 *e, float *buf, uint32_t n) {
-  OMX_PRE(omx_block_finite(buf, n), "finite-in");
+  OMX_PRE(!e->on || omx_block_finite(buf, n), "finite-in");
   omx_eq_lv2_publish(e);
   OMX_PRE(e->count <= OMX_EQ_LV2_SECTIONS, "bank-within-capacity");
   for (uint32_t b0 = 0; b0 < e->count; b0 += OMX_EQ_MAX_BANDS) {
@@ -420,25 +421,27 @@ static inline void omx_eq_lv2_process(struct omx_eq_lv2 *e, float *buf, uint32_t
     omx_biquad_cascade(buf, n, nb, (const float (*)[5])&e->coeffs[b0], &e->enabled[b0],
                        &e->state[b0]);
   }
-  OMX_POST(omx_block_finite(buf, n), "finite-out");
+  OMX_POST(!e->on || omx_block_finite(buf, n), "finite-out");
   OMX_POST(omx_block_finite(e->state[0], 4u * e->count), "finite-state");
 }
 #undef OMX_CONTRACT_STAGE
 
 #define OMX_CONTRACT_STAGE "eq-lv2/run"
-/** @brief The LV2 face: `in` to `out` (they may alias — an in-place host is fine).
+/** @brief The LV2 face: `in` to `out` (they may alias — an in-place host is fine). While the EQ is on, a
+ * word of `in` that no sound can be counts as 0 (sample.h); an EQ that is off copies every word as it is.
  * @param e The core.
  * @param in `n` input samples.
  * @param out `n` output samples, may be `in`.
  * @param n The block length, samples.
  * @pre Both ports are connected (non-null).
- * @post `out` is finite.
+ * @post While the EQ is on, `out` is finite.
  * @thread audio */
 static inline void omx_eq_lv2_run(struct omx_eq_lv2 *e, const float *in, float *out, uint32_t n) {
   OMX_PRE(in != NULL && out != NULL, "ports-connected");
   if (out != in) memmove(out, in, n * sizeof(float));
+  if (e->on) omx_sample_clean_block(out, n);
   omx_eq_lv2_process(e, out, n);
-  OMX_POST(omx_block_finite(out, n), "finite-out");
+  OMX_POST(!e->on || omx_block_finite(out, n), "finite-out");
 }
 #undef OMX_CONTRACT_STAGE
 
@@ -507,12 +510,16 @@ static inline int omx_eq_lv2_word_int(const float *w, int lo, int hi, int dflt) 
   return w ? omx_port_int(*w, lo, hi, dflt) : dflt;
 }
 
+#define OMX_CONTRACT_STAGE "eq-lv2/set-controls"
 /** @brief eq_lv2.c's run() up to the cascade: every control word handed to the setters, which clamp and
  * redesign only what moved. No allocation, no lock, no I/O.
  * @param e The core.
  * @param c The cycle's words; a null word reads its default.
+ * @pre `rate-positive`: the core was initialised at a rate above 0.
+ * @post `switches-follow-the-words`: the EQ's and the pass filters' switches are the cycle's.
  * @thread audio */
 static inline void omx_eq_lv2_set_controls(struct omx_eq_lv2 *e, const struct omx_eq_lv2_controls *c) {
+  OMX_PRE(e->rate > 0.0, "rate-positive");
   omx_eq_lv2_set_on(e, omx_eq_lv2_word_on(c->on, 1));
   omx_eq_lv2_set_hpf(e, omx_eq_lv2_word_on(c->hpf_on, 0), omx_eq_lv2_word(c->hpf_freq, OMX_EQ_LV2_HPF_FREQ_DEFAULT),
                      omx_eq_lv2_word_int(c->hpf_slope, OMX_EQ_LV2_SLOPE_12, OMX_EQ_LV2_SLOPE_24,
@@ -523,13 +530,17 @@ static inline void omx_eq_lv2_set_controls(struct omx_eq_lv2 *e, const struct om
   for (uint32_t i = 0; i < (uint32_t)OMX_EQ_LV2_BANDS; i++) {
     const float *const *b = c->band[i];
     omx_eq_lv2_set_band(e, i,
-                        omx_eq_lv2_word_int(b[0], OMX_EQ_LV2_BELL, OMX_EQ_LV2_TYPE_COUNT - 1,
+                        omx_eq_lv2_word_int(b[0], OMX_EQ_LV2_PEAKING, OMX_EQ_LV2_TYPE_COUNT - 1,
                                             omx_eq_default_type(i, (unsigned)OMX_EQ_LV2_BANDS)),
                         omx_eq_lv2_word(b[1], b[1] ? 0.0f : omx_eq_lv2_band_freq_default(i)),
                         omx_eq_lv2_word(b[2], OMX_EQ_LV2_BAND_GAIN_DEFAULT),
                         omx_eq_lv2_word(b[3], OMX_EQ_LV2_BAND_Q_DEFAULT), omx_eq_lv2_word_on(b[4], 0));
   }
+  OMX_POST(e->on == omx_eq_lv2_word_on(c->on, 1) && e->hpf.on == omx_eq_lv2_word_on(c->hpf_on, 0) &&
+               e->lpf.on == omx_eq_lv2_word_on(c->lpf_on, 0),
+           "switches-follow-the-words");
 }
+#undef OMX_CONTRACT_STAGE
 
 /* ---- the instance face: init, resolve, run, latency -------------------------------------------- */
 

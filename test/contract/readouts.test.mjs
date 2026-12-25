@@ -44,8 +44,8 @@ test('a range by reference reads the travel that bounds it, and the rate is READ
   assert.equal(r.get('READOUT_RATE_HZ').value, 50);
 });
 
-test('the limiter look-ahead re-arms, and it is the only control that does', () => {
+test('the limiter look-ahead and the bleed suppressor\'s block re-arm, and they are the only controls that do', () => {
   const { kernels } = JSON.parse(renderJson(resolveData(loadData(UNION)), '0.0.0')[0].text);
   const rearming = Object.entries(kernels).flatMap(([k, { controls }]) => controls.filter((c) => c.rearms).map((c) => `${k}.${c.name}`));
-  assert.deepEqual(rearming, ['limiter.lookaheadMs']);
+  assert.deepEqual(rearming, ['debleed.block', 'limiter.lookaheadMs']);
 });

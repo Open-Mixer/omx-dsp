@@ -317,11 +317,12 @@ static inline int omx_comp_instance_keyed(const OmxCompInstance *s, const float 
 #define OMX_CONTRACT_STAGE "comp/instance-key"
 /**
  * @brief One chunk of the key path: the key legs filtered and tilted in the scratch (`ka`, `kb`), the
- *        detector's one signal folded into `kd`.
+ *        detector's one signal folded into `kd`. A word of the key that no sound can be counts as 0 (sample.h).
  * @param s The instance.
  * @param kl The key's left leg, `m` frames.
  * @param kr The key's right leg, `m` frames.
  * @param m Frames, at most OMX_COMP_INSTANCE_CHUNK.
+ * @pre none (any float word may come in; the key itself is not written).
  * @post `finite-key`.
  * @note Two filter chains and a fold, no allocation. Thread-safe on distinct instances.
  * @thread audio
@@ -329,6 +330,7 @@ static inline int omx_comp_instance_keyed(const OmxCompInstance *s, const float 
 static inline void omx_comp_instance_key(OmxCompInstance *s, const float *kl, const float *kr, uint32_t m) {
   memcpy(s->ka, kl, m * sizeof(float));
   memcpy(s->kb, kr, m * sizeof(float));
+  omx_instance_clean(s->ka, s->kb, m);
   omx_gate_key_run(&s->filt[0], s->ka, m);
   omx_gate_key_run(&s->filt[1], s->kb, m);
   if (s->tilt.a != 1.0)
@@ -361,7 +363,9 @@ static inline void omx_comp_instance_key(OmxCompInstance *s, const float *kl, co
  * @param out_l The left output block; may alias any input or key.
  * @param out_r The right output block; may alias any input or key.
  * @param n Frames.
- * @post `bypass-identity`: a bypassed slot leaves out equal to in.
+ * @pre none (any float word may come in: while the slot is not bypassed, one that no sound can be counts as 0).
+ * @post `finite-out`: with the key path running, both output legs are finite. A bypassed slot, and one whose key path
+ *       is idle, is omx_comp_instance_run(), which checks its own `bypass-identity`.
  * @note No allocation, no lock. With the key path idle it is omx_comp_instance_run() bit
  *       for bit. Thread-safe on distinct instances.
  * @thread audio
@@ -380,6 +384,7 @@ static inline void omx_comp_instance_run_keyed(OmxCompInstance *s, const float *
     omx_comp_instance_key(s, ext ? key_l + o : in_l + o, ext ? (key_r ? key_r + o : key_l + o) : in_r + o, m);
     if (out_l != in_l) memmove(out_l + o, in_l + o, (size_t)m * sizeof(float));
     if (out_r != in_r) memmove(out_r + o, in_r + o, (size_t)m * sizeof(float));
+    omx_instance_clean(out_l + o, out_r + o, m);
     omx_dynamics_keyed(out_l + o, out_r + o, s->kd, m, &s->atom, &s->st);
     if (s->listen) {
       const int ms = s->fold == OMX_COMP_DETECT_LINKS_MID || s->fold == OMX_COMP_DETECT_LINKS_SIDE ||
@@ -391,6 +396,7 @@ static inline void omx_comp_instance_run_keyed(OmxCompInstance *s, const float *
       }
     }
   }
+  OMX_POST(omx_block_pair_finite(out_l, out_r, n), "finite-out");
 }
 #undef OMX_CONTRACT_STAGE
 

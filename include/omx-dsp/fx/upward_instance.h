@@ -30,7 +30,8 @@
 /** @brief Audio legs in and out: TWO, a stereo pair. */
 #define OMX_UPWARD_INSTANCE_CHANNELS 2
 
-/** @brief One instance: one dynamics slot in upward mode, its state and the gainDb readout. */
+/** @brief One instance: one dynamics slot in upward mode, its state and the gainDb readout.
+ * @invariant `bypassed-is-not-enabled`: `enabled` is clear while `bypass` is set. */
 typedef struct {
   /** The sample rate init bound the instance to, Hz. */
   float sr;
@@ -41,7 +42,9 @@ typedef struct {
    * engage edge clear it. */
   struct omx_dyn_state st;
   float gain_db; /**< the gainDb readout */
-  /** Non-zero while the effect is engaged, as the last resolve() set it; while zero, run() leaves the output as the input. */
+  /** Non-zero while bypassed, as the last resolve() set it; run() then leaves the output as the input, bit for bit. */
+  int bypass;
+  /** Non-zero while the effect has something to do: not bypassed, and a ratio above 1 with a range above 0; while zero, run() moves no state. */
   int enabled;
   /** Non-zero once init bound the instance to a usable rate; while zero, resolve() does nothing and run() leaves the output as the input. */
   int ready;
@@ -83,7 +86,9 @@ static inline int omx_upward_instance_init(OmxUpwardInstance *s, float sr) {
  *        away.
  * @param release_ms releaseMs, 5 to 3000 ms, default 200: How fast the detector follows a fall, ms; a fall brings the
  *        lift in.
+ * @pre none (a null or not-ready instance is left as it is, and every control is clamped into its travel).
  * @post `atom-inside-the-law`: the ratio at least 1 and the range not negative.
+ * @invariant `bypassed-is-not-enabled`.
  * @thread audio
  */
 static inline void omx_upward_instance_resolve(OmxUpwardInstance *s, int bypass, float threshold_db, float ratio,
@@ -114,12 +119,15 @@ static inline void omx_upward_instance_resolve(OmxUpwardInstance *s, int bypass,
   d->attack_ms = at;
   d->attack_coeff = omx_pole_from_time_ms(at, s->sr);
   d->release_coeff = omx_pole_from_time_ms(rl, s->sr);
-  s->enabled = !bypass && ra > 1.0f && rg > 0.0f;
+  s->bypass = bypass ? 1 : 0;
+  s->enabled = !s->bypass && ra > 1.0f && rg > 0.0f;
   if (s->enabled && !was) omx_dyn_state_init(&s->st, 1u);
+  OMX_INVARIANT(!(s->bypass && s->enabled), "bypassed-is-not-enabled");
   OMX_POST(d->gc.ratio >= 1.0f && d->gc.range_db >= 0.0f, "atom-inside-the-law");
 }
 #undef OMX_CONTRACT_STAGE
 
+#define OMX_CONTRACT_STAGE "upward/instance-run"
 /**
  * THE AUDIO CALLBACK'S WHOLE SHARE: the slot over both legs, in to out. `in_*` and `out_*` may alias.
  * Not ready, bypassed, a ratio of 1 or a range of 0 is the identity and moves no state.
@@ -129,6 +137,8 @@ static inline void omx_upward_instance_resolve(OmxUpwardInstance *s, int bypass,
  * @param out_l The left output, `n` frames, may be `in_l`.
  * @param out_r The right output, `n` frames, may be `in_r`.
  * @param n The block length, frames; a null port or 0 touches nothing.
+ * @pre none (any float word may come in: while the face is not bypassed, one that no sound can be counts as 0).
+ * @post `finite-out`: while the face is not bypassed, both output legs are finite.
  * @thread audio
  */
 static inline void omx_upward_instance_run(OmxUpwardInstance *s, const float *in_l, const float *in_r, float *out_l,
@@ -136,6 +146,8 @@ static inline void omx_upward_instance_run(OmxUpwardInstance *s, const float *in
   if (!omx_instance_copy_through(in_l, in_r, out_l, out_r, n)) return;
   if (!s || !s->ready) return;
   s->gain_db = 0.0f;
+  if (s->bypass) return;
+  omx_instance_clean(out_l, out_r, n);
   if (!s->enabled) return;
   float before = 0.0f, after = 0.0f;
   for (uint32_t i = 0; i < n; i++) {
@@ -148,7 +160,9 @@ static inline void omx_upward_instance_run(OmxUpwardInstance *s, const float *in
     after = m > after ? m : after;
   }
   s->gain_db = before > 0.0f && after > before ? omx_lin_to_db(after / before) : 0.0f;
+  OMX_POST(omx_block_pair_finite(out_l, out_r, n), "finite-out");
 }
+#undef OMX_CONTRACT_STAGE
 
 /** The gainDb readout: what the last block's loudest sample rose by, dB.
  * @param s The instance; null reads 0.

@@ -53,11 +53,12 @@ export function eqDefaultCentres(count, p) {
 /**
  * The band types of an EQ with `count` bands, by EQ_BAND_TYPES id: a low shelf, bells, a high shelf.
  * @param {number} count
+ * @param {{ peaking: string, lowShelf: string, highShelf: string }} t the ids the rule names, by name.
  * @returns {string[]}
  */
-export function eqDefaultTypes(count) {
+export function eqDefaultTypes(count, t) {
   if (!Number.isInteger(count) || count < 1) throw new RangeError(`eqDefaultTypes: ${count} is not a band count`);
-  return Array.from({ length: count }, (_, i) => (count === 1 ? 'bell' : i === 0 ? 'lowShelf' : i === count - 1 ? 'highShelf' : 'bell'));
+  return Array.from({ length: count }, (_, i) => (count === 1 ? t.peaking : i === 0 ? t.lowShelf : i === count - 1 ? t.highShelf : t.peaking));
 }
 
 /** The parameters of the rule, read off data/kernels/eq.json. */
@@ -70,8 +71,13 @@ function eqDefaultParams() {
   };
   const freq = eq.controls.find((c) => c.name === 'freq');
   if (!freq?.travel) throw new Error('the default centre rule needs EQ_FREQ_RANGE (the eq kernel\'s freq travel)');
+  // the words are the eq kernel's bandType ids, read, not written here; an id the rule names and the data lacks throws
+  const ids = eq.controls.find((c) => c.name === 'bandType')?.ids ?? [];
+  const types = new Proxy(Object.fromEntries(ids.map((id) => [id, id])), {
+    get(o, id) { if (!(id in o)) throw new Error(`the default type rule needs the bandType id ${String(id)}`); return o[id]; },
+  });
   return {
-    four: v('EQ_DEFAULT_CENTRES_FOUR_BAND_HZ'), series: [v('ISO_THIRD_OCTAVE_CENTRES_HZ'), v('EQ_CENTRE_SERIES_R20_HZ')],
+    types, four: v('EQ_DEFAULT_CENTRES_FOUR_BAND_HZ'), series: [v('ISO_THIRD_OCTAVE_CENTRES_HZ'), v('EQ_CENTRE_SERIES_R20_HZ')],
     lo: freq.travel.min, hi: freq.travel.max,
   };
 }
@@ -82,7 +88,7 @@ for (let n = 1; n <= COUNTS; n++) {
   let c;
   try { c = eqDefaultCentres(n, p); } catch (e) { if (!(e instanceof RangeError)) throw e; }
   if (!c) { lines.push(`${n} none`); continue; }
-  const types = eqDefaultTypes(n);
+  const types = eqDefaultTypes(n, p.types);
   lines.push(`${n} ${c.map((f, i) => `${types[i]}:${f}`).join(' ')}`);
 }
 const text = `${lines.join('\n')}\n`;
